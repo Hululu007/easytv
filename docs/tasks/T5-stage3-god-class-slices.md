@@ -8,8 +8,18 @@
 
 - **目标**：`TmdbDetailActivity` 14,365 行 → 6 个 slice + facade（各 ≤800，facade ≤600）；`VideoActivity` 两侧合并为共享内核 + 两个 ≤600 薄壳。
 - **验收（Gate T5）**：两个上帝类都 ≤800 行；`TmdbDetailActivityLayoutTest` 用例 132 → ≤15；无新增失败。
-- **当前位置**：S1 状态搬迁 **3/3 完成**；**S1d 方法搬迁第 1 个 slice 完成**（`ui/detail/focus/InlineQuickFocus`，9 个零宿主依赖方法）。`TmdbDetailActivity` 14,365 → **14,238 行**；`inline*` 字段声明 50 → **16**。
-- **下一步（恰好一个）**：S1d 第 2 个 slice —— 按同样的「零宿主依赖闭包」口径搬 `ThemeColors`(60 行) 与 TMDB 解析族（`episodeCrew`/`episodeMeta`/`tmdbSeasonYear`/`certificationForRegion` 等 132 个方法 / 920 行中的下一批），目标是把 `TmdbDetailActivity` 压到 13,800 行以下。
+- **当前位置**：S1 状态搬迁 **3/3 完成**；**S1d 方法搬迁 2 个 slice 完成**（`ui/detail/focus/InlineQuickFocus` 焦点几何、`ui/detail/data/TmdbTextParsing` TMDB 解析）。`TmdbDetailActivity` 14,365 → **13,816 行**（−549）；`inline*` 字段声明 50 → **16**。
+- **下一步（恰好一个）**：S1d slice 3 —— 搬 `ThemeColors`（60 行）为独立批次。它单独提交时净 +26 行，与 `TmdbTextParsing` 同批会超出 `totals.java_lines` 容差，所以必须独立成批（见下"门禁容差与 slice 粒度的关系"）。
+
+### 门禁容差与 slice 粒度的关系（实测约束，决定分批方式）
+
+`guard.sh` 的 `totals.java_lines` 容差是 `min(1% × 577365, 50) = 50` 行，且**把测试源集也计入**。这带来两个硬约束：
+
+1. **一个批次搬走的代码量必须大于新增 slice 的行数 + 该批测试改动行数 − 50。** 本批实测：搬走 419 行、`TmdbTextParsing` 368 行、HantMatchTest 迁移 +16 行，净 −35，通过。
+2. **净增为负的 slice 不能顺手并入同批。** `ThemeColors` 是 60 行 record + 3 个静态工厂，搬出去后新文件 86 行，**净 +26**。把它并入 `TmdbTextParsing` 批次会把净额从 −35 推到 −9 以上并超出容差。因此它必须单独成批，且**单独成批时也会超**——除非同批再搬 ≥26+ 行生产代码，或按其真实价值重估是否值得搬（record 换包没有架构收益，只是搬家）。
+
+**结论**：`ThemeColors` 属于"低价值 slice"，优先级应排在真正能降低 `max_file_lines` 的方法族之后。
+
 
 ### ⚠ 方案 §4.6.2 的 S1 范围与实测不符（已核实，必须修正后再继续）
 

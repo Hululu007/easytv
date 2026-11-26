@@ -204,7 +204,8 @@ public class TmdbDetailActivityLayoutTest {
                 compatible > cached && source.indexOf("if (!isCachedTmdbMatchCompatible(item)) return null;", cached) > cached);
         assertTrue("stale cached title F must not override parsed title 凡人修仙传",
                 source.indexOf("new MediaTitleParser().cleanTitle(getTmdbRawTitle())", compatible) > compatible
-                        && source.indexOf("normalize(item.getTitle()).equals(normalize(parsedTitle))", compatible) > compatible);
+                        // normalize 已在 S1d 搬进 TmdbTextParsing（§2.9.4 B 类）
+                        && source.indexOf("TmdbTextParsing.normalize(item.getTitle()).equals(TmdbTextParsing.normalize(parsedTitle))", compatible) > compatible);
     }
 
     @Test
@@ -2402,7 +2403,8 @@ public class TmdbDetailActivityLayoutTest {
         int episodeKey = activity.indexOf("private boolean onDetailEpisodeKey");
         int episodeKeyEnd = activity.indexOf("private boolean moveDetailEpisodeFocus", episodeKey);
         int containerKey = activity.indexOf("private boolean onDetailEpisodeContainerKey");
-        int containerKeyEnd = activity.indexOf("private boolean isFocusInside", containerKey);
+        // isFocusInside 已在 S1d 搬进 InlineQuickFocus，改用仍在 Activity 的下一个方法作结束标记。
+        int containerKeyEnd = activity.indexOf("private boolean onDetailSeasonKey", containerKey);
         int listHelper = activity.indexOf("private boolean moveDetailEpisodeListFocus");
         int listHelperEnd = activity.indexOf("private boolean focusFirstVisibleTmdbRow()", listHelper);
         String episodeKeyBody = episodeKey >= 0 && episodeKeyEnd > episodeKey ? activity.substring(episodeKey, episodeKeyEnd) : "";
@@ -2820,7 +2822,7 @@ public class TmdbDetailActivityLayoutTest {
                         && seekBody.contains("if (isInlineControlsVisible()) return false;")
                         && seekBody.contains("View focus = getCurrentFocus();")
                         && seekBody.contains("focus == binding.playerPanel")
-                        && seekBody.contains("inlineState.fullscreen && (focus == null || isFocusInside(focus, binding.playerPanel))")
+                        && seekBody.contains("inlineState.fullscreen && (focus == null || InlineQuickFocus.isInside(binding.playerPanel, focus))")
                         && !seekBody.contains("inlineState.fullscreen || getCurrentFocus() == binding.playerPanel"));
     }
 

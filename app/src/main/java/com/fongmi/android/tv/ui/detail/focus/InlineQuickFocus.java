@@ -7,10 +7,12 @@ import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.utils.KeyUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 内联播放 LUT 快捷面板的焦点几何（阶段 3.2 · S1 第一个 slice）。
@@ -59,6 +61,23 @@ public final class InlineQuickFocus {
             if (!(view.getParent() instanceof View next)) return false;
             view = next;
         }
+        return false;
+    }
+
+    /** 从 {@code view} 到根路径上每一层都可见；任一层 GONE/INVISIBLE 即 false。 */
+    public static boolean isVisibleInHierarchy(View view) {
+        for (View current = view; current != null; current = current.getParent() instanceof View parent ? parent : null) {
+            if (current.getVisibility() != View.VISIBLE) return false;
+        }
+        return true;
+    }
+
+    /** 子控件树里是否有任意一层持有焦点。 */
+    public static boolean hasFocusedChild(View view) {
+        if (view == null) return false;
+        if (view.hasFocus()) return true;
+        if (!(view instanceof ViewGroup group)) return false;
+        for (int i = 0; i < group.getChildCount(); i++) if (hasFocusedChild(group.getChildAt(i))) return true;
         return false;
     }
 

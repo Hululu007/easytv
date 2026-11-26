@@ -19,7 +19,8 @@ public class TmdbEpisodeWiringTest {
         assertTrue(activity.contains("if (!episodeInfo.isSeasonScoped())"));
         assertTrue(activity.contains("addMetaChip(currentSeasonContextLabel());"));
         assertTrue(activity.contains("historyEpisodeTitle(selectedEpisode)"));
-        assertTrue(activity.contains("item.setRemarks(coalesce(tmdbEpisodeInfo().detailText(this), getMarkText(), vod.getRemarks()));"));
+        // coalesce 已在 S1d 搬进 TmdbTextParsing（§2.9.4 B 类）
+        assertTrue(activity.contains("item.setRemarks(TmdbTextParsing.coalesce(tmdbEpisodeInfo().detailText(this), getMarkText(), vod.getRemarks()));"));
     }
 
     @Test

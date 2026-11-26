@@ -508,6 +508,21 @@
         "category": "布局"
       },
       {
+        "class": "TmdbDetailActivityLayoutTest",
+        "test": "detailEpisodeHeaderToolsStayVisibleAndDpadReachable",
+        "category": "源码断言"
+      },
+      {
+        "class": "TmdbDetailActivityLayoutTest",
+        "test": "detailEpisodeListModeDpadLeftRightStaysInsideHorizontalEpisodeRow",
+        "category": "源码断言"
+      },
+      {
+        "class": "TmdbDetailActivityLayoutTest",
+        "test": "detailFocusableButtonGroupsUseExplicitDpadNavigation",
+        "category": "源码断言"
+      },
+      {
         "class": "TmdbVideoTest",
         "test": "displayTypeUsesChineseCategoryNames",
         "category": "行为"

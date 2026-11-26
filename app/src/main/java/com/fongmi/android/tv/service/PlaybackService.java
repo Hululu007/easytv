@@ -94,10 +94,11 @@ private AudioHistory.Record audioHistoryRecord;
     }
 
     /**
-     * 原源租约由播放服务持有：Activity 暂时离开不释放正在消费的代理，
-     * 真正停播／替换媒体／退出才释放。
+     * 原源租约的状态由 {@link com.fongmi.android.tv.playback.origin.OriginLease} 持有
+     * （批次 C.2 剪环）：{@code playback → service} 这条反向边原先来自 {@code OriginHistoryPlayback}
+     * 直接读写本类的静态字段。状态搬回 {@code playback.origin} 包后，本类改为向下读它，
+     * 方向恢复为 service → playback。
      */
-    private static volatile com.fongmi.android.tv.playback.origin.OriginSessionClient originLease;
     private boolean originKeepAlive;
     private boolean originPreviousKeepAlive;
     private String originPlaybackKey;
@@ -105,12 +106,13 @@ private AudioHistory.Record audioHistoryRecord;
     private com.fongmi.android.tv.bean.History originHistory;
     private final Runnable originProgressTicker = new Runnable() {
         @Override public void run() {
-            if (originLease == null || originLease.isClosed() || player == null || player.isReleased()) return;
+            com.fongmi.android.tv.playback.origin.OriginSessionClient lease = com.fongmi.android.tv.playback.origin.OriginLease.current();
+            if (lease == null || lease.isClosed() || player == null || player.isReleased()) return;
             if (releaseOriginIfMediaReplaced()) return;
             if (originHistory != null && !com.fongmi.android.tv.setting.Setting.isIncognito()
                     && com.fongmi.android.tv.playback.origin.OriginProgressWriter.write(originHistory,
                     player.getPlayer().getCurrentPosition(), player.getPlayer().getDuration())) {
-                if (originLease != null) originLease.progressCommitted();
+                if (lease != null) lease.progressCommitted();
             }
             App.post(this, 5000);
         }
@@ -132,15 +134,13 @@ private AudioHistory.Record audioHistoryRecord;
     }
 
     public static void holdOriginLease(com.fongmi.android.tv.playback.origin.OriginSessionClient client) {
-        if (originLease != null && originLease != client) releaseOriginLease();
-        originLease = client;
+        com.fongmi.android.tv.playback.origin.OriginLease.hold(client);
     }
 
-    public static com.fongmi.android.tv.playback.origin.OriginSessionClient originLease() { return originLease; }
+    public static com.fongmi.android.tv.playback.origin.OriginSessionClient originLease() { return com.fongmi.android.tv.playback.origin.OriginLease.current(); }
 
     public static void releaseOriginLease() {
-        com.fongmi.android.tv.playback.origin.OriginSessionClient client = originLease;
-        originLease = null;
+        com.fongmi.android.tv.playback.origin.OriginSessionClient client = com.fongmi.android.tv.playback.origin.OriginLease.clear();
         PlaybackService service = Server.get().getService();
         if (service != null) { App.removeCallbacks(service.originProgressTicker); service.originHistory = null; service.originPlaybackKey = null; if (service.originKeepAlive) { service.originKeepAlive = false; service.keepAlive = service.originPreviousKeepAlive; } }
         if (client != null) try {
@@ -150,7 +150,8 @@ private AudioHistory.Record audioHistoryRecord;
     }
 
     private boolean releaseOriginIfMediaReplaced() {
-        if (originLease != null && originPlaybackKey != null && player != null
+        com.fongmi.android.tv.playback.origin.OriginSessionClient lease = com.fongmi.android.tv.playback.origin.OriginLease.current();
+        if (lease != null && originPlaybackKey != null && player != null
                 && !java.util.Objects.equals(originPlaybackKey, player.getKey())) {
             releaseOriginLease();
             return true;
@@ -358,7 +359,8 @@ private AudioHistory.Record audioHistoryRecord;
 
     private void tryShutdown() {
         if (SpiderDebug.isEnabled()) SpiderDebug.log("playback-lifecycle", "service tryShutdown %s", serviceState());
-        if (keepAlive || originLease != null && !originLease.isClosed()) return;
+        com.fongmi.android.tv.playback.origin.OriginSessionClient lease = com.fongmi.android.tv.playback.origin.OriginLease.current();
+        if (keepAlive || lease != null && !lease.isClosed()) return;
         if (!hasNavigationCallback() && !hasExternalClient()) shutdown();
     }
 

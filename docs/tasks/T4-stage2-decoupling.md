@@ -506,3 +506,45 @@ player <-> subtitle  1 / 8
 |---|---:|---:|
 | `deps.bidirectional_pairs` | 50 | **49** |
 | `cache ↔ utils` | 双向（1/1） | **已断**（仅剩 `utils→cache` 单向） |
+
+## 批次 C.2 执行记录（2026-11-27）
+
+### 目标对：`playback ↔ service`（1/1）
+
+| 边 | 内容 | 判断 |
+|---|---|---|
+| `playback → service` | `OriginHistoryPlayback` 直接调 `PlaybackService.originLease()/holdOriginLease()/releaseOriginLease()`（5 处） | **错的方向** —— 播放领域为读写"当前租约"去摸 Service 静态成员，是服务定位器 |
+| `service → playback` | `PlaybackService` 用 `PlaybackEventCollector.get()` 上报事件 | **合法** —— 服务向下调领域收集器 |
+
+### 做法：把租约状态下沉到 `playback.origin`
+
+新增 `playback/origin/OriginLease.java` 承载租约状态（`volatile OriginSessionClient` + `current()/hold()/clear()`）：
+
+- `playback.origin` 内部读写 `OriginLease` —— 包内，零依赖
+- `service.PlaybackService` 反过来引用 `OriginLease` —— 本来就存在 `service → playback` 边，
+  且方向合法
+
+于是 `playback → service` 消失，环断开，`service → playback` 保留。
+
+**只搬状态、不搬整个租约逻辑**：租约建立还牵动 `PlaybackService` 的实例字段
+（`keepAlive`、`player`、进度 ticker），那部分属服务的生命周期协调，硬搬会把
+`PlaybackService` 的内部逻辑撕成两半。`OriginLease` 只承载"当前是哪个 client"这一个变量
+及其所有权转移规则；`holdOriginLease(client, history)` 的 keep-alive 协调仍留在服务里。
+
+并发语义不变：原字段是 `private static volatile`，`OriginLease` 保持 `volatile`。
+
+### 一个必须记录的口径缺陷
+
+`PlaybackService` 内部有 **7 处全限定名** `com.fongmi.android.tv.playback.*` 引用
+（`OriginSessionClient`、`OriginProgressWriter` 等），但 `dep-graph.sh` 只统计 `^import` 行，
+因此把 `service → playback` 记为 **1**。真实强度是 8（1 import + 7 FQN）。
+
+这不影响本批判断（要删的仍是 `playback → service`），但说明 **`dep-graph.sh` 会低估
+使用全限定名的边**。若后续某对"看起来 1/1 却断不干净"，先查 FQN 引用。
+
+### 度量
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `deps.bidirectional_pairs` | 49 | **48** |
+| `playback ↔ service` | 双向 | **已断**（仅剩 `service→playback` 单向） |

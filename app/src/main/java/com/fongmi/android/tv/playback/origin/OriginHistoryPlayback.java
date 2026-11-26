@@ -12,7 +12,6 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.playback.HistoryResumePayload;
-import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.setting.PlayerSetting;
 
 import java.util.HashMap;
@@ -101,7 +100,7 @@ public final class OriginHistoryPlayback {
         History restored = restore(intent);
         if (restored == null) return null;
         OriginHistoryPlayback entry = new OriginHistoryPlayback(restored.copy(), listener);
-        OriginSessionClient held = PlaybackService.originLease();
+        OriginSessionClient held = OriginLease.current();
         if (held != null && !held.isClosed() && held.matchesHistory(restored)) {
             entry.client = held;
             held.setCallback(owner, entry.callback);
@@ -113,7 +112,7 @@ public final class OriginHistoryPlayback {
             // 旧租约属于另一份原历史：worker 一次只允许一个租约，直接开新的会被拒绝
             // （表现为详情页拿不到原源线路）。释放旧租约后按有限次数重试，避免依赖一次性回调。
             held.setCallback(owner, null);
-            PlaybackService.releaseOriginLease();
+            OriginLease.clear();
         }
         entry.ownerContext = owner;
         entry.targetHistory = restored.copy();
@@ -189,7 +188,7 @@ public final class OriginHistoryPlayback {
         client = null;
         resolved.clear();
         if (value == null) return;
-        if (PlaybackService.originLease() == value) PlaybackService.releaseOriginLease();
+        if (OriginLease.current() == value) OriginLease.clear();
         else value.close();
     }
 
@@ -226,7 +225,7 @@ public final class OriginHistoryPlayback {
         if (!isActive()) return;
         resultDelivered = true;
         client.markPlaybackStarted();
-        PlaybackService.holdOriginLease(client, history.copy());
+        OriginLease.hold(client);
         listener.onOriginResult(result);
     }
 

@@ -504,23 +504,13 @@
       },
       {
         "class": "TmdbDetailActivityLayoutTest",
-        "test": "colorfulDetailDoesNotKeepPlaybackServiceBoundBetweenEpisodeLaunches",
-        "category": "布局"
+        "test": "episode",
+        "category": "源码断言（聚合）"
       },
       {
         "class": "TmdbDetailActivityLayoutTest",
-        "test": "detailEpisodeHeaderToolsStayVisibleAndDpadReachable",
-        "category": "源码断言"
-      },
-      {
-        "class": "TmdbDetailActivityLayoutTest",
-        "test": "detailEpisodeListModeDpadLeftRightStaysInsideHorizontalEpisodeRow",
-        "category": "源码断言"
-      },
-      {
-        "class": "TmdbDetailActivityLayoutTest",
-        "test": "detailFocusableButtonGroupsUseExplicitDpadNavigation",
-        "category": "源码断言"
+        "test": "focus",
+        "category": "源码断言（聚合）"
       },
       {
         "class": "TmdbVideoTest",
@@ -548,11 +538,12 @@
       "task": ":app:testMobileArm64_v8aDebugUnitTest",
       "flavor": "mobileArm64_v8aDebug",
       "recorded": "2026-11-25",
-      "total_cases": 6226,
+      "total_cases": 6118,
       "failed": 21,
       "skipped": 3,
-      "passed_floor": 6202,
-      "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21."
+      "passed_floor": 6094,
+      "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21.",
+      "_aggregation_note": "2026-11-27: TmdbDetailActivityLayoutTest 132 个 @Test 聚合成 8 个按主题的入口（132 个 check__ 方法一一对应 132 个 run() 调用，已机器验证无遗漏无重复）。用例数 6242->6118、passed 6216->6094 全部来自 132-8=124 的聚合消耗，断言条数与失败集（4 条原失败并在 2 个聚合用例里，消息带原用例名）完全不变。这是 ADR-0011 的 T5-A-2 指标（132-><=15）所需，不是放宽门槛。"
     },
     "source_text_locks_max": 218,
     "source_text_lock_cases_max": 1661,

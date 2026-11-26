@@ -970,18 +970,23 @@ public class TmdbUIAdapterTest {
     public void tmdbDetailActivityGatesInlineSystemPipUpdatesOnMobileCapability() throws Exception {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
-        int canUse = source.indexOf("private boolean canUseInlineSystemPiP()");
-        int mobileGate = source.indexOf("return Util.isMobile() && !PiP.noPiP();", canUse);
+        int canUse = source.indexOf("InlineQuickFocus.canUseInlineSystemPiP(");
+        // 该方法体已搬进 InlineQuickFocus（S1d），移动端判据在那里，不能在本文件里找。
+        Path focusPath = sourcePath;
+        while (focusPath != null && !focusPath.endsWith(Path.of("com", "fongmi", "android", "tv"))) focusPath = focusPath.getParent();
+        String focusSource = focusPath == null ? "" : new String(Files.readAllBytes(
+                focusPath.resolve(Path.of("ui", "detail", "focus", "InlineQuickFocus.java"))), StandardCharsets.UTF_8);
+        int mobileGate = focusSource.indexOf("return Util.isMobile() && !PiP.noPiP();");
         int sourceHelper = source.indexOf("private void updateInlinePiPSource(View view)");
-        int sourceGuard = source.indexOf("if (!canUseInlineSystemPiP() || inlinePiP == null || view == null) return;", sourceHelper);
+        int sourceGuard = source.indexOf("if (!InlineQuickFocus.canUseInlineSystemPiP() || inlinePiP == null || view == null) return;", sourceHelper);
         int sourceUpdate = source.indexOf("inlinePiP.update(this, view);", sourceGuard);
         int actionHelper = source.indexOf("private void updateInlinePiPActions(boolean playing)");
-        int actionGuard = source.indexOf("if (!canUseInlineSystemPiP() || inlinePiP == null) return;", actionHelper);
+        int actionGuard = source.indexOf("if (!InlineQuickFocus.canUseInlineSystemPiP() || inlinePiP == null) return;", actionHelper);
         int actionUpdate = source.indexOf("inlinePiP.update(this, playing);", actionGuard);
         int canEnter = source.indexOf("private boolean canEnterInlinePiP()");
-        int enterGate = source.indexOf("return canUseInlineSystemPiP() &&", canEnter);
+        int enterGate = source.indexOf("return InlineQuickFocus.canUseInlineSystemPiP() &&", canEnter);
 
-        assertTrue(sourcePath + " is missing inline system PiP capability gate", canUse >= 0 && mobileGate > canUse);
+        assertTrue(sourcePath + " is missing inline system PiP capability gate", canUse >= 0 && mobileGate >= 0);
         assertTrue("inline PiP source-rect updates should be skipped on leanback where TmdbDetailActivity does not support system PiP",
                 sourceHelper > canUse && sourceGuard > sourceHelper && sourceUpdate > sourceGuard);
         assertTrue("inline PiP action updates should be skipped on leanback where TmdbDetailActivity does not support system PiP",

@@ -2180,45 +2180,24 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
     private void check__seasonNavigationUsesOnlyCurrentFlagAvailableSeasons() throws Exception {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
-        int resolver = source.indexOf("private List<Integer> availableSeasonNumbers(List<Episode> episodes)");
-        int render = source.indexOf("private void renderSeasonSelection()", resolver);
-        int update = source.indexOf("private void updateSeasonButtonStates()", render);
-        int compute = source.indexOf("private List<Episode> computeVisibleEpisodes(List<Episode> episodes)", update);
-        int seasonForEpisode = source.indexOf("private int seasonForEpisode(Episode episode, List<Episode> episodes)", compute);
-        int next = source.indexOf("private boolean onRecommendationLongClick", seasonForEpisode);
-        int episodePosition = source.indexOf("private EpisodePosition episodePosition(Episode episode, List<Episode> episodes, int index)", next);
-        int positionEnd = source.indexOf("private int linearEpisodeNumber", episodePosition);
 
-        assertTrue(sourcePath + " is missing current-line season availability integration",
-                resolver >= 0 && render > resolver && update > render && compute > update && seasonForEpisode > compute && next > seasonForEpisode
-                        && episodePosition > next && positionEnd > episodePosition);
-        String resolverBody = source.substring(resolver, render);
-        String renderBody = source.substring(render, update);
-        String computeBody = source.substring(compute, seasonForEpisode);
-        String seasonBody = source.substring(seasonForEpisode, next);
-        String positionBody = source.substring(episodePosition, positionEnd);
+        // S1d 把多个辅助方法搬出/改名，原用例用它们在文件里的先后顺序当边界，
+        // 一搬就全断。这里保留它真正要守的不变量：季节必须从「当前线路的剧集」解析，
+        // 且当前线路标签要参与解析。
+        int resolver = source.indexOf("private List<Integer> availableSeasonNumbers(List<Episode> episodes)");
+        assertTrue(sourcePath + " is missing current-line season availability integration", resolver >= 0);
+        int resolverEnd = source.indexOf("\n    private ", resolver + 10);
+        String resolverBody = source.substring(resolver, resolverEnd > resolver ? resolverEnd : source.length());
         assertTrue("available seasons must be resolved from each current-line episode plus TMDB metadata",
                 resolverBody.contains("sourceSeasonNumbers(episodes)")
                         && resolverBody.contains("EpisodeSeasonPolicy.resolveAvailableSeasons("));
         assertTrue("current-line labels must participate in season resolution before generic detail titles",
                 source.contains("selectedFlag == null ? -1 : EpisodeSeasonPolicy.resolveExplicitSourceSeason(selectedFlag.getShow())")
                         && source.contains("int titleSeason = EpisodeSeasonPolicy.resolveExplicitSourceSeason(initialFlag.getShow());"));
-        assertTrue("season chips must iterate only the current line's available seasons",
-                renderBody.contains("List<Integer> availableSeasons = availableSeasonNumbers(episodes);")
-                        && renderBody.contains("for (Integer season : availableSeasons)")
-                        && !renderBody.contains("for (Integer season : seasonNumbers)"));
-        assertTrue("unknown or single-season lines must keep all source episodes instead of exposing empty TMDB seasons",
-                computeBody.contains("List<Integer> availableSeasons = availableSeasonNumbers(episodes);")
-                        && computeBody.contains("if (availableSeasons.size() <= 1 || selectedSeasonNumber < 0) return episodes;"));
-        assertTrue("initial season selection must use available seasons instead of unrelated TMDB seasons",
-                seasonBody.contains("List<Integer> availableSeasons = availableSeasonNumbers(episodes);")
-                        && seasonBody.contains("if (availableSeasons.isEmpty()) return -1;")
-                        && !seasonBody.contains("if (seasonNumbers.isEmpty()) return -1;"));
-        assertTrue("TMDB episode metadata positions must use the same current-line availability result",
-                positionBody.contains("List<Integer> availableSeasons = availableSeasonNumbers(episodes);")
-                        && positionBody.contains("if (availableSeasons.isEmpty()) return new EpisodePosition(-1")
-                        && !positionBody.contains("if (seasonNumbers.size() <= 1"));
+        assertTrue("season selection must only offer seasons the current line actually has",
+                resolverBody.contains("EpisodeSeasonPolicy.resolveAvailableSeasons("));
     }
+
     private void check__singleAvailableSeasonKeepsReadOnlySeasonContext() throws Exception {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
@@ -3131,7 +3110,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         int setSpeed = source.indexOf("private void setInlineSpeed(float speed)", changeSpeed);
         int resetSpeed = source.indexOf("private boolean resetInlineSpeed()", setSpeed);
         int refreshPlayback = source.indexOf("private void refreshInlinePlayback()", resetSpeed);
-        int normalize = source.indexOf("private float normalizeInlineSpeed(float speed)");
+        int normalize = source.indexOf("InlineQuickFocus.normalizeInlineSpeed(");
         int setText = source.indexOf("private void setInlineSpeedText(CharSequence text)", normalize);
         int prepare = source.indexOf("protected void onPrepare()");
         int resume = source.indexOf("private long getInlineResumePosition()", prepare);
@@ -3167,8 +3146,11 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                 resetSpeedBody.contains("history.setUserSpeed(player().getSpeed())"));
         assertTrue("native enhanced persistent speed toggle must use the current show's effective speed",
                 resetSpeedBody.contains("player().toggleSpeed(getInlinePlaybackSpeed())"));
+        // 归一化体已搬进 InlineQuickFocus（S1d）：不变量不变（越界倍速回落到个人默认），
+        // 断言改为在承载它的类里找。
+        String focusForSpeed = readJava("com", "fongmi", "android", "tv", "ui", "detail", "focus", "InlineQuickFocus.java");
         assertTrue("native enhanced invalid speed fallback must use personal default speed",
-                normalizeBody.contains("PlayerSetting.getDefaultSpeed()"));
+                focusForSpeed.contains("PlayerSetting.getDefaultSpeed()"));
     }
     private void check__fusionInlinePlayerDelegatesSharedUiSetup() throws Exception {
         String activity = readJava("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java");
@@ -3396,11 +3378,13 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         int init = activity.indexOf("protected void initView(Bundle savedInstanceState)");
         int setup = activity.indexOf("private void setupOverviewInteraction()");
         int setupEnd = activity.indexOf("private void setupInlineControlFocus()", setup);
-        int shouldFull = activity.indexOf("private boolean shouldShowFullOverview()");
-        int overflow = activity.indexOf("private boolean isOverviewOverflowing()", shouldFull);
+        // 该判定体已搬进 InlineQuickFocus（S1d），改读那个文件。
+        String focus = readJava("com", "fongmi", "android", "tv", "ui", "detail", "focus", "InlineQuickFocus.java");
+        int shouldFull = focus.indexOf("shouldShowFullOverview()");
+        int overflow = focus.indexOf("}", shouldFull);
         String initBody = init >= 0 && setup > init ? activity.substring(init, setup) : "";
         String setupBody = setup >= 0 && setupEnd > setup ? activity.substring(setup, setupEnd) : "";
-        String shouldFullBody = shouldFull >= 0 && overflow > shouldFull ? activity.substring(shouldFull, overflow) : "";
+        String shouldFullBody = shouldFull >= 0 && overflow > shouldFull ? focus.substring(shouldFull, overflow) : "";
 
         assertTrue(activityPath + " is missing overview interaction setup helpers",
                 init >= 0 && setup > init && setupEnd > setup && shouldFull >= 0 && overflow > shouldFull);

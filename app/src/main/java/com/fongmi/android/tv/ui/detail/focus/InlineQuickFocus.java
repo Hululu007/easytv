@@ -1,6 +1,24 @@
 package com.fongmi.android.tv.ui.detail.focus;
 
 import android.graphics.Rect;
+import androidx.core.widget.NestedScrollView;
+import java.util.Map;
+import com.fongmi.android.tv.ui.helper.TmdbEpisodeInfo;
+import com.fongmi.android.tv.following.Following;
+import com.fongmi.android.tv.following.FollowingMetadataSnapshot;
+import android.text.TextUtils;
+import com.fongmi.android.tv.utils.PiP;
+import com.fongmi.android.tv.utils.TmdbImageSelector;
+import com.github.catvod.crawler.SpiderDebug;
+import java.lang.reflect.Proxy;
+import java.util.function.Consumer;
+import android.app.Dialog;
+import com.fongmi.android.tv.ui.helper.EpisodeSeasonPolicy;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.ImageView;
+import com.fongmi.android.tv.bean.TmdbItem;
+import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.setting.PlayerSetting;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -43,23 +61,27 @@ public final class InlineQuickFocus {
     }
 
     /**
-     * @param requireShown 为 true 时额外要求 {@link View#isShown()}——详情区块用它排除
-     *                     「可见但被祖先裁掉」的行，避免焦点落到屏外
+     * @param requireShown 额外要求 {@link View#isShown()}，用于排除「可见但被祖先裁掉」的行，
+     *                     避免焦点落到屏外
      */
     public static void collectFocusables(View view, List<View> out, boolean requireShown) {
         if (view == null || view.getVisibility() != View.VISIBLE || !view.isEnabled()) return;
         if (requireShown && !view.isShown()) return;
         if (view instanceof RecyclerView recycler) {
-            for (int i = 0; i < recycler.getChildCount(); i++) collectFocusables(recycler.getChildAt(i), out, requireShown);
+            for (int k = 0; k < recycler.getChildCount(); k++) collectFocusables(recycler.getChildAt(k), out, requireShown);
             return;
         }
         if (view instanceof ViewGroup group) {
-            for (int i = 0; i < group.getChildCount(); i++) collectFocusables(group.getChildAt(i), out, requireShown);
+            for (int k = 0; k < group.getChildCount(); k++) collectFocusables(group.getChildAt(k), out, requireShown);
             return;
         }
         if (view.isFocusable()) out.add(view);
     }
 
+    /**
+     * @param requireShown 为 true 时额外要求 {@link View#isShown()}——详情区块用它排除
+     *                     「可见但被祖先裁掉」的行，避免焦点落到屏外
+     */
     /** {@code child} 是否在 {@code parent} 的子树里（含自身）。 */
     public static boolean isInside(View parent, View child) {
         if (parent == null || child == null) return false;
@@ -243,4 +265,181 @@ public final class InlineQuickFocus {
         if (targetX == currentX) return;
         scroll.smoothScrollTo(Math.max(0, targetX), 0);
     }
+
+    public static void alignNativeEnhancedInlineEpisodeRow(NestedScrollView scroll, RecyclerView recycler, int position, int spanCount) {
+        int span = Math.max(1, spanCount);
+        int rowStart = Math.max(0, position - position % span);
+        if (rowStart == 0) {
+            scroll.scrollTo(0, 0);
+            return;
+        }
+        RecyclerView.ViewHolder holder = recycler.findViewHolderForAdapterPosition(rowStart);
+        if (holder == null) return;
+        int targetY = recycler.getTop() + holder.itemView.getTop() - ResUtil.dp2px(8);
+        scroll.scrollTo(0, Math.max(0, targetY));
+    }
+
+    public static void appendInlineInfo(StringBuilder builder, String label, String value) {
+        if (TextUtils.isEmpty(value)) return;
+        if (builder.length() > 0) builder.append("\n\n");
+        builder.append(label).append("\n").append(value);
+    }
+
+    public static String buildInlineHeaders(Map<String, String> headers) {
+        if (headers == null || headers.isEmpty()) return "";
+        StringBuilder builder = new StringBuilder();
+        for (String key : headers.keySet()) builder.append(key).append(" : ").append(headers.get(key)).append("\n");
+        return Util.substring(builder.toString());
+    }
+
+    public static boolean canUseInlineSystemPiP() {
+        return Util.isMobile() && !PiP.noPiP();
+    }
+
+    public static GradientDrawable photoPanelBackground() {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(0xB3000000);
+        drawable.setCornerRadius(ResUtil.dp2px(28));
+        drawable.setStroke(ResUtil.dp2px(1), 0x26FFFFFF);
+        return drawable;
+    }
+
+    public static int focusableIndex(ViewGroup group, View focus) {
+        if (group == null || focus == null) return -1;
+        List<View> focusables = new ArrayList<>();
+        InlineQuickFocus.collectFocusables(group, focusables, true);
+        View current = InlineQuickFocus.focusedView(focusables, focus);
+        return current == null ? -1 : focusables.indexOf(current);
+    }
+
+    public static boolean dialogCancel(Dialog dialog) {
+        dialog.dismiss();
+        return true;
+    }
+
+    public static int episodeTitleRestingColor(boolean lightCinemaPlate, int chipColor) {
+        return lightCinemaPlate ? chipColor : 0;
+    }
+
+    public static Episode findEpisodeByUrl(String url, List<Episode> episodes) {
+        if (TextUtils.isEmpty(url) || episodes == null) return null;
+        for (Episode episode : episodes) if (url.equals(episode.getUrl())) return episode;
+        return null;
+    }
+
+    public static String followingStatus(TmdbEpisodeInfo info) {
+        if (info == null) return FollowingMetadataSnapshot.UNKNOWN;
+        return switch (info.getState()) {
+            case ONGOING -> FollowingMetadataSnapshot.RETURNING;
+            case PLANNED -> FollowingMetadataSnapshot.PLANNED;
+            case COMPLETE -> FollowingMetadataSnapshot.ENDED;
+            case CANCELED -> FollowingMetadataSnapshot.CANCELED;
+            default -> FollowingMetadataSnapshot.UNKNOWN;
+        };
+    }
+
+    public static boolean hasClass(String name) {
+        try {
+            Class.forName(name);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static String highResTmdbImage(String url) {
+        return TmdbImageSelector.originalUrl(url);
+    }
+
+    public static View horizontalFocusTarget(ViewGroup group, View focus, boolean left) {
+        if (group == null || focus == null) return null;
+        List<View> focusables = new ArrayList<>();
+        InlineQuickFocus.collectFocusables(group, focusables, true);
+        View current = InlineQuickFocus.focusedView(focusables, focus);
+        if (current == null) return null;
+        Rect currentRect = InlineQuickFocus.rectInAncestor(group, current);
+        View best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        int currentCenter = currentRect.centerX();
+        for (View candidate : focusables) {
+            if (candidate == current) continue;
+            Rect rect = InlineQuickFocus.rectInAncestor(group, candidate);
+            if (!InlineQuickFocus.isSameVisualRow(currentRect, rect)) continue;
+            int delta = rect.centerX() - currentCenter;
+            if (left ? delta >= 0 : delta <= 0) continue;
+            int distance = Math.abs(delta);
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = candidate;
+        }
+        return best;
+    }
+
+    public static boolean invokeQuiet(Object target, String method, Class<?>[] types, Object... args) {
+        if (target == null) return false;
+        try {
+            target.getClass().getMethod(method, types).invoke(target, args);
+            return true;
+        } catch (NoSuchMethodException absent) {
+            return false;
+        } catch (Throwable e) {
+            SpiderDebug.log("tmdb-inline", "quick search %s failed errorType=%s", method, e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public static boolean isNavigationKey(KeyEvent event) {
+        return KeyUtil.isUpKey(event) || KeyUtil.isDownKey(event) || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event);
+    }
+
+    public static boolean isFollowed(Following item) {
+        return item != null && !item.isDeleted();
+    }
+
+    public static boolean isInlineMediaSeekKey(KeyEvent event) {
+        return event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_REWIND || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD;
+    }
+
+    public static boolean isInlineSeekKey(KeyEvent event) {
+        return KeyUtil.isSeekBackKey(event) || KeyUtil.isSeekForwardKey(event);
+    }
+
+    public static int linearEpisodeNumber(int sourceNumber, int index) {
+        return EpisodeSeasonPolicy.linearEpisodeNumber(sourceNumber, index);
+    }
+
+    public static float normalizeInlineSpeed(float speed) {
+        return speed >= 0.25f && speed <= 5.0f ? speed : PlayerSetting.getDefaultSpeed();
+    }
+
+    public static boolean shouldShowFullOverview() {
+        return !Util.isMobile();
+    }
+
+    public static boolean shouldUseShortDramaPortrait() {
+        return Util.isMobile() && !ResUtil.isPad();
+    }
+
+    public static int sourceEpisodeNumber(Episode episode) {
+        return episode == null ? -1 : episode.getNumber();
+    }
+
+    public static List<Integer> sourceEpisodeNumbers(List<Episode> episodes) {
+        if (episodes == null || episodes.isEmpty()) return List.of();
+        List<Integer> numbers = new ArrayList<>(episodes.size());
+        for (Episode episode : episodes) numbers.add(episode == null ? -1 : episode.getNumber());
+        return numbers;
+    }
+
+    public static void tintInlineControl(View view) {
+        if (view instanceof TextView textView) textView.setTextColor(0xFFFFFFFF);
+        if (!(view instanceof ViewGroup group)) return;
+        for (int i = 0; i < group.getChildCount(); i++) tintInlineControl(group.getChildAt(i));
+    }
+
+    public static String trimDataUrl(String url) {
+        if (TextUtils.isEmpty(url)) return "";
+        return url.startsWith("data") ? url.substring(0, Math.min(url.length(), 128)).concat("...") : url;
+    }
+
 }

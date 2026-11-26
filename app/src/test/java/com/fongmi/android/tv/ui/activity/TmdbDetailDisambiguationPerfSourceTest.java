@@ -78,14 +78,18 @@ public class TmdbDetailDisambiguationPerfSourceTest {
         String posterUrl = methodBody(source, "private String tmdbPosterUrl(");
         assertTrue("hero poster URL must be tiered", posterUrl.contains("heroPosterTier("));
 
-        String highRes = methodBody(source, "private String highResTmdbImage(");
+        // 该方法体已搬进 InlineQuickFocus（S1d）：不变量不变，读承载它的文件。
+        String focus = Files.readString(
+                SOURCE.getParent().getParent().getParent().getParent().getParent()
+                        .resolve("android/tv/ui/detail/focus/InlineQuickFocus.java"),
+                StandardCharsets.UTF_8);
         assertTrue("fullscreen viewer/save path must keep upgrading to original",
-                highRes.contains("TmdbImageSelector.originalUrl(url)"));
+                focus.contains("TmdbImageSelector.originalUrl(url)"));
 
         String viewer = methodBody(source, "private void loadPhotoImage(");
-        assertTrue("photo viewer must still request the original", viewer.contains("highResTmdbImage(url)"));
+        assertTrue("photo viewer must still request the original", viewer.contains("InlineQuickFocus.highResTmdbImage(url)"));
         assertTrue("saving must still request the original",
-                source.contains("TmdbImageSaver.save(this, highResTmdbImage(url)"));
+                source.contains("TmdbImageSaver.save(this, InlineQuickFocus.highResTmdbImage(url)"));
     }
 
     private static String methodBody(String source, String signature) {

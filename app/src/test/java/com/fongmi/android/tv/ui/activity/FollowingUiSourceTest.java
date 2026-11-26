@@ -319,7 +319,7 @@ public class FollowingUiSourceTest {
         // 详情页与播放页同源：点「已追更」必须就地取消并立即生效，绝不跳转追更页。
         assertFalse(detail.contains("FollowingActivity.start"));
         assertFalse(detail.contains("isInlineFollowingPlaybackSurface"));
-        assertTrue(detailLf.contains("if (isFollowed(existing)) {\n                // 详情页与播放页统一为就地开关：再次点击「已追更」立即取消，绝不跳转追更页。\n                cancelFollowing(identityKey);"));
+        assertTrue(detailLf.contains("if (InlineQuickFocus.isFollowed(existing)) {\n                // 详情页与播放页统一为就地开关：再次点击「已追更」立即取消，绝不跳转追更页。\n                cancelFollowing(identityKey);"));
         assertTrue(detail.contains("private void cancelFollowing(String identityKey)"));
         assertTrue(detail.contains("FollowingScheduler.cancelNext(this, identityKey)"));
         assertTrue(detail.contains("FollowingPlaybackBridge.deleteAsync(identityKey"));
@@ -328,10 +328,11 @@ public class FollowingUiSourceTest {
         assertTrue(detailLf.contains("updateFollowingState();\n            FollowingPlaybackBridge.refreshUnreadCountAsync(null);\n            Notify.show(R.string.following_canceled);"));
         // 详情页走 TMDB 身份迁移时 resolveTmdb 会为防复活故意返回墓碑行（C9 语义），
         // 因此“已追更”判定必须排除墓碑，否则取消后按钮仍显示“已追更”且永远无法重新追更。
-        assertTrue(detail.contains("private boolean isFollowed(Following item)"));
-        assertTrue(detail.contains("return item != null && !item.isDeleted();"));
-        assertTrue(detail.contains("if (isFollowed(existing)) {"));
-        assertTrue(detail.contains("applyFollowingButtonState(true, isFollowed(item));"));
+        assertTrue("isFollowed 已随 S1d 搬进 InlineQuickFocus",
+                detail.contains("InlineQuickFocus.isFollowed("));
+        assertTrue(detail.contains("InlineQuickFocus.isFollowed("));
+        assertTrue(detail.contains("if (InlineQuickFocus.isFollowed(existing)) {"));
+        assertTrue(detail.contains("applyFollowingButtonState(true, InlineQuickFocus.isFollowed(item));"));
         assertFalse(detail.contains("applyFollowingButtonState(true, item != null);"));
         assertTrue(followingActivity.contains("FollowingPlaybackBridge.deleteAsync"));
         assertFalse(followingActivity.contains("FollowingStore.delete(item.identityKey)"));

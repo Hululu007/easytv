@@ -661,19 +661,16 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                               @Nullable TmdbItem tmdbItem, int detailMode, boolean autoPlay,
                               @Nullable History resumeHistory, String playFlag, String playFlagKey,
                               String playEpisodeName, String playEpisodeUrl, String searchKeyword) {
-        if (SiteApi.PUSH.equals(key) && PushParser.fromId(id).shouldSkipAutoTmdbMatch()) {
-            startDirectFromHistory(activity, key, id, name, pic, mark, playFlag, playFlagKey, playEpisodeName, playEpisodeUrl, resumeHistory);
-            return;
-        }
-        if (!TextUtils.isEmpty(key) && !SiteApi.PUSH.equals(key) && AudioUtil.isAudioSiteEnabled(key, Setting::isAudioSiteEnabled)) {
-            startDirectFromHistory(activity, key, id, name, pic, mark, playFlag, playFlagKey, playEpisodeName, playEpisodeUrl, resumeHistory);
-            return;
-        }
-        if (!TextUtils.isEmpty(key) && !SiteApi.PUSH.equals(key) && isShortDramaSiteEnabled(key)) {
-            startDirectFromHistory(activity, key, id, name, pic, mark, playFlag, playFlagKey, playEpisodeName, playEpisodeUrl, resumeHistory);
-            return;
-        }
-        if (!TextUtils.isEmpty(key) && !SiteApi.PUSH.equals(key) && !TmdbSitePolicy.isEnabled(key, id)) {
+        // 四条「直接进播放页、不进详情页」的判据原来写成四个各带 return 的 if，每段都重复
+        // 一遍同一个 11 参数调用。合成一个谓词后条件与短路顺序都不变（PUSH 的 skip 判断
+        // 仍只在 PUSH 时求值，audio/shortDrama/tmdbDisabled 仍按原顺序短路），但改一个
+        // 参数只改一处——之前改三处漏一处就是静默的行为不一致。
+        boolean skipDetail = (SiteApi.PUSH.equals(key) && PushParser.fromId(id).shouldSkipAutoTmdbMatch())
+                || (!TextUtils.isEmpty(key) && !SiteApi.PUSH.equals(key) && (
+                        AudioUtil.isAudioSiteEnabled(key, Setting::isAudioSiteEnabled)
+                                || isShortDramaSiteEnabled(key)
+                                || !TmdbSitePolicy.isEnabled(key, id)));
+        if (skipDetail) {
             startDirectFromHistory(activity, key, id, name, pic, mark, playFlag, playFlagKey, playEpisodeName, playEpisodeUrl, resumeHistory);
             return;
         }

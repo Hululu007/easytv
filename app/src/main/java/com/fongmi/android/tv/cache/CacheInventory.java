@@ -2,9 +2,9 @@ package com.fongmi.android.tv.cache;
 
 import android.content.Context;
 import android.os.Build;
+import android.os.StatFs;
 import android.os.storage.StorageManager;
 
-import com.fongmi.android.tv.utils.FileUtil;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
@@ -39,7 +39,7 @@ public final class CacheInventory {
             totalBytes = saturatedAdd(totalBytes, measurement.bytes());
             warnings.addAll(measurement.warnings());
         }
-        FileUtil.StorageSpace storage = FileUtil.getStorageSpace(Path.cache());
+        StorageSpace storage = storageSpace(cache);
         return new CacheSnapshot(
                 System.nanoTime() / 1_000_000L,
                 totalBytes,
@@ -169,6 +169,49 @@ public final class CacheInventory {
 
         private void warning(String warning) {
             if (!warnings.contains(warning)) warnings.add(warning);
+        }
+    }
+
+    /**
+     * 批次 C.1 剪环：本方法原本调用 {@code utils.FileUtil.getStorageSpace(...)}。
+     *
+     * <p>{@code cache ↔ utils} 是一对 1/1 的双向依赖，两条边里的这一条是「缓存域为了算
+     * 磁盘空间而向上依赖通用工具包」。算剩余空间本来就是缓存清单的份内事，所以把这段
+     * <b>纯 StatFs 计算</b>内联进来，而不是给 {@code FileUtil} 加抽象 —— 后者会让 5 个调用方
+     * （含 {@code androidx/media3/mpvplayer} 与 {@code player/exo}）一起改动。
+     *
+     * <p>语义与 {@code FileUtil.getStorageSpace} 逐字一致：先取已存在的路径，取不到视为
+     * 不可用；{@link StatFs} 抛任何异常也视为不可用（外置存储被移除时会发生）。
+     */
+    private static StorageSpace storageSpace(File file) {
+        try {
+            File target = existingPath(file);
+            if (target == null) return StorageSpace.unavailable();
+            StatFs stat = new StatFs(target.getAbsolutePath());
+            return StorageSpace.of(stat.getAvailableBytes(), stat.getTotalBytes());
+        } catch (Exception e) {
+            return StorageSpace.unavailable();
+        }
+    }
+
+    /** 逐级向上找到第一个存在的路径；与 {@code FileUtil.existingPath} 同语义。 */
+    private static File existingPath(File file) {
+        if (file == null) return null;
+        File current = file;
+        while (current != null && !current.exists()) current = current.getParentFile();
+        return current;
+    }
+
+    /** 与 {@code FileUtil.StorageSpace} 同语义：不可用时 available/total 均为 0。 */
+    private record StorageSpace(boolean available, long availableBytes, long totalBytes) {
+
+        private static StorageSpace of(long availableBytes, long totalBytes) {
+            boolean valid = availableBytes >= 0 && totalBytes >= 0 && totalBytes >= availableBytes;
+            return valid ? new StorageSpace(true, availableBytes, totalBytes) : unavailable();
+        }
+
+        private static StorageSpace unavailable() {
+            return new StorageSpace(false, 0, 0);
         }
     }
 }

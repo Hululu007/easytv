@@ -214,7 +214,7 @@
   ],
   "deps": {
     "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-    "bidirectional_pairs_max": 50,
+    "bidirectional_pairs_max": 49,
     "ui_to_player_files_max": 36,
     "bidirectional_pairs": [
       [
@@ -408,10 +408,6 @@
       [
         "node",
         "playback"
-      ],
-      [
-        "cache",
-        "utils"
       ],
       [
         "playback",

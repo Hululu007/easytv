@@ -467,3 +467,42 @@ B.7 `setHook`）。**规律**：`AppContext` 只能替代「当作 `Context` 用
 
 `player/` 属「抗抖动/并发/生命周期」高验证类别。B.6/B.7 的替换全部是 Context 传递、
 全量单测数值稳定，但**真机播放回归（3 引擎 × 起播/跳转/切轨/切集）仍未做**。
+
+## 批次 C.1 执行记录（2026-11-27）· 剪第一对环
+
+### 选型：为什么从 50 对里挑 `cache ↔ utils`
+
+按「反向边最少 = 最便宜」排序，1/1 的四对里选了 `cache ↔ utils`：
+
+```
+cache <-> utils      1 / 1   ← 本批
+playback <-> service 1 / 1
+setting <-> web      1 / 5
+player <-> subtitle  1 / 8
+```
+
+### 两条边的方向判断（关键，不是随便挑一条删）
+
+| 边 | 内容 | 判断 |
+|---|---|---|
+| `cache → utils` | `CacheInventory` 调 `FileUtil.getStorageSpace(...)` 算磁盘空间 | **错的方向** —— 缓存清单算剩余空间是份内事，不该向上依赖通用工具包 |
+| `utils → cache` | `OkGlideModule` 引 `CachePolicyStore` | **合法** —— `utils` 是基础设施层，向下依赖领域配置可接受；且该模块只被 Glide 注解处理器发现，无直接调用方 |
+
+### 做法：内联纯计算，而不是给 `FileUtil` 加抽象
+
+`FileUtil.getStorageSpace` 有 **5 个调用方**（含 `androidx/media3/mpvplayer` 两处、
+`player/exo`、`server/process` 两处）。给它加接口或下沉会牵连 4 个包 —— 不便宜。
+
+所以把这段**纯 StatFs 计算**（`existingPath` + `new StatFs` + `StorageSpace` 记录）
+内联进 `CacheInventory`，语义逐字对齐原实现：
+
+- 逐级向上找第一个存在的路径，找不到视为不可用
+- `StatFs` 抛任何异常（外置存储被拔出时会）一律视为不可用
+- 不可用时 `available/total` 均为 0
+
+### 度量
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `deps.bidirectional_pairs` | 50 | **49** |
+| `cache ↔ utils` | 双向（1/1） | **已断**（仅剩 `utils→cache` 单向） |

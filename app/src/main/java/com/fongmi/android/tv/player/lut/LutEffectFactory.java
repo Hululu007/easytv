@@ -10,7 +10,7 @@ import androidx.media3.common.Effect;
 import androidx.media3.effect.ColorLut;
 import androidx.media3.effect.SingleColorLut;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.IOException;
@@ -86,9 +86,9 @@ public class LutEffectFactory {
     }
 
     private static InputStream open(LutPreset preset) throws IOException {
-        if (preset.isAsset()) return App.get().getAssets().open(preset.getPath());
+        if (preset.isAsset()) return AppContext.current().context().getAssets().open(preset.getPath());
         if (preset.getPath().startsWith("content://")) {
-            InputStream stream = App.get().getContentResolver().openInputStream(Uri.parse(preset.getPath()));
+            InputStream stream = AppContext.current().context().getContentResolver().openInputStream(Uri.parse(preset.getPath()));
             if (stream == null) throw new IOException("Unable to open LUT uri");
             return stream;
         }

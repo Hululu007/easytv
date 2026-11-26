@@ -2,9 +2,9 @@ package com.fongmi.android.tv.player.mpv;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Prefers;
@@ -60,7 +60,7 @@ public final class MpvConfigStore {
     }
 
     public static File configDir() {
-        File dir = new File(App.get().getFilesDir(), CONFIG_DIR);
+        File dir = new File(AppContext.current().context().getFilesDir(), CONFIG_DIR);
         if (!dir.exists()) dir.mkdirs();
         ensureSubDir(TARGET_SCRIPTS);
         ensureSubDir("script-opts");
@@ -299,7 +299,7 @@ public final class MpvConfigStore {
     }
 
     public static synchronized void applyUrl(String target, String url, String name) throws IOException {
-        if (!isHttpUrl(url)) throw new IOException(App.get().getString(R.string.mpv_config_url_invalid));
+        if (!isHttpUrl(url)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_url_invalid));
         String text = readUrl(url);
         validateContent(text);
         String displayName = TextUtils.isEmpty(name) ? fileName(url) : name;
@@ -372,7 +372,7 @@ public final class MpvConfigStore {
 
     public static synchronized String saveTextProfile(String target, String id, String name, String content) throws IOException {
         validateContent(content);
-        if (TextUtils.isEmpty(content) && !TARGET_INPUT_CONF.equals(target)) throw new IOException(App.get().getString(R.string.mpv_config_empty));
+        if (TextUtils.isEmpty(content) && !TARGET_INPUT_CONF.equals(target)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_empty));
         String displayName = TextUtils.isEmpty(name) ? ResUtil.getString(R.string.mpv_config_untitled) : name.trim();
         if (TARGET_SCRIPTS.equals(target)) return saveScript(id, displayName, content);
         ensureProfiles(target);
@@ -460,7 +460,7 @@ public final class MpvConfigStore {
 
     public static synchronized String renameProfile(String target, String id, String name) throws IOException {
         String displayName = name == null ? "" : name.trim();
-        if (TextUtils.isEmpty(displayName)) throw new IOException(App.get().getString(R.string.mpv_config_name_required));
+        if (TextUtils.isEmpty(displayName)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_name_required));
         if (TARGET_SCRIPTS.equals(target)) {
             migrateManagedScripts();
             File source = safeScriptFile(id);
@@ -468,7 +468,7 @@ public final class MpvConfigStore {
             String fileName = safeScriptName(displayName);
             File output = new File(scriptLibraryDir(), fileName);
             if (source.equals(output)) return source.getName();
-            if (output.exists()) throw new IOException(App.get().getString(R.string.mpv_config_script_exists));
+            if (output.exists()) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_script_exists));
             writeTextChecked(output, readText(source));
             if (!source.delete()) {
                 output.delete();
@@ -501,7 +501,7 @@ public final class MpvConfigStore {
 
     public static void applyHistory(String target, int index) throws IOException {
         List<History> items = getAvailableHistory(target);
-        if (index < 0 || index >= items.size()) throw new IOException(App.get().getString(R.string.mpv_config_history_empty));
+        if (index < 0 || index >= items.size()) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_history_empty));
         History item = items.get(index);
         if (TYPE_FILE.equals(item.type)) applyFile(target, item.source, item.name);
         else if (TYPE_URL.equals(item.type)) applyUrl(target, item.source, item.name);
@@ -606,7 +606,7 @@ public final class MpvConfigStore {
         String fileName = safeScriptName(name);
         File previous = TextUtils.isEmpty(id) ? null : safeScriptFile(id);
         File output = previous == null || !safeScriptName(id).equals(fileName) ? new File(scriptLibraryDir(), fileName) : previous;
-        if (previous != null && !previous.equals(output) && output.exists()) throw new IOException(App.get().getString(R.string.mpv_config_script_exists));
+        if (previous != null && !previous.equals(output) && output.exists()) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_script_exists));
         writeTextChecked(output, content);
         if (previous != null && !previous.equals(output) && previous.exists() && !previous.delete()) throw writeFailed();
         return output.getName();
@@ -721,17 +721,17 @@ public final class MpvConfigStore {
 
     private static String readUrl(String url) throws IOException {
         String text = OkHttp.string(url, 15000);
-        if (TextUtils.isEmpty(text)) throw new IOException(App.get().getString(R.string.mpv_config_download_empty));
+        if (TextUtils.isEmpty(text)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_download_empty));
         return text;
     }
 
     private static String readLocal(String path) throws IOException {
-        if (TextUtils.isEmpty(path)) throw new IOException(App.get().getString(R.string.mpv_config_empty));
+        if (TextUtils.isEmpty(path)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_empty));
         File file = Path.local(path);
         if (!file.isFile()) file = new File(path);
-        if (!file.isFile() || file.length() == 0) throw new IOException(App.get().getString(R.string.mpv_config_file_invalid));
+        if (!file.isFile() || file.length() == 0) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_file_invalid));
         String text = readText(file);
-        if (TextUtils.isEmpty(text)) throw new IOException(App.get().getString(R.string.mpv_config_file_invalid));
+        if (TextUtils.isEmpty(text)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_file_invalid));
         return text;
     }
 
@@ -750,15 +750,15 @@ public final class MpvConfigStore {
 
     private static void validateContent(String content) throws IOException {
         int size = (content == null ? "" : content).getBytes(StandardCharsets.UTF_8).length;
-        if (size > MAX_PROFILE_BYTES) throw new IOException(App.get().getString(R.string.mpv_config_too_large));
+        if (size > MAX_PROFILE_BYTES) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_too_large));
     }
 
     private static IOException missingProfile() {
-        return new IOException(App.get().getString(R.string.mpv_config_profile_missing));
+        return new IOException(AppContext.current().context().getString(R.string.mpv_config_profile_missing));
     }
 
     private static IOException writeFailed() {
-        return new IOException(App.get().getString(R.string.mpv_config_write_failed));
+        return new IOException(AppContext.current().context().getString(R.string.mpv_config_write_failed));
     }
 
     private static void putDefault(String target) {
@@ -1104,7 +1104,7 @@ public final class MpvConfigStore {
         File output = source;
         if (!TextUtils.equals(id, outputName)) {
             output = new File(scriptLibraryDir(), outputName);
-            if (output.exists()) throw new IOException(App.get().getString(R.string.mpv_config_script_exists));
+            if (output.exists()) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_script_exists));
             writeTextChecked(output, readText(source));
             if (!source.delete()) {
                 output.delete();
@@ -1187,8 +1187,8 @@ public final class MpvConfigStore {
                                                         boolean enabled) throws IOException {
         migrateManagedScripts();
         String displayName = title == null ? "" : title.trim();
-        if (TextUtils.isEmpty(displayName)) throw new IOException(App.get().getString(R.string.mpv_config_name_required));
-        if (!TextUtils.isEmpty(id) && !isSafeCustomButtonId(id)) throw new IOException(App.get().getString(R.string.mpv_config_custom_buttons_invalid));
+        if (TextUtils.isEmpty(displayName)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_name_required));
+        if (!TextUtils.isEmpty(id) && !isSafeCustomButtonId(id)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_custom_buttons_invalid));
         String buttonId = TextUtils.isEmpty(id) ? UUID.randomUUID().toString().replace("-", "") : id;
         String shortCode = content == null ? "" : content;
         String longCode = longPressContent == null ? "" : longPressContent;
@@ -1373,7 +1373,7 @@ public final class MpvConfigStore {
     }
 
     private static void ensureSubDir(String name) {
-        File dir = new File(App.get().getFilesDir(), CONFIG_DIR + File.separator + name);
+        File dir = new File(AppContext.current().context().getFilesDir(), CONFIG_DIR + File.separator + name);
         if (!dir.exists()) dir.mkdirs();
     }
 

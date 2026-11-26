@@ -10,6 +10,7 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Prefers;
 
 import java.io.File;
@@ -125,7 +126,7 @@ public class LutStore {
             int mode = flags & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             if (mode == 0) mode = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
             try {
-                App.get().getContentResolver().takePersistableUriPermission(uri, mode);
+                AppContext.current().context().getContentResolver().takePersistableUriPermission(uri, mode);
             } catch (Throwable ignored) {
             }
         }
@@ -162,7 +163,7 @@ public class LutStore {
     private static void scanAssets(String dir, List<LutPreset> items) {
         String[] children;
         try {
-            children = App.get().getAssets().list(dir);
+            children = AppContext.current().context().getAssets().list(dir);
         } catch (IOException e) {
             return;
         }
@@ -206,7 +207,7 @@ public class LutStore {
     }
 
     private static void scanTree(Uri tree, String documentId, List<LutPreset> items) {
-        ContentResolver resolver = App.get().getContentResolver();
+        ContentResolver resolver = AppContext.current().context().getContentResolver();
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, documentId);
         String[] projection = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE};
         try (Cursor cursor = resolver.query(children, projection, null, null, null)) {
@@ -239,22 +240,22 @@ public class LutStore {
         if (ContentResolver.SCHEME_FILE.equalsIgnoreCase(tree.getScheme())) return importFile(source, new File(tree.getPath()), format);
         Uri root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
         String name = uniqueName(root, source.getName());
-        Uri target = DocumentsContract.createDocument(App.get().getContentResolver(), root, mimeType(name, format), name);
+        Uri target = DocumentsContract.createDocument(AppContext.current().context().getContentResolver(), root, mimeType(name, format), name);
         if (target == null) throw new IOException("Unable to create LUT file");
         try {
-            try (InputStream input = new FileInputStream(source); OutputStream output = App.get().getContentResolver().openOutputStream(target)) {
+            try (InputStream input = new FileInputStream(source); OutputStream output = AppContext.current().context().getContentResolver().openOutputStream(target)) {
                 if (output == null) throw new IOException("Unable to open LUT target");
                 copy(input, output);
             }
         } catch (IOException e) {
-            DocumentsContract.deleteDocument(App.get().getContentResolver(), target);
+            DocumentsContract.deleteDocument(AppContext.current().context().getContentResolver(), target);
             throw e;
         }
         LutPreset preset = new LutPreset("uri:" + target, displayName(name), target.toString(), format, false);
         try {
             LutEffectFactory.validate(preset);
         } catch (IOException e) {
-            DocumentsContract.deleteDocument(App.get().getContentResolver(), target);
+            DocumentsContract.deleteDocument(AppContext.current().context().getContentResolver(), target);
             throw e;
         }
         clearCache();
@@ -321,7 +322,7 @@ public class LutStore {
         String documentId = DocumentsContract.getDocumentId(dir);
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(dir, documentId);
         String[] projection = {Document.COLUMN_DISPLAY_NAME};
-        try (Cursor cursor = App.get().getContentResolver().query(children, projection, null, null, null)) {
+        try (Cursor cursor = AppContext.current().context().getContentResolver().query(children, projection, null, null, null)) {
             if (cursor == null) return names;
             while (cursor.moveToNext()) names.add(cursor.getString(0));
         } catch (Exception ignored) {

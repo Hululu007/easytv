@@ -31,7 +31,6 @@ import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.ExtractorsFactory;
 import androidx.media3.extractor.ts.TsExtractor;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.cache.CacheCenter;
 import com.fongmi.android.tv.cache.CacheModuleId;
 import com.fongmi.android.tv.cache.CachePolicyStore;
@@ -44,6 +43,7 @@ import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
@@ -103,7 +103,7 @@ public class MediaSourceFactory implements MediaSource.Factory {
 
     static DataSource.Factory createUpstreamDataSourceFactory(Map<String, String> headers) {
         OkHttpDataSource.Factory factory = createHttpDataSourceFactory(OkHttp.player(), headers);
-        DataSource.Factory upstream = new DefaultDataSource.Factory(App.get(), factory);
+        DataSource.Factory upstream = new DefaultDataSource.Factory(AppContext.current().context(), factory);
         // Preload path: its own EOF recoveries must not make preload yield to itself.
         DataSource.Factory recovered = new HttpEofRecoveryDataSource.Factory(upstream, false);
         return new PriorityTaskDataSource.Factory(recovered, PLAYBACK_PRIORITY_MANAGER, C.PRIORITY_PLAYBACK_PRELOAD, true);
@@ -174,7 +174,7 @@ public class MediaSourceFactory implements MediaSource.Factory {
     }
 
     private static StandaloneDatabaseProvider getDatabaseProvider() {
-        if (databaseProvider == null) databaseProvider = new StandaloneDatabaseProvider(App.get());
+        if (databaseProvider == null) databaseProvider = new StandaloneDatabaseProvider(AppContext.current().context());
         return databaseProvider;
     }
 
@@ -386,7 +386,7 @@ public class MediaSourceFactory implements MediaSource.Factory {
     private DataSource.Factory getDataSourceFactory() {
         if (dataSourceFactory == null) {
             DataSource.Factory cacheDataSource = getCacheDataSource(
-                    new DefaultDataSource.Factory(App.get(), getHttpDataSourceFactory()),
+                    new DefaultDataSource.Factory(AppContext.current().context(), getHttpDataSourceFactory()),
                     Map.of());
             DataSource.Factory adblockDataSource = new ExoHlsAdblockDataSource.Factory(cacheDataSource);
             DataSource.Factory trackedDataSource = new PlaybackBytePositionDataSource.Factory(adblockDataSource);
@@ -397,7 +397,7 @@ public class MediaSourceFactory implements MediaSource.Factory {
 
     private DataSource.Factory getDataSourceFactory(Map<String, String> headers) {
         OkHttpDataSource.Factory httpFactory = createHttpDataSourceFactory(OkHttp.player(), headers);
-        DataSource.Factory upstreamFactory = new DefaultDataSource.Factory(App.get(), httpFactory);
+        DataSource.Factory upstreamFactory = new DefaultDataSource.Factory(AppContext.current().context(), httpFactory);
         DataSource.Factory cacheDataSource = getCacheDataSource(upstreamFactory, headers);
         DataSource.Factory adblockDataSource = new ExoHlsAdblockDataSource.Factory(cacheDataSource);
         DataSource.Factory trackedDataSource = new PlaybackBytePositionDataSource.Factory(adblockDataSource);

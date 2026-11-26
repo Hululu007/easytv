@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.player.exo;
 
+import com.fongmi.android.tv.core.AppContext;
 import android.os.Build;
 import android.view.Surface;
 
@@ -69,7 +70,7 @@ final class ExoDv5Native {
         }
         try {
             // PLUGIN-05: DV5 renderer shipped as external core, not inside the APK.
-            android.content.Context app = com.fongmi.android.tv.App.get();
+            android.content.Context app = AppContext.current().context();
             for (String abi : Build.SUPPORTED_ABIS) {
                 com.fongmi.android.tv.player.ExternalCoreLoader.ensure(app, "dovi", abi);
                 java.io.File dir = com.fongmi.android.tv.player.ExternalCoreLoader.installedDir(app, "dovi", abi);

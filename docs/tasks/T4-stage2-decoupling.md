@@ -336,3 +336,42 @@ App.get().installOriginContext(context);
 
 也就是说：**下层包的可迁移 `App.get()` 已经清完**。剩下的 42 个文件里，
 `player`(27) 与 `ui`(10) 是主体，另外 5 个是有意保留项。
+
+## 批次 B.6 执行记录（2026-11-27）
+
+### 范围：`player` 的 mpv / exo / lut 三个子包（9 文件 / 50 处）
+
+| 文件 | 处数 |
+|---|---:|
+| `mpv/MpvConfigStore` | 18 |
+| `exo/ExoUtil` | 12 |
+| `lut/LutStore` | 8 |
+| `exo/MediaSourceFactory` | 4 |
+| `lut/MpvLutShaderFactory` | 3 |
+| `lut/LutEffectFactory` | 2 |
+| `exo/DolbyVisionP81ExtractorsFactory` | 1 |
+| `exo/ExoDv5Native` | 1 |
+| `exo/ass/AssNative` | 1 |
+
+### 迁移前的专项检查（B.4/B.5 的教训）
+
+`player` 包是播放核心，必须先确认有没有「不能换」的调用点。逐条过滤后确认：
+96 处里**没有** `App` 业务方法调用（`invalidateResources`/`gson()`/`installOriginContext` 那类），
+**没有** 空值检查。有 2 处 `App.get().registerReceiver/unregisterReceiver`（`PlayerManager`），
+这两个是 **`Context` 的方法**，替换为 `AppContext.current().context()` 后语义不变。
+
+### 度量
+
+| 指标 | B.5 后 | B.6 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 42 | **33** |
+| `player` 包剩余 | 27 文件 / 96 处 | 18 文件 / 46 处 |
+| `mpv` / `exo` / `lut` 子包 | 50 处 | **0** |
+
+### 剩余 `player`（18 文件 / 46 处），留给 B.7
+
+`PlayerManager`(11)、`engine/MpvPlayerEngine`(8)、`NativeLibraryDiagnostics`(4)、
+`PlayerHelper`(3)、`engine/ExoPlayerEngine`(3)、`extractor/Force`(3)，
+以及 `engine/IjkSimplePlayer`(2)、`extractor/TVBus`(2)、`ParseJob`、`PlaybackSpeedMeter`、
+`SystemAudioDiagnosticCollector`、`engine/IjkSubtitleTrack`、`engine/SystemSimplePlayer`、
+`extractor/{JianPian,MpdSanitizer,Thunder}`、`karaoke/{KaraokeAudioExtractor,KaraokeMicRecorder}` 各 1。

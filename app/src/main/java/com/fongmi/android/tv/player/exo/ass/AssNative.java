@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.player.exo.ass;
 
+import com.fongmi.android.tv.core.AppContext;
 import android.view.Surface;
 
 /** Loaded only by the ASS worker after eligible, selected subtitle data arrives. */
@@ -12,7 +13,7 @@ final class AssNative {
     static synchronized void ensureLoaded() {
         if (loaded) return;
         // PLUGIN-05: ASS renderer shipped as external core, not inside the APK.
-        android.content.Context app = com.fongmi.android.tv.App.get();
+        android.content.Context app = AppContext.current().context();
         for (String abi : android.os.Build.SUPPORTED_ABIS) {
             com.fongmi.android.tv.player.ExternalCoreLoader.ensure(app, "ass", abi);
             java.io.File dir = com.fongmi.android.tv.player.ExternalCoreLoader.installedDir(app, "ass", abi);

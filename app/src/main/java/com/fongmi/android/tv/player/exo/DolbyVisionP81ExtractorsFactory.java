@@ -24,10 +24,10 @@ import androidx.media3.extractor.TrackOutput;
 import androidx.media3.extractor.mkv.MatroskaExtractor;
 import androidx.media3.extractor.text.DefaultSubtitleParserFactory;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.exo.ass.AssFontMatroskaExtractor;
 import com.fongmi.android.tv.player.exo.ass.AssFontSet;
 import com.fongmi.android.tv.setting.PlaybackPerformanceSetting;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.suyashbelekar.exoplayerhdrutils.libdovi.FrameInfo;
 import com.suyashbelekar.exoplayerhdrutils.libdovi.LibDovi;
@@ -261,7 +261,7 @@ final class DolbyVisionP81ExtractorsFactory implements ExtractorsFactory {
             for (MediaCodecInfo info : MediaCodecSelector.DEFAULT.getDecoderInfos(
                     mimeType, false, false)) {
                 if (info.hardwareAccelerated
-                        && info.isFormatSupported(App.get(), format)) return true;
+                        && info.isFormatSupported(AppContext.current().context(), format)) return true;
             }
         } catch (Throwable ignored) {
         }

@@ -87,6 +87,7 @@ import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.ArrayList;
@@ -292,7 +293,7 @@ public class ExoUtil {
                 diagnostics, mediaSignals, mediaClock), assSession);
         // Install the primary ASS observer before appending the independent secondary renderer.
         if (subtitleSession != null) renderersFactory = subtitleSession.wrapRenderersFactory(renderersFactory);
-        ExoPlayer.Builder builder = new ExoPlayer.Builder(App.get())
+        ExoPlayer.Builder builder = new ExoPlayer.Builder(AppContext.current().context())
                 .setTrackSelector(subtitleSession == null ? trackSelector : subtitleSession.wrapTrackSelector(trackSelector))
                 .setRenderersFactory(renderersFactory)
                 .setMediaSourceFactory(buildMediaSourceFactory(
@@ -302,8 +303,8 @@ public class ExoUtil {
         else ExoPlaybackDiagnostics.logDefaultLoadControl(PlaybackPerformanceSetting.getProfile(PlayerSetting.EXO));
         if (PlaybackPerformanceSetting.isBandwidthMeterEnabled()) {
             builder.setBandwidthMeter(automaticBandwidth
-                    ? buildAutomaticBandwidthMeter(App.get())
-                    : buildEnhancedBandwidthMeter(App.get()));
+                    ? buildAutomaticBandwidthMeter(AppContext.current().context())
+                    : buildEnhancedBandwidthMeter(AppContext.current().context()));
         }
         if (schedulingSettings.dynamicSchedulingEnabled()) {
             builder.experimentalSetDynamicSchedulingEnabled(true);
@@ -459,11 +460,11 @@ public class ExoUtil {
     }
 
     public static CaptionStyleCompat getCaptionStyle() {
-        return PlayerSetting.isCaption() ? CaptionStyleCompat.createFromCaptionStyle(((CaptioningManager) App.get().getSystemService(Context.CAPTIONING_SERVICE)).getUserStyle()) : new CaptionStyleCompat(Color.WHITE, Color.TRANSPARENT, Color.TRANSPARENT, CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, null);
+        return PlayerSetting.isCaption() ? CaptionStyleCompat.createFromCaptionStyle(((CaptioningManager) AppContext.current().context().getSystemService(Context.CAPTIONING_SERVICE)).getUserStyle()) : new CaptionStyleCompat(Color.WHITE, Color.TRANSPARENT, Color.TRANSPARENT, CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, null);
     }
 
     private static DefaultTrackSelector buildTrackSelector(int decode, boolean tunnelingFallbackAttempted) {
-        DefaultTrackSelector trackSelector = new DefaultTrackSelector(App.get());
+        DefaultTrackSelector trackSelector = new DefaultTrackSelector(AppContext.current().context());
         DefaultTrackSelector.Parameters.Builder builder = trackSelector.buildUponParameters();
         if (PlayerSetting.isPreferAAC(PlayerSetting.EXO)) builder.setPreferredAudioMimeType(MimeTypes.AUDIO_AAC);
         builder.setAudioOffloadPreferences(
@@ -541,12 +542,12 @@ public class ExoUtil {
     }
 
     private static EnhancedVideoProfile getEnhancedVideoProfile(int decode) {
-        if (decode == PlayerEngine.SOFT) return detectSoftVideoProfile(App.get());
+        if (decode == PlayerEngine.SOFT) return detectSoftVideoProfile(AppContext.current().context());
         EnhancedVideoProfile profile = enhancedVideoProfile;
         if (profile != null) return profile;
         synchronized (ExoUtil.class) {
             profile = enhancedVideoProfile;
-            if (profile == null) enhancedVideoProfile = profile = detectEnhancedVideoProfile(App.get());
+            if (profile == null) enhancedVideoProfile = profile = detectEnhancedVideoProfile(AppContext.current().context());
         }
         return profile;
     }
@@ -564,7 +565,7 @@ public class ExoUtil {
     }
 
     public static ExoPlaybackCapability.Report getPlaybackCapabilityReport() {
-        return getPlaybackCapabilityReport(App.get());
+        return getPlaybackCapabilityReport(AppContext.current().context());
     }
 
     private static ExoPlaybackCapability.Report getPlaybackCapabilityReport(Context context) {
@@ -815,7 +816,7 @@ public class ExoUtil {
     static ExoBufferBudget.Budget getBufferBudget() {
         int configured = PlayerSetting.getBufferBytes(PlayerSetting.EXO);
         int requested = ExoBufferBudget.resolveRequestedTargetBytes(configured);
-        return ExoBufferBudget.resolve(App.get(), requested);
+        return ExoBufferBudget.resolve(AppContext.current().context(), requested);
     }
 
     static int getEffectiveTargetBufferBytes() {
@@ -872,7 +873,7 @@ public class ExoUtil {
      * Missing core simply leaves FfmpegLibrary.isAvailable() false (platform MediaCodec fallback).
      */
     private static void ensureExternalFfmpeg() {
-        android.content.Context app = com.fongmi.android.tv.App.get();
+        android.content.Context app = AppContext.current().context();
         String[] order = {"avutil", "swresample", "swscale", "avcodec", "media3ext"};
         for (String abi : android.os.Build.SUPPORTED_ABIS) {
             com.fongmi.android.tv.player.ExternalCoreLoader.ensure(app, "ffmpeg", abi);
@@ -933,9 +934,9 @@ public class ExoUtil {
         ExoFrameSchedulingExperimentPolicy.Decision frameSchedulingDecision =
                 frameSchedulingSettings.decision();
         ExoCompressedAudioDirectPolicy directPolicy = compressedAudioDirectPolicy == null
-                ? new ExoCompressedAudioDirectPolicy(App.get()) : compressedAudioDirectPolicy;
+                ? new ExoCompressedAudioDirectPolicy(AppContext.current().context()) : compressedAudioDirectPolicy;
         DefaultRenderersFactory factory = new FfmpegRenderersFactory(
-                App.get(),
+                AppContext.current().context(),
                 audioRenderMode,
                 videoRenderMode,
                 audioPrefer,

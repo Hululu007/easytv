@@ -6,7 +6,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.BufferedWriter;
@@ -86,9 +86,9 @@ public class MpvLutShaderFactory {
     }
 
     private static InputStream open(LutPreset preset) throws IOException {
-        if (preset.isAsset()) return App.get().getAssets().open(preset.getPath());
+        if (preset.isAsset()) return AppContext.current().context().getAssets().open(preset.getPath());
         if (preset.getPath().startsWith("content://")) {
-            InputStream stream = App.get().getContentResolver().openInputStream(Uri.parse(preset.getPath()));
+            InputStream stream = AppContext.current().context().getContentResolver().openInputStream(Uri.parse(preset.getPath()));
             if (stream == null) throw new IOException("Unable to open LUT uri");
             return stream;
         }
@@ -96,7 +96,7 @@ public class MpvLutShaderFactory {
     }
 
     private static File outputFile(LutPreset preset, int strength, boolean preview) throws IOException {
-        File dir = new File(App.get().getCacheDir(), "mpv_lut_shaders");
+        File dir = new File(AppContext.current().context().getCacheDir(), "mpv_lut_shaders");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Unable to create MPV LUT shader directory");
         String key = preset.getId() + "|" + preset.getPath() + "|" + preset.getFormat() + "|" + strength + "|" + preview + "|" + sourceStamp(preset);
         return new File(dir, "lut_" + sha1(key).substring(0, 16) + ".glsl");

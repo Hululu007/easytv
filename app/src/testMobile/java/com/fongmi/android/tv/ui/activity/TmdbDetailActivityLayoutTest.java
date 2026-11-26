@@ -2307,7 +2307,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertFalse("a same-site route stays reachable in one click, so it must not be filtered out",
                 bindRoutes.contains("currentKey)) continue"));
         assertTrue("duplicate entry names must not produce two identical chips",
-                bindRoutes.contains("distinctChipLabel("));
+                bindRoutes.contains("InlineQuickFocus.distinctLabel("));
         int capture = bindRoutes.indexOf("String currentKey = getKeyText();");
         int submit = bindRoutes.indexOf("detailTasks.submit(");
         assertTrue("the intent site key must be bound to this submission, not read back later",
@@ -2974,8 +2974,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String backBody = activity.substring(onBackInvoked, activity.indexOf("private void saveInlineHistory()", onBackInvoked));
 
         assertTrue("fullscreen/PiP exits must reset the player surface back to embedded match-parent sizing",
-                restoreBody.contains("setInlineVideoFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);")
-                        && restoreBody.contains("setInlineVideoFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);")
+                restoreBody.contains("InlineQuickFocus.setCenteredFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);")
+                        && restoreBody.contains("InlineQuickFocus.setCenteredFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);")
                         && restoreBody.contains("binding.playerPanel.setTranslationZ(0f);")
                         && restoreBody.contains("setPlayerCard(lightTheme ? ThemeColors.light() : ThemeColors.dark());"));
         assertTrue("embedded player restore must force a layout pass for the PlayerView, SurfaceView, danmaku, and detail scroll",

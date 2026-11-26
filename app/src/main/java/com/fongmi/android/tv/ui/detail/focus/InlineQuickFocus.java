@@ -1,10 +1,17 @@
 package com.fongmi.android.tv.ui.detail.focus;
 
 import android.graphics.Rect;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import com.fongmi.android.tv.utils.ResUtil;
+import com.google.android.material.card.MaterialCardView;
+import android.widget.HorizontalScrollView;
+import android.widget.TextView;
+import android.widget.FrameLayout;
 
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Episode;
@@ -151,5 +158,89 @@ public final class InlineQuickFocus {
             view = next;
         }
         return null;
+    }
+
+    public static void setTopMarginDp(View view, int dp) {
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (!(params instanceof ViewGroup.MarginLayoutParams marginParams)) return;
+        marginParams.topMargin = ResUtil.dp2px(dp);
+        view.setLayoutParams(marginParams);
+    }
+
+    public static void setStartMargin(View view, int margin) {
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (!(params instanceof ViewGroup.MarginLayoutParams marginParams)) return;
+        marginParams.setMarginStart(margin);
+        view.setLayoutParams(marginParams);
+    }
+
+    public static void setEndMargin(View view, int margin) {
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (!(params instanceof ViewGroup.MarginLayoutParams marginParams)) return;
+        marginParams.setMarginEnd(margin);
+        view.setLayoutParams(marginParams);
+    }
+
+    public static void setCard(MaterialCardView card, int background, int stroke) {
+        card.setCardBackgroundColor(background);
+        card.setStrokeColor(stroke);
+    }
+
+    public static void setButtonEnabled(View button, boolean enabled) {
+        button.setEnabled(enabled);
+        button.setFocusable(enabled);
+        button.setAlpha(enabled ? 1f : 0.36f);
+    }
+
+    public static void setCenteredFrame(View view, int width, int height) {
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height);
+        params.gravity = Gravity.CENTER;
+        view.setLayoutParams(params);
+    }
+
+    public static boolean isLaidOutVisible(View view) {
+        return view != null && view.getVisibility() == View.VISIBLE && view.getHeight() > 0 && view.isShown();
+    }
+
+    public static boolean isSameVisualRow(Rect first, Rect second) {
+        return first.bottom > second.top && second.bottom > first.top;
+    }
+
+    public static Rect rectInAncestor(ViewGroup ancestor, View child) {
+        Rect rect = new Rect();
+        child.getDrawingRect(rect);
+        ancestor.offsetDescendantRectToMyCoords(child, rect);
+        return rect;
+    }
+
+    public static View focusedView(List<View> focusables, View focus) {
+        for (View candidate : focusables) {
+            if (candidate == focus || InlineQuickFocus.isInside(candidate, focus)) return candidate;
+        }
+        return null;
+    }
+
+    public static String distinctLabel(String label, Set<String> used) {
+        if (used.add(label)) return label;
+        for (int index = 2; ; index++) {
+            String candidate = label + " (" + index + ")";
+            if (used.add(candidate)) return candidate;
+        }
+    }
+
+    public static void scrollHorizontalChildIntoView(@Nullable HorizontalScrollView scroll, View child) {
+        if (scroll == null || child == null || scroll.getWidth() <= 0) return;
+        Rect rect = new Rect();
+        child.getDrawingRect(rect);
+        scroll.offsetDescendantRectToMyCoords(child, rect);
+        int padding = ResUtil.dp2px(12);
+        int currentX = scroll.getScrollX();
+        int left = currentX + padding;
+        int right = currentX + scroll.getWidth() - padding;
+        int targetX = currentX;
+        if (rect.left < left) targetX += rect.left - left;
+        else if (rect.right > right) targetX += rect.right - right;
+        if (targetX == currentX) return;
+        scroll.smoothScrollTo(Math.max(0, targetX), 0);
     }
 }

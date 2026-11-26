@@ -2060,9 +2060,9 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.backdropFill.setAlpha(backdropSlideAlpha());
         binding.backdrop.setAlpha(backdropSlideAlpha());
         binding.backdropShade.setBackground(modeController.isCinemaStyle() ? cinemaBackdropShade() : TmdbDetailLayoutUtils.colorDrawable(colors.backdropShade));
-        setCard(binding.contentPanel, colors.panel, colors.line);
+        InlineQuickFocus.setCard(binding.contentPanel, colors.panel, colors.line);
         setPlayerCard(colors);
-        setCard(binding.tmdbPanel, colors.panel, colors.line);
+        InlineQuickFocus.setCard(binding.tmdbPanel, colors.panel, colors.line);
         applyTemplateCardChrome(colors);
         tintTextTree(binding.getRoot(), colors);
         styleDetailRatingChips();
@@ -2386,11 +2386,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.themeModeTop.setText(themeModeLabel());
         binding.themeMode.setText(themeModeLabel());
         binding.themeModeDetail.setText(themeModeLabel());
-    }
-
-    private void setCard(MaterialCardView card, int background, int stroke) {
-        card.setCardBackgroundColor(background);
-        card.setStrokeColor(stroke);
     }
 
     private void setPlayerCard(ThemeColors colors) {
@@ -5095,14 +5090,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         renderEpisodes();
     }
 
-    private String distinctChipLabel(String label, Set<String> used) {
-        if (used.add(label)) return label;
-        for (int index = 2; ; index++) {
-            String candidate = label + " (" + index + ")";
-            if (used.add(candidate)) return candidate;
-        }
-    }
-
     private void bindSeasonSourceRoutes(int routeGeneration) {
         // 原源模式只显示原源线路：混入当前配置的站源 chip 会误导用户更换来源。
         if (isOriginSession()) return;
@@ -5118,7 +5105,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 if (generation != loadGeneration || routeGeneration != seasonSourceRouteGeneration || sources.isEmpty()) return;
                 Set<String> usedLabels = new HashSet<>();
                 for (SourceMatch source : sources) {
-                    MaterialButton button = createChipButton(distinctChipLabel(seasonSourceRouteLabel(source, currentKey), usedLabels));
+                    MaterialButton button = createChipButton(InlineQuickFocus.distinctLabel(seasonSourceRouteLabel(source, currentKey), usedLabels));
                     setChipState(button, false);
                     button.setNextFocusDownId(R.id.episodeReverse);
                     button.setOnKeyListener((view, keyCode, event) -> onDetailFlagKey(keyCode, event));
@@ -5695,10 +5682,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         cardRowTitleOrder.add(title);
     }
 
-    private boolean isLaidOutVisible(View view) {
-        return view != null && view.getVisibility() == View.VISIBLE && view.getHeight() > 0 && view.isShown();
-    }
-
     /** 返回焦点所在卡片行在 {@link #cardRowOrder} 中的下标，找不到返回 -1。 */
     private int focusedCardRowIndex(View focused) {
         for (View current = focused; current != null; ) {
@@ -5714,9 +5697,9 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private View nextVisibleSectionTitle(int rowIndex) {
         for (int i = rowIndex + 1; i < cardRowTitleOrder.size(); i++) {
             View title = cardRowTitleOrder.get(i);
-            if (isLaidOutVisible(title)) return title;
+            if (InlineQuickFocus.isLaidOutVisible(title)) return title;
         }
-        return isLaidOutVisible(binding.externalLinksTitle) ? binding.externalLinksTitle : null;
+        return InlineQuickFocus.isLaidOutVisible(binding.externalLinksTitle) ? binding.externalLinksTitle : null;
     }
 
     /** 焦点变化后的统一校正入口：卡片行走专用逻辑，其余按钮/控件走通用留白。 */
@@ -5807,7 +5790,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
         int anchorTop = rowTop;
         View title = index < cardRowTitleOrder.size() ? cardRowTitleOrder.get(index) : null;
-        if (isLaidOutVisible(title)) {
+        if (InlineQuickFocus.isLaidOutVisible(title)) {
             title.getLocationOnScreen(loc);
             anchorTop = Math.min(anchorTop, loc[1]);
         }
@@ -5819,7 +5802,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
 
         View next = nextVisibleSectionTitle(index);
-        if (!isLaidOutVisible(next)) return;
+        if (!InlineQuickFocus.isLaidOutVisible(next)) return;
         next.getLocationOnScreen(loc);
         int nextTop = loc[1];
         if (nextTop >= viewBottom || nextTop + next.getHeight() <= viewBottom) return;
@@ -6722,49 +6705,49 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         episodePhotoAdapter.rebindAttached(binding.episodePhotoList);
 
         int sectionGapDp = modeController.isPlayerMode() && !modeController.isCinemaStyle() ? 12 : 20;
-        setTopMargin(binding.posterTitle, hasPhotos ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.posterTitle, hasPhotos ? sectionGapDp : 0);
         binding.posterTitle.setVisibility(hasPosters ? View.VISIBLE : View.GONE);
         binding.posterList.setVisibility(hasPosters ? View.VISIBLE : View.GONE);
         posterAdapter.setItems(detailTmdbPosters);
         posterAdapter.rebindAttached(binding.posterList);
 
-        setTopMargin(binding.relatedVideoTitle, hasPhotos || hasPosters ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.relatedVideoTitle, hasPhotos || hasPosters ? sectionGapDp : 0);
         binding.relatedVideoTitle.setVisibility(hasRelatedVideos ? View.VISIBLE : View.GONE);
         binding.relatedVideoList.setVisibility(hasRelatedVideos ? View.VISIBLE : View.GONE);
         relatedVideoAdapter.setItems(relatedVideoItems);
         relatedVideoAdapter.rebindAttached(binding.relatedVideoList);
 
-        setTopMargin(binding.castTitle, hasPhotos || hasPosters || hasRelatedVideos ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.castTitle, hasPhotos || hasPosters || hasRelatedVideos ? sectionGapDp : 0);
         binding.castTitle.setVisibility(hasCast ? View.VISIBLE : View.GONE);
         binding.castList.setVisibility(hasCast ? View.VISIBLE : View.GONE);
         castAdapter.setItems(castItems);
         castAdapter.rebindAttached(binding.castList);
 
-        setTopMargin(binding.creatorTitle, hasPhotos || hasPosters || hasRelatedVideos || hasCast ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.creatorTitle, hasPhotos || hasPosters || hasRelatedVideos || hasCast ? sectionGapDp : 0);
         binding.creatorTitle.setVisibility(hasCreators ? View.VISIBLE : View.GONE);
         binding.creatorList.setVisibility(hasCreators ? View.VISIBLE : View.GONE);
         creatorAdapter.setItems(creatorItems);
         creatorAdapter.rebindAttached(binding.creatorList);
 
-        setTopMargin(binding.relatedTitle, hasPhotos || hasPosters || hasRelatedVideos || hasCast || hasCreators ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.relatedTitle, hasPhotos || hasPosters || hasRelatedVideos || hasCast || hasCreators ? sectionGapDp : 0);
         binding.relatedTitle.setVisibility(hasRelated ? View.VISIBLE : View.GONE);
         binding.relatedList.setVisibility(hasRelated ? View.VISIBLE : View.GONE);
         relatedAdapter.setItems(relatedItems);
         relatedAdapter.rebindAttached(binding.relatedList);
 
-        setTopMargin(binding.personalTmdbTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.personalTmdbTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos ? sectionGapDp : 0);
         binding.personalTmdbTitle.setVisibility(hasPersonalTmdb ? View.VISIBLE : View.GONE);
         binding.personalTmdbList.setVisibility(hasPersonalTmdb ? View.VISIBLE : View.GONE);
         personalTmdbAdapter.setItems(personalTmdbItems);
         personalTmdbAdapter.rebindAttached(binding.personalTmdbList);
 
-        setTopMargin(binding.personalDoubanTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos || hasPersonalTmdb ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.personalDoubanTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos || hasPersonalTmdb ? sectionGapDp : 0);
         binding.personalDoubanTitle.setVisibility(hasPersonalDouban ? View.VISIBLE : View.GONE);
         binding.personalDoubanList.setVisibility(hasPersonalDouban ? View.VISIBLE : View.GONE);
         personalDoubanAdapter.setItems(personalDoubanItems);
         personalDoubanAdapter.rebindAttached(binding.personalDoubanList);
 
-        setTopMargin(binding.personalAiTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos || hasPersonalTmdb || hasPersonalDouban ? sectionGapDp : 0);
+        InlineQuickFocus.setTopMarginDp(binding.personalAiTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos || hasPersonalTmdb || hasPersonalDouban ? sectionGapDp : 0);
         binding.personalAiTitle.setVisibility(hasPersonalAi ? View.VISIBLE : View.GONE);
         binding.personalAiList.setVisibility(hasPersonalAi ? View.VISIBLE : View.GONE);
         personalAiAdapter.setItems(personalAiItems);
@@ -6776,7 +6759,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         // 条件苛刻得多）。下一帧统一检测并恢复，成因与破法见 recoverRecyclerViewIfDetached。
         binding.episodePhotoList.post(this::recoverTmdbSectionListsIfDetached);
 
-        setTopMargin(binding.externalLinksTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos || hasPersonalTmdb || hasPersonalDouban || hasPersonalAi ? 20 : 0);
+        InlineQuickFocus.setTopMarginDp(binding.externalLinksTitle, hasPhotos || hasPosters || hasCast || hasCreators || hasRelated || hasRelatedVideos || hasPersonalTmdb || hasPersonalDouban || hasPersonalAi ? 20 : 0);
         binding.externalLinksTitle.setVisibility(hasExternalLinks ? View.VISIBLE : View.GONE);
         binding.externalLinksContainer.setVisibility(hasExternalLinks ? View.VISIBLE : View.GONE);
 
@@ -6962,13 +6945,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         String title = tmdbEpisodeTitle(number);
         if (number > 0 && !TextUtils.isEmpty(title)) result.add(number + "\t" + title);
         return result;
-    }
-
-    private void setTopMargin(View view, int dp) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (!(params instanceof ViewGroup.MarginLayoutParams marginParams)) return;
-        marginParams.topMargin = ResUtil.dp2px(dp);
-        view.setLayoutParams(marginParams);
     }
 
     private void showTmdbEpisodeDetail(Episode episode, int episodeNumber, TmdbEpisode boundTmdbEpisode, RecyclerView returnRecycler) {
@@ -8294,35 +8270,35 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         boolean hasTitle = hasPlayer && player().haveTitle();
         boolean inlineAdFeedback = hasPlayer && isInlineAdFeedbackEnabled();
         // 上集/下集按钮始终可用，点击时如果没有相邻集数会显示提示（与影视原生模式保持一致）
-        setButtonEnabled(binding.playerPrev, hasPlayer && episodeCount > 0);
-        setButtonEnabled(binding.playerNext, hasPlayer && episodeCount > 0);
+        InlineQuickFocus.setButtonEnabled(binding.playerPrev, hasPlayer && episodeCount > 0);
+        InlineQuickFocus.setButtonEnabled(binding.playerNext, hasPlayer && episodeCount > 0);
         boolean inlineQuality = canChangeInlineQuality();
-        setButtonEnabled(binding.playerQuality, inlineQuality);
-        setButtonEnabled(binding.playerParse, useParse && !VodConfig.get().getParses().isEmpty());
-        setButtonEnabled(binding.playerSpeed, hasPlayer);
-        setButtonEnabled(binding.playerScale, hasPlayer);
-        setButtonEnabled(binding.playerRefresh, hasPlayer);
-        setButtonEnabled(binding.playerChangeSource, vod != null);
-        setButtonEnabled(binding.playerSearch, vod != null);
-        setButtonEnabled(binding.playerRepeat, hasPlayer);
-        setButtonEnabled(binding.playerDisplay, hasPlayer);
-        setButtonEnabled(binding.playerDecode, hasPlayer);
-        setButtonEnabled(binding.playerPlayParams, hasPlayer);
-        setButtonEnabled(binding.playerLut, hasPlayer);
-        setButtonEnabled(binding.playerTextTrack, hasPlayer);
-        setButtonEnabled(binding.playerAudioTrack, hasPlayer);
-        setButtonEnabled(binding.playerVideoTrack, hasPlayer);
-        setButtonEnabled(binding.playerOpening, hasPlayer);
-        setButtonEnabled(binding.playerEnding, hasPlayer);
-        setButtonEnabled(binding.playerDanmaku, hasPlayer && inlineControlController.hasDanmakuControl());
-        setButtonEnabled(binding.playerAdFeedback, inlineAdFeedback);
-        setButtonEnabled(binding.playerDanmakuToggle, hasPlayer && inlineControlController.hasDanmakuControl());
-        setButtonEnabled(binding.playerExternal, hasPlayer);
-        setButtonEnabled(binding.playerChapter, hasTitle);
-        setButtonEnabled(binding.playerEpisodes, episodeCount > 0);
-        setButtonEnabled(binding.playerCast, hasPlayer && hasInlineCast() && PlayerButtonSetting.isVisible(PlayerButtonSetting.CAST));
-        setButtonEnabled(binding.playerInfo, false); // 始终禁用信息按钮
-        setButtonEnabled(binding.playerFullscreenAction, true);
+        InlineQuickFocus.setButtonEnabled(binding.playerQuality, inlineQuality);
+        InlineQuickFocus.setButtonEnabled(binding.playerParse, useParse && !VodConfig.get().getParses().isEmpty());
+        InlineQuickFocus.setButtonEnabled(binding.playerSpeed, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerScale, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerRefresh, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerChangeSource, vod != null);
+        InlineQuickFocus.setButtonEnabled(binding.playerSearch, vod != null);
+        InlineQuickFocus.setButtonEnabled(binding.playerRepeat, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerDisplay, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerDecode, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerPlayParams, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerLut, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerTextTrack, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerAudioTrack, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerVideoTrack, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerOpening, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerEnding, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerDanmaku, hasPlayer && inlineControlController.hasDanmakuControl());
+        InlineQuickFocus.setButtonEnabled(binding.playerAdFeedback, inlineAdFeedback);
+        InlineQuickFocus.setButtonEnabled(binding.playerDanmakuToggle, hasPlayer && inlineControlController.hasDanmakuControl());
+        InlineQuickFocus.setButtonEnabled(binding.playerExternal, hasPlayer);
+        InlineQuickFocus.setButtonEnabled(binding.playerChapter, hasTitle);
+        InlineQuickFocus.setButtonEnabled(binding.playerEpisodes, episodeCount > 0);
+        InlineQuickFocus.setButtonEnabled(binding.playerCast, hasPlayer && hasInlineCast() && PlayerButtonSetting.isVisible(PlayerButtonSetting.CAST));
+        InlineQuickFocus.setButtonEnabled(binding.playerInfo, false); // 始终禁用信息按钮
+        InlineQuickFocus.setButtonEnabled(binding.playerFullscreenAction, true);
         binding.playerCast.setVisibility(hasInlineCast() && PlayerButtonSetting.isVisible(PlayerButtonSetting.CAST) ? View.VISIBLE : View.GONE);
         binding.playerInfo.setVisibility(View.GONE); // 始终隐藏信息按钮
         binding.playerActionRow.setVisibility(View.VISIBLE);
@@ -8488,31 +8464,31 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         detailActionView(R.id.opening, TextView.class).setText(binding.playerOpening.getText());
         detailActionView(R.id.ending, TextView.class).setText(binding.playerEnding.getText());
         // 上集/下集按钮始终可用，点击时如果没有相邻集数会显示提示（与影视原生模式保持一致）
-        setButtonEnabled(detailControlView(R.id.prev, View.class), hasPlayer && episodeCount > 0);
-        setButtonEnabled(detailControlView(R.id.next, View.class), hasPlayer && episodeCount > 0);
-        setButtonEnabled(detailControlView(R.id.fullscreen, View.class), true);
-        setButtonEnabled(detailControlView(R.id.danmaku, View.class), hasPlayer && inlineControlController.hasDanmakuControl());
-        setButtonEnabled(detailControlView(R.id.lock, View.class), hasPlayer);
-        setButtonEnabled(detailControlView(R.id.rotate, View.class), hasPlayer);
-        setButtonEnabled(detailControlView(R.id.pip, View.class), canShowInlinePiP(hasPlayer, locked));
-        setButtonEnabled(detailActionView(R.id.player, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.decode, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.speed, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.scale, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.prev, View.class), hasPlayer && episodeCount > 0);
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.next, View.class), hasPlayer && episodeCount > 0);
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.fullscreen, View.class), true);
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.danmaku, View.class), hasPlayer && inlineControlController.hasDanmakuControl());
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.lock, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.rotate, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailControlView(R.id.pip, View.class), canShowInlinePiP(hasPlayer, locked));
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.player, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.decode, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.speed, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.scale, View.class), hasPlayer);
         boolean inlineQuality = canChangeInlineQuality();
         boolean inlineAdFeedback = hasPlayer && isInlineAdFeedbackEnabled();
-        setButtonEnabled(detailActionView(R.id.actionQuality, View.class), inlineQuality);
-        setButtonEnabled(detailActionView(R.id.adFeedback, View.class), inlineAdFeedback);
-        setButtonEnabled(detailActionView(R.id.reset, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.repeat, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.text, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.audio, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.video, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.opening, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.ending, View.class), hasPlayer);
-        setButtonEnabled(detailActionView(R.id.danmaku, View.class), hasPlayer && inlineControlController.hasDanmakuControl());
-        setButtonEnabled(detailActionView(R.id.chapter, View.class), hasTitle);
-        setButtonEnabled(detailActionView(R.id.episodes, View.class), selectedFlag != null && selectedFlag.getEpisodes() != null && !selectedFlag.getEpisodes().isEmpty());
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.actionQuality, View.class), inlineQuality);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.adFeedback, View.class), inlineAdFeedback);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.reset, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.repeat, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.text, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.audio, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.video, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.opening, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.ending, View.class), hasPlayer);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.danmaku, View.class), hasPlayer && inlineControlController.hasDanmakuControl());
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.chapter, View.class), hasTitle);
+        InlineQuickFocus.setButtonEnabled(detailActionView(R.id.episodes, View.class), selectedFlag != null && selectedFlag.getEpisodes() != null && !selectedFlag.getEpisodes().isEmpty());
         detailControlView(R.id.top, View.class).setVisibility(locked ? View.GONE : View.VISIBLE);
         detailControlView(R.id.center, View.class).setVisibility(locked ? View.GONE : View.VISIBLE);
         detailControlView(R.id.bottom, View.class).setVisibility(locked ? View.GONE : View.VISIBLE);
@@ -8710,12 +8686,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void updateMobileInlinePlayVisibility(boolean visible) {
         if (!Util.isMobile() || detailControlRoot == null) return;
         detailControlView(R.id.play, View.class).setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
-    }
-
-    private void setButtonEnabled(View button, boolean enabled) {
-        button.setEnabled(enabled);
-        button.setFocusable(enabled);
-        button.setAlpha(enabled ? 1f : 0.36f);
     }
 
     private boolean canShowInlinePiP(boolean hasPlayer, boolean locked) {
@@ -10496,8 +10466,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void setInlineShortDramaVideoFrame(boolean enabled) {
         if (binding == null) return;
         if (!enabled) {
-            setInlineVideoFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            setInlineVideoFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            InlineQuickFocus.setCenteredFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            InlineQuickFocus.setCenteredFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             return;
         }
         int width = binding.playerPanel.getWidth();
@@ -10517,14 +10487,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             frameWidth = width;
             frameHeight = Math.max(1, width * SHORT_DRAMA_FRAME_HEIGHT / SHORT_DRAMA_FRAME_WIDTH);
         }
-        setInlineVideoFrame(binding.exo, frameWidth, frameHeight);
-        setInlineVideoFrame(binding.danmaku, frameWidth, frameHeight);
-    }
-
-    private void setInlineVideoFrame(View view, int width, int height) {
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height);
-        params.gravity = Gravity.CENTER;
-        view.setLayoutParams(params);
+        InlineQuickFocus.setCenteredFrame(binding.exo, frameWidth, frameHeight);
+        InlineQuickFocus.setCenteredFrame(binding.danmaku, frameWidth, frameHeight);
     }
 
     /**
@@ -10640,8 +10604,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void restoreInlinePlayerPanelAfterOverlay() {
         if (binding == null) return;
         restoreInlineDetailScrollAfterOverlay();
-        setInlineVideoFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        setInlineVideoFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        InlineQuickFocus.setCenteredFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        InlineQuickFocus.setCenteredFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         binding.playerPanel.setTranslationZ(0f);
         binding.playerPanel.setVisibility(View.VISIBLE);
         setPlayerCard(lightTheme ? ThemeColors.light() : ThemeColors.dark());
@@ -10739,22 +10703,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         View danmaku = detailControlView(R.id.danmaku, View.class);
         View danmakuParent = danmaku.getParent() instanceof View ? (View) danmaku.getParent() : danmaku;
         int margin = ResUtil.dp2px(inlineState.fullscreen && ResUtil.isLand(this) ? INLINE_SIDE_CONTROL_FULLSCREEN_MARGIN_DP : INLINE_SIDE_CONTROL_MARGIN_DP);
-        setStartMargin(danmakuParent, margin);
-        setEndMargin(detailControlView(R.id.right, View.class), margin);
-    }
-
-    private void setStartMargin(View view, int margin) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (!(params instanceof ViewGroup.MarginLayoutParams marginParams)) return;
-        marginParams.setMarginStart(margin);
-        view.setLayoutParams(marginParams);
-    }
-
-    private void setEndMargin(View view, int margin) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (!(params instanceof ViewGroup.MarginLayoutParams marginParams)) return;
-        marginParams.setMarginEnd(margin);
-        view.setLayoutParams(marginParams);
+        InlineQuickFocus.setStartMargin(danmakuParent, margin);
+        InlineQuickFocus.setEndMargin(detailControlView(R.id.right, View.class), margin);
     }
 
     private void setInlineLock(boolean lock) {
@@ -10912,7 +10862,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (target == null) return true;
         scrollDetailChildIntoViewNow(target, 12);
         target.requestFocus(KeyUtil.isLeftKey(event) ? View.FOCUS_LEFT : View.FOCUS_RIGHT);
-        scrollHorizontalChildIntoView(scroll, target);
+        InlineQuickFocus.scrollHorizontalChildIntoView(scroll, target);
         return true;
     }
 
@@ -10931,16 +10881,16 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (group == null || focus == null) return null;
         List<View> focusables = new ArrayList<>();
         InlineQuickFocus.collectFocusables(group, focusables, true);
-        View current = focusedDetailView(focusables, focus);
+        View current = InlineQuickFocus.focusedView(focusables, focus);
         if (current == null) return null;
-        Rect currentRect = rectInAncestor(group, current);
+        Rect currentRect = InlineQuickFocus.rectInAncestor(group, current);
         View best = null;
         int bestDistance = Integer.MAX_VALUE;
         int currentCenter = currentRect.centerX();
         for (View candidate : focusables) {
             if (candidate == current) continue;
-            Rect rect = rectInAncestor(group, candidate);
-            if (!isSameVisualRow(currentRect, rect)) continue;
+            Rect rect = InlineQuickFocus.rectInAncestor(group, candidate);
+            if (!InlineQuickFocus.isSameVisualRow(currentRect, rect)) continue;
             int delta = rect.centerX() - currentCenter;
             if (left ? delta >= 0 : delta <= 0) continue;
             int distance = Math.abs(delta);
@@ -10967,45 +10917,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (group == null || focus == null) return -1;
         List<View> focusables = new ArrayList<>();
         InlineQuickFocus.collectFocusables(group, focusables, true);
-        View current = focusedDetailView(focusables, focus);
+        View current = InlineQuickFocus.focusedView(focusables, focus);
         return current == null ? -1 : focusables.indexOf(current);
     }
 
     @Nullable
-    private View focusedDetailView(List<View> focusables, View focus) {
-        for (View candidate : focusables) {
-            if (candidate == focus || InlineQuickFocus.isInside(candidate, focus)) return candidate;
-        }
-        return null;
-    }
-
-    private Rect rectInAncestor(ViewGroup ancestor, View child) {
-        Rect rect = new Rect();
-        child.getDrawingRect(rect);
-        ancestor.offsetDescendantRectToMyCoords(child, rect);
-        return rect;
-    }
-
-    private boolean isSameVisualRow(Rect first, Rect second) {
-        return first.bottom > second.top && second.bottom > first.top;
-    }
-
-    private void scrollHorizontalChildIntoView(@Nullable HorizontalScrollView scroll, View child) {
-        if (scroll == null || child == null || scroll.getWidth() <= 0) return;
-        Rect rect = new Rect();
-        child.getDrawingRect(rect);
-        scroll.offsetDescendantRectToMyCoords(child, rect);
-        int padding = ResUtil.dp2px(12);
-        int currentX = scroll.getScrollX();
-        int left = currentX + padding;
-        int right = currentX + scroll.getWidth() - padding;
-        int targetX = currentX;
-        if (rect.left < left) targetX += rect.left - left;
-        else if (rect.right > right) targetX += rect.right - right;
-        if (targetX == currentX) return;
-        scroll.smoothScrollTo(Math.max(0, targetX), 0);
-    }
-
     private RecyclerView detailTmdbRecyclerContainingFocus(View focus) {
         if (InlineQuickFocus.isInside(binding.episodePhotoList, focus)) return binding.episodePhotoList;
         if (InlineQuickFocus.isInside(binding.castList, focus)) return binding.castList;

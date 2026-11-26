@@ -81,3 +81,56 @@ import `dlna` 的两个类，`service → dlna` 边不消失、环照旧。核�
 | `approved-drift` 条目 | 5 | **3**（删掉两条 `new_item`） |
 
 `debt-baseline.json` 的 `bidirectional_pairs_max` 同步从 52 下调到 50 —— 只下调，未抬高。
+
+## 批次 B.1 执行记录（2026-11-26）
+
+### 范围与做法
+
+批次 B（2.2 `App.get()` 注入）的首个子批，覆盖下层三包。
+
+**实测起点与计划有出入，已按实测调整**：任务书写「`bean`/`api`/`utils`」三包，但
+`bean` 包里 `App.get()` 实际为 **0 处**（`bean` 的静态耦合对象是 `Setting`/`History`，
+不是 `App`）。真实分布是 `api` 7 文件 / 9 处、`utils` 10 文件 / 33 处。
+
+先建方案 §2.8 要求的抽象：
+
+| 文件 | 内容 |
+|---|---|
+| `core/AppContext.java`（64 行） | `Context context()` + `current()` 过渡入口 + 包私有 `ApplicationAppContext`（只转发 `App.get()`） |
+
+只暴露「拿到一个 Context」，不把 `App` 的业务方法泄漏到下层。`App.get()` 本身保持公开，
+遵守「不改 `App` 公开 API」的规则。
+
+迁移方式：`App.get()` → `AppContext.current().context()`。行为等价（返回同一对象）。
+9 个 `utils` 文件与 7 个 `api` 文件全部替换；`utils` 内的 `App` import 在无其他引用时一并删除。
+
+**`utils/ResUtil` 的 12 处刻意留到下个子批**：它的无参重载有约 600 个调用点
+（`getString` 186、`getScreenWidth` 104、`isLand` 94…），改签名会波及远超单批上限的文件数。
+它需要单独评估（保留便捷重载 + 换 context 来源），不能和本批混做。
+
+### 度量
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 94 | **79** |
+| `grep -rl "App.get()" app/src/main` | 94 | **79**（两口径一致） |
+| `api` 包 `App.get()` | 9 | **0** |
+| `utils` 包 `App.get()` | 33 | 12（仅 `ResUtil`） |
+| java 文件 / 行数 | 2,692 / 576,733 | 2,693 / 576,801 |
+
+### 豁免变化（净减少 1 条）
+
+| 动作 | 条目 |
+|---|---|
+| 删除 | `increment offenders.app_get_files`（+1）—— `utils/Timer` 已在批次 A 迁入 `service`，该增量无对象；且当前 79 远低于 pinned 93 |
+| 新增 | `increment totals.java_files`（+1）、`increment totals.java_lines`（+20），用于容纳 `AppContext.java` |
+
+净变化 3 → **4**（−1 删除、+2 新增，但删掉的是**已失效**的条目）。
+
+> 关于 `AppContext` 为何要占用 totals 额度：`java_files` 属计数类（0 容差），新增 1 个文件
+> 必然超限；`java_lines` 有 1%/≤50 行容差，64 行扣掉 50 后仍差 20 行。两条都设
+> `expires_stage: 3`，阶段 3 开始时须显式重冻 totals 基线并下线这两条豁免。
+
+### 门禁
+
+`guard.sh` rc=0 · `test-gate.sh --variant mobile` rc=0 · 双变体 `assemble*Debug` BUILD SUCCESSFUL

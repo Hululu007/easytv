@@ -2,9 +2,9 @@ package com.fongmi.android.tv.api.loader;
 
 import android.content.Context;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.utils.Download;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.crawler.SpiderNull;
@@ -107,7 +107,7 @@ public class JarLoader {
         }
         String cachePath = Path.jar().getAbsolutePath();
         SpiderDebug.log("jar-loader", "load start key=%s file=%s size=%s cache=%s", key, file.getAbsolutePath(), file.length(), cachePath);
-        DexClassLoader loader = new CspDexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.get().getClassLoader());
+        DexClassLoader loader = new CspDexClassLoader(file.getAbsolutePath(), cachePath, cachePath, AppContext.current().context().getClassLoader());
         invokeInit(key, loader);
         invokeNetworkCompat(key, loader);
         invokeProxy(key, loader);
@@ -160,7 +160,7 @@ public class JarLoader {
             SpiderDebug.log("jar-loader", "jar init start key=%s", key);
             Class<?> clz = loader.loadClass("com.github.catvod.spider.Init");
             Method method = clz.getMethod("init", Context.class);
-            method.invoke(clz, App.get());
+            method.invoke(clz, AppContext.current().context());
             SpiderDebug.log("jar-loader", "jar init done key=%s cost=%sms", key, System.currentTimeMillis() - start);
         } catch (Throwable e) {
             SpiderDebug.log("jar-loader", "jar init error key=%s cost=%sms error=%s", key, System.currentTimeMillis() - start, error(e));
@@ -241,7 +241,7 @@ public class JarLoader {
                 }
                 Spider spider = (Spider) loader.loadClass("com.github.catvod.spider." + api.split("csp_")[1]).newInstance();
                 spider.siteKey = key;
-                spider.init(App.get(), ext);
+                spider.init(AppContext.current().context(), ext);
                 SpiderDebug.log("jar-loader", "spider init done site=%s api=%s jar=%s class=%s cost=%sms", key, api, jaKey, spider.getClass().getName(), System.currentTimeMillis() - start);
                 return spider;
             } catch (Throwable e) {

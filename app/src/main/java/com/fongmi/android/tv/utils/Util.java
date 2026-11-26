@@ -22,9 +22,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.view.ViewCompat;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Shell;
 
 import java.net.NetworkInterface;
@@ -64,7 +64,7 @@ public class Util {
 
     public static boolean resetApp() {
         try {
-            ActivityManager manager = App.get().getSystemService(ActivityManager.class);
+            ActivityManager manager = AppContext.current().context().getSystemService(ActivityManager.class);
             return manager != null && manager.clearApplicationUserData();
         } catch (RuntimeException e) {
             e.printStackTrace();
@@ -94,12 +94,12 @@ public class Util {
 
     public static void showKeyboard(View view) {
         if (!view.requestFocus()) return;
-        InputMethodManager imm = (InputMethodManager) App.get().getSystemService(Context.INPUT_METHOD_SERVICE);
+        InputMethodManager imm = (InputMethodManager) AppContext.current().context().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) view.postDelayed(() -> imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT), 250);
     }
 
     public static void hideKeyboard(View view) {
-        InputMethodManager imm = (InputMethodManager) App.get().getSystemService(Context.INPUT_METHOD_SERVICE);
+        InputMethodManager imm = (InputMethodManager) AppContext.current().context().getSystemService(Context.INPUT_METHOD_SERVICE);
         IBinder windowToken = view.getWindowToken();
         if (imm == null || windowToken == null) return;
         imm.hideSoftInputFromWindow(windowToken, 0);
@@ -158,7 +158,7 @@ public class Util {
     }
 
     public static CharSequence getClipText() {
-        ClipboardManager manager = (ClipboardManager) App.get().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipboardManager manager = (ClipboardManager) AppContext.current().context().getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clipData = manager == null ? null : manager.getPrimaryClip();
         if (clipData == null || clipData.getItemCount() == 0) return "";
         return clipData.getItemAt(0).getText();
@@ -166,7 +166,7 @@ public class Util {
 
     public static void copy(String text) {
         try {
-            ClipboardManager manager = (ClipboardManager) App.get().getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipboardManager manager = (ClipboardManager) AppContext.current().context().getSystemService(Context.CLIPBOARD_SERVICE);
             manager.setPrimaryClip(ClipData.newPlainText("", text));
             Notify.show(R.string.copied);
         } catch (Exception e) {
@@ -389,7 +389,7 @@ public class Util {
 
     public static String getAndroidId() {
         try {
-            String id = Settings.Secure.getString(App.get().getContentResolver(), Settings.Secure.ANDROID_ID);
+            String id = Settings.Secure.getString(AppContext.current().context().getContentResolver(), Settings.Secure.ANDROID_ID);
             if (TextUtils.isEmpty(id)) throw new NullPointerException();
             return id;
         } catch (Exception e) {

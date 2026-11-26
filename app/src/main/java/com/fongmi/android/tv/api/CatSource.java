@@ -2,9 +2,9 @@ package com.fongmi.android.tv.api;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.node.NodeBundle;
 import com.fongmi.android.tv.node.NodeRuntime;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Json;
 import com.google.gson.JsonArray;
@@ -43,7 +43,7 @@ public class CatSource {
         if (com.fongmi.android.tv.playback.origin.OriginSessionBootstrap.isWorker()) return serveOrigin(url);
         java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
         java.util.concurrent.atomic.AtomicReference<String> error = new java.util.concurrent.atomic.AtomicReference<>();
-        NodeRuntime.start(App.get(), url, new NodeRuntime.Callback() {
+        NodeRuntime.start(AppContext.current().context(), url, new NodeRuntime.Callback() {
             @Override
             public void onProgress(String message) {
                 SpiderDebug.log("cat-source", "%s", message);

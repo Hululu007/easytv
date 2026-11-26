@@ -13,9 +13,9 @@ import androidx.core.app.NotificationChannelCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.databinding.ViewProgressBinding;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.core.AppContext;
 
 public class Notify {
 
@@ -33,7 +33,7 @@ public class Notify {
     }
 
     public static void createChannel() {
-        NotificationManagerCompat notifyMgr = NotificationManagerCompat.from(App.get());
+        NotificationManagerCompat notifyMgr = NotificationManagerCompat.from(AppContext.current().context());
         notifyMgr.createNotificationChannel(new NotificationChannelCompat.Builder(DEFAULT, NotificationManagerCompat.IMPORTANCE_LOW).setName("TV").build());
     }
 
@@ -43,8 +43,8 @@ public class Notify {
     }
 
     public static void show(Notification notification) {
-        if (ContextCompat.checkSelfPermission(App.get(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
-        NotificationManagerCompat.from(App.get()).notify(ID, notification);
+        if (ContextCompat.checkSelfPermission(AppContext.current().context(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        NotificationManagerCompat.from(AppContext.current().context()).notify(ID, notification);
     }
 
     public static void show(int resId) {
@@ -83,7 +83,7 @@ public class Notify {
 
     private void makeText(String text) {
         if (mToast != null) mToast.cancel();
-        mToast = Toast.makeText(App.get(), text, Toast.LENGTH_LONG);
+        mToast = Toast.makeText(AppContext.current().context(), text, Toast.LENGTH_LONG);
         mToast.show();
     }
 }

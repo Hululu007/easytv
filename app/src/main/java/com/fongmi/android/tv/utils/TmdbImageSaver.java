@@ -13,6 +13,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.net.OkHttp;
 
 import java.io.File;
@@ -56,7 +57,7 @@ public class TmdbImageSaver {
             String mimeType = mimeType(displayName);
             Uri uri = null;
             try {
-                ContentResolver resolver = App.get().getContentResolver();
+                ContentResolver resolver = AppContext.current().context().getContentResolver();
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Images.Media.DISPLAY_NAME, displayName);
                 values.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
@@ -73,7 +74,7 @@ public class TmdbImageSaver {
                 resolver.update(uri, values, null, null);
                 success(callback, Environment.DIRECTORY_PICTURES + File.separator + ALBUM + File.separator + displayName);
             } catch (Exception e) {
-                if (uri != null) App.get().getContentResolver().delete(uri, null, null);
+                if (uri != null) AppContext.current().context().getContentResolver().delete(uri, null, null);
                 error(callback, e);
             }
         });
@@ -90,7 +91,7 @@ public class TmdbImageSaver {
                 try (OutputStream output = new FileOutputStream(file)) {
                     download(url, output);
                 }
-                MediaScannerConnection.scanFile(App.get(), new String[]{file.getAbsolutePath()}, new String[]{mimeType}, null);
+                MediaScannerConnection.scanFile(AppContext.current().context(), new String[]{file.getAbsolutePath()}, new String[]{mimeType}, null);
                 success(callback, file.getAbsolutePath());
             } catch (Exception e) {
                 error(callback, e);

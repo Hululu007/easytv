@@ -6,6 +6,7 @@ import android.net.nsd.NsdServiceInfo;
 import android.net.wifi.WifiManager;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.Proxy;
 import com.github.catvod.crawler.SpiderDebug;
 
@@ -134,7 +135,7 @@ public class NsdDeviceDiscovery {
     }
 
     private void acquireLock() {
-        WifiManager manager = (WifiManager) App.get().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        WifiManager manager = (WifiManager) AppContext.current().context().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (manager == null) return;
         lock = manager.createMulticastLock("webhtv-nsd");
         lock.setReferenceCounted(false);
@@ -168,7 +169,7 @@ public class NsdDeviceDiscovery {
     }
 
     private static NsdManager getManager() {
-        return (NsdManager) App.get().getSystemService(Context.NSD_SERVICE);
+        return (NsdManager) AppContext.current().context().getSystemService(Context.NSD_SERVICE);
     }
 
     public interface Listener {

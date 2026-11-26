@@ -144,7 +144,10 @@ public class SettingPlaybackDefaultsTest {
         assertTrue(leanbackSource.contains(confirmedReset));
         assertTrue(mobileSource.contains("if (!Util.resetApp()) Notify.show(R.string.reset_app_failed)"));
         assertTrue(leanbackSource.contains("if (!Util.resetApp()) Notify.show(R.string.reset_app_failed)"));
-        assertTrue(utilSource.contains("ActivityManager manager = App.get().getSystemService(ActivityManager.class)"));
+        // Batch B.1 moved Util's context acquisition onto AppContext (plan 2.2 / 2.8):
+        // lower packages must not statically reach App. The invariant is unchanged -
+        // resetApp must obtain a system service and call clearApplicationUserData().
+        assertTrue(utilSource.contains("ActivityManager manager = AppContext.current().context().getSystemService(ActivityManager.class)"));
         assertTrue(utilSource.contains("manager.clearApplicationUserData()"));
         assertTrue(utilSource.contains("catch (RuntimeException e)"));
         assertFalse(utilSource.contains("pm clear"));

@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.api.loader;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.fongmi.quickjs.crawler.Loader;
 import com.fongmi.quickjs.utils.Module;
 import com.github.catvod.crawler.Spider;
@@ -61,7 +61,7 @@ public class JsLoader {
         return SpiderInit.load(spiders, BaseLoader.slot(namespace, key),
                 () -> loader.spider(api, BaseLoader.get().dex(jar)), spider -> {
                 spider.siteKey = key;
-                spider.init(App.get(), ext);
+                spider.init(AppContext.current().context(), ext);
                 }, e -> {
                 SpiderDebug.log("JsLoader", "JS spider init failed: key=%s api=%s", key, api);
                 SpiderDebug.log("JsLoader", e);

@@ -6,9 +6,9 @@ import android.os.Build;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.impl.PermissionCallback;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.permissionx.guolindev.PermissionX;
 
@@ -45,7 +45,7 @@ public class PermissionUtil {
     }
 
     private static boolean shouldRequestFileManager() {
-        return Setting.hasFileManager() && App.get().getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.R;
+        return Setting.hasFileManager() && AppContext.current().context().getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.R;
     }
 
     private static boolean hasFileAccess(Consumer<Boolean> callback) {

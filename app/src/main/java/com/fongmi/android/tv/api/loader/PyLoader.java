@@ -2,7 +2,7 @@ package com.fongmi.android.tv.api.loader;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.fongmi.chaquo.Loader;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
@@ -62,7 +62,7 @@ public class PyLoader {
         return SpiderInit.load(spiders, BaseLoader.slot(namespace, key),
                 () -> loader.spider(api), spider -> {
                 spider.siteKey = key;
-                spider.init(App.get(), normalizeExt(ext));
+                spider.init(AppContext.current().context(), normalizeExt(ext));
                 }, e -> {
                 // A failed bridge init is otherwise hard to attribute: SpiderNull then
                 // returns "" for every method, so home/category/search just render empty.

@@ -9,6 +9,7 @@ import android.util.Xml;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.gitcloud.secure.GitCloudTokenStore;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
 import com.google.gson.JsonObject;
@@ -705,7 +706,7 @@ public class LoginStateSync {
         String name = sharedPrefsName(path);
         if (TextUtils.isEmpty(name) || data == null || data.length == 0) return 0;
         try {
-            SharedPreferences.Editor editor = App.get().getSharedPreferences(name, Context.MODE_PRIVATE).edit();
+            SharedPreferences.Editor editor = AppContext.current().context().getSharedPreferences(name, Context.MODE_PRIVATE).edit();
             int count = parseSharedPrefs(data, editor);
             if (count <= 0) return 0;
             if (!editor.commit()) throw new IOException("SharedPreferences commit failed");
@@ -909,7 +910,7 @@ public class LoginStateSync {
     }
 
     private static File learningCacheFile(String name) {
-        File directory = new File(App.get().getNoBackupFilesDir(), LEARNING_CACHE_DIR);
+        File directory = new File(AppContext.current().context().getNoBackupFilesDir(), LEARNING_CACHE_DIR);
         if (!directory.exists()) directory.mkdirs();
         return new File(directory, name);
     }
@@ -964,9 +965,9 @@ public class LoginStateSync {
         File cached = cachedAppRoot;
         if (cached != null) return cached;
         try {
-            cached = new File(App.get().getApplicationInfo().dataDir).getCanonicalFile();
+            cached = new File(AppContext.current().context().getApplicationInfo().dataDir).getCanonicalFile();
         } catch (Exception e) {
-            cached = new File(App.get().getApplicationInfo().dataDir);
+            cached = new File(AppContext.current().context().getApplicationInfo().dataDir);
         }
         cachedAppRoot = cached;
         return cached;
@@ -1087,7 +1088,7 @@ public class LoginStateSync {
     private static String normalize(String path) {
         if (path == null) return "";
         String appRoot = appRoot().getAbsolutePath().replace('\\', '/');
-        String dataRoot = new File(App.get().getApplicationInfo().dataDir).getAbsolutePath().replace('\\', '/');
+        String dataRoot = new File(AppContext.current().context().getApplicationInfo().dataDir).getAbsolutePath().replace('\\', '/');
         String sdcardRoot = sdcardRoot().getAbsolutePath().replace('\\', '/');
         String value = path.trim().replace('\\', '/').replace("file://", "");
         if (value.startsWith(appRoot)) value = ROOT_APP + "/" + value.substring(appRoot.length());

@@ -7,7 +7,7 @@ import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.Set;
@@ -34,14 +34,14 @@ public class WebViewUtil {
     }
 
     public static String spoof() {
-        PackageManager pm = App.get().getPackageManager();
+        PackageManager pm = AppContext.current().context().getPackageManager();
         return BROWSER_PACKAGES.stream().filter(packageName -> installed(pm, packageName)).findFirst().orElse(SYSTEM_SETTINGS_PACKAGE);
     }
 
     public static boolean support() {
         try {
             CookieManager.getInstance();
-            return App.get().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WEBVIEW);
+            return AppContext.current().context().getPackageManager().hasSystemFeature(PackageManager.FEATURE_WEBVIEW);
         } catch (Throwable e) {
             return false;
         }

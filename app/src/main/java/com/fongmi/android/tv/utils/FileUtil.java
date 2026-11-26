@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Path;
 
 import java.io.BufferedInputStream;
@@ -41,7 +42,7 @@ public class FileUtil {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         intent.setDataAndType(getShareUri(file), FileUtil.getMimeType(file.getName()));
-        App.get().startActivity(intent);
+        AppContext.current().context().startActivity(intent);
     }
 
     public static void gzipCompress(File target) {
@@ -154,7 +155,7 @@ public class FileUtil {
     }
 
     public static Uri getShareUri(File file) {
-        return FileProvider.getUriForFile(App.get(), App.get().getPackageName() + ".provider", file);
+        return FileProvider.getUriForFile(AppContext.current().context(), AppContext.current().context().getPackageName() + ".provider", file);
     }
 
     private static String getMimeType(String fileName) {

@@ -3,8 +3,8 @@ package com.fongmi.android.tv.api.loader;
 import android.content.Context;
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.node.NodeRuntime;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
@@ -151,7 +151,7 @@ public class CatSpider extends Spider {
             // 本机 bundle 连接类失败（连接被拒/对端中断）说明 :node 子进程很可能已死：
             // 这没有回调会把 NodeRuntime.running 置假，不处理的话这里会一直白等超时。
             // 交给 NodeRuntime 用原 bundle 异步重启，本次返回空，下次搜索自动走新端口。
-            if (isConnectionFailure(e)) NodeRuntime.restartIfDead(App.get());
+            if (isConnectionFailure(e)) NodeRuntime.restartIfDead(AppContext.current().context());
             SpiderDebug.log("cat-spider", e);
             return "";
         }

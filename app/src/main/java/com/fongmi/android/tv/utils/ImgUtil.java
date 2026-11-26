@@ -21,10 +21,10 @@ import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.impl.CustomTarget;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Json;
 import com.google.common.net.HttpHeaders;
 
@@ -53,7 +53,7 @@ public class ImgUtil {
 
     public static void load(String url, CustomTarget<Bitmap> target) {
         try {
-            Glide.with(App.get()).asBitmap().load(getUrl(url)).override(ResUtil.dp2px(96), ResUtil.dp2px(96)).error(R.drawable.artwork).into(target);
+            Glide.with(AppContext.current().context()).asBitmap().load(getUrl(url)).override(ResUtil.dp2px(96), ResUtil.dp2px(96)).error(R.drawable.artwork).into(target);
         } catch (Throwable e) {
             e.printStackTrace();
         }

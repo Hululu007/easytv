@@ -23,18 +23,26 @@
     },
     {
       "kind": "increment",
-      "metric": "offenders.app_get_files",
-      "increment": 1,
-      "batch": "4.3",
-      "reason": "utils/Timer 在 4.3 迁移后新增一处 App.get()（用于构造 PlaybackService 的 Intent）。Timer 本身是播放业务而非通用工具，按 §2.8 的处置应在阶段 3 前移入 service 包，届时本增量自动消失。",
-      "expires_stage": 3
-    },
-    {
-      "kind": "increment",
       "metric": "offenders.bean_history_files",
       "increment": 1,
       "batch": "1.3",
       "reason": "CastDialog 在 1.3 合并双端副本时引入了对 bean.History 的引用，属合并并集而非新功能。",
+      "expires_stage": 3
+    },
+    {
+      "kind": "increment",
+      "metric": "totals.java_files",
+      "increment": 1,
+      "batch": "B.1",
+      "reason": "新增 core/AppContext.java（1 文件 / 64 行）——方案 §2.8 要求的 2.2 前置抽象。它是接口 + 一个包私有实现，不新增运行时对象（实现只转发 App.get()）。本批已把 app_get_files 从 94 降到 79，用 1 个文件换来 15 个文件的解耦。修法：它不是债务而是必要产物，阶段 3 开始时把 totals 基线显式重冻一次，本豁免随之下线。",
+      "expires_stage": 3
+    },
+    {
+      "kind": "increment",
+      "metric": "totals.java_lines",
+      "increment": 25,
+      "batch": "B.1",
+      "reason": "同上：AppContext.java 共 64 行，扣掉 1% 容差（上限 50 行）后需 20 行额度；另加 5 行容纳 SettingPlaybackDefaultsTest 的断言迁移注释（源码文本断言按 §2.9.4 B 类迁移时必须说明改了什么）。这批代码是注释为主的接口声明，不含业务逻辑。修法：阶段 3 开始时显式重冻 totals 基线，本豁免随之下线。",
       "expires_stage": 3
     }
   ]

@@ -33,6 +33,7 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.bean.Header;
 import com.github.catvod.bean.Proxy;
@@ -611,7 +612,7 @@ public class VodConfig extends BaseConfig {
     }
 
     public List<Doh> getDoh() {
-        List<Doh> items = Doh.get(App.get());
+        List<Doh> items = Doh.get(AppContext.current().context());
         if (doh == null) return items;
         items.removeAll(doh);
         items.addAll(doh);

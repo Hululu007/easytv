@@ -140,15 +140,32 @@
 `bash scripts/arch/test-gate.sh` 把"失败 20 条能不能接受"从人眼判断变成机器判定：
 
 ```bash
-bash scripts/arch/test-gate.sh --variant mobile   # 读已有 test-results，秒级
-bash scripts/arch/test-gate.sh --run              # 先跑 Gradle 再判定（分钟级）
+bash scripts/arch/test-gate.sh --variant mobile   # 默认：真的跑 Gradle 再判定（分钟级，可信）
+bash scripts/arch/test-gate.sh --no-run           # 只读已有 test-results（秒级，会校验陈旧性）
 ```
 
 判定 = `passed ≥ passed_floor` **且** 失败集合 ⊆ `known_failures`。已实测：从 `known_failures` 里删掉一条后，脚本立刻以
 `NEW FAILURE MpvFontConfigTest::writeIfChanged_...` 变红——证明它不是只看总数的橡皮章。
 
+**为什么默认改成跑 Gradle（2026-11-27 修复）：** 这个脚本曾经只读 `app/build/test-results` 的 XML，
+由此产生过两类静默误报绿，都在阶段 3 期间实测到：
+
+1. **单类过滤残留**：单独跑 `gradlew ... --tests SomeTest` 之后，脚本把那一类当成整个套件，
+   打印过 `[mobile] tests=5 ... passed=5` 却仍判绿（因为没过 `passed_floor` 才没漏），
+   更糟的是在 `--record-leanback` 场景会把单类结果写成基线。
+2. **结果过期**：改了源码但没重跑，脚本继续报上一次的绿。
+
+现在 `--no-run` 会先做两道校验，任一不过直接判红（`rc=1`）：
+- **mtime**：`app/src`、`catvod/src` 等源码树里最新的 `.java` 比结果 XML 新 → 结果不可信；
+- **类数**：结果只覆盖 < 50 个测试类 → 疑似 `--tests` 过滤过的残留（真实 mobile 套件有 800+ 类）。
+
 `leanback` 变体目前只有报告、没有基线（历史上从未记录）。要开启严格判定，先跑
 `bash scripts/arch/test-gate.sh --run --variant leanback --record-leanback`，人工确认这批失败都不是当前批次引入的，再把产出并入 `tests.baseline_leanback`。
+
+> **配套教训（2026-11-27）**：补登记 `known_failures` 之前，必须先证明这些失败在本批之前就存在。
+> 验证方式是用 `git stash -u` 拿掉本批改动，在干净树上跑全量，对比失败集与通过数。
+> 只有「登记后失败集相对 HEAD 缩小」才算补齐漏项；否则就是把新债务伪装成既有债务。
+
 
 ### 待关闭（`expires_stage: 3` 前必须清掉）
 

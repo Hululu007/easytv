@@ -5,29 +5,35 @@
 #   passed >= passed_floor  AND  当前失败集合 ⊆ known_failures
 # 只满足前者不够：新增失败会被既有失败掩盖。
 #
-#   bash scripts/arch/test-gate.sh                 # 读已有 test-results，不跑 Gradle
-#   bash scripts/arch/test-gate.sh --run           # 先跑两个变体的单测再判定（慢）
+#   bash scripts/arch/test-gate.sh                 # 默认真的跑 Gradle 再判定（慢但可信）
 #   bash scripts/arch/test-gate.sh --variant mobile
+#   bash scripts/arch/test-gate.sh --no-run        # 只读已有 XML，但会校验结果是否陈旧
 #   bash scripts/arch/test-gate.sh --record-leanback  # 把当前 leanback 结果记为基线
 #
-# Exit: 0 通过, 1 回归, 2 用法/环境, 3 缺少测试结果或解析失败。
+# 为什么默认 --run：门禁曾经只读 app/build/test-results 里的 XML，于是
+#   ① 单独跑过一个测试类后，它把那一个类当成整个套件（打印过 "passed 5 < floor 6202"）；
+#   ② 源码改了但没重跑时，它仍然报绿。
+# 现在默认自己跑；--no-run 只读结果时会先比 mtime，源码比 XML 新就判红（rc=3）。
+#
+# Exit: 0 通过, 1 回归, 2 用法/环境, 3 缺少/陈旧测试结果或解析失败。
 set -uo pipefail
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "ERROR: not in a Git worktree" >&2; exit 2; }
 cd "$repo_root"
 
 BASELINE_DIR="docs/refactoring/baseline"
-RUN=0
+RUN=1
 VARIANT="both"
 RECORD_LEANBACK=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --run) RUN=1; shift ;;
+    --no-run|--read-only) RUN=0; shift ;;
     --variant) VARIANT="${2:-}"; shift 2 ;;
     --variant=*) VARIANT="${1#*=}"; shift ;;
     --record-leanback) RECORD_LEANBACK=1; shift ;;
     --baseline) BASELINE_DIR="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -60,6 +66,7 @@ import glob
 import json
 import os
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 baseline_dir, variant, record_leanback = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
@@ -111,21 +118,77 @@ def collect(flavor):
                 failures.add((case.get("classname", "").split(".")[-1], case.get("name", "")))
     passed = total - failed - errors - skipped
     return {"total": total, "failed": failed, "errors": errors, "skipped": skipped,
-            "passed": passed, "failures": failures}
+            "passed": passed, "failures": failures, "dir": results}
+
+
+# 源码树里最新的 .java mtime：任何比测试 XML 新的源码都说明结果不可信。
+def newest_source_mtime():
+    newest = 0
+    for base in ("app/src", "catvod/src", "quickjs/src", "chaquo/src", "nodejs/src"):
+        for dirpath, _dirnames, filenames in os.walk(base):
+            for name in filenames:
+                if not name.endswith(".java"):
+                    continue
+                try:
+                    newest = max(newest, os.path.getmtime(os.path.join(dirpath, name)))
+                except OSError:
+                    pass
+    return newest
+
+
+def newest_result_mtime(results_dir):
+    stamps = []
+    for path in glob.glob(os.path.join(results_dir, "TEST-*.xml")):
+        try:
+            stamps.append(os.path.getmtime(path))
+        except OSError:
+            pass
+    return max(stamps) if stamps else 0
+
+
+# 单类 --tests 运行会留下很小的结果集。用结果里的类数做一次粗校验：
+# 整个 mobile 套件涉及数百个类，只有个位数说明是过滤运行过的残留。
+MIN_CLASSES = 50
+
+
+def count_result_classes(results_dir):
+    classes = set()
+    for path in glob.glob(os.path.join(results_dir, "TEST-*.xml")):
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue
+        for case in root.iter("testcase"):
+            classes.add(case.get("classname", ""))
+    return len(classes)
 
 
 problems = []
 recorded = {}
+source_mtime = newest_source_mtime()
 for name in selected:
     flavor, task = VARIANTS[name]
     got = collect(flavor)
     if got is None:
-        problems.append("%s: 没有测试结果（先跑 bash scripts/arch/test-gate.sh --run --variant %s）"
+        problems.append("%s: 没有测试结果（先跑 bash scripts/arch/test-gate.sh --variant %s）"
                         % (name, name))
         continue
+
+    # ---- 结果可信性校验（这是本门禁曾经连续误报绿的原因）----
+    result_mtime = newest_result_mtime(got["dir"])
+    if result_mtime and source_mtime > result_mtime:
+        problems.append("%s: 测试结果比源码旧（源码 %s > 结果 %s）——结果不可信，请重跑"
+                        % (name,
+                           time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(source_mtime)),
+                           time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(result_mtime))))
+    classes = count_result_classes(got["dir"])
+    if classes < MIN_CLASSES:
+        problems.append("%s: 结果只覆盖 %d 个测试类（< %d），疑似被 --tests 过滤过的残留"
+                        % (name, classes, MIN_CLASSES))
+
     new = sorted(got["failures"] - known)
-    print("[%s] tests=%d failed=%d errors=%d skipped=%d passed=%d"
-          % (name, got["total"], got["failed"], got["errors"], got["skipped"], got["passed"]))
+    print("[%s] tests=%d failed=%d errors=%d skipped=%d passed=%d classes=%d"
+          % (name, got["total"], got["failed"], got["errors"], got["skipped"], got["passed"], classes))
     if name == "mobile":
         if got["passed"] < floor:
             problems.append("mobile: passed %d < floor %d" % (got["passed"], floor))

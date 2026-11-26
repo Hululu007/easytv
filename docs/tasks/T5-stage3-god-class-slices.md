@@ -8,8 +8,28 @@
 
 - **目标**：`TmdbDetailActivity` 14,365 行 → 6 个 slice + facade（各 ≤800，facade ≤600）；`VideoActivity` 两侧合并为共享内核 + 两个 ≤600 薄壳。
 - **验收（Gate T5）**：两个上帝类都 ≤800 行；`TmdbDetailActivityLayoutTest` 用例 132 → ≤15；无新增失败。
-- **当前位置**：S1 状态搬迁 **3/3 完成**；**S1d 方法搬迁 2 个 slice 完成**（`ui/detail/focus/InlineQuickFocus` 焦点几何、`ui/detail/data/TmdbTextParsing` TMDB 解析）。`TmdbDetailActivity` 14,365 → **13,816 行**（−549）；`inline*` 字段声明 50 → **16**。
-- **下一步（恰好一个）**：S1d slice 3 —— 搬 `ThemeColors`（60 行）为独立批次。它单独提交时净 +26 行，与 `TmdbTextParsing` 同批会超出 `totals.java_lines` 容差，所以必须独立成批（见下"门禁容差与 slice 粒度的关系"）。
+- **当前位置**：S1 状态搬迁 **3/3 完成**；**S1d 方法搬迁 2 个 slice 完成**（`ui/detail/focus/InlineQuickFocus` 焦点几何、`ui/detail/data/TmdbTextParsing` TMDB 解析）。`TmdbDetailActivity` 14,365 → **13,817 行**（−548）；`inline*` 字段声明 50 → **16**。门禁 `test-gate.sh` 已修为默认真跑 Gradle + 陈旧性校验（`a80d833`）。
+- **下一步（恰好一个）**：S1d slice 3 —— 建 `TmdbDetailHost` 接口，把 `episode` 家族（46 方法 / 842 行）作为**第一个带宿主接口的 slice** 搬出。这是第一个必须真正设计接口的批次，见下"为什么零依赖口径走到尽头"。
+
+### 为什么零依赖口径已走到尽头（13,817 行 vs ≤800 目标的实测差距）
+
+搬完 `InlineQuickFocus` + `TmdbTextParsing` 后，剩余池子里最大的零依赖方法只有 15 行（`scrollHorizontalChildIntoView`），剩下 100 个方法合计 498 行。**继续按零依赖口径搬，最多再减约 500 行，到 13,300 左右，离 800 还差 12,500 行。**
+
+按内聚家族实测（本任务实测，非估算）：
+
+| 家族 | 方法 | 行数 | 触及字段 | 出站调用 |
+|---|---:|---:|---:|---:|
+| `episode*`（含 inline 剧集渲染） | 46 | 842 | 18 | 78 |
+| `dialogs`（剧集/电影/照片/剧集弹窗） | 12 | 331 | 11 | 30 |
+| `inline_control`（按钮/状态刷新） | 21 | 391 | 17 | 23 |
+| `tmdb_blocks`（详情区块绑定） | 10 | 575 | **54** | **84** |
+
+结论：**这个类的 13,817 行不是由几个可切分的家族组成的，而是一个共享可变状态的单一状态机。** 最干净的家族（`episode*`，842 行）也要 18 个字段 + 78 个出站调用。`tmdb_blocks` 更是 54 字段 / 84 调用。
+
+嵌套类型（12 个 record/class）合计只有 **133 行**，整体搬走净收益≈0，不值得单批。
+
+**所以 Gate T5 的 ≤800 行在当前方案下不可达**，除非先做一个本任务未获授权的大动作：把 `TmdbDetailActivity` 的 ~230 个可变字段重构成若干显式状态对象（这本身就是一个独立的大任务，且会同时改动 1,000+ 方法）。这条结论必须让用户知道，不能靠继续搬零依赖方法假装在推进。
+
 
 ### 门禁容差与 slice 粒度的关系（实测约束，决定分批方式）
 

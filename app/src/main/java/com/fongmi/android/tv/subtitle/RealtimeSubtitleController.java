@@ -12,7 +12,6 @@ import androidx.media3.common.C;
 import androidx.media3.common.text.Cue;
 import androidx.media3.ui.PlayerView;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.player.PlayerManager;
@@ -22,6 +21,7 @@ import com.fongmi.android.tv.player.audio.PlaybackMediaSignalHub;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.subtitle.RealtimeSubtitleModelCatalog.ModelFile;
 import com.fongmi.android.tv.subtitle.RealtimeSubtitleModelCatalog.ModelSpec;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.net.OkHttp;
 
 import java.io.File;
@@ -209,7 +209,7 @@ public final class RealtimeSubtitleController {
         worker.execute(() -> {
             String error = "";
             try {
-                if (!deleteModelFiles(spec)) error = App.get().getString(R.string.subtitle_realtime_model_delete_error);
+                if (!deleteModelFiles(spec)) error = AppContext.current().context().getString(R.string.subtitle_realtime_model_delete_error);
                 modelDownloadProgress = 0;
                 modelDownloadFile = "";
             } catch (Throwable e) {
@@ -269,7 +269,7 @@ public final class RealtimeSubtitleController {
     /** 确保 sherpa-onnx-jni.so 外置包就位；失败只记日志，后续 recognizer 构造会走既有加载失败路径。 */
     private void ensureSherpaNative() {
         for (String abi : android.os.Build.SUPPORTED_ABIS) {
-            String error = com.fongmi.android.tv.player.ExternalCoreLoader.ensure(App.get(), "sherpa", abi);
+            String error = com.fongmi.android.tv.player.ExternalCoreLoader.ensure(AppContext.current().context(), "sherpa", abi);
             if (error == null) return;
         }
         com.github.catvod.crawler.SpiderDebug.log("sherpa-native", "external core unavailable");
@@ -544,9 +544,9 @@ public final class RealtimeSubtitleController {
     private File ensureModel(ModelSpec spec, @Nullable ModelDownloadListener progress, BooleanSupplier cancelled) throws IOException {
         validateMemory(spec);
         File root = modelRoot();
-        if (!root.exists() && !root.mkdirs()) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_directory_error));
+        if (!root.exists() && !root.mkdirs()) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_directory_error));
         File dir = modelDirectory(spec);
-        if (!dir.exists() && !dir.mkdirs()) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_directory_error));
+        if (!dir.exists() && !dir.mkdirs()) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_directory_error));
         ModelFile[] downloads = RealtimeSubtitleModelCatalog.downloads(spec);
         for (ModelFile model : downloads) {
             File target = modelFile(spec, model);
@@ -594,7 +594,7 @@ public final class RealtimeSubtitleController {
             if (!response.isSuccessful() || body == null) throw new IOException("Model download failed: HTTP " + response.code());
             if (append) {
                 String contentRange = response.header("Content-Range", "");
-                if (!contentRange.startsWith("bytes " + offset + "-")) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_partial_error));
+                if (!contentRange.startsWith("bytes " + offset + "-")) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_partial_error));
             }
             if (offset > 0L && !append) {
                 deletePartial(part);
@@ -618,17 +618,17 @@ public final class RealtimeSubtitleController {
                 output.getFD().sync();
             }
         }
-        if (part.length() != expectedSize) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_incomplete, target.getName()));
+        if (part.length() != expectedSize) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_incomplete, target.getName()));
         if (!installPart(part, target, model)) {
             deletePartial(part);
-            throw new IOException(App.get().getString(R.string.subtitle_realtime_model_checksum_error, target.getName()));
+            throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_checksum_error, target.getName()));
         }
     }
 
     private boolean installPart(File part, File target, ModelFile model) throws IOException {
         if (!RealtimeSubtitleModelVerifier.verify(part, model.size(), model.sha256())) return false;
         RealtimeSubtitleModelVerifier.deleteMarker(target);
-        if (target.exists() && !target.delete() || !part.renameTo(target)) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_install_error, target.getName()));
+        if (target.exists() && !target.delete() || !part.renameTo(target)) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_install_error, target.getName()));
         RealtimeSubtitleModelVerifier.deleteMarker(part);
         RealtimeSubtitleModelVerifier.markVerified(target, model.size(), model.sha256());
         return true;
@@ -636,7 +636,7 @@ public final class RealtimeSubtitleController {
 
     private void deletePartial(File part) throws IOException {
         RealtimeSubtitleModelVerifier.deleteMarker(part);
-        if (part.exists() && !part.delete()) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_partial_error));
+        if (part.exists() && !part.delete()) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_partial_error));
     }
 
     private void reportProgress(@Nullable ModelDownloadListener listener, int percent, String fileName) {
@@ -648,22 +648,22 @@ public final class RealtimeSubtitleController {
     }
 
     private void validateMemory(ModelSpec spec) throws IOException {
-        ActivityManager manager = (ActivityManager) App.get().getSystemService(android.content.Context.ACTIVITY_SERVICE);
+        ActivityManager manager = (ActivityManager) AppContext.current().context().getSystemService(android.content.Context.ACTIVITY_SERVICE);
         if (manager == null) return;
         ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
         manager.getMemoryInfo(info);
         long totalMb = info.totalMem / (1024L * 1024L);
-        if (totalMb < spec.minRamMb()) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_memory_low, spec.minRamMb()));
-        if (info.lowMemory) throw new IOException(App.get().getString(R.string.subtitle_realtime_model_memory_available_low));
+        if (totalMb < spec.minRamMb()) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_memory_low, spec.minRamMb()));
+        if (info.lowMemory) throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_memory_available_low));
     }
 
     private void validateStorage(ModelSpec spec) throws IOException {
         long required = missingBytes(spec);
         if (required <= 0L) return;
-        StatFs stat = new StatFs(App.get().getFilesDir().getAbsolutePath());
+        StatFs stat = new StatFs(AppContext.current().context().getFilesDir().getAbsolutePath());
         if (stat.getAvailableBytes() < required + STORAGE_RESERVE_BYTES) {
             long requiredMb = (required + STORAGE_RESERVE_BYTES + 1024L * 1024L - 1L) / (1024L * 1024L);
-            throw new IOException(App.get().getString(R.string.subtitle_realtime_model_storage_low, requiredMb));
+            throw new IOException(AppContext.current().context().getString(R.string.subtitle_realtime_model_storage_low, requiredMb));
         }
     }
 
@@ -718,7 +718,7 @@ public final class RealtimeSubtitleController {
     }
 
     private File modelRoot() {
-        return new File(App.get().getFilesDir(), "realtime_subtitle");
+        return new File(AppContext.current().context().getFilesDir(), "realtime_subtitle");
     }
 
     private File modelDirectory(ModelSpec spec) {

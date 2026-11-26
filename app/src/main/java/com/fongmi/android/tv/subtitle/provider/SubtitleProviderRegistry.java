@@ -2,7 +2,6 @@ package com.fongmi.android.tv.subtitle.provider;
 
 import android.util.Log;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.subtitle.source.SubtitleScriptRuntimeFactory;
 import com.fongmi.android.tv.subtitle.source.SubtitleSourceManager;
 import com.github.catvod.utils.Asset;
@@ -15,6 +14,7 @@ import com.fongmi.android.tv.subtitle.model.SubtitleAsset;
 import com.fongmi.android.tv.subtitle.model.SubtitleCandidate;
 import com.fongmi.android.tv.subtitle.model.SubtitleContext;
 import com.fongmi.android.tv.subtitle.model.SubtitleQuery;
+import com.fongmi.android.tv.core.AppContext;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -51,7 +51,7 @@ public final class SubtitleProviderRegistry {
     }
 
     private boolean installBuiltinSources() {
-        if (App.get() == null) return false;
+        if (AppContext.current().context() == null) return false;
         try {
             JsonObject manifest = JsonParser.parseString(Asset.read("subtitle_sources/builtin/manifest.json")).getAsJsonObject();
             JsonArray subtitles = manifest.has("subtitles") && manifest.get("subtitles").isJsonArray()

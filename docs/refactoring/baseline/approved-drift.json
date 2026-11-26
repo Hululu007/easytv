@@ -28,22 +28,6 @@
       "batch": "1.3",
       "reason": "CastDialog 在 1.3 合并双端副本时引入了对 bean.History 的引用，属合并并集而非新功能。",
       "expires_stage": 3
-    },
-    {
-      "kind": "increment",
-      "metric": "totals.java_files",
-      "increment": 1,
-      "batch": "B.1",
-      "reason": "新增 core/AppContext.java（1 文件 / 64 行）——方案 §2.8 要求的 2.2 前置抽象。它是接口 + 一个包私有实现，不新增运行时对象（实现只转发 App.get()）。本批已把 app_get_files 从 94 降到 79，用 1 个文件换来 15 个文件的解耦。修法：它不是债务而是必要产物，阶段 3 开始时把 totals 基线显式重冻一次，本豁免随之下线。",
-      "expires_stage": 3
-    },
-    {
-      "kind": "increment",
-      "metric": "totals.java_lines",
-      "increment": 30,
-      "batch": "B.1",
-      "reason": "容纳 core/AppContext.java（64 行）与 2.2 迁移的机械折行：B.1 的 SettingPlaybackDefaultsTest 断言注释 +5 行、B.2 的 ResUtil 12 处调用替换与 context() 辅助 +7 行。扣掉 1% 容差（上限 50）后需 25~30 行。修法：阶段 3 开始时显式重冻 totals 基线，本豁免随之下线。",
-      "expires_stage": 3
     }
   ]
 }

@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.subtitle;
 
+import com.fongmi.android.tv.core.AppContext;
 import com.k2fsa.sherpa.onnx.EndpointConfig;
 import com.k2fsa.sherpa.onnx.EndpointRule;
 import com.k2fsa.sherpa.onnx.FeatureConfig;
@@ -63,7 +64,7 @@ final class RealtimeSubtitleRecognizer {
 
     /** sherpa-onnx-jni.so 不再打进 APK：指向外置内核包解压目录，jar 内 LibraryUtils 会据此加载。 */
     private static void configureExternalNativePath() {
-        android.content.Context context = com.fongmi.android.tv.App.get();
+        android.content.Context context = AppContext.current().context();
         for (String abi : android.os.Build.SUPPORTED_ABIS) {
             File dir = com.fongmi.android.tv.player.ExternalCoreLoader.installedDir(context, "sherpa", abi);
             if (dir != null) {

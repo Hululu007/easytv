@@ -2,6 +2,7 @@ package com.fongmi.android.tv.following;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.following.FollowingSourceProbe.FollowingSourceSnapshot;
+import com.fongmi.android.tv.core.AppContext;
 
 import java.io.IOException;
 import java.util.List;
@@ -80,7 +81,7 @@ public class FollowingUpdateCoordinator {
                     // 反过来 update(item) 会用内存里旧的 watchedEpisode 覆盖掉刚重建的结果。
                     // 失败记录同样需要重建进度，否则「探针探不到集」的源进度会永久停更（见 FOLLOW-1 设计文档 610 行）。
                     FollowingStore.reconcile(item);
-                    FollowingScheduler.scheduleNext(App.get(), item);
+                    FollowingScheduler.scheduleNext(AppContext.current().context(), item);
                     return false;
                 }
                 source = sourceSnapshot.source;
@@ -102,12 +103,12 @@ public class FollowingUpdateCoordinator {
             FollowingStore.update(item);
             if (source != null) FollowingStore.updateSource(source);
             if (FollowingNotifier.notifyUpdate(item, source)) FollowingStore.update(item);
-            FollowingScheduler.scheduleNext(App.get(), item);
+            FollowingScheduler.scheduleNext(AppContext.current().context(), item);
             return true;
         } catch (Throwable error) {
             FollowingUpdatePolicy.markFailure(item, error, now);
             FollowingStore.update(item);
-            FollowingScheduler.scheduleNext(App.get(), item);
+            FollowingScheduler.scheduleNext(AppContext.current().context(), item);
             return false;
         }
     }

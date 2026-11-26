@@ -10,6 +10,7 @@ import com.fongmi.android.tv.ui.dialog.ApkPushProgressDialog;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
 
@@ -113,7 +114,7 @@ public final class ApkUrlPush {
             throwIfCanceled();
             long size = download(url, target);
             throwIfCanceled();
-            if (App.get().getPackageManager().getPackageArchiveInfo(target.getAbsolutePath(), 0) == null) throw new IOException("Downloaded file is not a valid APK");
+            if (AppContext.current().context().getPackageManager().getPackageArchiveInfo(target.getAbsolutePath(), 0) == null) throw new IOException("Downloaded file is not a valid APK");
             SpiderDebug.log("apk-push-url", "downloaded size=%d sender=%s", size, sender == null ? "" : sender);
             ready = true;
             File installFile = target;
@@ -129,7 +130,7 @@ public final class ApkUrlPush {
                 App.post(() -> {
                     try {
                         dismissDialog();
-                        if (!canceled) Notify.show(App.get().getString(R.string.apk_push_url_download_failed, message));
+                        if (!canceled) Notify.show(AppContext.current().context().getString(R.string.apk_push_url_download_failed, message));
                     } finally {
                         active.set(false);
                     }
@@ -242,7 +243,7 @@ public final class ApkUrlPush {
             Task.schedule(() -> Path.clear(file), 30, TimeUnit.MINUTES);
         } catch (Exception e) {
             Path.clear(file);
-            Notify.show(App.get().getString(R.string.apk_push_url_download_failed, error(e)));
+            Notify.show(AppContext.current().context().getString(R.string.apk_push_url_download_failed, error(e)));
         } finally {
             active.set(false);
             dismissDialog();

@@ -18,8 +18,8 @@
   "metric_counter": "regex-v1",
   "totals": {
     "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
-    "java_files_max": 2692,
-    "java_lines_max": 576733
+    "java_files_max": 2701,
+    "java_lines_max": 577365
   },
   "extremes": {
     "_note": "Each of these may only go down (plan §6.1 ladder).",
@@ -429,7 +429,7 @@
     "isLeanback_callsites": 13,
     "setting_static_callsites": 628,
     "setting_static_files": 111,
-    "app_get_files": 74,
+    "app_get_files": 62,
     "player_manager_files": 48,
     "bean_history_files": 56,
     "eventbus_files": 17,

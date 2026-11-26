@@ -28,6 +28,7 @@ import com.fongmi.android.tv.utils.MpvConfigSync;
 import com.fongmi.android.tv.utils.ProgressRequestBody;
 import com.fongmi.android.tv.utils.ScanTask;
 import com.fongmi.android.tv.utils.SyncFiles;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
@@ -115,7 +116,7 @@ public class Manage implements Process {
     }
 
     private Response session(Map<String, String> params) {
-        if (bool(params.get("stop"), false)) ManageService.stop(App.get());
+        if (bool(params.get("stop"), false)) ManageService.stop(AppContext.current().context());
         else if (bool(params.get("close"), false)) ManageService.closeSoon();
         else ManageService.touch();
         JsonObject object = new JsonObject();
@@ -123,10 +124,10 @@ public class Manage implements Process {
         object.addProperty("serverRunning", com.fongmi.android.tv.server.Server.get().isRunning());
         object.addProperty("localUrl", ManageService.getLocalUrl());
         object.addProperty("lanUrl", ManageService.getLanUrl());
-        object.addProperty("batteryOptimized", !ManageService.isIgnoringBatteryOptimizations(App.get()));
-        object.addProperty("backgroundSettingsNeeded", ManageService.shouldOpenBackgroundPowerSettings(App.get()));
+        object.addProperty("batteryOptimized", !ManageService.isIgnoringBatteryOptimizations(AppContext.current().context()));
+        object.addProperty("backgroundSettingsNeeded", ManageService.shouldOpenBackgroundPowerSettings(AppContext.current().context()));
         object.addProperty("backgroundGuided", ManageService.isBackgroundPowerGuided());
-        object.addProperty("backgroundGuide", ManageService.getBackgroundPowerGuide(App.get()));
+        object.addProperty("backgroundGuide", ManageService.getBackgroundPowerGuide(AppContext.current().context()));
         object.addProperty("wakeLock", ManageService.isWakeLockHeld());
         object.addProperty("wifiLock", ManageService.isWifiLockHeld());
         object.addProperty("lastAccess", ManageService.getLastAccess());
@@ -138,12 +139,12 @@ public class Manage implements Process {
     private Response backgroundSettings(IHTTPSession session) throws IOException {
         String target = session.getParms().get("target");
         if (!TextUtils.isEmpty(target)) return forwardTo(session, "/manage/background/settings");
-        boolean opened = ManageService.openBackgroundPowerSettings(App.get());
+        boolean opened = ManageService.openBackgroundPowerSettings(AppContext.current().context());
         JsonObject object = new JsonObject();
         object.addProperty("opened", opened);
-        object.addProperty("backgroundSettingsNeeded", ManageService.shouldOpenBackgroundPowerSettings(App.get()));
-        object.addProperty("batteryOptimized", !ManageService.isIgnoringBatteryOptimizations(App.get()));
-        object.addProperty("guide", ManageService.getBackgroundPowerGuide(App.get()));
+        object.addProperty("backgroundSettingsNeeded", ManageService.shouldOpenBackgroundPowerSettings(AppContext.current().context()));
+        object.addProperty("batteryOptimized", !ManageService.isIgnoringBatteryOptimizations(AppContext.current().context()));
+        object.addProperty("guide", ManageService.getBackgroundPowerGuide(AppContext.current().context()));
         return json(object);
     }
 

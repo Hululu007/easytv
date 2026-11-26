@@ -9,7 +9,7 @@ import androidx.room.migration.Migration;
 import androidx.sqlite.SQLiteConnection;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 
 @Database(entities = {Following.class, FollowingSource.class}, version = 3, exportSchema = true)
 public abstract class FollowingDatabase extends RoomDatabase {
@@ -83,7 +83,7 @@ public abstract class FollowingDatabase extends RoomDatabase {
     public static FollowingDatabase get() {
         if (instance == null) {
             synchronized (FollowingDatabase.class) {
-                if (instance == null) instance = create(App.get());
+                if (instance == null) instance = create(AppContext.current().context());
             }
         }
         return instance;

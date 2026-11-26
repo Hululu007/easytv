@@ -7,6 +7,7 @@ import com.fongmi.android.tv.impl.ParseCallback;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
 import com.fongmi.android.tv.ui.custom.CustomWebView;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -78,7 +79,7 @@ public class CatMessage implements Process {
         };
         // WebView 只能在主线程创建；这里是 Nano 的工作线程，所以 post 过去再等结果
         AtomicReference<CustomWebView> holder = new AtomicReference<>();
-        App.post(() -> holder.set(CustomWebView.create(App.get()).sniff(pattern).start("", "", new HashMap<>(), target, "", callback, false)));
+        App.post(() -> holder.set(CustomWebView.create(AppContext.current().context()).sniff(pattern).start("", "", new HashMap<>(), target, "", callback, false)));
         try {
             latch.await(Math.max(1000, timeout), TimeUnit.MILLISECONDS);
         } catch (InterruptedException ignored) {

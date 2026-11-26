@@ -2,7 +2,6 @@ package com.fongmi.android.tv.server.process;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.server.impl.Process;
@@ -14,6 +13,7 @@ import com.github.catvod.crawler.diagnostics.DiagnosticReport;
 import com.github.catvod.crawler.diagnostics.DiagnosticAccess;
 import com.github.catvod.crawler.diagnostics.DiagnosticCapture;
 import com.fongmi.android.tv.player.DiagnosticControls;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonObject;
 
@@ -65,7 +65,7 @@ public class DebugLogs implements Process {
 
     private Response mpd() {
         try {
-            File file = new File(App.get().getCacheDir(), "youtube-mpd.xml");
+            File file = new File(AppContext.current().context().getCacheDir(), "youtube-mpd.xml");
             return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.OK, "application/dash+xml", new FileInputStream(file), file.length()), null);
         } catch (Exception e) {
             return noCache(NanoHTTPD.newFixedLengthResponse(Response.Status.NOT_FOUND, NanoHTTPD.MIME_PLAINTEXT, "MPD unavailable"), null);

@@ -8,7 +8,6 @@ import android.os.StatFs;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.exo.MediaSourceFactory;
-import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Prefers;
@@ -203,7 +202,7 @@ public final class CacheScheduler {
             clearBlocked();
             return false;
         }
-        if (PlaybackService.isRunning()) {
+        if (PlaybackGate.isRunning()) {
             clearBlocked();
             return false;
         }
@@ -264,7 +263,7 @@ public final class CacheScheduler {
         CacheCleanupPlan plan = CachePolicyEngine.convergencePlan(AppContext.current().context().getCacheDir());
         long over = Math.max(0L, after.totalBytes() - effective);
         long protectedBytes = unclaimableBytes(after, plan);
-        boolean retryable = PlaybackService.isRunning()
+        boolean retryable = PlaybackGate.isRunning()
                 || result == null || result.status() != CacheCleanupStatus.COMPLETED;
         long blocked = settleBlocked(over, protectedBytes, effective, retryable);
         if (blocked > 0) recordBlocked(blocked);
@@ -340,7 +339,7 @@ public final class CacheScheduler {
     private boolean trigger(String reason, Runnable finished) {
         boolean periodic = "periodic".equals(reason);
         boolean lowSpace = sampleLowSpace();
-        boolean playing = PlaybackService.isRunning();
+        boolean playing = PlaybackGate.isRunning();
         CacheCleanupMode mode = CacheAutoCleanupPolicy.cleanupMode(playing, lowSpace);
         if (!CacheAutoCleanupPolicy.shouldTrigger(Prefers.getInt(KEY_LOW_SPACE_STREAK, 0), periodic)
                 || CacheCleanupManager.isRunning()) {

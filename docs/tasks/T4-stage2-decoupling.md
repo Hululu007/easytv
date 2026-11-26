@@ -592,3 +592,35 @@ public void setSpeedChangeListener(SpeedChangeListener listener) { ... }
 |---|---:|---:|
 | `deps.bidirectional_pairs` | 48 | **47** |
 | `player ↔ subtitle` | 双向（1/8） | **已断**（仅剩 `subtitle→player` 单向） |
+
+## 批次 C.4 执行记录（2026-11-27）· `cache ↔ service`
+
+### 候选筛选（先读后选）
+
+| 候选 | 双向边 | 读后判断 |
+|---|---|---|
+| `server ↔ web`（2/2） | server 用 `web.CookieBridge/HeaderPolicy`（HTTP 工具）；web 用 `server.Server` 拿地址/启动 | **真实双向**，不宜机械剪 |
+| `history ↔ ui`（2/2） | history 用 `ui.helper.EpisodeSeasonPolicy` | 该类错位（只依赖 `title`），但 **67 生产 + 118 测试引用**，移动代价不成比例 |
+| `api ↔ web`（2/6） | api 用 `WebHomeInlineVodStore`/`WebHomeExtensionRegistry`；后者自己依赖 `api.config.VodConfig` | **真实双向**（注册表与配置互相通知） |
+| **`cache ↔ service`（2/1）** | cache 4 处 `PlaybackService.isRunning()`；service 1 处 `CacheScheduler.onPlaybackEnded()` | **可反转** ✅ |
+
+### 做法：播放状态单向推送
+
+`cache → service` 的 4 处全部只读一个布尔；`service → cache` 是一个事件回调。这正是
+C.3 成功过的 push 形态。
+
+新增 `cache/PlaybackGate`（`volatile boolean` + `isRunning()` + `setRunning()`）：
+- `PlaybackService` 在三处 `running` 写入点同步 `PlaybackGate.setRunning(...)`
+  （`onCreate` / `onDestroy` / `shutdown`）
+- `CacheScheduler` 与 `CacheCleanupManager` 改读 `PlaybackGate.isRunning()`
+
+于是 `cache → service` 消失，`service → cache` 保留（合法方向）。
+
+并发语义不变：原 `PlaybackService.running` 也是 `volatile`，写入在服务线程、读取在清理线程。
+
+### 度量
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `deps.bidirectional_pairs` | 47 | **46** |
+| `cache ↔ service` | 双向（2/1） | **已断** |

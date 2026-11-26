@@ -13,7 +13,6 @@ import com.fongmi.android.tv.plugin.PluginAuditLog;
 import com.fongmi.android.tv.plugin.PluginHttpCache;
 import com.fongmi.android.tv.player.lyrics.LyricsRepository;
 import com.fongmi.android.tv.server.process.ApkUrlPush;
-import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.web.WebHomeRawAdapter;
 import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 import com.fongmi.android.tv.core.AppContext;
@@ -186,7 +185,7 @@ public final class CacheCleanupManager {
                 int completed = index;
                 App.post(() -> progress.accept(new CacheCleanupProgress(id, completed, total, 0, 0)));
             }
-            CacheCleanupStatus gate = CachePolicyEngine.directCleanupStatus(id, PlaybackService.isRunning());
+            CacheCleanupStatus gate = CachePolicyEngine.directCleanupStatus(id, PlaybackGate.isRunning());
             if (gate == CacheCleanupStatus.DEFERRED) {
                 deferred = true;
                 preserved.addAll(moduleRoots(id, registry));
@@ -316,7 +315,7 @@ public final class CacheCleanupManager {
 
     private static CacheCleanupResult cleanModule(CacheModuleId id, CacheCleanupMode mode) {
         CacheMeasurement before = measure(id);
-        boolean playing = PlaybackService.isRunning();
+        boolean playing = PlaybackGate.isRunning();
         CacheCleanupStatus gate = CachePolicyEngine.directCleanupStatus(id, playing);
         if (gate != CacheCleanupStatus.COMPLETED) {
             return new CacheCleanupResult(id, gate, before.bytes(), before.bytes(), 0,

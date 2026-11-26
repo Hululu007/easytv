@@ -238,7 +238,7 @@ public class SiteHealthReportSourceTest {
         assertEquals(1, count(start, "recordPlayAttempt("));
         assertTrue(firstFrame.contains("recordInlinePlayHealth(true, \"\")"));
         assertTrue(error.contains("recordInlinePlayHealth(false, msg)"));
-        assertTrue(recorder.contains("if (inlinePlayHealthRecorded) return"));
+        assertTrue(recorder.contains("if (inlineState.playHealthRecorded) return"));
         assertTrue(recorder.contains("SiteHealthStore.recordPlay("));
     }
 

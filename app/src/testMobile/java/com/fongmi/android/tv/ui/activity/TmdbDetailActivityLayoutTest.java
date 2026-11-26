@@ -3338,7 +3338,7 @@ public class TmdbDetailActivityLayoutTest {
         assertTrue("native enhanced prepare must reapply the resolved playback speed",
                 prepareBody.contains("setInlineSpeed(getInlinePlaybackSpeed());"));
         assertTrue("native enhanced long-press release must restore the resolved playback speed",
-                speedEndBody.contains("history == null ? inlineGestureSpeed : getInlinePlaybackSpeed()"));
+                speedEndBody.contains("history == null ? inlineState.gestureSpeed : getInlinePlaybackSpeed()"));
         assertTrue("native enhanced speed cycle must save a per-show override",
                 changeSpeedBody.contains("history.setUserSpeed(player().getSpeed())"));
         assertTrue("native enhanced speed toggle must save a per-show override",

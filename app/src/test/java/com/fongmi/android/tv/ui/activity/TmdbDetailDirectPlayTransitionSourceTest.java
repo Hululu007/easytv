@@ -85,7 +85,7 @@ public class TmdbDetailDirectPlayTransitionSourceTest {
         int markGeneration = playMethod.indexOf("++inlinePlaybackGeneration");
         assertTrue("playInline must record the generation that owns the pending flag",
                 markGeneration >= 0
-                        && playMethod.indexOf("inlinePlaybackPendingGeneration = generation;", markGeneration) > markGeneration);
+                        && playMethod.indexOf("inlineState.playbackPendingGeneration = generation;", markGeneration) > markGeneration);
         int firstStaleRelease = playMethod.indexOf("releaseInlinePlaybackPending(generation);");
         assertTrue("both stale branches (success and failure) must release the flag they own",
                 firstStaleRelease >= 0
@@ -94,7 +94,7 @@ public class TmdbDetailDirectPlayTransitionSourceTest {
         String ownedRelease = methodBody(source, "private void releaseInlinePlaybackPending(int generation)");
         assertFalse("the owned release must exist", ownedRelease.isEmpty());
         assertTrue("the owned release must refuse to clear a newer request's flag",
-                ownedRelease.contains("inlinePlaybackPendingGeneration != generation"));
+                ownedRelease.contains("inlineState.playbackPendingGeneration != generation"));
     }
 
     private static String methodBody(String source, String signature) {

@@ -69,11 +69,11 @@ public class IntroSkipActivityWiringTest {
 
         assertTrue("a late TMDB plan must be ignored outside inline playback",
                 loaded >= 0 && loadedEnd > loaded
-                        && detail.substring(loaded, loadedEnd).contains("inlineStarted")
+                        && detail.substring(loaded, loadedEnd).contains("inlineState.started")
                         && detail.substring(loaded, loadedEnd).contains("player().isReleased()"));
         assertTrue("auto skip must be gated by the active inline playback state",
                 apply >= 0 && applyEnd > apply
-                        && detail.substring(apply, applyEnd).contains("inlineStarted")
+                        && detail.substring(apply, applyEnd).contains("inlineState.started")
                         && detail.substring(apply, applyEnd).contains("player().isReleased()"));
     }
 

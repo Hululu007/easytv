@@ -67,7 +67,7 @@ public class PluginFullscreenWiringTest {
         assertTrue("回调第一句必须用形参刷新该字段",
                 afterSuper(methodBody(detail, PIP_CALLBACK_HEAD)).startsWith(PIP_ASSIGN));
         // 布局判据是另一件事，不许被顺手删掉。
-        assertTrue("内嵌全屏布局判据必须保留", detailImmersive.contains("!inlinePiPLayout"));
+        assertTrue("内嵌全屏布局判据必须保留", detailImmersive.contains("!inlineState.piPLayout"));
     }
 
     /**
@@ -110,7 +110,7 @@ public class PluginFullscreenWiringTest {
         int nonInlineRefresh = pip.indexOf("refreshPluginEntrances();", nonInline);
         assertTrue("非内嵌路径必须重算", nonInlineRefresh > nonInline && nonInlineRefresh < nonInlineReturn);
 
-        // 进 PiP：isImmersive() 读 inlinePiPLayout，必须等它翻转之后再算。
+        // 进 PiP：isImmersive() 读 inlineState.piPLayout，必须等它翻转之后再算。
         int enterLayout = pip.indexOf("enterInlinePiPLayout();");
         int enterRefresh = pip.indexOf("refreshPluginEntrances();", enterLayout);
         int enterReturn = pip.indexOf("return;", enterLayout);
@@ -134,8 +134,8 @@ public class PluginFullscreenWiringTest {
 
         String detailEvent = methodBody(detailActivity(), "private void refreshPluginEntrances()");
         assertTrue("详情页事件值必须取 isImmersive()", detailEvent.contains("playbackFullscreen(this, isImmersive())"));
-        assertFalse("不许再发裸 inlineFullscreen 字段",
-                detailEvent.contains("playbackFullscreen(this, inlineFullscreen)"));
+        assertFalse("不许再发裸 inlineState.fullscreen 字段",
+                detailEvent.contains("playbackFullscreen(this, inlineState.fullscreen)"));
         // 电视端拦截是既有契约，不许在改口径时顺手删掉。
         assertTrue("详情页事件仍必须在电视端被拦截", detailEvent.contains("if (DeviceModePolicy.current().isTv()) return;"));
     }

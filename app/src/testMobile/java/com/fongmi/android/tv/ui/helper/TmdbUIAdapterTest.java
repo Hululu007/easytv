@@ -907,10 +907,10 @@ public class TmdbUIAdapterTest {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int playing = source.indexOf("protected void onPlayingChanged(boolean isPlaying)");
-        int playingGuard = source.indexOf("if (!isInlinePlayerMode() || !inlineStarted || !isOwner()) return;", playing);
+        int playingGuard = source.indexOf("if (!isInlinePlayerMode() || !inlineState.started || !isOwner()) return;", playing);
         int pip = source.indexOf("updateInlinePiPActions(isPlaying);", playingGuard);
         int size = source.indexOf("protected void onSizeChanged(VideoSize size)");
-        int sizeGuard = source.indexOf("if (!isInlinePlayerMode() || !inlineStarted || !isOwner()) return;", size);
+        int sizeGuard = source.indexOf("if (!isInlinePlayerMode() || !inlineState.started || !isOwner()) return;", size);
         int sizeUpdate = source.indexOf("updateInlineButtons(service() != null", sizeGuard);
 
         assertTrue(sourcePath + " is missing TMDB detail playback callback guards", playing >= 0 && size >= 0);
@@ -931,14 +931,14 @@ public class TmdbUIAdapterTest {
         int cancelSwitch = source.indexOf("cancelPendingInlinePlayerSwitch();", samePlayerGuard);
         int contextGuard = source.indexOf("if (selectedFlag == null || selectedEpisode == null) return false;", cancelSwitch);
         int emptyContextGuard = source.indexOf("if (TextUtils.isEmpty(flag) || TextUtils.isEmpty(episodeUrl)) return false;", contextGuard);
-        int generation = source.indexOf("int generation = ++inlinePlaybackGeneration;", emptyContextGuard);
+        int generation = source.indexOf("int generation = ++inlineState.playbackGeneration;", emptyContextGuard);
         int position = source.indexOf("long position = player().getPosition();", generation);
         int speed = source.indexOf("float speed = player().getSpeed();", position);
         int repeat = source.indexOf("boolean repeat = player().isRepeatOne();", speed);
         int request = source.indexOf("SiteApi.playerContent(key, flag, episodeUrl, playerType)", repeat);
         int staleGuard = source.indexOf("isInlinePlayerSwitchRequestCurrent(generation, key, flag, episodeUrl)", request);
         int lifecycleGuard = source.indexOf("private boolean isInlinePlayerSwitchRequestCurrent(int generation, String key, String flag, String episodeUrl)", staleGuard);
-        int activeInline = source.indexOf("return inlineStarted", lifecycleGuard);
+        int activeInline = source.indexOf("return inlineState.started", lifecycleGuard);
         int activeMode = source.indexOf("&& isInlinePlayerMode()", activeInline);
         int activeOwner = source.indexOf("&& isOwner()", activeMode);
         int activePlayer = source.indexOf("&& player() != null", activeOwner);

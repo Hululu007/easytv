@@ -701,7 +701,7 @@ public class TmdbDetailActivityLayoutTest {
         assertTrue("inline playback finalization must refresh history before sending stop", stopBody.contains("PlaybackEventCollector.get().updateHistory(history);")
                 && stopBody.contains("PlaybackEventCollector.get().onStop(player());"));
         assertTrue("switching episode or flag must finalize the previous viewing record",
-                updateBody.contains("if (inlineStarted && (!sameEpisode || !sameFlag)) stopInlinePlaybackSync();"));
+                updateBody.contains("if (inlineState.started && (!sameEpisode || !sameFlag)) stopInlinePlaybackSync();"));
         assertTrue("media-session stop must run the complete inline playback exit path", navigationBody.contains("finishPlaybackToHome();"));
         assertTrue("the media-session stop path must save, publish stop, and stop the player",
                 finishBody.indexOf("saveInlineHistory();") >= 0
@@ -876,8 +876,8 @@ public class TmdbDetailActivityLayoutTest {
         String showBody = show >= 0 && hide > show ? source.substring(show, hide) : "";
 
         assertTrue(sourcePath + " is missing inline controls methods", toggle >= 0 && show > toggle && hide > show);
-        assertFalse("single tap controls must not require a started player", toggleBody.contains("!inlineStarted"));
-        assertFalse("controls must remain available while initial loading or an error is visible", showBody.contains("!inlineStarted"));
+        assertFalse("single tap controls must not require a started player", toggleBody.contains("!inlineState.started"));
+        assertFalse("controls must remain available while initial loading or an error is visible", showBody.contains("!inlineState.started"));
         assertFalse("loading must not suppress controls needed for retry/fullscreen", showBody.contains("shouldBlockInlineControlsForLoading()"));
     }
 
@@ -897,16 +897,16 @@ public class TmdbDetailActivityLayoutTest {
         String flingUpBody = flingUp >= 0 && flingDown > flingUp ? source.substring(flingUp, flingDown) : "";
 
         assertTrue("inline touch must continue routing tap gestures before playback starts", touchBody.contains("inlineGestureDetector.onTouchEvent(event);"));
-        assertFalse("inline touch must not require a started player", touchBody.contains("!inlineStarted"));
+        assertFalse("inline touch must not require a started player", touchBody.contains("!inlineState.started"));
         assertFalse("inline touch must not require an attached player service", touchBody.contains("service() == null"));
         assertFalse("inline touch must not require a prepared player", touchBody.contains("player().isEmpty()"));
         assertTrue("playback-only fling gestures must remain guarded without a player",
-                flingUpBody.contains("!inlineStarted") && flingUpBody.contains("player().isEmpty()"));
+                flingUpBody.contains("!inlineState.started") && flingUpBody.contains("player().isEmpty()"));
         assertTrue("single tap must toggle controls even before playback starts", singleTapBody.contains("toggleInlineControls();"));
         assertFalse("single tap must not repeatedly restart playback", singleTapBody.contains("onPlay();"));
         assertTrue("double tap must enter inline fullscreen before playback starts",
-                doubleTapBody.contains("if (!inlineFullscreen)") && doubleTapBody.contains("enterInlineFullscreen();"));
-        assertFalse("double tap must not restart an unstarted playback request", doubleTapBody.contains("if (!inlineStarted)"));
+                doubleTapBody.contains("if (!inlineState.fullscreen)") && doubleTapBody.contains("enterInlineFullscreen();"));
+        assertFalse("double tap must not restart an unstarted playback request", doubleTapBody.contains("if (!inlineState.started)"));
     }
 
     @Test
@@ -2820,8 +2820,8 @@ public class TmdbDetailActivityLayoutTest {
                         && seekBody.contains("if (isInlineControlsVisible()) return false;")
                         && seekBody.contains("View focus = getCurrentFocus();")
                         && seekBody.contains("focus == binding.playerPanel")
-                        && seekBody.contains("inlineFullscreen && (focus == null || isFocusInside(focus, binding.playerPanel))")
-                        && !seekBody.contains("inlineFullscreen || getCurrentFocus() == binding.playerPanel"));
+                        && seekBody.contains("inlineState.fullscreen && (focus == null || isFocusInside(focus, binding.playerPanel))")
+                        && !seekBody.contains("inlineState.fullscreen || getCurrentFocus() == binding.playerPanel"));
     }
 
     @Test
@@ -2850,16 +2850,16 @@ public class TmdbDetailActivityLayoutTest {
         String handleBody = activity.substring(handle, handleEnd);
         String hiddenPredicateBody = activity.substring(hiddenPredicate, hiddenPredicateEnd);
         int enter = handleBody.indexOf("if (KeyUtil.isEnterKey(event))");
-        int playbackGuard = handleBody.indexOf("if (!inlineStarted || service() == null || player() == null || player().isEmpty())");
+        int playbackGuard = handleBody.indexOf("if (!inlineState.started || service() == null || player() == null || player().isEmpty())");
         String enterBody = javaBlockAt(handleBody, "if (KeyUtil.isEnterKey(event))");
 
         assertFalse("TV confirm must not restart playback while the player is loading or stopped", confirmBody.contains("onPlay();"));
-        assertFalse("TV confirm behavior must not depend on the stale inlineStarted flag", confirmBody.contains("inlineStarted"));
+        assertFalse("TV confirm behavior must not depend on the stale inlineState.started flag", confirmBody.contains("inlineState.started"));
         assertFalse("global TV inline key routing must remain available before playback starts",
-                handleBody.contains("if (!isInlinePlayerMode() || !inlineStarted) return false;"));
+                handleBody.contains("if (!isInlinePlayerMode() || !inlineState.started) return false;"));
         assertTrue("fullscreen DPAD center must be handled before playback-only key guards", enter >= 0 && playbackGuard > enter);
         assertFalse("hidden fullscreen key routing must not require a started player or attached service",
-                hiddenPredicateBody.contains("!inlineStarted") || hiddenPredicateBody.contains("service() == null"));
+                hiddenPredicateBody.contains("!inlineState.started") || hiddenPredicateBody.contains("service() == null"));
         assertTrue("embedded TV player panel click should enter fullscreen before exposing controls",
                 confirmBody.contains("enterInlineFullscreenOrShowControlsOnConfirm();"));
         assertTrue("fullscreen player panel click fallback should expose controls without changing playback",
@@ -2881,7 +2881,7 @@ public class TmdbDetailActivityLayoutTest {
                         && enterBody.indexOf(mobileFallback) == enterBody.lastIndexOf(mobileFallback));
         assertTrue("TV fullscreen playback toggles must keep controls hidden like the native leanback player",
                 activity.substring(toggle, toggleEnd)
-                        .contains("if (DeviceModePolicy.current().isTv() && inlineFullscreen) hideInlineControls();"));
+                        .contains("if (DeviceModePolicy.current().isTv() && inlineState.fullscreen) hideInlineControls();"));
         // 控制栏首个按钮必须是"下一集"：原先排在它前面的播放/暂停按钮会拖慢遥控器连播，
         // 且从未登记进 PlayerButtonSetting 因而设置项管不到，已移除。播放/暂停由上面
         // expectedEnter 钉住的全屏确认键路径承担，与影视原生控制栏首项为 next 一致。
@@ -2903,7 +2903,7 @@ public class TmdbDetailActivityLayoutTest {
                 helperBody.contains("if (DeviceModePolicy.current().isTv() && canEnterInlineFullscreenOnConfirm())")
                         && helperBody.contains("enterInlineFullscreen();")
                         && helperBody.contains("private boolean canEnterInlineFullscreenOnConfirm()")
-                        && helperBody.contains("!inlinePiPLayout")
+                        && helperBody.contains("!inlineState.piPLayout")
                         && helperBody.contains("!isInPictureInPictureMode()")
                         && helperBody.contains("showInlineControls(true);")
                         && helperBody.indexOf("enterInlineFullscreen();") < helperBody.indexOf("showInlineControls(true);"));
@@ -3015,11 +3015,11 @@ public class TmdbDetailActivityLayoutTest {
                         && focusBody.contains("if (!isInlinePlayerMode()) return;")
                         && !focusBody.contains("if (!modeController.isFusionMode()) return;"));
         assertTrue("leanback fullscreen Back should hide visible controls before exiting fullscreen",
-                keyBody.indexOf("KeyUtil.isBackKey(event) && DeviceModePolicy.current().isTv() && inlineFullscreen") >= 0
-                        && keyBody.indexOf("KeyUtil.isBackKey(event) && isInlineControlsVisible()") < keyBody.indexOf("KeyUtil.isBackKey(event) && DeviceModePolicy.current().isTv() && inlineFullscreen")
+                keyBody.indexOf("KeyUtil.isBackKey(event) && DeviceModePolicy.current().isTv() && inlineState.fullscreen") >= 0
+                        && keyBody.indexOf("KeyUtil.isBackKey(event) && isInlineControlsVisible()") < keyBody.indexOf("KeyUtil.isBackKey(event) && DeviceModePolicy.current().isTv() && inlineState.fullscreen")
                         && keyBody.contains("if (KeyUtil.isActionUp(event)) backFromInlineFullscreen();")
-                        && backBody.indexOf("if (DeviceModePolicy.current().isTv() && inlineFullscreen)") >= 0
-                        && backBody.indexOf("if (isInlineControlsVisible())") < backBody.indexOf("if (DeviceModePolicy.current().isTv() && inlineFullscreen)")
+                        && backBody.indexOf("if (DeviceModePolicy.current().isTv() && inlineState.fullscreen)") >= 0
+                        && backBody.indexOf("if (isInlineControlsVisible())") < backBody.indexOf("if (DeviceModePolicy.current().isTv() && inlineState.fullscreen)")
                         && backBody.contains("backFromInlineFullscreen();"));
     }
 
@@ -3213,14 +3213,14 @@ public class TmdbDetailActivityLayoutTest {
         String refresh = javaBlockAt(source, "private void refreshInlinePlayback()");
 
         assertTrue("field must exist: inline playback settled guard",
-                source.contains("private boolean inlinePlaybackSettled = true;"));
+                stateSource().contains("public boolean playbackSettled = true;"));
         // 窗口期开启：history 重指向新集时，播放器仍停留在旧集。
         assertTrue("switching episodes must open the stale-progress window before touching history fields",
-                updateHistory.contains("inlinePlaybackSettled = false;"));
+                updateHistory.contains("inlineState.playbackSettled = false;"));
         // 窗口期关闭：解析结果接管播放器时恢复写入；且必须在 NovelRouter 拦截之前。
         assertTrue("startInlinePlayer must close the window before the NovelRouter guard",
-                startPlayer.indexOf("inlinePlaybackSettled = true;") >= 0
-                        && startPlayer.indexOf("inlinePlaybackSettled = true;") < startPlayer.indexOf("NovelRouter.guardInlinePlay"));
+                startPlayer.indexOf("inlineState.playbackSettled = true;") >= 0
+                        && startPlayer.indexOf("inlineState.playbackSettled = true;") < startPlayer.indexOf("NovelRouter.guardInlinePlay"));
         // 每秒进度写入必须被守卫拦截。
         assertTrue("per-second progress must be blocked while the player still carries the previous episode",
                 onTime.contains("canUpdateProgress = isInlinePlayerSettledOnSelection();"));
@@ -3229,15 +3229,15 @@ public class TmdbDetailActivityLayoutTest {
         // 单点汇入的进度写入同样必须被守卫拦下，覆盖 syncInlineHistory 等其它调用方；
         // 双条件：解析归属 settled + 播放器就绪 mediaReady。
         assertTrue("updateInlineHistoryProgress(long,...) must keep the stale window guard",
-                progress.contains("if (!inlinePlaybackSettled || !isInlinePlayerCurrentMediaReady())")
-                        && progress.indexOf("if (!inlinePlaybackSettled || !isInlinePlayerCurrentMediaReady())") < progress.indexOf("history.setPosition(position)"));
+                progress.contains("if (!inlineState.playbackSettled || !isInlinePlayerCurrentMediaReady())")
+                        && progress.indexOf("if (!inlineState.playbackSettled || !isInlinePlayerCurrentMediaReady())") < progress.indexOf("history.setPosition(position)"));
         // 播放器被清空时窗口态必须回到安全默认，避免泄漏的 false 永久禁用进度。
         assertTrue("stopInlinePlayerForReload must restore the safe default",
-                stopForReload.contains("inlinePlaybackSettled = true;"));
+                stopForReload.contains("inlineState.playbackSettled = true;"));
         // 同集重播也必须开窗，否则「从头重播」退化为「续播」。
         assertTrue("same-episode replay must also open the stale-progress window",
-                onReplay.contains("inlinePlaybackSettled = false;")
-                        && refresh.contains("inlinePlaybackSettled = false;"));
+                onReplay.contains("inlineState.playbackSettled = false;")
+                        && refresh.contains("inlineState.playbackSettled = false;"));
         // 加载期守卫：stop 后到新集 READY 前，播放器 getPosition() 仍是旧集残留位置，
         // 这段窗口的每秒 tick 同样不得写回（红果短剧快切实测复现点）。
         assertTrue("media-ready guard field must exist",
@@ -3251,7 +3251,7 @@ public class TmdbDetailActivityLayoutTest {
                         && onStateChanged.indexOf("inlineState.playerMediaReady = true;") < onStateChanged.indexOf("applyInlineStartPosition();"));
         assertTrue("cache writes must also require ready media",
                 saveHistory.contains("if (!isInlinePlayerSettledOnSelection())")
-                        && source.contains("return inlinePlaybackSettled && isInlinePlayerCurrentMediaReady();"));
+                        && source.contains("return inlineState.playbackSettled && isInlinePlayerCurrentMediaReady();"));
         assertTrue("stopInlinePlayerForReload must restore the media-ready default too",
                 stopForReload.contains("inlineState.playerMediaReady = true;"));
     }
@@ -3436,8 +3436,8 @@ public class TmdbDetailActivityLayoutTest {
                         && syncBody.contains("else hideInlinePauseInfo();"));
         assertTrue("pause feedback must only appear for active leanback fullscreen playback",
                 conditionBody.contains("DeviceModePolicy.current().isTv()")
-                        && conditionBody.contains("inlineFullscreen")
-                        && conditionBody.contains("inlineStarted")
+                        && conditionBody.contains("inlineState.fullscreen")
+                        && conditionBody.contains("inlineState.started")
                         && conditionBody.contains("!playing")
                         && !conditionBody.contains("!player().isPlaying()")
                         && conditionBody.contains("isPaused()"));
@@ -3445,14 +3445,14 @@ public class TmdbDetailActivityLayoutTest {
                 showBody.contains("binding.gestureSeek.setVisibility(View.VISIBLE);")
                         && showBody.contains("binding.gestureSeek.bringToFront();"));
         assertTrue("clearing pause feedback must hide the center prompt",
-                hideBody.contains("inlinePauseInfo = false;")
+                hideBody.contains("inlineState.pauseInfo = false;")
                         && hideBody.contains("binding.gestureSeek.setVisibility(View.GONE);"));
         assertTrue("a touch-up after double-tap pause must not immediately remove the pause prompt",
-                touchEndBody.contains("if (inlinePauseInfo)")
+                touchEndBody.contains("if (inlineState.pauseInfo)")
                         && touchEndBody.contains("binding.gestureSeek.bringToFront();")
                         && touchEndBody.contains("return;"));
         assertTrue("TV fullscreen play/pause action must dismiss controls like the native leanback player",
-                toggleBody.contains("if (DeviceModePolicy.current().isTv() && inlineFullscreen) hideInlineControls();"));
+                toggleBody.contains("if (DeviceModePolicy.current().isTv() && inlineState.fullscreen) hideInlineControls();"));
         assertTrue("entering fullscreen while already paused must restore the pause prompt",
                 enterBody.contains("syncInlinePauseInfo(playing);"));
         assertTrue("playback and READY callbacks must both synchronize pause feedback",
@@ -3709,19 +3709,19 @@ public class TmdbDetailActivityLayoutTest {
         String exit = javaBlockAt(source, "private void exitInlineFullscreen()");
 
         assertTrue("the rotate button must remember the orientation the user asked for before requesting it",
-                rotate.contains("inlineManualOrientation = ResUtil.isLand(this) ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;")
-                        && rotate.contains("setRequestedOrientation(inlineManualOrientation);")
-                        && rotate.indexOf("inlineManualOrientation = ") < rotate.indexOf("setRequestedOrientation(inlineManualOrientation);"));
+                rotate.contains("inlineState.manualOrientation = ResUtil.isLand(this) ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;")
+                        && rotate.contains("setRequestedOrientation(inlineState.manualOrientation);")
+                        && rotate.indexOf("inlineState.manualOrientation = ") < rotate.indexOf("setRequestedOrientation(inlineState.manualOrientation);"));
         assertTrue("the video-shape driven orientation must not overwrite the orientation the user chose",
-                applyOrientation.contains("if (inlineManualOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) return;")
-                        && applyOrientation.indexOf("if (inlineManualOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) return;") < applyOrientation.indexOf("setRequestedOrientation(orientation);"));
+                applyOrientation.contains("if (inlineState.manualOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) return;")
+                        && applyOrientation.indexOf("if (inlineState.manualOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) return;") < applyOrientation.indexOf("setRequestedOrientation(orientation);"));
         assertTrue("unlocking must restore the orientation the user chose instead of recomputing it from the video shape",
-                toggleLock.contains("} else if (inlineManualOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {")
-                        && toggleLock.contains("setRequestedOrientation(inlineManualOrientation);"));
+                toggleLock.contains("} else if (inlineState.manualOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {")
+                        && toggleLock.contains("setRequestedOrientation(inlineState.manualOrientation);"));
         assertTrue("entering detail fullscreen must rebuild the automatic orientation baseline",
-                enter.contains("inlineManualOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;"));
+                enter.contains("inlineState.manualOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;"));
         assertTrue("leaving detail fullscreen must drop the manual orientation override",
-                exit.contains("inlineManualOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;"));
+                exit.contains("inlineState.manualOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;"));
     }
 
     /**

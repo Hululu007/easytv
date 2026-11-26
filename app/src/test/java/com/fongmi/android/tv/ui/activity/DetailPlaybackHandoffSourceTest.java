@@ -77,7 +77,7 @@ public class DetailPlaybackHandoffSourceTest {
         String reloaded = method(read(DETAIL), "private void applyReloadedHistorySelection()");
 
         assertTrue("manual selection, inline playback and started inline sessions still block the reload",
-                reloaded.contains("if (playbackSelectionTouched || detailPlayerActive || inlineStarted"));
+                reloaded.contains("if (playbackSelectionTouched || detailPlayerActive || inlineState.started"));
         int flagSelection = reloaded.indexOf("renderFlagSelection();");
         int episodes = reloaded.indexOf("renderEpisodes();");
         assertTrue(flagSelection >= 0);

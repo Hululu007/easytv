@@ -8,8 +8,8 @@
 
 - **目标**：`TmdbDetailActivity` 14,365 行 → 6 个 slice + facade（各 ≤800，facade ≤600）；`VideoActivity` 两侧合并为共享内核 + 两个 ≤600 薄壳。
 - **验收（Gate T5）**：两个上帝类都 ≤800 行；`TmdbDetailActivityLayoutTest` 用例 132 → ≤15；无新增失败。
-- **当前位置**：S1 状态搬迁 2/3 完成。`TmdbDetailActivity` 14,365 行；`inline*` 字段声明 50 → **27**。
-- **下一步（恰好一个）**：S1c —— 搬剩余 11 个高频值字段（`inlineStarted` 41 处、`inlineFullscreen` 57 处、`inlinePiPLayout` 18 处等，约 173 处引用），字段 27 → 16（只剩 UI/Launcher/Runnable 那 16 个不可搬的）。
+- **当前位置**：S1 状态搬迁 **3/3 完成**。`TmdbDetailActivity` 14,365 → **14,342 行**；`inline*` 字段声明 50 → **16**（只剩不可搬的 UI/Launcher/Runnable）。
+- **下一步（恰好一个）**：S1d —— 开始方法搬迁：把 13 个 UI/组件引用的创建与释放（`initFusionPlayer` 等）连同 `inline*` 33 个方法移入 `InlinePlaybackSession`，这是 S1 缩行的主体（状态阶段只减了 23 行）。
 
 ## 阶段 3 之前遗留的结构性依赖（已如实登记，不假装完成）
 
@@ -36,7 +36,7 @@ Gate C 的 ≤20 目标本任务**未达成**，这是如实状态，不是遗�
 |---|---:|---:|---|
 | S1a | 11 | 46 | 完成（`9ac28f1`） |
 | S1b | 12 | 65 | **完成（本批）** |
-| S1c | 11 | ≈173 | 待做 |
+| S1c | 11 | 173 | **完成（本批）** → 状态阶段结束 |
 
 剩下 16 个字段**不能进状态容器**，各有硬约束：
 
@@ -94,3 +94,35 @@ grep -cE "^[[:space:]]{4}(private|protected|public)[^;={(]*[[:space:]]inline[A-Z
 2. `stateSource()` 需 `throws Exception`（`readJava` 会抛）。
 
 两个错误都是编译期可见的，没有静默通过。
+
+## S1c 执行记录（2026-11-27）· 状态阶段结束
+
+搬迁剩余 11 个高频纯值字段（173 处引用）：`inlineFullscreen`(57)、`inlineStarted`(41)、
+`inlinePiPLayout`(18)、`inlinePlaybackPending`(13)、`inlinePlaybackSettled`(11)、
+`inlineEpisodeGridMode`(9)、`inlineShortDramaMode`(8)、`inlineManualOrientation`(8)、
+`inlinePauseInfo`(8)、`inlinePlaybackGeneration`(8)、`inlineSearchClosed`(8)。
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `inline*` 字段声明 | 27 | **16** |
+| `TmdbDetailActivity` 行数 | 14,365 | **14,342** |
+
+**剩余 16 个按设计不可搬**（见上文表格）：13 个 UI/组件引用（有生命周期，随方法搬）、
+2 个 `ActivityResultLauncher`、3 个 `Runnable`。这个数字是 S1 状态阶段的**终态**，不是未完成。
+
+### 20 个源码文本断言同步迁移（§2.9.4 B 类）
+
+本批一次性触发 20 个失败（通过数一度降到 6,199，**低于门槛 6,202**），全部是源码文本
+断言锁定旧字段名。涉及 11 个测试文件：
+
+`TmdbDetailActivityLayoutTest`（36 处引用，最大）、`TmdbUIAdapterTest`、`VideoActivityLayoutTest`、
+`PlayerControlFocusIntegrationTest`、`PluginFullscreenWiringTest`、`PlayerDisplaySettingSyncTest`、
+`FullscreenMenuKeyTest`、`IntroSkipActivityWiringTest`、`DetailPlaybackHandoffSourceTest`、
+`TmdbDetailDirectFullscreenSourceTest`、`TmdbDetailDirectPlayTransitionSourceTest`
+
+统一迁移为 `inlineState.<field>`；字段声明类断言改为 `stateSource()` 读
+`InlinePlaybackState.java`。**未删除任何测试**，断言的不变量全部保留。
+
+> 这一批验证了方案 §2.9 的判断：**一个状态搬迁会让 20 个源码文本断言同时变红**，
+> 而它们与"行为是否改坏"无关。如果这是阶段 3 之前没做 1.4 分类的世界，这批会被误判成
+> 重大回归并回滚 —— 这正是上一轮 roadmap 烂尾的机制。

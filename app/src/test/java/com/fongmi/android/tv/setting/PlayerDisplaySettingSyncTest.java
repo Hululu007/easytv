@@ -215,7 +215,7 @@ public class PlayerDisplaySettingSyncTest {
     /**
      * 需求：「只有全屏播放才显示媒体信息」。徽标开关与全屏判定是两条独立约束：
      * Source 需要暴露 isFullscreen()，四个宿主分别接上（两个 VideoActivity 读自己的 fullscreen 字段、
-     * 详情页内嵌小窗读 inlineFullscreen），未覆盖的宿主默认 false。
+     * 详情页内嵌小窗读 inlineState.fullscreen），未覆盖的宿主默认 false。
      */
     @Test
     public void mediaBadgesOnlyShowInFullscreenPlayback() throws Exception {
@@ -238,7 +238,7 @@ public class PlayerDisplaySettingSyncTest {
         }
 
         String tmdb = read(mainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
-        assertTrue("详情页内嵌小窗只有真正全屏后才显示媒体信息", tmdb.contains("return inlineFullscreen;"));
+        assertTrue("详情页内嵌小窗只有真正全屏后才显示媒体信息", tmdb.contains("return inlineState.fullscreen;"));
     }
 
     /**

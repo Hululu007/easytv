@@ -1140,11 +1140,11 @@ public class VideoActivityLayoutTest {
 
         String tmdb = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"))), StandardCharsets.UTF_8);
         assertTrue("the inline gesture mode must be derived from the current presentation",
-                tmdb.contains("inlineGestureDetector.setShortDrama(inlineFullscreen && shouldUseInlineShortDramaMode());"));
+                tmdb.contains("inlineGestureDetector.setShortDrama(inlineState.fullscreen && shouldUseInlineShortDramaMode());"));
         assertFalse("no inline call site may pin the gesture mode to a literal",
                 tmdb.contains("inlineGestureDetector.setShortDrama(true)") || tmdb.contains("inlineGestureDetector.setShortDrama(false)"));
         // enterInlineFullscreen 要直接重算：手动点全屏不走 applyInlineShortDramaMode。
-        // exitInlineFullscreen 经 resetInlineShortDramaMode 间接重算（它先置 inlineFullscreen=false）。
+        // exitInlineFullscreen 经 resetInlineShortDramaMode 间接重算（它先置 inlineState.fullscreen=false）。
         for (String host : Arrays.asList("private void applyInlineShortDramaMode()", "private void resetInlineShortDramaMode()", "private void enterInlineFullscreen()")) {
             int start = tmdb.indexOf(host);
             assertTrue(host + " must exist in TmdbDetailActivity", start >= 0);
@@ -1155,7 +1155,7 @@ public class VideoActivityLayoutTest {
         int exitInline = tmdb.indexOf("private void exitInlineFullscreen()");
         assertTrue("exitInlineFullscreen must exist", exitInline >= 0);
         String exitBody = tmdb.substring(exitInline, tmdb.indexOf("\n    }", exitInline));
-        int cleared = exitBody.indexOf("inlineFullscreen = false;");
+        int cleared = exitBody.indexOf("inlineState.fullscreen = false;");
         int resync = exitBody.indexOf("resetInlineShortDramaMode();");
         assertTrue("leaving inline fullscreen must resync the gesture axes after clearing the flag",
                 cleared >= 0 && resync > cleared);

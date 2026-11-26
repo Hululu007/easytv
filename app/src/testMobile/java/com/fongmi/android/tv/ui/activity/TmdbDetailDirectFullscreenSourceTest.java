@@ -32,7 +32,7 @@ public class TmdbDetailDirectFullscreenSourceTest {
                         && !fullscreen.contains("detailPlayerFullscreenPending = !current;")
                         && !fullscreen.contains("revealDetailPlayerFullscreen();"));
         assertTrue("the retained reveal helper must still enter fullscreen for other pending paths",
-                reveal.contains("if (!inlineFullscreen) enterInlineFullscreen();"));
+                reveal.contains("if (!inlineState.fullscreen) enterInlineFullscreen();"));
     }
 
     private static String source() throws Exception {

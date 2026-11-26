@@ -62,7 +62,7 @@ public class FullscreenMenuKeyTest {
         String source = read(main("java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
 
         String branch = window(source,
-                "if (KeyUtil.isMenuKey(event) && (inlineFullscreen || isInlineControlsVisible())) {", 600);
+                "if (KeyUtil.isMenuKey(event) && (inlineState.fullscreen || isInlineControlsVisible())) {", 600);
         assertTrue("the inline player must dispatch the new option", branch.contains("FULLSCREEN_MENU_KEY_NEXT_EPISODE"));
         assertTrue("the inline player must reuse its null-safe next-episode path", branch.contains("checkInlineNext();"));
     }

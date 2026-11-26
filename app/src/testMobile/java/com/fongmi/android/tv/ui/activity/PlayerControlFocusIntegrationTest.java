@@ -59,8 +59,8 @@ public class PlayerControlFocusIntegrationTest {
         assertTrue("hidden fullscreen inline playback keys must include up/down wake keys only while controls are hidden",
                 hiddenPlaybackPredicate > hiddenPlayback
                         && activity.indexOf("isInlinePlayerMode()", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("inlineStarted", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("inlineFullscreen", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
+                        && activity.indexOf("inlineState.started", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
+                        && activity.indexOf("inlineState.fullscreen", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
                         && activity.indexOf("isInlineControlsVisible()", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
                         && activity.indexOf("KeyUtil.isUpKey(event)", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
                         && activity.indexOf("KeyUtil.isDownKey(event)", hiddenPlaybackPredicate) > hiddenPlaybackPredicate);

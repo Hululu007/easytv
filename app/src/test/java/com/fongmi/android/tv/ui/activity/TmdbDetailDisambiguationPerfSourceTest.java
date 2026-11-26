@@ -41,13 +41,13 @@ public class TmdbDetailDisambiguationPerfSourceTest {
         assertFalse("chooseTmdbBundle must exist", strict.isEmpty());
         assertFalse("strict disambiguation must not fetch full details per candidate", strict.contains("loadTmdbBundle("));
         assertTrue(strict.contains("fetchDisambiguationDetails(candidates, count)"));
-        assertTrue(strict.contains("loadDisambiguationWinner(best.item)"));
+        assertTrue(strict.contains("loadDisambiguationWinner(best.item())"));
 
         String smart = methodBody(source, "private TmdbBundle chooseSmartTmdbBundle(");
         assertFalse("chooseSmartTmdbBundle must exist", smart.isEmpty());
         assertFalse("smart disambiguation must not fetch full details per candidate", smart.contains("loadTmdbBundle("));
         assertTrue(smart.contains("fetchDisambiguationDetails(candidates, count)"));
-        assertTrue(smart.contains("loadDisambiguationWinner(best.item)"));
+        assertTrue(smart.contains("loadDisambiguationWinner(best.item())"));
 
         String upgrade = methodBody(source, "private TmdbBundle loadDisambiguationWinner(");
         assertFalse("winner upgrade helper must exist", upgrade.isEmpty());

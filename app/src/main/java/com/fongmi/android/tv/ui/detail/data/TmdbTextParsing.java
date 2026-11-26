@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Trans;
+import com.fongmi.android.tv.title.MediaTitleResolution;
+import com.fongmi.android.tv.ui.helper.TmdbRecommendationRows;
 
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.Vod;
@@ -15,6 +17,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -365,5 +369,108 @@ public final class TmdbTextParsing {
         intent.putExtra("tmdb_poster", item.getPosterUrl());
         intent.putExtra("tmdb_backdrop", item.getBackdropUrl());
         intent.putExtra("tmdb_credit", item.getCredit());
+    }
+
+    public static int scoreTitle(TmdbItem item, String normalizedKeyword) {
+        // 标题分只给完全一致的结果。这里故意不支持“候选包含关键词”，防止短标题误吸附长标题。
+        String title = TmdbTextParsing.normalize(item.getTitle());
+        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(normalizedKeyword)) return 0;
+        if (title.equals(normalizedKeyword)) return 300;
+        return 0;
+    }
+
+    public static boolean shouldAcceptFirstExact(TmdbCandidate best, @Nullable TmdbCandidate second, String keyword, @Nullable Vod sourceVod) {
+        if (sourceVod != null || best == null || second == null) return false;
+        if (best.score != second.score || best.titleScore < 300 || second.titleScore < 300) return false;
+        String normalized = TmdbTextParsing.normalize(keyword);
+        return TmdbTextParsing.normalize(best.item.getTitle()).equals(normalized) && TmdbTextParsing.normalize(second.item.getTitle()).equals(normalized);
+    }
+
+    public static boolean isSameItem(@Nullable TmdbItem first, @Nullable TmdbItem second) {
+        if (first == second) return true;
+        if (first == null || second == null) return false;
+        return first.getTmdbId() == second.getTmdbId() && TextUtils.equals(first.getMediaType(), second.getMediaType());
+    }
+
+    public static boolean shouldSkipRawQuery(String rawTitle, MediaTitleResolution resolution) {
+        String canonical = resolution.getCanonicalTitle();
+        return !TextUtils.isEmpty(rawTitle)
+                && !TextUtils.isEmpty(canonical)
+                && !TmdbTextParsing.normalize(rawTitle).equals(TmdbTextParsing.normalize(canonical));
+    }
+
+    public static boolean containsQuery(List<String> queries, String query) {
+        for (String item : queries) if (item.equalsIgnoreCase(query)) return true;
+        return false;
+    }
+
+    public static void addSourceTitleAlias(List<String> aliases, String title) {
+        if (TextUtils.isEmpty(title) || aliases.contains(title)) return;
+        aliases.add(title);
+    }
+
+    public static int smartAcceptScore(int sourceYear) {
+        return sourceYear > 0 ? 390 : 335;
+    }
+
+    public static boolean sameRecommendationItem(TmdbItem first, TmdbItem second) {
+        return TmdbRecommendationRows.sameIdentity(first, second);
+    }
+
+    public static String normalizeImdbBrand(String text) {
+        if (TextUtils.isEmpty(text)) return text;
+        if (text.regionMatches(true, 0, "imdb", 0, 4)) return "IMDB" + text.substring(4);
+        return text.replace("IMDb", "IMDB");
+    }
+
+    public static String regionFromLanguage(String language) {
+        if (TextUtils.isEmpty(language)) return "";
+        int separator = language.indexOf('-');
+        return separator >= 0 && separator + 1 < language.length() ? language.substring(separator + 1).toUpperCase(Locale.ROOT) : "";
+    }
+
+    public static boolean hasSourcePeople(@Nullable Vod sourceVod) {
+        // 没有演员、导演、简介时，无法做可靠的人名消歧，继续弹出手动选择更稳妥。
+        if (sourceVod == null) return false;
+        return !TextUtils.isEmpty(sourceVod.getActor()) || !TextUtils.isEmpty(sourceVod.getDirector()) || !TextUtils.isEmpty(sourceVod.getContent());
+    }
+
+    public static void addQuery(List<String> queries, String query) {
+        String value = Objects.toString(query, "").trim();
+        if (TextUtils.isEmpty(value) || containsQuery(queries, value)) return;
+        queries.add(value);
+    }
+
+    public static boolean mergeRecommendationRatings(List<TmdbItem> current, List<TmdbItem> enriched) {
+        if (current == null || enriched == null || current.isEmpty() || enriched.isEmpty()) return false;
+        boolean changed = false;
+        for (TmdbItem candidate : enriched) {
+            if (candidate == null || candidate.getDoubanRating() <= 0) continue;
+            for (int index = 0; index < current.size(); index++) {
+                TmdbItem existing = current.get(index);
+                if (!sameRecommendationItem(existing, candidate)) continue;
+                if (Double.compare(existing.getDoubanRating(), candidate.getDoubanRating()) != 0) {
+                    current.set(index, candidate);
+                    changed = true;
+                }
+                break;
+            }
+        }
+        return changed;
+    }
+
+    /** TMDB 候选及其两项分数；detail 在搜索阶段为 null。 */
+    public record TmdbCandidate(TmdbItem item, int titleScore, int score, @Nullable JsonObject detail) {
+    }
+
+    public static List<String> automaticQueries(MediaTitleResolution resolution, String rawTitle) {
+        List<String> result = new ArrayList<>();
+        for (String title : resolution.queryTitles()) {
+            if (TextUtils.isEmpty(title)) continue;
+            if (title.equals(rawTitle) && TmdbTextParsing.shouldSkipRawQuery(rawTitle, resolution)) continue;
+            TmdbTextParsing.addQuery(result, title);
+        }
+        if (result.isEmpty()) TmdbTextParsing.addQuery(result, rawTitle);
+        return result;
     }
 }

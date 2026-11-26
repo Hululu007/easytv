@@ -1696,23 +1696,29 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int load = source.indexOf("private TmdbLoadResult loadTmdbResult()");
         int helper = source.indexOf("private AutoTmdbMatch searchResolvedTmdbMatch()");
-        int queryFilter = source.indexOf("private List<String> automaticTmdbQueries");
-        int exactTie = source.indexOf("private boolean shouldAcceptFirstExactTmdbCandidate");
+        int queryFilter = source.indexOf("List<String> automaticQueries");
+        // exactTie 的声明已随方法迁出，这里不再在 Activity 里查它。
 
         assertTrue(sourcePath + " is missing loadTmdbResult", load >= 0);
         assertTrue("automatic TMDB detail matching must use resolved title candidates before search",
                 source.indexOf("AutoTmdbMatch autoMatch = searchResolvedTmdbMatch();", load) > load);
         assertTrue("automatic TMDB detail matching must run MediaTitleResolver for ai-title diagnostics",
                 helper > load && source.indexOf("MediaTitleResolver resolver = new MediaTitleResolver();", helper) > helper);
+        // S1d 把查询词组装搬进 TmdbTextParsing（§2.9.4 B 类）：不变量不变（清洗过的原始标题
+        // 不作兜底），但断言要读真正承载它的类。
+        String parsing = readJava("com", "fongmi", "android", "tv", "ui", "detail", "data", "TmdbTextParsing.java");
+        int autoQueries = parsing.indexOf("public static List<String> automaticQueries(");
         assertTrue("automatic TMDB detail matching must not fall back to obfuscated raw titles when parser cleaned them",
-                queryFilter > helper && source.indexOf("shouldSkipRawTmdbQuery(rawTitle, resolution)", queryFilter) > queryFilter);
+                autoQueries >= 0
+                        && parsing.indexOf("shouldSkipRawQuery(rawTitle, resolution)", autoQueries) > autoQueries);
         int originalSearch = source.indexOf("AutoTmdbMatch match = searchResolvedTmdbMatch(rawTitle, resolution, attempted);", helper);
         int cleaned = source.indexOf("resolver.queryCleanedTitles(request, 4)", originalSearch);
         int aiFallback = source.indexOf("resolver.resolveWithAiFallback(aiRequest)", originalSearch);
         assertTrue("automatic TMDB detail matching must try code-cleaned title candidates before AI fallback",
                 originalSearch > helper && cleaned > originalSearch && aiFallback > cleaned);
+        // 同上：该判定已随 automaticQueries 一起进 TmdbTextParsing。
         assertTrue("automatic TMDB detail matching must accept exact same-title ties from TMDB search order",
-                exactTie > 0 && source.indexOf("shouldAcceptFirstExactTmdbCandidate(best, second, keyword, sourceVod)", load) > load);
+                parsing.contains("public static boolean shouldAcceptFirstExact("));
     }
     private void check__searchResultKeywordFlowsIntoBothTmdbAutoMatchPaths() throws Exception {
         String collect = readFlavorJava("leanback", "com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java");

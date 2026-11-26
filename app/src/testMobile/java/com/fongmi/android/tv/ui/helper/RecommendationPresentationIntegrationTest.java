@@ -68,7 +68,7 @@ public class RecommendationPresentationIntegrationTest {
                 leanback.contains("mTmdbRecommendationsObjectAdapter.remove(item)")
                         && sharedHeader.contains("recommendationAdapter.removeItem(item)")
                         && sharedHeader.contains("boundAdapter.removeRecommendation(item)")
-                        && standaloneDetail.contains("relatedItems.removeIf(candidate -> sameRecommendationItem(candidate, item))")
+                        && standaloneDetail.contains("relatedItems.removeIf(candidate -> TmdbTextParsing.sameRecommendationItem(candidate, item))")
                         && standaloneDetail.contains("relatedAdapter.removeItem(item)"));
     }
 

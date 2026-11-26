@@ -16,7 +16,7 @@ public class TmdbDetailGenerationTest {
         int request = body.indexOf("tmdbService.detailForSource(initialBundle.item(), sourcePayload.getSeasonNumber(), tmdbConfig, plan.missing())");
         int staleCheck = body.indexOf("if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;", request);
         int apply = body.indexOf("runOnAliveUi(() -> {", staleCheck);
-        int identityCheck = body.indexOf("!isSameTmdbItem(mergedBundle.item(), matchedTmdbItem)", apply);
+        int identityCheck = body.indexOf("!TmdbTextParsing.isSameItem(mergedBundle.item(), matchedTmdbItem)", apply);
 
         assertTrue("network fill must be discarded when the page generation changed", staleCheck > request);
         assertTrue("UI apply must recheck generation, loaded source and TMDB identity", apply > staleCheck && identityCheck > apply);

@@ -2643,7 +2643,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     SpiderDebug.log("tmdb-detail-flow", "source payload network fill cost=%dms groups=%s total=%dms", System.currentTimeMillis() - sourceFillStart, plan.missing(), System.currentTimeMillis() - loadStart);
                     if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
                     runOnAliveUi(() -> {
-                        if (generation != loadGeneration || vod == null || !isSameTmdbItem(mergedBundle.item(), matchedTmdbItem)) return;
+                        if (generation != loadGeneration || vod == null || !TmdbTextParsing.isSameItem(mergedBundle.item(), matchedTmdbItem)) return;
                         applyTmdbResultNow(new TmdbLoadResult(mergedBundle, List.of()));
                     });
                 } catch (Throwable ignored) {
@@ -2916,13 +2916,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private boolean isTmdbRequestCurrent(int generation, @Nullable TmdbItem item) {
-        return generation == loadGeneration && isSameTmdbItem(item, matchedTmdbItem);
-    }
-
-    private boolean isSameTmdbItem(@Nullable TmdbItem first, @Nullable TmdbItem second) {
-        if (first == second) return true;
-        if (first == null || second == null) return false;
-        return first.getTmdbId() == second.getTmdbId() && TextUtils.equals(first.getMediaType(), second.getMediaType());
+        return generation == loadGeneration && TmdbTextParsing.isSameItem(item, matchedTmdbItem);
     }
 
     private boolean hasCompleteSourceSeason(int seasonNumber) {
@@ -3368,7 +3362,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void applyTmdbRatingEnrichment(TmdbBundle bundle, List<TmdbItem> target, List<TmdbItem> enriched, int generation) {
         runOnAliveUi(() -> {
             if (generation != loadGeneration || bundle == null || bundle.item() != matchedTmdbItem) return;
-            if (mergeRecommendationRatings(target, enriched)) bindTmdbSection();
+            if (TmdbTextParsing.mergeRecommendationRatings(target, enriched)) bindTmdbSection();
         });
     }
 
@@ -3384,7 +3378,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void applyTmdbBundle(TmdbBundle bundle) {
-        if (bundle == null || !isSameTmdbItem(bundle.item(), activeSourceItem)) {
+        if (bundle == null || !TmdbTextParsing.isSameItem(bundle.item(), activeSourceItem)) {
             activeSourcePayload = null;
             activeSourceItem = null;
         }
@@ -3493,7 +3487,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private void maybeShowPendingTmdbSeasonDialog() {
         if (pendingTmdbSeasonChoice == null || matchedTmdbItem == null) return;
-        if (!isSameTmdbItem(pendingTmdbSeasonChoice, matchedTmdbItem)) {
+        if (!TmdbTextParsing.isSameItem(pendingTmdbSeasonChoice, matchedTmdbItem)) {
             pendingTmdbSeasonChoice = null;
             return;
         }
@@ -3968,15 +3962,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      */
     private List<String> tmdbSourceTitleAliases() {
         List<String> aliases = new ArrayList<>();
-        addTmdbSourceTitleAlias(aliases, sourceVodName);
-        if (aliases.isEmpty()) addTmdbSourceTitleAlias(aliases, vod == null ? "" : vod.getName());
-        addTmdbSourceTitleAlias(aliases, getNameText());
+        TmdbTextParsing.addSourceTitleAlias(aliases, sourceVodName);
+        if (aliases.isEmpty()) TmdbTextParsing.addSourceTitleAlias(aliases, vod == null ? "" : vod.getName());
+        TmdbTextParsing.addSourceTitleAlias(aliases, getNameText());
         return aliases;
-    }
-
-    private void addTmdbSourceTitleAlias(List<String> aliases, String title) {
-        if (TextUtils.isEmpty(title) || aliases.contains(title)) return;
-        aliases.add(title);
     }
 
     private void saveManualTmdbLearning(TmdbItem item) {
@@ -4038,14 +4027,14 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private AutoTmdbMatch searchResolvedTmdbMatch(String rawTitle, MediaTitleResolution resolution, List<String> attempted) throws Exception {
-        return searchResolvedTmdbMatch(rawTitle, automaticTmdbQueries(resolution, rawTitle), resolution.getSource(), attempted);
+        return searchResolvedTmdbMatch(rawTitle, TmdbTextParsing.automaticQueries(resolution, rawTitle), resolution.getSource(), attempted);
     }
 
     private AutoTmdbMatch searchResolvedTmdbMatch(String rawTitle, List<String> titles, String source, List<String> attempted) throws Exception {
         List<TmdbItem> lastItems = new ArrayList<>();
         for (String title : titles) {
             String query = TmdbTextParsing.cleanTmdbSearchQuery(title);
-            if (TextUtils.isEmpty(query) || containsQuery(attempted, query)) continue;
+            if (TextUtils.isEmpty(query) || TmdbTextParsing.containsQuery(attempted, query)) continue;
             attempted.add(query);
             List<TmdbItem> items = searchTmdbItems(query, title);
             lastItems = items;
@@ -4085,35 +4074,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return Objects.toString(getIntent().getStringExtra("search_keyword"), "");
     }
 
-    private List<String> automaticTmdbQueries(MediaTitleResolution resolution, String rawTitle) {
-        List<String> result = new ArrayList<>();
-        for (String title : resolution.queryTitles()) {
-            if (TextUtils.isEmpty(title)) continue;
-            if (title.equals(rawTitle) && shouldSkipRawTmdbQuery(rawTitle, resolution)) continue;
-            addQuery(result, title);
-        }
-        if (result.isEmpty()) addQuery(result, rawTitle);
-        return result;
-    }
-
-    private boolean shouldSkipRawTmdbQuery(String rawTitle, MediaTitleResolution resolution) {
-        String canonical = resolution.getCanonicalTitle();
-        return !TextUtils.isEmpty(rawTitle)
-                && !TextUtils.isEmpty(canonical)
-                && !TmdbTextParsing.normalize(rawTitle).equals(TmdbTextParsing.normalize(canonical));
-    }
-
-    private void addQuery(List<String> queries, String query) {
-        String value = Objects.toString(query, "").trim();
-        if (TextUtils.isEmpty(value) || containsQuery(queries, value)) return;
-        queries.add(value);
-    }
-
-    private boolean containsQuery(List<String> queries, String query) {
-        for (String item : queries) if (item.equalsIgnoreCase(query)) return true;
-        return false;
-    }
-
     private void searchTmdb(String keyword, TmdbSearchDialog dialog) {
         dialog.loading();
         int generation = loadGeneration;
@@ -4151,7 +4111,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (isFinishing() || isDestroyed()) return;
         binding.episodeContainer.postOnAnimation(() -> {
             if (isFinishing() || isDestroyed()) return;
-            if (generation != tmdbApplyGeneration || !isSameTmdbItem(item, matchedTmdbItem)) return;
+            if (generation != tmdbApplyGeneration || !TmdbTextParsing.isSameItem(item, matchedTmdbItem)) return;
             rerenderEpisodeViewportOnly(false, true, true);
         });
     }
@@ -6589,38 +6549,16 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void onRecommendationNotInterested(TmdbItem item) {
-        relatedItems.removeIf(candidate -> sameRecommendationItem(candidate, item));
-        personalTmdbItems.removeIf(candidate -> sameRecommendationItem(candidate, item));
-        personalDoubanItems.removeIf(candidate -> sameRecommendationItem(candidate, item));
-        personalAiItems.removeIf(candidate -> sameRecommendationItem(candidate, item));
+        relatedItems.removeIf(candidate -> TmdbTextParsing.sameRecommendationItem(candidate, item));
+        personalTmdbItems.removeIf(candidate -> TmdbTextParsing.sameRecommendationItem(candidate, item));
+        personalDoubanItems.removeIf(candidate -> TmdbTextParsing.sameRecommendationItem(candidate, item));
+        personalAiItems.removeIf(candidate -> TmdbTextParsing.sameRecommendationItem(candidate, item));
         relatedAdapter.removeItem(item);
         personalTmdbAdapter.removeItem(item);
         personalDoubanAdapter.removeItem(item);
         personalAiAdapter.removeItem(item);
         showAiRecommendationReason(item, false);
         bindTmdbSection();
-    }
-
-    private boolean sameRecommendationItem(TmdbItem first, TmdbItem second) {
-        return TmdbRecommendationRows.sameIdentity(first, second);
-    }
-
-    private boolean mergeRecommendationRatings(List<TmdbItem> current, List<TmdbItem> enriched) {
-        if (current == null || enriched == null || current.isEmpty() || enriched.isEmpty()) return false;
-        boolean changed = false;
-        for (TmdbItem candidate : enriched) {
-            if (candidate == null || candidate.getDoubanRating() <= 0) continue;
-            for (int index = 0; index < current.size(); index++) {
-                TmdbItem existing = current.get(index);
-                if (!sameRecommendationItem(existing, candidate)) continue;
-                if (Double.compare(existing.getDoubanRating(), candidate.getDoubanRating()) != 0) {
-                    current.set(index, candidate);
-                    changed = true;
-                }
-                break;
-            }
-        }
-        return changed;
     }
 
     private void loadRelatedVideosForCurrentContext() {
@@ -6671,7 +6609,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             }
             List<TmdbVideo> result = loaded;
             runOnUiThread(() -> {
-                if (generation != loadGeneration || videoGeneration != relatedVideoGeneration || !contextKey.equals(relatedVideoContextKey) || !isSameTmdbItem(item, matchedTmdbItem)) return;
+                if (generation != loadGeneration || videoGeneration != relatedVideoGeneration || !contextKey.equals(relatedVideoContextKey) || !TmdbTextParsing.isSameItem(item, matchedTmdbItem)) return;
                 relatedVideoLoading = false;
                 relatedVideoItems.clear();
                 relatedVideoItems.addAll(result);
@@ -12724,35 +12662,28 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         // 演员、导演、简介里的主创信息只用于同名候选之间消歧，不允许用来放宽标题或年份规则。
         TmdbTextParsing.logTmdbMatch("开始自动匹配：关键词=%s，归一化=%s，站源年份=%d，站源季=%d，是否有站源详情=%s，候选原始数量=%d",
                 keyword, TmdbTextParsing.normalize(keyword), sourceYear(keyword, sourceVod), sourceSeasonNumber(keyword, sourceVod), sourceVod != null, items == null ? 0 : items.size());
-        List<TmdbCandidate> candidates = scoreTmdbCandidates(items, keyword, sourceVod);
+        List<TmdbTextParsing.TmdbCandidate> candidates = scoreTmdbCandidates(items, keyword, sourceVod);
         if (candidates.isEmpty()) {
             TmdbTextParsing.logTmdbMatch("自动匹配结束：没有严格标题/年份一致的候选，交给手动选择");
             return null;
         }
-        if (candidates.size() == 1 && candidates.get(0).titleScore >= 210) {
+        if (candidates.size() == 1 && candidates.get(0).titleScore() >= 210) {
             TmdbTextParsing.logTmdbMatch("自动匹配成功：只有一个严格候选，标题=%s，年份=%d，评分=%d",
-                    candidates.get(0).item.getTitle(), tmdbItemYear(candidates.get(0).item), candidates.get(0).score);
-            return candidates.get(0).item;
+                    candidates.get(0).item().getTitle(), tmdbItemYear(candidates.get(0).item()), candidates.get(0).score());
+            return candidates.get(0).item();
         }
-        TmdbCandidate best = candidates.get(0);
-        TmdbCandidate second = candidates.size() > 1 ? candidates.get(1) : null;
-        int gap = second == null ? best.score : best.score - second.score;
-        if (shouldAcceptFirstExactTmdbCandidate(best, second, keyword, sourceVod)) {
+        TmdbTextParsing.TmdbCandidate best = candidates.get(0);
+        TmdbTextParsing.TmdbCandidate second = candidates.size() > 1 ? candidates.get(1) : null;
+        int gap = second == null ? best.score() : best.score() - second.score();
+        if (TmdbTextParsing.shouldAcceptFirstExact(best, second, keyword, sourceVod)) {
             TmdbTextParsing.logTmdbMatch("自动匹配成功：同名同分候选采用 TMDB 搜索首位，标题=%s，年份=%d，评分=%d",
-                    best.item.getTitle(), tmdbItemYear(best.item), best.score);
-            return best.item;
+                    best.item().getTitle(), tmdbItemYear(best.item()), best.score());
+            return best.item();
         }
-        boolean accepted = best.score >= 360 && gap >= 50;
+        boolean accepted = best.score() >= 360 && gap >= 50;
         TmdbTextParsing.logTmdbMatch("自动匹配判定：最佳=%s(%d年, 分=%d)，第二=%s，分差=%d，结果=%s",
-                best.item.getTitle(), tmdbItemYear(best.item), best.score, second == null ? "无" : second.item.getTitle() + "(" + second.score + ")", gap, accepted ? "通过" : "不通过");
-        return accepted ? best.item : null;
-    }
-
-    private boolean shouldAcceptFirstExactTmdbCandidate(TmdbCandidate best, @Nullable TmdbCandidate second, String keyword, @Nullable Vod sourceVod) {
-        if (sourceVod != null || best == null || second == null) return false;
-        if (best.score != second.score || best.titleScore < 300 || second.titleScore < 300) return false;
-        String normalized = TmdbTextParsing.normalize(keyword);
-        return TmdbTextParsing.normalize(best.item.getTitle()).equals(normalized) && TmdbTextParsing.normalize(second.item.getTitle()).equals(normalized);
+                best.item().getTitle(), tmdbItemYear(best.item()), best.score(), second == null ? "无" : second.item().getTitle() + "(" + second.score() + ")", gap, accepted ? "通过" : "不通过");
+        return accepted ? best.item() : null;
     }
 
     private TmdbBundle chooseTmdbBundle(List<TmdbItem> items, String keyword, Vod sourceVod) {
@@ -12761,46 +12692,46 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         // 再用站源演员、导演、简介中出现的完整姓名去命中 TMDB 演员/主创。
         // 这样可以解决同名剧缺少年份时的自动消歧，同时避免把《最佳女主角》误匹配成《主角》。
         TmdbTextParsing.logTmdbMatch("进入详情消歧：关键词=%s，站源演员=%s，站源导演=%s", keyword, sourceVod.getActor(), sourceVod.getDirector());
-        List<TmdbCandidate> candidates = scoreTmdbCandidates(items, keyword, sourceVod);
+        List<TmdbTextParsing.TmdbCandidate> candidates = scoreTmdbCandidates(items, keyword, sourceVod);
         if (candidates.isEmpty()) {
             TmdbTextParsing.logTmdbMatch("详情消歧结束：没有可消歧候选");
             return Setting.isTmdbSmartMatch() ? chooseSmartTmdbBundle(items, keyword, sourceVod) : null;
         }
-        TmdbCandidate best = null;
-        TmdbCandidate second = null;
+        TmdbTextParsing.TmdbCandidate best = null;
+        TmdbTextParsing.TmdbCandidate second = null;
         int count = Math.min(6, candidates.size());
         TmdbTextParsing.logTmdbMatch("详情消歧开始拉取候选详情：候选数量=%d，拉取上限=%d", candidates.size(), count);
         JsonObject[] details = fetchDisambiguationDetails(candidates, count);
         for (int i = 0; i < count; i++) {
-            TmdbCandidate candidate = candidates.get(i);
+            TmdbTextParsing.TmdbCandidate candidate = candidates.get(i);
             JsonObject detail = details[i];
             if (detail == null) continue;
             try {
-                int peopleScore = hasSourcePeople(sourceVod) ? scoreTmdbPeople(detail, sourceVod) : 0;
+                int peopleScore = TmdbTextParsing.hasSourcePeople(sourceVod) ? scoreTmdbPeople(detail, sourceVod) : 0;
                 int splitSeasonScore = TmdbMatchPolicy.splitSeasonDetailScore(tmdbMatchSourceText(keyword, sourceVod), detail);
-                int score = candidate.score + peopleScore + splitSeasonScore;
+                int score = candidate.score() + peopleScore + splitSeasonScore;
                 TmdbTextParsing.logTmdbMatch("详情消歧候选：标题=%s，年份=%d，基础分=%d，演员主创分=%d，分季分=%d，总分=%d",
-                        candidate.item.getTitle(), tmdbItemYear(candidate.item), candidate.score, peopleScore, splitSeasonScore, score);
-                TmdbCandidate scored = new TmdbCandidate(candidate.item, candidate.titleScore, score, detail);
-                if (best == null || scored.score > best.score) {
+                        candidate.item().getTitle(), tmdbItemYear(candidate.item()), candidate.score(), peopleScore, splitSeasonScore, score);
+                TmdbTextParsing.TmdbCandidate scored = new TmdbTextParsing.TmdbCandidate(candidate.item(), candidate.titleScore(), score, detail);
+                if (best == null || scored.score() > best.score()) {
                     second = best;
                     best = scored;
-                } else if (second == null || scored.score > second.score) {
+                } else if (second == null || scored.score() > second.score()) {
                     second = scored;
                 }
             } catch (Throwable ignored) {
-                TmdbTextParsing.logTmdbMatch("详情消歧候选打分失败：标题=%s，错误=%s", candidate.item.getTitle(), ignored.getMessage());
+                TmdbTextParsing.logTmdbMatch("详情消歧候选打分失败：标题=%s，错误=%s", candidate.item().getTitle(), ignored.getMessage());
             }
         }
-        if (best == null || best.detail == null) {
+        if (best == null || best.detail() == null) {
             TmdbTextParsing.logTmdbMatch("详情消歧结束：没有成功加载的候选详情");
             return Setting.isTmdbSmartMatch() ? chooseSmartTmdbBundle(items, keyword, sourceVod) : null;
         }
-        int gap = second == null ? best.score : best.score - second.score;
-        boolean accepted = best.score >= 420 && gap >= 50;
+        int gap = second == null ? best.score() : best.score() - second.score();
+        boolean accepted = best.score() >= 420 && gap >= 50;
         TmdbTextParsing.logTmdbMatch("详情消歧判定：最佳=%s(%d年, 分=%d)，第二=%s，分差=%d，结果=%s",
-                best.item.getTitle(), tmdbItemYear(best.item), best.score, second == null ? "无" : second.item.getTitle() + "(" + second.score + ")", gap, accepted ? "通过" : "不通过");
-        if (accepted) return loadDisambiguationWinner(best.item);
+                best.item().getTitle(), tmdbItemYear(best.item()), best.score(), second == null ? "无" : second.item().getTitle() + "(" + second.score() + ")", gap, accepted ? "通过" : "不通过");
+        if (accepted) return loadDisambiguationWinner(best.item());
         return Setting.isTmdbSmartMatch() ? chooseSmartTmdbBundle(items, keyword, sourceVod) : null;
     }
 
@@ -12811,18 +12742,18 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      * 因此排序、分差判定与改造前完全一致。lite 详情只含 {@code credits}/{@code aggregate_credits}，
      * 人物打分输入不变。
      */
-    private JsonObject[] fetchDisambiguationDetails(List<TmdbCandidate> candidates, int count) {
+    private JsonObject[] fetchDisambiguationDetails(List<TmdbTextParsing.TmdbCandidate> candidates, int count) {
         JsonObject[] details = new JsonObject[count];
         for (int start = 0; start < count; start += DISAMBIGUATION_CONCURRENCY) {
             int end = Math.min(count, start + DISAMBIGUATION_CONCURRENCY);
             List<Future<JsonObject>> futures = new ArrayList<>(end - start);
             for (int i = start; i < end; i++) {
-                TmdbItem item = candidates.get(i).item;
+                TmdbItem item = candidates.get(i).item();
                 futures.add(detailTasks.submitCallable(Task.largeExecutor(),
                         () -> tmdbService.detailForDisambiguation(item, tmdbConfig)));
             }
             for (int i = start; i < end; i++) {
-                TmdbItem item = candidates.get(i).item;
+                TmdbItem item = candidates.get(i).item();
                 try {
                     details[i] = futures.get(i - start).get();
                 } catch (Throwable e) {
@@ -12847,15 +12778,15 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
     }
 
-    private List<TmdbCandidate> scoreTmdbCandidates(List<TmdbItem> items, String keyword, @Nullable Vod sourceVod) {
-        List<TmdbCandidate> candidates = new ArrayList<>();
+    private List<TmdbTextParsing.TmdbCandidate> scoreTmdbCandidates(List<TmdbItem> items, String keyword, @Nullable Vod sourceVod) {
+        List<TmdbTextParsing.TmdbCandidate> candidates = new ArrayList<>();
         if (items == null || items.isEmpty()) return candidates;
         String normalized = TmdbTextParsing.normalize(keyword);
         int sourceYear = sourceYear(keyword, sourceVod);
         int sourceSeason = sourceSeasonNumber(keyword, sourceVod);
         for (TmdbItem item : items) {
             // 第一层过滤只看标题是否完全一致，不做 contains、相似度、首尾包含等近似判断。
-            int titleScore = scoreTmdbTitle(item, normalized);
+            int titleScore = TmdbTextParsing.scoreTitle(item, normalized);
             if (titleScore <= 0) {
                 TmdbTextParsing.logTmdbMatch("候选过滤：标题不一致，关键词=%s，候选=%s，候选年份=%d", keyword, item.getTitle(), tmdbItemYear(item));
                 continue;
@@ -12877,57 +12808,57 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             int score = titleScore + yearScore + seasonScore + typeScore + creditScore;
             TmdbTextParsing.logTmdbMatch("候选保留：标题=%s，媒体=%s，年份=%d，站源季=%d，季年匹配=%s，标题分=%d，年份分=%d，季分=%d，类型分=%d，已有职员分=%d，总分=%d",
                     item.getTitle(), item.getMediaType(), itemYear, sourceSeason, seasonYearMatched, titleScore, yearScore, seasonScore, typeScore, creditScore, score);
-            candidates.add(new TmdbCandidate(item, titleScore, score, null));
+            candidates.add(new TmdbTextParsing.TmdbCandidate(item, titleScore, score, null));
         }
-        candidates.sort((a, b) -> Integer.compare(b.score, a.score));
+        candidates.sort((a, b) -> Integer.compare(b.score(), a.score()));
         return candidates;
     }
 
     @Nullable
     private TmdbBundle chooseSmartTmdbBundle(List<TmdbItem> items, String keyword, @Nullable Vod sourceVod) {
         if (items == null || items.isEmpty()) return null;
-        List<TmdbCandidate> candidates = scoreSmartTmdbCandidates(items, keyword, sourceVod);
+        List<TmdbTextParsing.TmdbCandidate> candidates = scoreSmartTmdbCandidates(items, keyword, sourceVod);
         if (candidates.isEmpty()) {
             TmdbTextParsing.logTmdbMatch("智能匹配结束：没有可用候选");
             return null;
         }
-        List<TmdbCandidate> scored = new ArrayList<>();
+        List<TmdbTextParsing.TmdbCandidate> scored = new ArrayList<>();
         int count = Math.min(6, candidates.size());
         TmdbTextParsing.logTmdbMatch("智能匹配开始拉取候选详情：关键词=%s，候选数量=%d，拉取上限=%d", keyword, candidates.size(), count);
         JsonObject[] details = fetchDisambiguationDetails(candidates, count);
         for (int i = 0; i < count; i++) {
-            TmdbCandidate candidate = candidates.get(i);
+            TmdbTextParsing.TmdbCandidate candidate = candidates.get(i);
             JsonObject detail = details[i];
             if (detail == null) continue;
             try {
                 int detailScore = TmdbTextParsing.scoreTmdbCountry(detail, sourceVod)
                         + scoreTmdbPeople(detail, sourceVod)
                         + TmdbMatchPolicy.splitSeasonDetailScore(tmdbMatchSourceText(keyword, sourceVod), detail);
-                int score = candidate.score + detailScore;
+                int score = candidate.score() + detailScore;
                 TmdbTextParsing.logTmdbMatch("智能匹配候选：标题=%s，媒体=%s，年份=%d，基础分=%d，详情分=%d，总分=%d",
-                        candidate.item.getTitle(), candidate.item.getMediaType(), tmdbItemYear(candidate.item), candidate.score, detailScore, score);
-                scored.add(new TmdbCandidate(candidate.item, candidate.titleScore, score, detail));
+                        candidate.item().getTitle(), candidate.item().getMediaType(), tmdbItemYear(candidate.item()), candidate.score(), detailScore, score);
+                scored.add(new TmdbTextParsing.TmdbCandidate(candidate.item(), candidate.titleScore(), score, detail));
             } catch (Throwable ignored) {
-                TmdbTextParsing.logTmdbMatch("智能匹配候选打分失败：标题=%s，错误=%s", candidate.item.getTitle(), ignored.getMessage());
+                TmdbTextParsing.logTmdbMatch("智能匹配候选打分失败：标题=%s，错误=%s", candidate.item().getTitle(), ignored.getMessage());
             }
         }
         if (scored.isEmpty()) {
             TmdbTextParsing.logTmdbMatch("智能匹配结束：没有成功加载详情的候选");
             return null;
         }
-        scored.sort((a, b) -> Integer.compare(b.score, a.score));
-        TmdbCandidate best = scored.get(0);
-        TmdbCandidate second = scored.size() > 1 ? scored.get(1) : null;
+        scored.sort((a, b) -> Integer.compare(b.score(), a.score()));
+        TmdbTextParsing.TmdbCandidate best = scored.get(0);
+        TmdbTextParsing.TmdbCandidate second = scored.size() > 1 ? scored.get(1) : null;
         int sourceYear = sourceYear(keyword, sourceVod);
-        int gap = second == null ? best.score : best.score - second.score;
-        boolean accepted = best.score >= smartAcceptScore(sourceYear) && (gap >= 25 || isUniqueNewest(best, scored, sourceYear));
+        int gap = second == null ? best.score() : best.score() - second.score();
+        boolean accepted = best.score() >= TmdbTextParsing.smartAcceptScore(sourceYear) && (gap >= 25 || isUniqueNewest(best, scored, sourceYear));
         TmdbTextParsing.logTmdbMatch("智能匹配判定：最佳=%s(%d年, 分=%d)，第二=%s，分差=%d，结果=%s",
-                best.item.getTitle(), tmdbItemYear(best.item), best.score, second == null ? "无" : second.item.getTitle() + "(" + second.score + ")", gap, accepted ? "通过" : "不通过");
-        return accepted ? loadDisambiguationWinner(best.item) : null;
+                best.item().getTitle(), tmdbItemYear(best.item()), best.score(), second == null ? "无" : second.item().getTitle() + "(" + second.score() + ")", gap, accepted ? "通过" : "不通过");
+        return accepted ? loadDisambiguationWinner(best.item()) : null;
     }
 
-    private List<TmdbCandidate> scoreSmartTmdbCandidates(List<TmdbItem> items, String keyword, @Nullable Vod sourceVod) {
-        List<TmdbCandidate> candidates = new ArrayList<>();
+    private List<TmdbTextParsing.TmdbCandidate> scoreSmartTmdbCandidates(List<TmdbItem> items, String keyword, @Nullable Vod sourceVod) {
+        List<TmdbTextParsing.TmdbCandidate> candidates = new ArrayList<>();
         String normalized = TmdbTextParsing.normalize(keyword);
         int sourceYear = sourceYear(keyword, sourceVod);
         for (TmdbItem item : items) {
@@ -12948,14 +12879,14 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             int score = titleScore + yearScore + freshnessScore + typeScore + creditScore + voteScore;
             TmdbTextParsing.logTmdbMatch("智能候选保留：标题=%s，媒体=%s，年份=%d，标题分=%d，年份分=%d，近期分=%d，类型分=%d，已有职员分=%d，评分分=%d，总分=%d",
                     item.getTitle(), item.getMediaType(), tmdbItemYear(item), titleScore, yearScore, freshnessScore, typeScore, creditScore, voteScore, score);
-            candidates.add(new TmdbCandidate(item, titleScore, score, null));
+            candidates.add(new TmdbTextParsing.TmdbCandidate(item, titleScore, score, null));
         }
-        candidates.sort((a, b) -> Integer.compare(b.score, a.score));
+        candidates.sort((a, b) -> Integer.compare(b.score(), a.score()));
         return candidates;
     }
 
     private int scoreTmdbSmartTitle(TmdbItem item, String normalizedKeyword) {
-        int strict = scoreTmdbTitle(item, normalizedKeyword);
+        int strict = TmdbTextParsing.scoreTitle(item, normalizedKeyword);
         if (strict > 0) return strict;
         int year = tmdbItemYear(item);
         String cleaned = year > 0 ? TmdbTextParsing.removeYearFromTitle(item.getTitle(), year) : TmdbTextParsing.cleanTmdbSearchQuery(item.getTitle());
@@ -12984,28 +12915,16 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return 15;
     }
 
-    private int smartAcceptScore(int sourceYear) {
-        return sourceYear > 0 ? 390 : 335;
-    }
-
-    private boolean isUniqueNewest(TmdbCandidate best, List<TmdbCandidate> candidates, int sourceYear) {
-        if (sourceYear > 0 || best.titleScore < 300) return false;
-        int bestYear = tmdbItemYear(best.item);
+    private boolean isUniqueNewest(TmdbTextParsing.TmdbCandidate best, List<TmdbTextParsing.TmdbCandidate> candidates, int sourceYear) {
+        if (sourceYear > 0 || best.titleScore() < 300) return false;
+        int bestYear = tmdbItemYear(best.item());
         if (bestYear <= 0) return false;
-        for (TmdbCandidate candidate : candidates) {
+        for (TmdbTextParsing.TmdbCandidate candidate : candidates) {
             if (candidate == best) continue;
-            int year = tmdbItemYear(candidate.item);
-            if (year >= bestYear && candidate.score >= best.score - 10) return false;
+            int year = tmdbItemYear(candidate.item());
+            if (year >= bestYear && candidate.score() >= best.score() - 10) return false;
         }
         return true;
-    }
-
-    private int scoreTmdbTitle(TmdbItem item, String normalizedKeyword) {
-        // 标题分只给完全一致的结果。这里故意不支持“候选包含关键词”，防止短标题误吸附长标题。
-        String title = TmdbTextParsing.normalize(item.getTitle());
-        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(normalizedKeyword)) return 0;
-        if (title.equals(normalizedKeyword)) return 300;
-        return 0;
     }
 
     private int scoreTmdbYear(TmdbItem item, int sourceYear) {
@@ -13070,12 +12989,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             hits++;
         }
         return score;
-    }
-
-    private boolean hasSourcePeople(@Nullable Vod sourceVod) {
-        // 没有演员、导演、简介时，无法做可靠的人名消歧，继续弹出手动选择更稳妥。
-        if (sourceVod == null) return false;
-        return !TextUtils.isEmpty(sourceVod.getActor()) || !TextUtils.isEmpty(sourceVod.getDirector()) || !TextUtils.isEmpty(sourceVod.getContent());
     }
 
     private String tmdbMatchSourceText(String keyword, @Nullable Vod sourceVod) {
@@ -13286,7 +13199,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private void addMetaChip(String text) {
         if (TextUtils.isEmpty(text)) return;
-        text = normalizeImdbBrand(text);
+        text = TmdbTextParsing.normalizeImdbBrand(text);
         ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
         TextView chip = new TextView(this);
         chip.setText(text);
@@ -13302,12 +13215,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         params.setMargins(0, 0, 10, 10);
         chip.setLayoutParams(params);
         binding.metaContainer.addView(chip);
-    }
-
-    private String normalizeImdbBrand(String text) {
-        if (TextUtils.isEmpty(text)) return text;
-        if (text.regionMatches(true, 0, "imdb", 0, 4)) return "IMDB" + text.substring(4);
-        return text.replace("IMDb", "IMDB");
     }
 
     private String buildSubtitle() {
@@ -13424,17 +13331,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (matchedTmdbDetail == null) return "";
         boolean tv = matchedTmdbItem != null && "tv".equalsIgnoreCase(matchedTmdbItem.getMediaType());
         JsonArray results = tv ? TmdbTextParsing.array(matchedTmdbDetail, "content_ratings", "results") : TmdbTextParsing.array(matchedTmdbDetail, "release_dates", "results");
-        String region = regionFromLanguage(tmdbConfig == null ? "" : tmdbConfig.getLanguage());
+        String region = TmdbTextParsing.regionFromLanguage(tmdbConfig == null ? "" : tmdbConfig.getLanguage());
         String value = TmdbTextParsing.certificationForRegion(results, region, tv);
         if (TextUtils.isEmpty(value)) value = TmdbTextParsing.certificationForRegion(results, "US", tv);
         if (TextUtils.isEmpty(value)) value = TmdbTextParsing.firstCertification(results, tv);
         return TmdbDetailLabels.certificationLabel(value);
-    }
-
-    private String regionFromLanguage(String language) {
-        if (TextUtils.isEmpty(language)) return "";
-        int separator = language.indexOf('-');
-        return separator >= 0 && separator + 1 < language.length() ? language.substring(separator + 1).toUpperCase(Locale.ROOT) : "";
     }
 
     private String getMediaTypeLabel() {
@@ -13660,9 +13561,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     /** 消歧候选的 lite 详情（只用于打分）；赢家再取完整详情渲染。 */
-    private record TmdbCandidate(TmdbItem item, int titleScore, int score, @Nullable JsonObject detail) {
-    }
-
     private record RatingChipTag(String platform, int color) {
     }
 

@@ -8612,7 +8612,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             Object video = videoClass.getConstructor(String.class, String.class, long.class, Map.class).newInstance(inlineTitleText().toString(), player().getUrl(), player().getPosition(), player().getHeaders());
             Class<?> dialogClass = Class.forName("com.fongmi.android.tv.ui.dialog.CastDialog");
             Object dialog = dialogClass.getMethod("create").invoke(null);
-            if (history != null) dialogClass.getMethod("history", History.class).invoke(dialog, history);
+            if (history != null) dialogClass.getMethod("history", String.class, String.class).invoke(dialog, history.getVodId(), history.toString());
             dialog = dialogClass.getMethod("video", videoClass).invoke(dialog, video);
             dialog = dialogClass.getMethod("fm", boolean.class).invoke(dialog, true);
             dialogClass.getMethod("show", androidx.fragment.app.FragmentActivity.class).invoke(dialog, this);

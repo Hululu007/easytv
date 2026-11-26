@@ -120,8 +120,11 @@ public final class AppearanceDialog extends DialogFragment {
     }
 
     private void chooseUiScale(View view) {
-        ChoiceDialog.showSingle(this, R.string.setting_ui_scale, uiScales, Setting.getUiScaleIndex(), which -> {
-            if (which == Setting.getUiScaleIndex()) return;
+        // 读一次并捕获：原来初始值与「无变化就返回」各读一次，用户在这两次之间改设置会
+        // 出现「对话框显示 A、判等用 B」的窗口。
+        int current = Setting.getUiScaleIndex();
+        ChoiceDialog.showSingle(this, R.string.setting_ui_scale, uiScales, current, which -> {
+            if (which == current) return;
             uiScaleValue.setText(uiScales[which]);
             Setting.putUiScaleIndex(which);
             dismissAllowingStateLoss();
@@ -131,14 +134,16 @@ public final class AppearanceDialog extends DialogFragment {
 
     private void chooseThemeMode(View view) {
         String[] modes = {getString(R.string.setting_theme_mode_system), getString(R.string.setting_theme_mode_light), getString(R.string.setting_theme_mode_dark)};
-        int current = switch (Setting.getThemeMode()) {
+        // 同一个值原来读两次（一次算对话框默认项、一次做无变化判等），合并成一次读取。
+        int currentMode = Setting.getThemeMode();
+        int current = switch (currentMode) {
             case 0 -> 1;
             case 1 -> 2;
             default -> 0;
         };
         ChoiceDialog.showSingle(this, R.string.setting_theme_mode, modes, current, which -> {
             int mode = which == 0 ? -1 : which - 1;
-            if (mode == Setting.getThemeMode()) return;
+            if (mode == currentMode) return;
             Setting.putThemeMode(mode);
             themeModeValue.setText(getThemeModeText());
             ThemeController.applyNightModeToApp();
@@ -164,8 +169,9 @@ public final class AppearanceDialog extends DialogFragment {
     }
 
     private void chooseLanguage(View view) {
-        ChoiceDialog.showSingle(this, R.string.setting_language, languages, Setting.getLanguageIndex(), which -> {
-            if (which == Setting.getLanguageIndex()) return;
+        int currentLanguage = Setting.getLanguageIndex();
+        ChoiceDialog.showSingle(this, R.string.setting_language, languages, currentLanguage, which -> {
+            if (which == currentLanguage) return;
             languageValue.setText(languages[which]);
             Setting.putLanguageIndex(which);
             dismissAllowingStateLoss();

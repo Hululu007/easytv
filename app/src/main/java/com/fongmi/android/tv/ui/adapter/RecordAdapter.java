@@ -9,13 +9,22 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.databinding.AdapterSearchRecordBinding;
-import com.fongmi.android.tv.setting.Setting;
+import com.github.catvod.utils.Prefers;
 import com.google.gson.reflect.TypeToken;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder> {
+
+    /**
+     * 搜索历史键名。
+     *
+     * <p>直接用 {@code Prefers} 而不经设置门面：门面的 get/putKeyword 本身就是对
+     * {@code Prefers} 的一行转发，adapter 只为读写一个字符串就把整条 UI → 门面 → Prefers
+     * 链路拉了进来。键名与设置的实现保持一致，这里是同一个字面量。
+     */
+    private static final String KEY = "keyword";
 
     private final OnClickListener listener;
     private final List<String> mItems;
@@ -34,8 +43,8 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
     }
 
     private List<String> getItems() {
-        if (Setting.getKeyword().isEmpty()) return new ArrayList<>();
-        return App.gson().fromJson(Setting.getKeyword(), TypeToken.getParameterized(List.class, String.class).getType());
+        if (Prefers.getString(KEY).isEmpty()) return new ArrayList<>();
+        return App.gson().fromJson(Prefers.getString(KEY), TypeToken.getParameterized(List.class, String.class).getType());
     }
 
     private void checkToAdd(String item) {
@@ -48,7 +57,7 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
         checkToAdd(item);
         notifyDataSetChanged();
         listener.onDataChanged(getItemCount());
-        Setting.putKeyword(App.gson().toJson(mItems));
+        Prefers.put(KEY, App.gson().toJson(mItems));
     }
 
     @Override
@@ -84,7 +93,7 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
             mItems.remove(getLayoutPosition());
             notifyItemRemoved(getLayoutPosition());
             listener.onDataChanged(getItemCount());
-            Setting.putKeyword(App.gson().toJson(mItems));
+            Prefers.put(KEY, App.gson().toJson(mItems));
             return true;
         }
     }

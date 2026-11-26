@@ -21,7 +21,6 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.CastVideo;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.databinding.DialogDeviceBinding;
 import com.fongmi.android.tv.dlna.DLNACast;
 import com.fongmi.android.tv.dlna.DLNACastManager;
@@ -67,14 +66,20 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
         return new CastDialog();
     }
 
-    public CastDialog history(History history) {
-        if (history == null || TextUtils.isEmpty(history.getVodId())) return this;
-        String id = history.getVodId();
-        String fd = history.getVodId();
+    /**
+     * 传入续播记录的两个字符串，而不是历史记录对象本身。
+     *
+     * <p>本对话框只需要「用哪个 id 做占位替换」和「记录文本」；接整个 bean 会让投屏
+     * 对话框反向依赖播放历史模型。
+     * 调用方（详情页）本来就有这两个值。
+     */
+    public CastDialog history(String vodId, String text) {
+        if (TextUtils.isEmpty(vodId)) return this;
+        String fd = vodId;
         if (fd.startsWith("/")) fd = Server.get().getAddress() + "/file" + fd.replace(Path.rootPath(), "");
         if (fd.startsWith("file")) fd = Server.get().getAddress() + "/" + fd.replace(Path.rootPath(), "").replace("://", "");
         if (fd.contains("127.0.0.1")) fd = fd.replace("127.0.0.1", Util.getIp());
-        body.add("history", history.toString().replace(id, fd));
+        body.add("history", text == null ? "" : text.replace(vodId, fd));
         historyReady = true;
         return this;
     }

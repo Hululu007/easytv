@@ -4129,7 +4129,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             return;
         }
         CastVideo video = new CastVideo(mBinding.name.getText().toString(), player().getUrl(), player().getPosition(), player().getHeaders());
-        CastDialog.create().history(mHistory).video(video).fm(true).show(this);
+        CastDialog.create().history(mHistory == null ? null : mHistory.getVodId(), mHistory == null ? null : mHistory.toString()).video(video).fm(true).show(this);
     }
 
     private void onInfo() {

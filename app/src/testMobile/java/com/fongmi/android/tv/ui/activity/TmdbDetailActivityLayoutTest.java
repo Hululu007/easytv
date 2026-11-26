@@ -2801,7 +2801,10 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
 
         assertTrue(sourcePath + " is missing onInlineCast", inlineCast >= 0);
         assertTrue("inline cast reflects CastDialog.create", source.indexOf("getMethod(\"create\")", inlineCast) > inlineCast);
-        assertTrue("inline cast reflects CastDialog.history", source.indexOf("getMethod(\"history\", History.class)", inlineCast) > inlineCast);
+        // CastDialog.history 改为接两个字符串（不再依赖 History 类型，见 bean_history_files 豁免关闭），
+        // 反射签名随之变化；不变量不变：仍用反射调用 history 以保持 R8 方法名。
+        assertTrue("inline cast reflects CastDialog.history",
+                source.indexOf("getMethod(\"history\", String.class, String.class)", inlineCast) > inlineCast);
         assertTrue("inline cast reflects CastDialog.video", source.indexOf("getMethod(\"video\", videoClass)", inlineCast) > inlineCast);
         assertTrue("inline cast reflects CastDialog.fm", source.indexOf("getMethod(\"fm\", boolean.class)", inlineCast) > inlineCast);
         assertTrue("inline cast reflects CastDialog.show", source.indexOf("getMethod(\"show\", androidx.fragment.app.FragmentActivity.class)", inlineCast) > inlineCast);

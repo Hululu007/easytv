@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.service;
+package com.fongmi.android.tv.ai;
 
 import com.fongmi.android.tv.bean.AiConfig;
 import com.google.gson.JsonArray;
@@ -220,14 +220,14 @@ public final class AiCompletionClient {
         return extractGeminiText(body);
     }
 
-    static List<String> buildModelUrlCandidates(AiConfig config) {
+    public static List<String> buildModelUrlCandidates(AiConfig config) {
         AiConfig safe = config == null ? new AiConfig().sanitize() : config.sanitize();
         String endpoint = cleanBaseEndpoint(safe.getEndpoint());
         if (AiConfig.PROTOCOL_GEMINI_NATIVE.equals(safe.getProtocol())) return buildGeminiModelUrlCandidates(endpoint);
         return buildOpenAiCompatibleModelUrlCandidates(endpoint, isKnownFullCompletionEndpoint(endpoint));
     }
 
-    static List<ModelInfo> parseModelList(String body, AiConfig config) {
+    public static List<ModelInfo> parseModelList(String body, AiConfig config) {
         List<ModelInfo> models = new ArrayList<>();
         if (isBlank(body)) return models;
         AiConfig safe = config == null ? new AiConfig().sanitize() : config.sanitize();
@@ -254,7 +254,7 @@ public final class AiCompletionClient {
         return models;
     }
 
-    static String sanitizeUserAgent(String userAgent) {
+    public static String sanitizeUserAgent(String userAgent) {
         String value = Objects.toString(userAgent, "").trim();
         if (value.isEmpty()) return "";
         for (int i = 0; i < value.length(); i++) {

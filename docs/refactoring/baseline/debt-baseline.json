@@ -346,10 +346,6 @@
         "service"
       ],
       [
-        "service",
-        "subtitle"
-      ],
-      [
         "api",
         "web"
       ],
@@ -375,10 +371,6 @@
       ],
       [
         "bean",
-        "title"
-      ],
-      [
-        "service",
         "title"
       ],
       [

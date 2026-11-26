@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.service;
 
+import com.fongmi.android.tv.ai.AiCompletionClient;
 import android.util.Log;
 
 import com.fongmi.android.tv.bean.AiConfig;

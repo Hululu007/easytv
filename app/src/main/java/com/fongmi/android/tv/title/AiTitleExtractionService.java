@@ -1,11 +1,8 @@
-package com.fongmi.android.tv.service;
+package com.fongmi.android.tv.title;
 
+import com.fongmi.android.tv.ai.AiCompletionClient;
+import com.fongmi.android.tv.ai.AiDebugLog;
 import com.fongmi.android.tv.bean.AiConfig;
-import com.fongmi.android.tv.title.MediaTitleCandidate;
-import com.fongmi.android.tv.title.MediaTitleLearningExample;
-import com.fongmi.android.tv.title.MediaTitleParser;
-import com.fongmi.android.tv.title.MediaTitleRequest;
-import com.fongmi.android.tv.title.MediaTitleResolution;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -66,11 +63,11 @@ public final class AiTitleExtractionService {
         }
     }
 
-    static String buildPrompt(MediaTitleRequest request, MediaTitleResolution rule) {
+    public static String buildPrompt(MediaTitleRequest request, MediaTitleResolution rule) {
         return buildPrompt(new AiConfig().sanitize(), request, rule);
     }
 
-    static String buildPrompt(AiConfig config, MediaTitleRequest request, MediaTitleResolution rule) {
+    public static String buildPrompt(AiConfig config, MediaTitleRequest request, MediaTitleResolution rule) {
         AiConfig safe = config == null ? new AiConfig().sanitize() : config.sanitize();
         JsonObject input = new JsonObject();
         input.addProperty("rawTitle", request.getRawTitle());
@@ -111,7 +108,7 @@ public final class AiTitleExtractionService {
                 + input;
     }
 
-    static MediaTitleResolution parseResponse(String text, MediaTitleResolution fallback) {
+    public static MediaTitleResolution parseResponse(String text, MediaTitleResolution fallback) {
         String json = extractJson(text);
         if (json.isEmpty()) return null;
         try {

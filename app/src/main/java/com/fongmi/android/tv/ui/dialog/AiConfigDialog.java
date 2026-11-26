@@ -15,7 +15,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.AiConfig;
-import com.fongmi.android.tv.service.AiCompletionClient;
+import com.fongmi.android.tv.ai.AiCompletionClient;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.Notify;

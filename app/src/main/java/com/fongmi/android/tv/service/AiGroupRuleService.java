@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.service;
 
+import com.fongmi.android.tv.ai.AiCompletionClient;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.bean.GroupRule;
 import com.github.catvod.crawler.SpiderDebug;

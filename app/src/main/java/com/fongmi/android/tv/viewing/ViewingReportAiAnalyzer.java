@@ -3,7 +3,7 @@ package com.fongmi.android.tv.viewing;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.bean.AiConfig;
-import com.fongmi.android.tv.service.AiCompletionClient;
+import com.fongmi.android.tv.ai.AiCompletionClient;
 import com.fongmi.android.tv.setting.Setting;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

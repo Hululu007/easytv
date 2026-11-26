@@ -1,7 +1,7 @@
 package com.fongmi.android.tv.subtitle;
 
 import com.fongmi.android.tv.bean.AiConfig;
-import com.fongmi.android.tv.service.AiCompletionClient;
+import com.fongmi.android.tv.ai.AiCompletionClient;
 import com.google.gson.JsonObject;
 
 import java.io.IOException;

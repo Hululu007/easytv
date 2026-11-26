@@ -4,7 +4,6 @@ import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.utils.TmdbLanguagePolicy;
-import com.fongmi.android.tv.service.AiTitleExtractionService;
 import com.fongmi.android.tv.setting.Setting;
 import com.github.catvod.crawler.SpiderDebug;
 

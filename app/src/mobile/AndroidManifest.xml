@@ -5,6 +5,29 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
+    <!--
+      以下三项必须显式写 required="false"。它们不写时的默认值是 true，而 true 会在
+      Play 商店/设备筛选阶段被静默过滤 —— 运行期看不到任何提示，用户只是「搜不到」。
+        1) android.software.leanback   —— 声明本包不要求 TV 界面能力（单包化方向）
+        2) android.hardware.touchscreen —— 声明不要求触屏（手机包也要能装到 TV 上试）
+        3) android.hardware.microphone  —— 这项来自依赖库的 manifest 合并：
+           库把 microphone 声明成默认 required，mobile 侧原先没有覆盖，
+           实测 aapt dump badging 里它是 uses-feature:（required），
+           会过滤掉无麦克风的设备。
+      发布前用 scripts/arch/badging-gate.sh 断言，见 docs/tasks/T6-4.6-manifest-findings.md。
+    -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 

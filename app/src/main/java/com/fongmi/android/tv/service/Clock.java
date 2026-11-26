@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.utils;
+package com.fongmi.android.tv.service;
 
 import android.widget.TextView;
 
@@ -7,7 +7,6 @@ import com.fongmi.android.tv.App;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import java.util.Timer;
 import java.util.TimerTask;
 
 public class Clock {
@@ -15,7 +14,7 @@ public class Clock {
     private DateTimeFormatter format;
     private Callback callback;
     private TextView view;
-    private Timer timer;
+    private java.util.Timer timer;
 
     public static Clock create() {
         return new Clock();
@@ -44,7 +43,7 @@ public class Clock {
 
     public void start() {
         android.util.Log.d("Clock", "start() called, timer=" + (timer != null));
-        timer = new Timer();
+        timer = new java.util.Timer();
         timer.schedule(new TimerTask() {
             @Override
             public void run() {

@@ -4,7 +4,7 @@ import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.controller.VodPlayerControlController;
 import com.fongmi.android.tv.ui.custom.PlayerOsdController;
-import com.fongmi.android.tv.utils.Clock;
+import com.fongmi.android.tv.service.Clock;
 import com.fongmi.android.tv.utils.PiP;
 
 public class VodPlayerUiController {

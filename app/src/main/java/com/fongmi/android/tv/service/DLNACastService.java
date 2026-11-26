@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.service;
 
-import com.fongmi.android.tv.dlna.DLNAServiceConfiguration;
+import com.fongmi.android.tv.service.DLNAServiceConfiguration;
 
 import org.jupnp.UpnpServiceConfiguration;
 import org.jupnp.android.AndroidUpnpServiceImpl;

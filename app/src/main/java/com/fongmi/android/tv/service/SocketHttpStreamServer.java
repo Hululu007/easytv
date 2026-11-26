@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.dlna;
+package com.fongmi.android.tv.service;
 
 import org.jupnp.model.message.Connection;
 import org.jupnp.model.message.StreamRequestMessage;

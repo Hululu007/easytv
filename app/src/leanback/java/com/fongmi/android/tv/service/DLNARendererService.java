@@ -16,7 +16,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.dlna.CastAction;
 import com.fongmi.android.tv.dlna.DLNAAvTransportImpl;
 import com.fongmi.android.tv.dlna.DLNARenderingControlImpl;
-import com.fongmi.android.tv.dlna.DLNAServiceConfiguration;
+import com.fongmi.android.tv.service.DLNAServiceConfiguration;
 import com.fongmi.android.tv.dlna.RenderState;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.utils.Notify;

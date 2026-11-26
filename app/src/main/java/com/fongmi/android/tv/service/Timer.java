@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.utils;
+package com.fongmi.android.tv.service;
 
 import android.content.Intent;
 import android.os.CountDownTimer;

@@ -15,7 +15,7 @@ import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.adapter.*;
-import com.fongmi.android.tv.utils.Clock;
+import com.fongmi.android.tv.service.Clock;
 import com.github.catvod.Init;
 import com.github.catvod.net.OkHttp;
 import okhttp3.OkHttpClient;
@@ -662,7 +662,7 @@ public class VideoDanmakuOwnershipTest {
         final TestVideo host;
         public int pendingUiWrites;
         public boolean decodePending;
-        protected com.fongmi.android.tv.utils.Clock mClock;
+        protected com.fongmi.android.tv.service.Clock mClock;
         public MobileBridge(TestVideo host) { this.host = host; mClock = ReflectionHelpers.getField(host, "mClock"); }
         public History history() { return ReflectionHelpers.getField(host, "mHistory"); }
         public PlaybackService service() { return host.service(); }

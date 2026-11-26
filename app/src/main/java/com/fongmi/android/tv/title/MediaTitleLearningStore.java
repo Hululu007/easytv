@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.title;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.utils.AppCache;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -176,8 +175,15 @@ public final class MediaTitleLearningStore {
         return text == null || text.trim().isEmpty();
     }
 
+    /**
+     * 本类只做 JSON 序列化，不需要 App 的任何业务状态。
+     *
+     * <p>App 里的 gson 就是 {@code new Gson()}（见 App 构造器），与 {@link #FALLBACK_GSON}
+     * 完全等价，所以这里直接用自己的实例，去掉对宿主的依赖——也就没有了空值分支
+     * （App 未初始化时原本会走 fallback，现在两条路径合并成同一条）。
+     */
     private static Gson gson() {
-        return App.get() == null ? FALLBACK_GSON : App.gson();
+        return FALLBACK_GSON;
     }
 
     private static final class Scored {

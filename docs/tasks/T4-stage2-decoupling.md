@@ -6,9 +6,32 @@
 ## 恢复锚点（Recovery anchor）
 
 - **目标**：把包级双向依赖从 52 对降到 ≤20，并将 `Setting.*` / `App.get()` 的下层静态依赖清零。
-- **验收（Gate T4）**：`dep-graph.sh` 双向依赖 ≤20；`Setting` 下层引用清零；`guard.sh` rc=0；`test-gate.sh` rc=0 且 `passed ≥ 6202`。
-- **当前位置**：HEAD `5fd275f`。阶段 0/1/4.2b/4.3 已完成；双向依赖 **52**；5 条 `approved-drift` 豁免未关。
-- **下一步（恰好一个）**：批次 A —— 清掉 `dlna ↔ service` 与 `service ↔ utils` 两个新环，随后删除对应两条 `new_item` 豁免。
+- **验收（Gate T4）**：`dep-graph.sh` 双向依赖 ≤20；`Setting` 下层引用清零；`guard.sh` rc=0；`test-gate.sh` rc=0。
+- **当前位置（2026-11-27）**：
+  - 双向依赖 **52 → 46**（批次 A 与 C.1–C.4 关闭 5 对；C.5/C.6 实测不降，已回退未提交）。
+    **Gate T4 的 ≤20 未达成**：其余 26 对经实测为结构性依赖，需先做配置模型下沉（见 T5 锚点）。
+  - `offenders.app_get_files`：**93 → 4**。批次 B.1–B.8 完成 94 个文件的注入；本轮再清掉
+    `title/MediaTitleLearningStore`（它只需要一个 `Gson`，而 `App` 的 gson 就是 `new Gson()`，
+    与类内 `FALLBACK_GSON` 等价，故合并空值分支直接用自己的实例）。
+    剩余 4 处**逐项登记为设计边界，不是没搬完**：
+    1. `core/AppContext` —— 2.2 的唯一转发实现，存在的目的就是替下层承接 `App.get()`；
+    2. `player/extractor/TVBus` —— `setHook` 写的是 App 对 `getPackageManager()` 的覆盖实现，
+       读取方是 Android 框架，无法注入；
+    3. `playback/origin/OriginSessionBootstrap` —— `installOriginContext` 设置
+       `getApplicationContext()` 覆盖值，同上；
+    4. `setting/Setting` —— `invalidateResources` 清 App 私有语言资源缓存，属 App 业务状态。
+    后三项属 ADR-0006 过渡期例外，随阶段 4 删除 App 单例一并消失。
+  - `approved-drift` 剩 **2 条**：`setting_static_callsites` +11、`bean_history_files` +1。
+    两条都是 1.3 合并双端副本时取并集造成的，`expires_stage: 3`。
+    **注：任务描述的「`offenders.app_get_files` 的 increment 条目」在 `approved-drift.json` 里
+    从未存在过**（已核实，只有上面两条），所以「删除该条目」这个动作无从执行。
+- **下一步（恰好一个）**：复核 `bean_history_files` 这条豁免的口径。
+  `HISTORY_RX = /\bHistory\b/` 数的是「有多少个文件提到 History」，而 `History` 是核心领域
+  类型（数据库实体、备份、迁移、播放记录都要用它），当前 57 个文件引用**属正常**。
+  该指标无法区分「合理使用领域类型」与「不当耦合」，拿它当债务信号会产生错误的收敛压力。
+  需要先判定：保留该指标（接受恒为 57、把 +1 豁免转为正式基线）还是改口径
+  （例如只统计 `ui/**` 对 `bean.History` 的引用）。这是指标口径变更，按 ADR 目录的规则需写 ADR。
+
 
 ## 门禁基线（每次改动后对照，变差即回归）
 

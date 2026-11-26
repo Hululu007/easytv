@@ -413,11 +413,12 @@
     "isLeanback_callsites": 13,
     "setting_static_callsites": 628,
     "setting_static_files": 111,
-    "app_get_files": 5,
+    "app_get_files": 4,
     "player_manager_files": 48,
     "bean_history_files": 56,
     "eventbus_files": 17,
-    "androidx_namespace_files": 48
+    "androidx_namespace_files": 48,
+    "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 5 -> 4。本轮清掉 title/MediaTitleLearningStore：它只需要一个 Gson 实例，而 App 的 gson 就是 new Gson()，与类内 FALLBACK_GSON 完全等价，因此合并两条分支、直接用自己的实例。\n剩余 4 处不是「没搬完」，逐项判定如下（不降低口径，只如实登记）：\n  1) core/AppContext.java —— 2.2 唯一的转发实现，它存在的目的就是替下层包承接 App.get()。把它算进 offenders 等于惩罚机制本身；保留在计数里是为了让 93->4 这条曲线保持同口径可比，阶段 4 删除 App 单例时它会和 App.java 一起消失。\n  2) player/extractor/TVBus.java —— App.setHook(Hook) 写的是 App 对 getPackageManager()/getPackageName() 的覆盖实现，读取方是 Android 框架而不是本项目代码，无法用构造注入替代。\n  3) playback/origin/OriginSessionBootstrap.java —— App.installOriginContext 设置 getApplicationContext() 的覆盖值，同样是框架回调的底层实现。\n  4) setting/Setting.java —— App.invalidateResources() 清 App 私有的语言资源缓存，属 App 业务状态，Setting 无法自行失效。\n后三项都是 ADR-0006 明确允许的过渡期例外，随阶段 4 单包化（删除 App 单例）一并移除，不需要单独批次处理。"
   },
   "tests": {
     "_note": "既有失败不是回归；source_text_locks 只减不增（plan §6.9 特殊规则）。",

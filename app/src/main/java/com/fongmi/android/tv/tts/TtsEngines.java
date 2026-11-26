@@ -3,7 +3,7 @@ package com.fongmi.android.tv.tts;
 import android.content.Context;
 import android.speech.tts.TextToSpeech;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.File;
@@ -33,7 +33,7 @@ public final class TtsEngines {
     }
 
     public static File cacheRoot() {
-        File dir = new File(App.get().getCacheDir(), "tts");
+        File dir = new File(AppContext.current().context().getCacheDir(), "tts");
         if (!dir.exists()) dir.mkdirs();
         return dir;
     }
@@ -140,13 +140,13 @@ public final class TtsEngines {
     }
 
     public static TtsEngineConfig loadCustomConfig() {
-        String json = App.get().getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_CUSTOM, "");
+        String json = AppContext.current().context().getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_CUSTOM, "");
         if (json == null || json.isEmpty()) return null;
         return TtsEngineConfig.fromJson(json);
     }
 
     public static void saveCustomConfig(TtsEngineConfig config) {
-        App.get().getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        AppContext.current().context().getSharedPreferences(PREF, Context.MODE_PRIVATE)
                 .edit().putString(KEY_CUSTOM, config == null ? "" : config.toJson()).apply();
     }
 }

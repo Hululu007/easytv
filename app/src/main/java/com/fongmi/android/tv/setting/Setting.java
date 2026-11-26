@@ -32,6 +32,7 @@ import com.fongmi.android.tv.update.UpdateSource;
 import com.fongmi.android.tv.utils.GithubProxy;
 import com.fongmi.android.tv.utils.WebViewUtil;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Trans;
@@ -684,7 +685,7 @@ public class Setting {
     }
 
     public static void logDebugEnvironment(String reason) {
-        boolean hardwareAccelerated = (App.get().getApplicationInfo().flags & ApplicationInfo.FLAG_HARDWARE_ACCELERATED) != 0;
+        boolean hardwareAccelerated = (AppContext.current().context().getApplicationInfo().flags & ApplicationInfo.FLAG_HARDWARE_ACCELERATED) != 0;
         DebugLogStore.event(new com.github.catvod.crawler.diagnostics.DiagnosticEvent("env.device", "none", "process", 0, 0)
                 .observed("reason", reason).observed("appVersion", BuildConfig.VERSION_NAME).observed("versionCode", BuildConfig.VERSION_CODE)
                 .observed("buildTime", BuildConfig.BUILD_TIME).observed("buildTag", BuildConfig.BUILD_TAG)
@@ -693,7 +694,7 @@ public class Setting {
                 .observed("media3Version", BuildConfig.MEDIA3_VERSION).observed("flavor", BuildConfig.FLAVOR_mode)
                 .observed("abi", BuildConfig.FLAVOR_abi).observed("process64Bit", android.os.Process.is64Bit())
                 .observed("android", Build.VERSION.RELEASE).observed("api", Build.VERSION.SDK_INT)
-                .observed("targetSdk", App.get().getApplicationInfo().targetSdkVersion)
+                .observed("targetSdk", AppContext.current().context().getApplicationInfo().targetSdkVersion)
                 .observed("manufacturer", Build.MANUFACTURER).observed("model", Build.MODEL)
                 .observed("device", Build.DEVICE).observed("hardwareAccelerated", hardwareAccelerated)
                 .pin("device"));
@@ -941,10 +942,10 @@ public class Setting {
     }
 
     private static boolean hasLegacyFileAccess() {
-        boolean read = ContextCompat.checkSelfPermission(App.get(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        boolean write = ContextCompat.checkSelfPermission(App.get(), Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        boolean read = ContextCompat.checkSelfPermission(AppContext.current().context(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        boolean write = ContextCompat.checkSelfPermission(AppContext.current().context(), Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         boolean legacy = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Environment.isExternalStorageLegacy();
-        return hasLegacyFileAccess(Build.VERSION.SDK_INT, App.get().getApplicationInfo().targetSdkVersion, read, write, legacy);
+        return hasLegacyFileAccess(Build.VERSION.SDK_INT, AppContext.current().context().getApplicationInfo().targetSdkVersion, read, write, legacy);
     }
 
     static boolean hasLegacyFileAccess(int sdkInt, int targetSdk, boolean read, boolean write, boolean legacyStorage) {
@@ -955,7 +956,7 @@ public class Setting {
 
     public static boolean hasFileManager() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;
-        return new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + App.get().getPackageName())).resolveActivity(App.get().getPackageManager()) != null || new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).resolveActivity(App.get().getPackageManager()) != null;
+        return new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + AppContext.current().context().getPackageName())).resolveActivity(AppContext.current().context().getPackageManager()) != null || new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).resolveActivity(AppContext.current().context().getPackageManager()) != null;
     }
 
     public static String getAudioConfig() {

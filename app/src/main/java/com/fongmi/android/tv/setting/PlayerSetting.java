@@ -3,11 +3,11 @@ package com.fongmi.android.tv.setting;
 import android.content.Intent;
 import android.provider.Settings;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.player.VideoAspectMode;
 import com.fongmi.android.tv.utils.BrightnessPolicy;
 import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Prefers;
 
 public class PlayerSetting {
@@ -735,7 +735,7 @@ public class PlayerSetting {
     }
 
     public static boolean hasCaption() {
-        return new Intent(Settings.ACTION_CAPTIONING_SETTINGS).resolveActivity(App.get().getPackageManager()) != null;
+        return new Intent(Settings.ACTION_CAPTIONING_SETTINGS).resolveActivity(AppContext.current().context().getPackageManager()) != null;
     }
 
     public static boolean isTunnel() {

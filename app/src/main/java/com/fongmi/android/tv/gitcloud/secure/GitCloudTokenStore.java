@@ -8,7 +8,7 @@ import android.text.TextUtils;
 import android.util.AtomicFile;
 import android.util.Base64;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -45,13 +45,13 @@ public final class GitCloudTokenStore {
 
     public static void put(String key, String token) throws Exception {
         if (TextUtils.isEmpty(key)) return;
-        prefs().edit().putString(key, encrypt(App.get(), token == null ? "" : token)).apply();
+        prefs().edit().putString(key, encrypt(AppContext.current().context(), token == null ? "" : token)).apply();
     }
 
     public static String get(String key) throws Exception {
         if (TextUtils.isEmpty(key)) return "";
         String value = prefs().getString(key, "");
-        return TextUtils.isEmpty(value) ? "" : decrypt(App.get(), value);
+        return TextUtils.isEmpty(value) ? "" : decrypt(AppContext.current().context(), value);
     }
 
     public static void remove(String key) {
@@ -64,7 +64,7 @@ public final class GitCloudTokenStore {
         for (Map.Entry<String, ?> entry : prefs().getAll().entrySet()) {
             if (TextUtils.isEmpty(entry.getKey()) || !(entry.getValue() instanceof String)) continue;
             try {
-                String token = decrypt(App.get(), (String) entry.getValue());
+                String token = decrypt(AppContext.current().context(), (String) entry.getValue());
                 if (!TextUtils.isEmpty(token)) object.addProperty(entry.getKey(), token);
             } catch (Throwable ignored) {
             }
@@ -89,7 +89,7 @@ public final class GitCloudTokenStore {
     }
 
     private static SharedPreferences prefs() {
-        return App.get().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        return AppContext.current().context().getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
     static String encrypt(Context context, String text) throws Exception {

@@ -291,3 +291,48 @@ App.get().installOriginContext(context);
 | 零散 | 9 | `Updater` / `gitcloud` / `setting`×3 / `theme` / `title` / `tts` / `playback`(保留项) |
 
 `core/AppContext.java` 自身 = 抽象实现，不是迁移目标。
+
+## 批次 B.5 执行记录（2026-11-27）
+
+### 范围：8 文件 / 24 处迁移，2 处有意保留
+
+| 文件 | 总 | 迁移 | 保留 |
+|---|---:|---:|---:|
+| `Updater` | 1 | 1 | 0 |
+| `gitcloud/secure/GitCloudTokenStore` | 4 | 4 | 0 |
+| `setting/Setting` | 9 | 8 | **1** |
+| `setting/CustomCspSetting` | 5 | 5 | 0 |
+| `setting/PlayerSetting` | 1 | 1 | 0 |
+| `theme/ThemeController` | 2 | 2 | 0 |
+| `title/MediaTitleLearningStore` | 1 | 0 | **1** |
+| `tts/TtsEngines` | 3 | 3 | 0 |
+
+### 两处为什么必须保留 `App.get()`（延续 B.4 的设计边界）
+
+| 位置 | 代码 | 原因 |
+|---|---|---|
+| `setting/Setting.java:427` | `App.get().invalidateResources()` | `invalidateResources()` 是 `App` 的业务方法，不是 `Context` 能力 |
+| `title/MediaTitleLearningStore.java:180` | `App.get() == null ? FALLBACK_GSON : App.gson()` | 既做 **null 检查**又调 `App.gson()` 静态方法；`AppContext.current().context()` 永远非 null，会改变兜底语义 |
+
+第二处尤其重要：`AppContext` 的契约是「`context()` 永远非 null，生命周期与进程相同」。
+把 `App.get() == null` 的判空换成 `AppContext.current().context() == null` 会让该兜底分支
+**永远不成立**，属于静默行为变更 —— 编译不报错、测试也不一定覆盖。这正是方案 §2.8
+描述的静默漂移，所以必须保留原样。
+
+### 度量
+
+| 指标 | B.4 后 | B.5 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 48 | **42** |
+
+### 现状：非 `player`/`ui` 的剩余 4 个文件
+
+| 文件 | 性质 |
+|---|---|
+| `core/AppContext.java` | **抽象实现本身**，唯一允许持有 Application 单例的地方 |
+| `playback/origin/OriginSessionBootstrap` | 业务方法 `installOriginContext`（B.4 保留） |
+| `setting/Setting` | 业务方法 `invalidateResources`（本批保留） |
+| `title/MediaTitleLearningStore` | null 检查 + `App.gson()`（本批保留） |
+
+也就是说：**下层包的可迁移 `App.get()` 已经清完**。剩下的 42 个文件里，
+`player`(27) 与 `ui`(10) 是主体，另外 5 个是有意保留项。

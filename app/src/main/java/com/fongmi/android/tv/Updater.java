@@ -33,6 +33,7 @@ import com.fongmi.android.tv.update.UpdateRoutePlanner;
 import com.fongmi.android.tv.update.UpdateTarget;
 import com.fongmi.android.tv.update.UpdateTransfer;
 import com.fongmi.android.tv.utils.GithubProxy;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Path;
 
 import org.json.JSONArray;
@@ -588,7 +589,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
 
     private boolean validatePackage(File file, Update update, boolean checksumVerified) {
         try {
-            PackageManager manager = App.get().getPackageManager();
+            PackageManager manager = AppContext.current().context().getPackageManager();
             int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
             PackageInfo archive = manager.getPackageArchiveInfo(file.getAbsolutePath(), flags);
             PackageInfo installed = manager.getPackageInfo(BuildConfig.APPLICATION_ID, flags);

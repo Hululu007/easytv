@@ -13,9 +13,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.core.AppContext;
 
 /** Read-only application entry point for future theme adoption. */
 public final class ThemeController {
@@ -291,7 +291,7 @@ public final class ThemeController {
      * callers that have no activity, such as the read-only device-test probe.
      */
     static Boolean compiledDarkPalette(Context context) {
-        Context probe = context == null ? App.get() : context;
+        Context probe = context == null ? AppContext.current().context() : context;
         if (probe == null) return null;
         ThemeTokens light = ThemeTokens.light();
         ThemeTokens dark = ThemeTokens.dark();
@@ -451,7 +451,7 @@ public final class ThemeController {
                 if (value.resourceId != 0) return ContextCompat.getColor(context, value.resourceId);
             }
         }
-        return ContextCompat.getColor(App.get(), R.color.tv_item_focus_ring);
+        return ContextCompat.getColor(AppContext.current().context(), R.color.tv_item_focus_ring);
     }
 
     /**

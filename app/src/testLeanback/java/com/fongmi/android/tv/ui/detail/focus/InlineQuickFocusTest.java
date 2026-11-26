@@ -1,0 +1,233 @@
+package com.fongmi.android.tv.ui.detail.focus;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.graphics.Rect;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.widget.FrameLayout;
+
+import androidx.fragment.app.FragmentActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * {@link InlineQuickFocus} 的行为契约（阶段 3.2 S1 第一个 slice 的回归闸门）。
+ *
+ * <p><b>这是行为断言，不是源码文本断言。</b>抽离焦点几何时有四类错误会静默改变遥控器手感：
+ * 主轴/次轴映射反了、方向判定少了同行约束、同行容差基准写反、候选为空时误返回非空。
+ * 下面每条用例都能独立抓出其中一类。
+ *
+ * <p><b>夹具约束（踩过两次）。</b>①视图必须真正挂进窗口，{@code getGlobalVisibleRect}
+ * 才有与布局位置一致的矩形；②位置必须由 {@code leftMargin/topMargin + TOP|LEFT} 表达，
+ * 不能在 {@code root.layout()} 之后逐个 {@code child.layout()}——FrameLayout 会在下一次
+ * 布局时把所有无 gravity 的子视图摆回 (0,0)，那样所有候选会叠在原点，几何断言失去意义。
+ */
+@RunWith(RobolectricTestRunner.class)
+public class InlineQuickFocusTest {
+
+    private FragmentActivity activity;
+    private FrameLayout root;
+
+    @Before
+    public void setUp() {
+        activity = Robolectric.buildActivity(FragmentActivity.class).setup().get();
+        root = new FrameLayout(activity);
+        activity.setContentView(root);
+    }
+
+    @After
+    public void tearDown() {
+        activity.finish();
+    }
+
+    private static Rect rect(int left, int top, int right, int bottom) {
+        return new Rect(left, top, right, bottom);
+    }
+
+    private static KeyEvent key(int keyCode) {
+        return new KeyEvent(KeyEvent.ACTION_DOWN, keyCode);
+    }
+
+    /** 在 root 里按边距摆放一个可见、可获焦的 View；必须在 {@link #layoutRoot()} 之前调用。 */
+    private View addAt(int left, int top, int right, int bottom) {
+        View view = new View(activity);
+        view.setFocusable(true);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(right - left, bottom - top);
+        params.gravity = Gravity.TOP | Gravity.START;
+        params.leftMargin = left;
+        params.topMargin = top;
+        root.addView(view, params);
+        return view;
+    }
+
+    private void layoutRoot() {
+        root.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 2000, 2000);
+    }
+
+    private static Rect visibleRect(View view) {
+        Rect r = new Rect();
+        assertTrue("test fixture view must report a visible rect", view.getGlobalVisibleRect(r));
+        return r;
+    }
+
+    @Test
+    public void fixturePlacesViewsAtTheirRequestedRect() {
+        View a = addAt(20, 0, 30, 10);
+        View b = addAt(200, 0, 210, 10);
+        layoutRoot();
+        assertEquals(rect(20, 0, 30, 10), visibleRect(a));
+        assertEquals(rect(200, 0, 210, 10), visibleRect(b));
+    }
+
+    @Test
+    public void sameRowAcceptsVerticalOverlapAndRejectsFarApart() {
+        Rect a = rect(0, 0, 10, 10);
+        assertTrue(InlineQuickFocus.isSameRow(a, rect(100, 2, 110, 12)));
+        assertFalse(InlineQuickFocus.isSameRow(a, rect(100, 40, 110, 50)));
+    }
+
+    @Test
+    public void sameRowToleranceUsesTheTallerOfTheTwo() {
+        // 中心差 11 <= max(10, 20)：候选更高时容忍度随之放宽
+        assertTrue(InlineQuickFocus.isSameRow(rect(0, 0, 10, 10), rect(0, 11, 10, 31)));
+        // 中心差 11 > max(10, 10)：两者一样高时不容忍
+        assertFalse(InlineQuickFocus.isSameRow(rect(0, 0, 10, 10), rect(0, 11, 10, 21)));
+    }
+
+    @Test
+    public void horizontalMoveRanksByPrimaryAxisFirst() {
+        Rect current = rect(0, 0, 10, 10);
+        long near = InlineQuickFocus.score(current, rect(100, 1, 110, 11), key(KeyEvent.KEYCODE_DPAD_RIGHT));
+        long far = InlineQuickFocus.score(current, rect(100, 2, 110, 12), key(KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertTrue("主轴相同应按次轴排序", near < far);
+
+        long closerPrimary = InlineQuickFocus.score(current, rect(1, 999, 11, 1009), key(KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertTrue("主轴更近的必须更优，哪怕次轴差得多", closerPrimary < near);
+    }
+
+    @Test
+    public void verticalMoveSwapsPrimaryAndSecondaryAxes() {
+        Rect current = rect(0, 0, 10, 10);
+        long near = InlineQuickFocus.score(current, rect(50, 1, 60, 11), key(KeyEvent.KEYCODE_DPAD_DOWN));
+        long other = InlineQuickFocus.score(current, rect(1, 2, 11, 12), key(KeyEvent.KEYCODE_DPAD_DOWN));
+        assertTrue(near < other);
+    }
+
+    @Test
+    public void directionIsExclusivePerAxis() {
+        Rect current = rect(100, 100, 110, 110);
+        Rect leftItem = rect(0, 100, 10, 110);
+        Rect rightItem = rect(200, 100, 210, 110);
+        assertTrue(InlineQuickFocus.isCandidate(current, leftItem, key(KeyEvent.KEYCODE_DPAD_LEFT)));
+        assertFalse(InlineQuickFocus.isCandidate(current, rightItem, key(KeyEvent.KEYCODE_DPAD_LEFT)));
+        assertTrue(InlineQuickFocus.isCandidate(current, rightItem, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+        assertFalse(InlineQuickFocus.isCandidate(current, leftItem, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+    }
+
+    @Test
+    public void horizontalCandidateMustAlsoShareTheRow() {
+        Rect current = rect(0, 0, 10, 10);
+        assertFalse(InlineQuickFocus.isCandidate(current, rect(200, 500, 210, 510), key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+    }
+
+    @Test
+    public void unknownKeyIsNeverACandidate() {
+        Rect current = rect(0, 0, 10, 10);
+        assertFalse(InlineQuickFocus.isCandidate(current, rect(50, 0, 60, 10), key(KeyEvent.KEYCODE_ENTER)));
+    }
+
+    @Test
+    public void findTargetReturnsNullForMissingFocus() {
+        List<View> focusables = new ArrayList<>();
+        focusables.add(addAt(0, 0, 10, 10));
+        layoutRoot();
+        assertNull(InlineQuickFocus.findTarget(null, focusables, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+    }
+
+    @Test
+    public void findTargetPicksTheNearestCandidateInTheRequestedDirection() {
+        View focus = addAt(0, 0, 10, 10);
+        View near = addAt(20, 0, 30, 10);
+        View far = addAt(200, 0, 210, 10);
+        layoutRoot();
+        List<View> focusables = new ArrayList<>();
+        focusables.add(focus);
+        focusables.add(far);
+        focusables.add(near);
+        assertEquals(near, InlineQuickFocus.findTarget(focus, focusables, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+        assertEquals(far, InlineQuickFocus.findTarget(near, focusables, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+    }
+
+    @Test
+    public void findTargetSkipsTheFocusedViewItself() {
+        View focus = addAt(0, 0, 10, 10);
+        layoutRoot();
+        List<View> focusables = new ArrayList<>();
+        focusables.add(focus);
+        assertNull(InlineQuickFocus.findTarget(focus, focusables, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+    }
+
+    @Test
+    public void findTargetReturnsNullWhenOnlyWrongDirectionCandidatesExist() {
+        View focus = addAt(100, 0, 110, 10);
+        View left = addAt(0, 0, 10, 10);
+        layoutRoot();
+        List<View> focusables = new ArrayList<>();
+        focusables.add(focus);
+        focusables.add(left);
+        assertNull(InlineQuickFocus.findTarget(focus, focusables, key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+    }
+
+    @Test
+    public void collectFocusablesWalksTheTreeAndSkipsHiddenAndDisabled() {
+        FrameLayout panel = new FrameLayout(activity);
+        View shown = new View(activity);
+        shown.setFocusable(true);
+        View hidden = new View(activity);
+        hidden.setFocusable(true);
+        hidden.setVisibility(View.GONE);
+        View disabled = new View(activity);
+        disabled.setFocusable(true);
+        disabled.setEnabled(false);
+        panel.addView(shown);
+        panel.addView(hidden);
+        panel.addView(disabled);
+
+        List<View> out = new ArrayList<>();
+        InlineQuickFocus.collectFocusables(panel, out);
+        assertEquals("只有可见且启用的可获焦控件被收集", 1, out.size());
+        assertEquals(shown, out.get(0));
+    }
+
+    @Test
+    public void collectFocusablesDescendsIntoRecyclerViewChildren() {
+        RecyclerView recycler = new RecyclerView(activity);
+        // RecyclerView 没有 LayoutManager 时 addView 会抛 IllegalStateException
+        recycler.setLayoutManager(new LinearLayoutManager(activity));
+        View child = new View(activity);
+        child.setFocusable(true);
+        recycler.addView(child);
+
+        List<View> out = new ArrayList<>();
+        InlineQuickFocus.collectFocusables(recycler, out);
+        assertEquals(1, out.size());
+        assertEquals(child, out.get(0));
+    }
+}

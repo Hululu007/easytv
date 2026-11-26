@@ -114,6 +114,7 @@ import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.setting.DetailRuntimeModePolicy;
 import com.fongmi.android.tv.setting.TmdbSourceState;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.ui.detail.focus.InlineQuickFocus;
 import com.fongmi.android.tv.ui.detail.DetailModeHost;
 import com.fongmi.android.tv.ui.detail.EnhancedDetailController;
 import com.fongmi.android.tv.ui.detail.FusionDetailController;
@@ -5548,7 +5549,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         view.post(() -> {
             if (binding == null) return;
             View focus = getCurrentFocus();
-            if (focus == null || !isFocusInside(focus, binding.episodeContainer)) lastDetailEpisodeFocusRowStart = RecyclerView.NO_POSITION;
+            if (focus == null || !InlineQuickFocus.isInside(binding.episodeContainer, focus)) lastDetailEpisodeFocusRowStart = RecyclerView.NO_POSITION;
         });
     }
 
@@ -9192,49 +9193,35 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private boolean focusInlineLutQuickContent() {
         if (!isVisible(binding.lutQuick)) return false;
         View focus = getCurrentFocus();
-        RecyclerView recycler = findRecyclerView(binding.lutQuick);
-        if (focus != null && isChildOf(binding.lutQuick, focus) && focus != recycler) return true;
+        RecyclerView recycler = InlineQuickFocus.findRecyclerView(binding.lutQuick);
+        if (focus != null && InlineQuickFocus.isInside(binding.lutQuick, focus) && focus != recycler) return true;
         if (binding.lutQuick.focusSelectedEntry()) return true;
         if (focusRecyclerItem(recycler)) return true;
         return focusFirstChild(binding.lutQuick);
     }
 
-    private RecyclerView findRecyclerView(View view) {
-        if (view instanceof RecyclerView recycler) return recycler;
-        if (!(view instanceof ViewGroup group)) return null;
-        for (int i = 0; i < group.getChildCount(); i++) {
-            RecyclerView recycler = findRecyclerView(group.getChildAt(i));
-            if (recycler != null) return recycler;
-        }
-        return null;
-    }
-
     private boolean dispatchInlineLutQuickKey(KeyEvent event) {
         if (KeyUtil.isEnterKey(event)) return dispatchInlineLutQuickEnter(event);
-        if (isInlineLutQuickDirectionKey(event)) return dispatchInlineLutQuickDirection(event);
+        if (InlineQuickFocus.isDirectionKey(event)) return dispatchInlineLutQuickDirection(event);
         if (KeyUtil.isActionDown(event)) focusInlineLutQuickContent();
         super.dispatchKeyEvent(event);
         if (KeyUtil.isActionDown(event)) {
             View focus = getCurrentFocus();
-            if (focus == null || !isChildOf(binding.lutQuick, focus)) focusInlineLutQuickContent();
+            if (focus == null || !InlineQuickFocus.isInside(binding.lutQuick, focus)) focusInlineLutQuickContent();
         }
         return true;
     }
 
-    private boolean isInlineLutQuickDirectionKey(KeyEvent event) {
-        return KeyUtil.isUpKey(event) || KeyUtil.isDownKey(event) || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event);
-    }
-
     private boolean dispatchInlineLutQuickDirection(KeyEvent event) {
         if (!KeyUtil.isActionDown(event)) return true;
-        RecyclerView recycler = findRecyclerView(binding.lutQuick);
+        RecyclerView recycler = InlineQuickFocus.findRecyclerView(binding.lutQuick);
         View focus = getCurrentFocus();
-        if (recycler != null && (focus == recycler || isChildOf(recycler, focus)) && moveInlineLutQuickRecycler(recycler, event)) return true;
-        if (focus == null || !isChildOf(binding.lutQuick, focus) || focus == recycler) {
+        if (recycler != null && (focus == recycler || InlineQuickFocus.isInside(recycler, focus)) && moveInlineLutQuickRecycler(recycler, event)) return true;
+        if (focus == null || !InlineQuickFocus.isInside(binding.lutQuick, focus) || focus == recycler) {
             focusInlineLutQuickContent();
             focus = getCurrentFocus();
         }
-        if (focus != null && isChildOf(binding.lutQuick, focus) && moveInlineLutQuickFocus(focus, event)) return true;
+        if (focus != null && InlineQuickFocus.isInside(binding.lutQuick, focus) && moveInlineLutQuickFocus(focus, event)) return true;
         if (recycler != null && KeyUtil.isDownKey(event) && focusRecyclerItem(recycler)) return true;
         focusInlineLutQuickContent();
         return true;
@@ -9252,77 +9239,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private int getRecyclerFocusPosition(RecyclerView recycler) {
-        View child = getRecyclerDirectChild(recycler, getCurrentFocus());
+        View child = InlineQuickFocus.directChild(recycler, getCurrentFocus());
         return child == null ? RecyclerView.NO_POSITION : recycler.getChildAdapterPosition(child);
     }
 
-    private View getRecyclerDirectChild(RecyclerView recycler, View focus) {
-        for (View view = focus; view != null && view != recycler; ) {
-            if (view.getParent() == recycler) return view;
-            if (!(view.getParent() instanceof View next)) return null;
-            view = next;
-        }
-        return null;
-    }
-
     private boolean moveInlineLutQuickFocus(View focus, KeyEvent event) {
-        List<View> focusables = new ArrayList<>();
-        collectInlineLutQuickFocusables(binding.lutQuick, focusables);
-        View target = findInlineLutQuickFocusTarget(focus, focusables, event);
-        return target != null && target.requestFocus();
-    }
-
-    private void collectInlineLutQuickFocusables(View view, List<View> focusables) {
-        if (view == null || view.getVisibility() != View.VISIBLE || !view.isEnabled()) return;
-        if (view instanceof RecyclerView recycler) {
-            for (int i = 0; i < recycler.getChildCount(); i++) collectInlineLutQuickFocusables(recycler.getChildAt(i), focusables);
-            return;
-        }
-        if (view instanceof ViewGroup group) {
-            for (int i = 0; i < group.getChildCount(); i++) collectInlineLutQuickFocusables(group.getChildAt(i), focusables);
-            return;
-        }
-        if (view.isFocusable()) focusables.add(view);
-    }
-
-    private View findInlineLutQuickFocusTarget(View focus, List<View> focusables, KeyEvent event) {
-        Rect current = new Rect();
-        if (focus == null || !focus.getGlobalVisibleRect(current)) return null;
-        View target = null;
-        long bestScore = Long.MAX_VALUE;
-        for (View item : focusables) {
-            if (item == focus) continue;
-            Rect candidate = new Rect();
-            if (!item.getGlobalVisibleRect(candidate) || !isInlineLutQuickFocusCandidate(current, candidate, event)) continue;
-            long score = scoreInlineLutQuickFocusCandidate(current, candidate, event);
-            if (score < bestScore) {
-                bestScore = score;
-                target = item;
-            }
-        }
-        return target;
-    }
-
-    private boolean isInlineLutQuickFocusCandidate(Rect current, Rect candidate, KeyEvent event) {
-        int dx = candidate.centerX() - current.centerX();
-        int dy = candidate.centerY() - current.centerY();
-        if (KeyUtil.isLeftKey(event)) return dx < 0 && isSameInlineLutQuickFocusRow(current, candidate);
-        if (KeyUtil.isRightKey(event)) return dx > 0 && isSameInlineLutQuickFocusRow(current, candidate);
-        if (KeyUtil.isUpKey(event)) return dy < 0;
-        if (KeyUtil.isDownKey(event)) return dy > 0;
-        return false;
-    }
-
-    private boolean isSameInlineLutQuickFocusRow(Rect current, Rect candidate) {
-        return Math.abs(candidate.centerY() - current.centerY()) <= Math.max(current.height(), candidate.height());
-    }
-
-    private long scoreInlineLutQuickFocusCandidate(Rect current, Rect candidate, KeyEvent event) {
-        long dx = Math.abs(candidate.centerX() - current.centerX());
-        long dy = Math.abs(candidate.centerY() - current.centerY());
-        long primary = KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event) ? dx : dy;
-        long secondary = KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event) ? dy : dx;
-        return primary * 1000 + secondary;
+        return InlineQuickFocus.moveFocus(binding.lutQuick, focus, event);
     }
 
     private boolean dispatchInlineLutQuickEnter(KeyEvent event) {
@@ -9332,11 +9254,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
         if (!KeyUtil.isActionUp(event)) return true;
         View focus = getCurrentFocus();
-        if (focus == null || !isChildOf(binding.lutQuick, focus) || focus instanceof RecyclerView) {
+        if (focus == null || !InlineQuickFocus.isInside(binding.lutQuick, focus) || focus instanceof RecyclerView) {
             if (!focusInlineLutQuickContent()) return true;
             focus = getCurrentFocus();
         }
-        if (focus != null && isChildOf(binding.lutQuick, focus) && focus.isEnabled()) focus.performClick();
+        if (focus != null && InlineQuickFocus.isInside(binding.lutQuick, focus) && focus.isEnabled()) focus.performClick();
         return true;
     }
 
@@ -9382,15 +9304,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             }
         }
         return view.isFocusable() && view.requestFocus();
-    }
-
-    private boolean isChildOf(ViewGroup parent, View child) {
-        for (View view = child; view != null; ) {
-            if (view == parent) return true;
-            if (!(view.getParent() instanceof View next)) return false;
-            view = next;
-        }
-        return false;
     }
 
     private void onInlineLutImport() {
@@ -11081,17 +10994,17 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (binding == null || event == null || !isDetailEpisodeNavigationKey(event)) return false;
         View focus = getCurrentFocus();
         if (focus == null) return false;
-        if (isFocusInside(focus, binding.flagScroll)) return onDetailFlagKey(event.getKeyCode(), event);
+        if (InlineQuickFocus.isInside(binding.flagScroll, focus)) return onDetailFlagKey(event.getKeyCode(), event);
         if (isEpisodeToolButton(focus)) return onDetailEpisodeToolKey(focus, event.getKeyCode(), event);
-        if (isFocusInside(focus, binding.episodeRangeScroll)) return onDetailEpisodeRangeKey(focus, event.getKeyCode(), event);
-        if (isFocusInside(focus, binding.episodeContainer)) return onDetailEpisodeContainerKey(focus, event);
+        if (InlineQuickFocus.isInside(binding.episodeRangeScroll, focus)) return onDetailEpisodeRangeKey(focus, event.getKeyCode(), event);
+        if (InlineQuickFocus.isInside(binding.episodeContainer, focus)) return onDetailEpisodeContainerKey(focus, event);
         RecyclerView tmdbRow = detailTmdbRecyclerContainingFocus(focus);
         if (tmdbRow != null) return onDetailTmdbRowKey(tmdbRow, focus, event);
-        if (isFocusInside(focus, binding.headerBar)) return onDetailHorizontalButtonGroupKey(binding.headerBar, null, focus, event);
-        if (isFocusInside(focus, binding.fusionActions)) return onDetailHorizontalButtonGroupKey(binding.fusionActions, null, focus, event);
-        if (isFocusInside(focus, binding.detailActions)) return onDetailHorizontalButtonGroupKey(binding.detailActions, null, focus, event);
-        if (isFocusInside(focus, binding.seasonContainer)) return onDetailSeasonKey(focus, event);
-        if (isFocusInside(focus, binding.externalLinksContainer)) return onDetailExternalLinksKey(focus, event);
+        if (InlineQuickFocus.isInside(binding.headerBar, focus)) return onDetailHorizontalButtonGroupKey(binding.headerBar, null, focus, event);
+        if (InlineQuickFocus.isInside(binding.fusionActions, focus)) return onDetailHorizontalButtonGroupKey(binding.fusionActions, null, focus, event);
+        if (InlineQuickFocus.isInside(binding.detailActions, focus)) return onDetailHorizontalButtonGroupKey(binding.detailActions, null, focus, event);
+        if (InlineQuickFocus.isInside(binding.seasonContainer, focus)) return onDetailSeasonKey(focus, event);
+        if (InlineQuickFocus.isInside(binding.externalLinksContainer, focus)) return onDetailExternalLinksKey(focus, event);
         return false;
     }
 
@@ -11124,7 +11037,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private View horizontalFocusTarget(ViewGroup group, View focus, boolean left) {
         if (group == null || focus == null) return null;
         List<View> focusables = new ArrayList<>();
-        collectDetailFocusableViews(group, focusables);
+        InlineQuickFocus.collectFocusables(group, focusables, true);
         View current = focusedDetailView(focusables, focus);
         if (current == null) return null;
         Rect currentRect = rectInAncestor(group, current);
@@ -11148,7 +11061,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private boolean moveDetailFocusVertically(ViewGroup group, View focus, boolean up) {
         int index = detailFocusableIndex(group, focus);
         List<View> focusables = new ArrayList<>();
-        collectDetailFocusableViews(group, focusables);
+        InlineQuickFocus.collectFocusables(group, focusables, true);
         int targetIndex = index + (up ? -1 : 1);
         if (index < 0 || targetIndex < 0 || targetIndex >= focusables.size()) return true;
         View target = focusables.get(targetIndex);
@@ -11160,25 +11073,15 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private int detailFocusableIndex(ViewGroup group, View focus) {
         if (group == null || focus == null) return -1;
         List<View> focusables = new ArrayList<>();
-        collectDetailFocusableViews(group, focusables);
+        InlineQuickFocus.collectFocusables(group, focusables, true);
         View current = focusedDetailView(focusables, focus);
         return current == null ? -1 : focusables.indexOf(current);
-    }
-
-    private void collectDetailFocusableViews(View view, List<View> focusables) {
-        if (view == null || view.getVisibility() != View.VISIBLE || !view.isShown() || !view.isEnabled()) return;
-        if (view.isFocusable()) {
-            focusables.add(view);
-            return;
-        }
-        if (!(view instanceof ViewGroup group)) return;
-        for (int i = 0; i < group.getChildCount(); i++) collectDetailFocusableViews(group.getChildAt(i), focusables);
     }
 
     @Nullable
     private View focusedDetailView(List<View> focusables, View focus) {
         for (View candidate : focusables) {
-            if (candidate == focus || isFocusInside(focus, candidate)) return candidate;
+            if (candidate == focus || InlineQuickFocus.isInside(candidate, focus)) return candidate;
         }
         return null;
     }
@@ -11211,13 +11114,13 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private RecyclerView detailTmdbRecyclerContainingFocus(View focus) {
-        if (isFocusInside(focus, binding.episodePhotoList)) return binding.episodePhotoList;
-        if (isFocusInside(focus, binding.castList)) return binding.castList;
-        if (isFocusInside(focus, binding.creatorList)) return binding.creatorList;
-        if (isFocusInside(focus, binding.relatedList)) return binding.relatedList;
-        if (isFocusInside(focus, binding.personalTmdbList)) return binding.personalTmdbList;
-        if (isFocusInside(focus, binding.personalDoubanList)) return binding.personalDoubanList;
-        if (isFocusInside(focus, binding.personalAiList)) return binding.personalAiList;
+        if (InlineQuickFocus.isInside(binding.episodePhotoList, focus)) return binding.episodePhotoList;
+        if (InlineQuickFocus.isInside(binding.castList, focus)) return binding.castList;
+        if (InlineQuickFocus.isInside(binding.creatorList, focus)) return binding.creatorList;
+        if (InlineQuickFocus.isInside(binding.relatedList, focus)) return binding.relatedList;
+        if (InlineQuickFocus.isInside(binding.personalTmdbList, focus)) return binding.personalTmdbList;
+        if (InlineQuickFocus.isInside(binding.personalDoubanList, focus)) return binding.personalDoubanList;
+        if (InlineQuickFocus.isInside(binding.personalAiList, focus)) return binding.personalAiList;
         return null;
     }
 
@@ -11281,15 +11184,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (position == RecyclerView.NO_POSITION) return true;
         if (event.getRepeatCount() == 0) pendingDetailEpisodeTarget = RecyclerView.NO_POSITION;
         return moveDetailEpisodeFocus(TmdbEpisodeGridPolicy.holdBasePosition(position, pendingDetailEpisodeTarget), event);
-    }
-
-    private boolean isFocusInside(View focus, View parent) {
-        for (View current = focus; current != null; ) {
-            if (current == parent) return true;
-            Object next = current.getParent();
-            current = next instanceof View ? (View) next : null;
-        }
-        return false;
     }
 
     private boolean handleInlineKey(KeyEvent event) {
@@ -11392,7 +11286,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (isInlineControlsVisible()) return false;
         if (inlineState.fullscreen) return true;
         View focus = getCurrentFocus();
-        return focus == binding.playerPanel || (inlineState.fullscreen && (focus == null || isFocusInside(focus, binding.playerPanel)));
+        return focus == binding.playerPanel || (inlineState.fullscreen && (focus == null || InlineQuickFocus.isInside(binding.playerPanel, focus)));
     }
 
     private boolean canInlineSeek() {

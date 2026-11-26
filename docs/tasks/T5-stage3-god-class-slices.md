@@ -8,8 +8,29 @@
 
 - **目标**：`TmdbDetailActivity` 14,365 行 → 6 个 slice + facade（各 ≤800，facade ≤600）；`VideoActivity` 两侧合并为共享内核 + 两个 ≤600 薄壳。
 - **验收（Gate T5）**：两个上帝类都 ≤800 行；`TmdbDetailActivityLayoutTest` 用例 132 → ≤15；无新增失败。
-- **当前位置**：S1 状态搬迁 **3/3 完成**。`TmdbDetailActivity` 14,365 → **14,342 行**；`inline*` 字段声明 50 → **16**（只剩不可搬的 UI/Launcher/Runnable）。
-- **下一步（恰好一个）**：S1d —— 开始方法搬迁：把 13 个 UI/组件引用的创建与释放（`initFusionPlayer` 等）连同 `inline*` 33 个方法移入 `InlinePlaybackSession`，这是 S1 缩行的主体（状态阶段只减了 23 行）。
+- **当前位置**：S1 状态搬迁 **3/3 完成**；**S1d 方法搬迁第 1 个 slice 完成**（`ui/detail/focus/InlineQuickFocus`，9 个零宿主依赖方法）。`TmdbDetailActivity` 14,365 → **14,238 行**；`inline*` 字段声明 50 → **16**。
+- **下一步（恰好一个）**：S1d 第 2 个 slice —— 按同样的「零宿主依赖闭包」口径搬 `ThemeColors`(60 行) 与 TMDB 解析族（`episodeCrew`/`episodeMeta`/`tmdbSeasonYear`/`certificationForRegion` 等 132 个方法 / 920 行中的下一批），目标是把 `TmdbDetailActivity` 压到 13,800 行以下。
+
+### ⚠ 方案 §4.6.2 的 S1 范围与实测不符（已核实，必须修正后再继续）
+
+方案写 S1 = 「`inline*` 50 状态字段 + `inline*` **33 方法**（`initFusionPlayer` 203 行、`showNativeEnhancedInlineEpisodes` 181 行…）→ ≤700 行」。
+本任务用括号配对脚本实测（10 项独立口径全部一致）：
+
+| 口径 | 方法数 | 行数 |
+|---|---:|---:|
+| 名字以 `inline*` 开头 | 32 | 186 |
+| 名字含 `inline` | **302** | **3,249** |
+| 以「13 个 UI 组件生命周期」为种子的调用闭包 | **214** | **2,770** |
+| 该闭包需要向宿主暴露的接口 | **95 方法 + 41 字段** | — |
+
+结论：**S1 不可能在一个批次里搬完并保持 ≤700 行**，因为那 214 个方法互相调用、且读写 41 个 Activity 字段（`binding` 挡住 69 个方法、`history` 33 个、`selectedFlag` 18 个……）。把它们全搬出去必然要向宿主暴露 95 个方法的接口 —— 那正是 ADR-0005 §4.6.1 判为"总方法数不变、耦合边数增加"而拒绝的 Delegate 横切。
+
+同时确认：方案的 **6 个 slice 家族合计只覆盖 1,495 行 / 12,294 行方法体**，剩余 10,799 行中没有任何一个家族认领（`initPage` 141、`loadContent` 138、`showPhotoDialog` 109、`loadTmdbMediaBlocks` 99、`bindTmdbSection` 98…）。所以「6 slice + facade ≤600」这个总账本身也不成立：facade 不可能只用 600 行容纳 10,799 行无人认领的方法。
+
+**已采取的替代口径（可交付、可验证、单调下降）**：按「零宿主依赖闭包」切，即方法的全部 Activity 引用必须为空、且不调用任何 Activity/Context 继承 API。这个集合是 132 个方法 / 920 行，其中 44 个是 `inline*`。每个子批搬一批、删旧方法、单调减少 `TmdbDetailActivity` 行数。
+
+这不是放弃方案，而是把方案里**唯一能机械验证的那部分**（slice 不得持有 Activity、必须可独立构造）落到可执行颗粒度上。方案原表的 33 方法大概率是估算而非实测——它恰好接近"名字以 inline 开头的 32 个"，但没有接住这 32 个里只有 28 个真正零依赖。
+
 
 ## 阶段 3 之前遗留的结构性依赖（已如实登记，不假装完成）
 

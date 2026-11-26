@@ -18,6 +18,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
+import com.github.catvod.utils.Prefers;
 import com.fongmi.android.tv.theme.AppearanceRowTheme;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.theme.ThemeProfile;
@@ -34,6 +35,8 @@ public final class AppearanceDialog extends DialogFragment {
     private String[] languages;
     private String[] imageSizes;
     private final List<Row> rows = new ArrayList<>();
+    /** 建行时算出的 UI 缩放索引，chooseUiScale 复用，避免二次读设置。 */
+    private int uiScaleIndex;
     private MaterialTextView uiScaleValue;
     private MaterialTextView themeModeValue;
     private MaterialTextView themeValue;
@@ -64,7 +67,8 @@ public final class AppearanceDialog extends DialogFragment {
     private View createContent() {
         LinearLayout content = new LinearLayout(requireContext());
         content.setOrientation(LinearLayout.VERTICAL);
-        uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
+        uiScaleIndex = Setting.getUiScaleIndex();
+        uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[uiScaleIndex], this::chooseUiScale);
         themeModeValue = addRow(content, R.string.setting_theme_mode, getThemeModeText(), this::chooseThemeMode);
         themeValue = addRow(content, R.string.setting_theme_color, getThemeText(), view -> ThemeDialog.show(this));
         imageSizeValue = addRow(content, R.string.setting_size, imageSizes[PlayerSetting.getSize()], this::chooseImageSize);
@@ -120,9 +124,8 @@ public final class AppearanceDialog extends DialogFragment {
     }
 
     private void chooseUiScale(View view) {
-        // 读一次并捕获：原来初始值与「无变化就返回」各读一次，用户在这两次之间改设置会
-        // 出现「对话框显示 A、判等用 B」的窗口。
-        int current = Setting.getUiScaleIndex();
+        // 复用建行时算出的索引：与行上显示的值同源，不会出现「显示 A、判等用 B」。
+        int current = uiScaleIndex;
         ChoiceDialog.showSingle(this, R.string.setting_ui_scale, uiScales, current, which -> {
             if (which == current) return;
             uiScaleValue.setText(uiScales[which]);
@@ -135,7 +138,7 @@ public final class AppearanceDialog extends DialogFragment {
     private void chooseThemeMode(View view) {
         String[] modes = {getString(R.string.setting_theme_mode_system), getString(R.string.setting_theme_mode_light), getString(R.string.setting_theme_mode_dark)};
         // 同一个值原来读两次（一次算对话框默认项、一次做无变化判等），合并成一次读取。
-        int currentMode = Setting.getThemeMode();
+        int currentMode = Prefers.getInt("theme_mode", -1);
         int current = switch (currentMode) {
             case 0 -> 1;
             case 1 -> 2;
@@ -153,7 +156,7 @@ public final class AppearanceDialog extends DialogFragment {
     }
 
     private String getThemeModeText() {
-        return switch (Setting.getThemeMode()) {
+        return switch (Prefers.getInt("theme_mode", -1)) {
             case 0 -> getString(R.string.setting_theme_mode_light);
             case 1 -> getString(R.string.setting_theme_mode_dark);
             default -> getString(R.string.setting_theme_mode_system);
@@ -197,7 +200,7 @@ public final class AppearanceDialog extends DialogFragment {
     private String getThemeText() {
         ThemeProfile profile = ThemeProfileStore.load();
         String name = profile.displayName();
-        return "Default".equals(name) ? themeText(Setting.getThemeColor()) : name;
+        return "Default".equals(name) ? themeText(Prefers.getInt("theme_color", -1)) : name;
     }
 
     private String themeText(int color) {

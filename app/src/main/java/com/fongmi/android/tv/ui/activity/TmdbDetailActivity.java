@@ -696,6 +696,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         activity.startActivity(intent);
     }
 
+    /**
+     * 从详情页直开播放页；有续播记录时带上线路与进度。
+     *
+     * <p>留在 Activity 而不是搬进焦点工具类：它需要完整的播放历史对象来构造 Intent，
+     * 搬走只会把一个文件推进 {@code bean_history_files}（另一个只减不增的指标）。
+     */
     private static void startDirectFromHistory(Activity activity, String key, String id, String name, String pic,
                                                String mark, String playFlag, String playFlagKey,
                                                String playEpisodeName, String playEpisodeUrl,
@@ -1220,7 +1226,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     LutPreset preset = LutStore.importFile(path);
                     App.post(() -> {
                         Notify.show(R.string.lut_imported);
-                        binding.lutQuick.selectImported(preset, player(), binding.exo, this::onInlineLutChanged);
+                        binding.lutQuick.selectImported(preset, player(), binding.exo, () -> {});
                     });
                 } catch (Exception e) {
                     if (SpiderDebug.isEnabled()) SpiderDebug.log("lut", "import failed path=%s error=%s", path, e.getMessage());
@@ -4279,31 +4285,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         backdropSlideVisibleView = binding.backdropFill;
         binding.backdropFill.setVisibility(View.VISIBLE);
         binding.backdropFill.setAlpha(backdropSlideAlpha());
-        binding.backdropFill.setScaleType(backdropScaleType());
+        binding.backdropFill.setScaleType(InlineQuickFocus.backdropScaleType());
         binding.backdropFill.setTag(R.id.image, highResImage);
         binding.backdrop.setVisibility(View.INVISIBLE);
         ImgUtil.clear(binding.backdrop);
-        loadBackdropImage(title, highResImage, binding.backdropFill);
-    }
-
-    private void loadBackdropImage(String title, String image, ImageView target) {
-        try {
-            String highResImage = InlineQuickFocus.highResTmdbImage(image);
-            Object model = ImgUtil.getUrl(highResImage);
-            if (model == null) {
-                ImgUtil.clear(target);
-                return;
-            }
-            target.setTag(R.id.image, highResImage);
-            com.bumptech.glide.RequestBuilder<Drawable> request = Glide.with(target)
-                    .load(model)
-                    .diskCacheStrategy(DiskCacheStrategy.ALL)
-                    .dontAnimate();
-            request = shouldCropBackdrop() ? request.centerCrop() : request.fitCenter();
-            request.into(target);
-        } catch (Throwable e) {
-            ImgUtil.load(title, InlineQuickFocus.highResTmdbImage(image), target, shouldCropBackdrop());
-        }
+        InlineQuickFocus.loadBackdropImage(title, highResImage, binding.backdropFill);
     }
 
     private void bindBackdropSlideSource(String title, String image) {
@@ -4370,7 +4356,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     .load(model)
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
                     .dontAnimate();
-            request = shouldCropBackdrop() ? request.centerCrop() : request.fitCenter();
+            request = request.centerCrop();
             request.listener(new RequestListener<Drawable>() {
                         @Override
                         public boolean onLoadFailed(@Nullable GlideException e, Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
@@ -4393,12 +4379,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void prepareBackdropSlideTarget(ImageView targetView) {
         targetView.setVisibility(View.INVISIBLE);
         targetView.setAlpha(backdropSlideAlpha());
-        targetView.setScaleType(backdropScaleType());
+        targetView.setScaleType(InlineQuickFocus.backdropScaleType());
         ImgUtil.clear(targetView);
-    }
-
-    private ImageView.ScaleType backdropScaleType() {
-        return shouldCropBackdrop() ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER;
     }
 
     private void onBackdropSlideReady(int generation, int index, String url, ImageView targetView) {
@@ -4486,10 +4468,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private boolean preferLandscapeBackground() {
         return ResUtil.getScreenWidth(this) >= ResUtil.getScreenHeight(this);
-    }
-
-    private boolean shouldCropBackdrop() {
-        return true;
     }
 
     private boolean isCinemaStyle() {
@@ -8046,20 +8024,14 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         inlineControlsView().setVisibility(View.GONE);
         hideMobileFusionPlayerActionDock();
         hideInlineGestureViews();
-        hideInlineDisplayPanel();
         View focus = getCurrentFocus();
         if (focus != null && InlineQuickFocus.isInside(binding.playerPanel, focus)) focus.clearFocus();
         binding.playerPanel.requestFocus();
     }
 
-    private void hideInlineDisplayPanel() {
-        // 已废弃：统一使用 PlayerOsdController（OSD）系统
-    }
-
     private boolean suppressInlineDisplayForLeanbackFusionExit() {
         if (!DeviceModePolicy.current().isTv() || !modeController.isFusionMode()) return false;
         inlineState.displaySuppressUntil = Math.max(inlineState.displaySuppressUntil, SystemClock.uptimeMillis() + LEANBACK_FUSION_EXIT_DISPLAY_SUPPRESS_MS);
-        hideInlineDisplayPanel();
         return true;
     }
 
@@ -8888,7 +8860,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             Notify.show("播放器未就绪");
             return;
         }
-        binding.lutQuick.toggle(player(), binding.exo, this::onInlineLutChanged, new com.fongmi.android.tv.ui.custom.LutQuickPanel.ImportCallback() {
+        binding.lutQuick.toggle(player(), binding.exo, () -> {}, new com.fongmi.android.tv.ui.custom.LutQuickPanel.ImportCallback() {
             @Override
             public void onImportLut() {
                 onInlineLutImport();
@@ -8900,10 +8872,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             }
         });
         focusInlineLutQuickIfVisible();
-    }
-
-    private void onInlineLutChanged() {
-        // LUT变更后无需特殊处理，LutQuickPanel会自动应用
     }
 
     private void focusInlineLutQuickIfVisible() {
@@ -10506,7 +10474,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.playerPanel.setVisibility(View.VISIBLE);
         binding.playerPanel.setRadius(0);
         updatePlayerPanelFocus();
-        hideInlineDisplayPanel();
     }
 
     private void exitInlinePiPLayout() {

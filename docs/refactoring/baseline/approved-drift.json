@@ -12,14 +12,5 @@
     "  3. 本条目不抬高 pinned 基线，也不改 debt-baseline.json；下一批仍要在这条增量之内运行。",
     "  4. 禁止用它把『基线改成现实』。只允许一次性、具名、可解释的漂移；说不清理由的增长应当被修掉。"
   ],
-  "entries": [
-    {
-      "kind": "increment",
-      "metric": "offenders.setting_static_callsites",
-      "increment": 4,
-      "batch": "1.3",
-      "reason": "1.3 合并 leanback/mobile 近乎重复的设置界面时取了两端分支的并集（AppearanceDialog +13、RecordAdapter +4）。本任务已把 RecordAdapter 改为直接用 Prefers（-4 处）并去掉 AppearanceDialog 内对同一状态的重复读取（-7 处），实际超出量从 +11 降到 +4。剩余 4 处是 AppearanceDialog 各自的单次读写（uiScale / language / themeMode / themeColor），去掉它们只能靠给该对话框注入 SettingSource，收益仅是数字而代码更绕，故保留。",
-      "expires_stage": 3
-    }
-  ]
+  "entries": []
 }

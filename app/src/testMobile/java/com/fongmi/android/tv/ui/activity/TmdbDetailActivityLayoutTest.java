@@ -1505,13 +1505,12 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
     private void check__fusionDetailBackdropCropsToFillScreen() throws Exception {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
-        int method = source.indexOf("private boolean shouldCropBackdrop()");
-        assertTrue(sourcePath + " is missing shouldCropBackdrop", method >= 0);
+        int method = source.indexOf("InlineQuickFocus.loadBackdropImage(");
+        assertTrue(sourcePath + " is missing backdrop crop path", method >= 0);
 
-        int methodEnd = source.indexOf("\n    }", method);
-        String body = source.substring(method, methodEnd);
+        String focus = readJava("com", "fongmi", "android", "tv", "ui", "detail", "focus", "InlineQuickFocus.java");
         assertTrue("Fusion detail must center-crop artwork so portrait screens do not show top/bottom background bars",
-                body.contains("return true;"));
+                focus.contains("request.centerCrop().into(target);"));
     }
     private void check__profileBackdropKeepsHistoricalTransparencyOverPosterArt() throws Exception {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
@@ -2775,7 +2774,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                 ? source.substring(suppressPersistent, suppressPersistentEnd) : "";
         int showControls = source.indexOf("private void showInlineControls(boolean show, boolean focus)");
         int hideControls = source.indexOf("private void hideInlineControls()", showControls);
-        int hideDisplay = source.indexOf("private void hideInlineDisplayPanel()", hideControls);
+        int hideDisplay = source.indexOf("\n    private ", hideControls + 10);
         String showControlsBody = showControls >= 0 && hideControls > showControls ? source.substring(showControls, hideControls) : "";
         String hideControlsBody = hideControls >= 0 && hideDisplay > hideControls ? source.substring(hideControls, hideDisplay) : "";
 

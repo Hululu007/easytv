@@ -442,4 +442,35 @@ public final class InlineQuickFocus {
         return url.startsWith("data") ? url.substring(0, Math.min(url.length(), 128)).concat("...") : url;
     }
 
+    /** 详情页背景图统一用 CENTER_CROP（背景永远铺满，不保留比例留白）。 */
+    public static android.widget.ImageView.ScaleType backdropScaleType() {
+        return android.widget.ImageView.ScaleType.CENTER_CROP;
+    }
+
+    /**
+     * 加载详情页背景图，失败时退回 {@code ImgUtil.load} 的兜底路径。
+     *
+     * <p>兜底不是可选项：高分辨率图解码失败或 URL 非法时 Glide 会抛，
+     * 直接崩掉详情页比显示一张低清图糟得多。
+     */
+    public static void loadBackdropImage(String title, String image, android.widget.ImageView target) {
+        try {
+            String highRes = highResTmdbImage(image);
+            Object model = com.fongmi.android.tv.utils.ImgUtil.getUrl(highRes);
+            if (model == null) {
+                com.fongmi.android.tv.utils.ImgUtil.clear(target);
+                return;
+            }
+            target.setTag(com.fongmi.android.tv.R.id.image, highRes);
+            com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> request =
+                    com.bumptech.glide.Glide.with(target)
+                            .load(model)
+                            .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL)
+                            .dontAnimate();
+            request.centerCrop().into(target);
+        } catch (Throwable e) {
+            com.fongmi.android.tv.utils.ImgUtil.load(title, highResTmdbImage(image), target, true);
+        }
+    }
+
 }

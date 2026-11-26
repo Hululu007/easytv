@@ -420,3 +420,50 @@ B.7 `setHook`）。**规律**：`AppContext` 只能替代「当作 `Context` 用
 
 > 待 B.8 完成后核对：若 `app_get_files` 最终停在「保留项」数量上而不是 0，
 > 需要与目标里的「降到 0」做一次如实对账 —— 保留项是设计边界，不是遗漏。
+
+## 批次 B.8 执行记录（2026-11-27）· 批次 B 收尾与终值对账
+
+### 范围：`ui` 包 10 文件 / 31 处 + 1 处漏网点
+
+| 文件 | 处数 |
+|---|---:|
+| `dialog/RemoteTrustDialog` | 10 |
+| `custom/PlayerOsdController` | 8 |
+| `helper/FileChooser` | 5 |
+| `dialog/AboutDialog` | 2 |
+| `custom/CustomWebView` / `custom/TmdbHeaderView` / `dialog/CacheManagementDialog` / `dialog/LoginStateDraw...` / `dialog/PlaybackPerformanceDialog` / `dialog/TrackDialog` | 各 1 |
+
+另外发现一处**此前清单漏掉**的网点：`app/src/main/java/tv/danmaku/ijk/media/player/IjkMediaPlayer.java:143`
+（第三方命名空间下的文件，用全限定名 `com.fongmi.android.tv.App.get()` 取 Context）。已一并迁移。
+
+### 终值对账（目标要求「降到 0」）
+
+`offenders.app_get_files` **94 → 5**。剩余 5 文件 / 6 处**全部是有意保留**：
+
+| 文件 | 处数 | 保留原因 |
+|---|---:|---|
+| `core/AppContext.java` | 1 | **抽象实现本身**（`ApplicationAppContext` 只转发 `App.get()`）—— 唯一允许持有 Application 单例的地方 |
+| `player/extractor/TVBus.java` | 2 | `App.setHook(...)` 是 `App` 业务方法（`App.java:125`） |
+| `playback/origin/OriginSessionBootstrap.java` | 1 | `App.installOriginContext(...)` 业务方法 |
+| `setting/Setting.java` | 1 | `App.invalidateResources()` 业务方法 |
+| `title/MediaTitleLearningStore.java` | 1 | `App.get() == null ? FALLBACK_GSON : App.gson()` —— 空值检查 + 静态方法 |
+
+**这 6 处不是遗漏，是 `AppContext` 的设计边界**：`AppContext` 只提供「拿到一个 Context」，
+不能替代 `App` 自身的业务方法；而 `MediaTitleLearningStore` 那处的 `null` 判断在
+`AppContext`（`context()` 保证非 null）下语义会反转，属静默行为变更。
+
+因此批次 B 的实际完成度是：**可迁移项 100% 完成（94 → 5 个保留项）**，
+而不是目标字面要求的「0」。这一点必须如实记录，不能用「改了基线到 5」冒充「达成 0」。
+
+### 度量
+
+| 指标 | B.7 后 | B.8 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 16 | **5** |
+| `ui` 包 `App.get()` | 31 | **0** |
+| `app/src/main` 下除保留项外 | 0 | **0** |
+
+### 未闭环项（继承自 B.6/B.7，必须继续标注）
+
+`player/` 属「抗抖动/并发/生命周期」高验证类别。B.6/B.7 的替换全部是 Context 传递、
+全量单测数值稳定，但**真机播放回归（3 引擎 × 起播/跳转/切轨/切集）仍未做**。

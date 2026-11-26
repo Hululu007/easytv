@@ -50,6 +50,7 @@ import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.android.flexbox.FlexboxLayout;
 
 import java.text.DecimalFormat;
@@ -426,8 +427,8 @@ public class PlayerOsdController {
     }
 
     private void updateDiagnosticsWidth() {
-        int rootWidth = root.getWidth() > 0 ? root.getWidth() : App.get().getResources().getDisplayMetrics().widthPixels;
-        int rootHeight = root.getHeight() > 0 ? root.getHeight() : App.get().getResources().getDisplayMetrics().heightPixels;
+        int rootWidth = root.getWidth() > 0 ? root.getWidth() : AppContext.current().context().getResources().getDisplayMetrics().widthPixels;
+        int rootHeight = root.getHeight() > 0 ? root.getHeight() : AppContext.current().context().getResources().getDisplayMetrics().heightPixels;
         if (rootWidth <= 0) return;
         boolean land = rootWidth >= rootHeight;
         int width = Math.round(rootWidth * (land ? 0.98f : 0.98f));
@@ -456,8 +457,8 @@ public class PlayerOsdController {
     }
 
     private boolean isLandscape() {
-        int rootWidth = root.getWidth() > 0 ? root.getWidth() : App.get().getResources().getDisplayMetrics().widthPixels;
-        int rootHeight = root.getHeight() > 0 ? root.getHeight() : App.get().getResources().getDisplayMetrics().heightPixels;
+        int rootWidth = root.getWidth() > 0 ? root.getWidth() : AppContext.current().context().getResources().getDisplayMetrics().widthPixels;
+        int rootHeight = root.getHeight() > 0 ? root.getHeight() : AppContext.current().context().getResources().getDisplayMetrics().heightPixels;
         return rootWidth >= rootHeight;
     }
 
@@ -735,7 +736,7 @@ public class PlayerOsdController {
             text.setText(badge.text());
             text.setTextColor(0xFFFFFFFF);
             text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
-            text.setShadowLayer(2f, 1.2f, 1.2f, App.get().getResources().getColor(R.color.webhtv_color_player_scrim));
+            text.setShadowLayer(2f, 1.2f, 1.2f, AppContext.current().context().getResources().getColor(R.color.webhtv_color_player_scrim));
             view.addView(text);
         }
         return view;
@@ -1628,7 +1629,7 @@ public class PlayerOsdController {
 
     private String getDisplayText() {
         Display display = root.getDisplay();
-        DisplayMetrics metrics = App.get().getResources().getDisplayMetrics();
+        DisplayMetrics metrics = AppContext.current().context().getResources().getDisplayMetrics();
         String appSize = metrics.widthPixels > 0 && metrics.heightPixels > 0 ? "app " + metrics.widthPixels + "x" + metrics.heightPixels : "";
         String refresh = getDisplayRefreshText();
         if (display == null) return join(" / ", appSize, TextUtils.isEmpty(refresh) ? "" : refresh);
@@ -1662,7 +1663,7 @@ public class PlayerOsdController {
 
     private String getActiveNetworkText() {
         try {
-            ConnectivityManager manager = (ConnectivityManager) App.get().getSystemService(Context.CONNECTIVITY_SERVICE);
+            ConnectivityManager manager = (ConnectivityManager) AppContext.current().context().getSystemService(Context.CONNECTIVITY_SERVICE);
             if (manager == null) return "";
             NetworkCapabilities caps = manager.getNetworkCapabilities(manager.getActiveNetwork());
             if (caps == null) return "network unavailable";
@@ -1836,7 +1837,7 @@ public class PlayerOsdController {
     }
 
     private int dp(int value) {
-        return Math.round(value * App.get().getResources().getDisplayMetrics().density);
+        return Math.round(value * AppContext.current().context().getResources().getDisplayMetrics().density);
     }
 
     private String shortText(String value, int max) {

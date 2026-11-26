@@ -47,6 +47,7 @@ import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.core.AppContext;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -104,7 +105,7 @@ public class CacheManagementDialog extends DialogFragment {
      * same helper the settings screens use keeps both surfaces in one language.</p>
      */
     private static Resources rowResources() {
-        return Setting.wrapLanguage(App.get()).getResources();
+        return Setting.wrapLanguage(AppContext.current().context()).getResources();
     }
 
     /**

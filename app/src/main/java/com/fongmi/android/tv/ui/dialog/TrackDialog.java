@@ -47,6 +47,7 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.core.AppContext;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -79,7 +80,7 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
 
     public TrackDialog() {
         this.adapter = new TrackAdapter(this);
-        this.provider = new DefaultTrackNameProvider(App.get().getResources());
+        this.provider = new DefaultTrackNameProvider(AppContext.current().context().getResources());
     }
 
     public TrackDialog player(PlayerManager player) {

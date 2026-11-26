@@ -24,6 +24,7 @@ import com.fongmi.android.tv.utils.LoginStateSync;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -275,7 +276,7 @@ public final class LoginStateLearnDialog extends BaseAlertDialog {
         int selected = result.getSelected().size();
         int pending = LoginStateSync.pendingPaths().size();
         App.post(() -> {
-            Notify.show(App.get().getString(R.string.login_state_finished, selected, pending));
+            Notify.show(AppContext.current().context().getString(R.string.login_state_finished, selected, pending));
             if (callback != null) callback.run();
             if (!activity.isFinishing()) show(activity, callback);
         });

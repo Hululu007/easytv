@@ -140,7 +140,7 @@ public final class IjkMediaPlayer extends AbstractMediaPlayer {
 
         @Override // tv.danmaku.ijk.media.player.IjkLibLoader
         public void loadLibrary(String str) {
-            android.content.Context context = com.fongmi.android.tv.App.get();
+            android.content.Context context = com.fongmi.android.tv.core.AppContext.current().context();
             // 用统一入口：对每个 ABI 先 ensure（触发首次解压）再取目录。
             java.io.File dir = com.fongmi.android.tv.player.ExternalCoreLoader.ensureAny(context, "ijk");
             if (dir != null) {

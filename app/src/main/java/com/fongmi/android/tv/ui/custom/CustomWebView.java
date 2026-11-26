@@ -34,6 +34,7 @@ import com.fongmi.android.tv.utils.RuleIdUtil;
 import com.fongmi.android.tv.utils.WebSniffHeaders;
 import com.fongmi.android.tv.utils.WebViewUtil;
 import com.fongmi.android.tv.utils.Sniffer;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Util;
@@ -490,7 +491,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private void onParseAdd(Map<String, String> headers, String url) {
         ParseCallback cb = callbackRef.get();
         if (cb == null) return;
-        post(() -> CustomWebView.create(App.get()).start(key, from, headers, url, click, cb, false));
+        post(() -> CustomWebView.create(AppContext.current().context()).start(key, from, headers, url, click, cb, false));
     }
 
     private void onParseSuccess(Map<String, String> headers, String url) {

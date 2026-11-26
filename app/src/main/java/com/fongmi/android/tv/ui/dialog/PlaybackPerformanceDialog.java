@@ -28,7 +28,6 @@ import androidx.fragment.app.FragmentActivity;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.theme.ThemeTokens;
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.setting.PlaybackPerformanceCatalog;
 import com.fongmi.android.tv.setting.PlaybackPerformanceOption;
@@ -43,6 +42,7 @@ import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textview.MaterialTextView;
@@ -969,7 +969,7 @@ public final class PlaybackPerformanceDialog extends DialogFragment {
     }
 
     private boolean isMpvVulkanAvailable() {
-        return MPVLib.isVulkanRendererAvailable(App.get());
+        return MPVLib.isVulkanRendererAvailable(AppContext.current().context());
     }
 
     private String onOff(boolean value) {

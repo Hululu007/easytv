@@ -29,6 +29,7 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.github.catvod.net.OkHttp;
 
@@ -174,10 +175,10 @@ public final class AboutDialog {
                 long start = System.nanoTime();
                 try (var response = OkHttp.newCall(OkHttp.client(PROBE_TIMEOUT_MS), GithubProxy.probeUrl(source), source).execute()) {
                     long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-                    String value = App.get().getString(R.string.setting_github_proxy_latency, elapsed);
+                    String value = AppContext.current().context().getString(R.string.setting_github_proxy_latency, elapsed);
                     App.post(() -> adapter.setLatency(source, value));
                 } catch (Exception e) {
-                    App.post(() -> adapter.setLatency(source, App.get().getString(R.string.setting_github_proxy_latency_failed)));
+                    App.post(() -> adapter.setLatency(source, AppContext.current().context().getString(R.string.setting_github_proxy_latency_failed)));
                 }
             });
         }

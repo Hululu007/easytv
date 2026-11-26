@@ -18,7 +18,6 @@ import android.os.RemoteException;
 import android.os.SystemClock;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.api.CatSource;
 import com.fongmi.android.tv.playback.origin.OriginSessionBootstrap;
 import com.fongmi.android.tv.playback.origin.OriginStorageContext;
 import com.github.catvod.Proxy;
@@ -43,6 +42,33 @@ import okhttp3.Response;
 public final class OriginNodeService extends Service {
     static final int OPEN = 100, CLOSE = 101;
     static final String LEASE = "leaseId", GENERATION = "generation", PROXY_PORT = "workerProxyPort";
+    /**
+     * 判定响应体是否长得像猫源配置。
+     *
+     * <p>用来在多个本机端口里认出真正的猫源服务：魔改 bundle 会额外起自己的 HTTP 服务
+     * （如内置弹幕服务器），那些服务对 {@code /config} 会返回 401 信封或欢迎页——都是
+     * 非空响应，只判空会把它们当成就绪。所以这里按配置形状判定。
+     *
+     * <p>这段逻辑原先在 {@code api.CatSource.isConfig}，只有本类一处调用。放在这里是为了
+     * 断开 {@code node → api} 这条只为一处判定的包级依赖（批次 C 剪环）。
+     */
+    private static boolean looksLikeCatConfig(String text) {
+        if (text == null || text.isEmpty()) return false;
+        try {
+            com.google.gson.JsonElement root = com.github.catvod.utils.Json.parse(text);
+            if (root == null || root.isJsonNull()) return false;
+            // 扁平站点数组：空数组说明不是在服务站点，当作不匹配继续探下一个端口
+            if (root.isJsonArray()) return !root.getAsJsonArray().isEmpty();
+            if (!root.isJsonObject()) return false;
+            com.google.gson.JsonObject object = root.getAsJsonObject();
+            if (object.has("sites")) return true;
+            com.google.gson.JsonElement video = object.get("video");
+            return video != null && video.isJsonObject() && video.getAsJsonObject().has("sites");
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     private static final int NOTIFICATION_ID = 9533;
     private static final String CHANNEL = "origin_node";
     private static final AtomicBoolean PROCESS_LAUNCHED = new AtomicBoolean();
@@ -196,7 +222,7 @@ public final class OriginNodeService extends Service {
                         || !Long.toString(generation).equals(response.header("X-Origin-Node-Generation"))) {
                     throw new IllegalStateException("PORT_OWNERSHIP_AMBIGUOUS: foreign Node listener");
                 }
-                if (response.isSuccessful() && response.body() != null && CatSource.isConfig(response.body().string())) return ports;
+                if (response.isSuccessful() && response.body() != null && looksLikeCatConfig(response.body().string())) return ports;
             } catch (java.io.IOException ignored) { }
         }
         return null;

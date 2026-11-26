@@ -214,7 +214,7 @@
   ],
   "deps": {
     "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-    "bidirectional_pairs_max": 48,
+    "bidirectional_pairs_max": 47,
     "ui_to_player_files_max": 36,
     "bidirectional_pairs": [
       [
@@ -344,10 +344,6 @@
       [
         "player",
         "service"
-      ],
-      [
-        "player",
-        "subtitle"
       ],
       [
         "service",

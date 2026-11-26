@@ -15,6 +15,7 @@ import androidx.media3.ui.PlayerView;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.player.audio.PlaybackMediaAudioProcessor;
 import com.fongmi.android.tv.player.audio.PlaybackMediaClock;
 import com.fongmi.android.tv.player.audio.PlaybackMediaSignalHub;
@@ -239,6 +240,15 @@ public final class RealtimeSubtitleController {
     public synchronized void enable(PlayerManager player) {
         if (enabled || preparing || player == null || player.isReleased()) return;
         playerManager = new WeakReference<>(player);
+        // 批次 C.3 剪环：播放核心不再认识字幕类型，改为由这里注册变速监听。
+        // 玩家把速度调到非 1.0 时回调，本类负责停掉实时字幕并提示。
+        player.setSpeedChangeListener(speed -> {
+            synchronized (RealtimeSubtitleController.this) {
+                if (!isEnabled() && !isPreparing()) return;
+                disable();
+            }
+            Notify.show(R.string.subtitle_realtime_speed_disabled);
+        });
         preparing = true;
         ModelSpec spec = selectedModel();
         modelDownloadProgress = isModelReady(spec) ? 100 : 0;
@@ -362,6 +372,9 @@ public final class RealtimeSubtitleController {
         timelineGeneration.incrementAndGet();
         enabled = false;
         preparing = false;
+        // 注销变速监听，避免字幕关闭后仍持有 PlayerManager 并响应速率变化。
+        PlayerManager held = playerManager == null ? null : playerManager.get();
+        if (held != null) held.setSpeedChangeListener(null);
         releaseMediaSignals();
         audioQueue.clear();
         main.removeCallbacks(cueTicker);

@@ -122,7 +122,6 @@ import com.fongmi.android.tv.setting.PlaybackPerformanceCatalog;
 import com.fongmi.android.tv.setting.PlaybackPerformanceSetting;
 import com.fongmi.android.tv.setting.PlaybackProfileAbSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
-import com.fongmi.android.tv.subtitle.RealtimeSubtitleController;
 import com.fongmi.android.tv.utils.LocalProxyDebug;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -1608,6 +1607,29 @@ public class PlayerManager implements ParseCallback {
         if (danmakuController != null) danmakuController.sendNow(text);
     }
 
+    /**
+     * 变速监听点（批次 C.3 剪环）。
+     *
+     * <p>{@code player ↔ subtitle} 原是一对 1/8 的双向依赖。8 条 {@code subtitle → player}
+     * 里 5 条指向 {@code player.audio.*} 基础设施，属合法向下依赖；错的只有
+     * {@code player → subtitle} 这一条 —— 播放核心为了"变速时关掉实时字幕"直接
+     * {@code RealtimeSubtitleController.get()}。
+     *
+     * <p>这里把方向反过来：播放核心只发出"用户把速度调离 1.0"这个事实，
+     * 由字幕侧注册监听自行决定要不要停。播放核心不再认识字幕类型。
+     */
+    public interface SpeedChangeListener {
+        /** 用户把播放速度调到非 1.0；实现方负责在此暂停自身功能。 */
+        void onNonNormalSpeed(float speed);
+    }
+
+    private volatile SpeedChangeListener speedChangeListener;
+
+    /** 注册变速监听；传 {@code null} 取消。由字幕侧在启用实时字幕时注册。 */
+    public void setSpeedChangeListener(SpeedChangeListener listener) {
+        this.speedChangeListener = listener;
+    }
+
     public String setSpeed(float speed) {
         speedToggleState.clear();
         return applySpeed(speed);
@@ -1615,10 +1637,8 @@ public class PlayerManager implements ParseCallback {
 
     private String applySpeed(float speed) {
         if (!player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) return getSpeedText();
-        RealtimeSubtitleController realtime = RealtimeSubtitleController.get();
-        if (Math.abs(speed - 1f) > 0.001f && (realtime.isEnabled() || realtime.isPreparing())) {
-            realtime.disable();
-            Notify.show(R.string.subtitle_realtime_speed_disabled);
+        if (Math.abs(speed - 1f) > 0.001f && speedChangeListener != null) {
+            speedChangeListener.onNonNormalSpeed(speed);
         }
         if (Math.abs(speed - userPlaybackSpeed) >= 0.001f) {
             invalidatePlaybackProfileAssessments(

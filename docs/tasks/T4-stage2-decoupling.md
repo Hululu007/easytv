@@ -548,3 +548,47 @@ player <-> subtitle  1 / 8
 |---|---:|---:|
 | `deps.bidirectional_pairs` | 49 | **48** |
 | `playback ↔ service` | 双向 | **已断**（仅剩 `service→playback` 单向） |
+
+## 批次 C.3 执行记录（2026-11-27）· `player ↔ subtitle`
+
+> 前一次尝试剪 `setting ↔ web` 连续 2 次失败（时序绑定 + static 块都不成立，因为测试直接调
+> `TmdbSitePolicy.isEnabled` 而不经过任何注册点），已完整回退、未产出提交。
+> **该对留给阶段 3**：根因是「内联站点识别是 web 的领域知识却长在 setting 层」，
+> 干净解法是让 4 个 `ui` 调用方自己承担解析，那会动 `TmdbDetailActivity`。
+
+### 目标对：`player ↔ subtitle`（1/8）
+
+| 边 | 内容 | 判断 |
+|---|---|---|
+| `player → subtitle`（1） | `PlayerManager.applySpeed` 调 `RealtimeSubtitleController.get()` | **错的方向** —— 播放核心为"变速时关实时字幕"认识字幕类型 |
+| `subtitle → player`（8） | 5 条指向 `player.audio.*`（`PlaybackMediaAudioProcessor`/`Clock`/`SignalHub` 等基础设施），2 条 `PlayerManager`，1 条 `PlayerHelper` | **合法** —— 字幕需要音频信号与播放器协作 |
+
+### 做法：变速事件反转为监听点
+
+`PlayerManager` 只发出事实，不认识订阅者：
+
+```java
+public interface SpeedChangeListener { void onNonNormalSpeed(float speed); }
+public void setSpeedChangeListener(SpeedChangeListener listener) { ... }
+```
+
+`applySpeed` 里原来的三步（取单例 → 判断 enabled/preparing → disable + 提示）变成一次回调。
+
+注册与注销放在字幕侧生命周期里：
+- `RealtimeSubtitleController.enable(PlayerManager player)` —— 它本来就持有 player，直接注册
+- `disable(...)` —— 注销监听，避免字幕关闭后仍被回调
+
+### 与 C.3 失败案例的对比（为什么这次能成）
+
+`setting ↔ web` 失败是因为 **setting 需要读 web 的状态**，任何"注册/注入"都要求两者同时可用，
+而测试单独调 setting 时 web 未初始化。
+
+`player ↔ subtitle` 能成是因为 **player 只需要发出通知、不需要读任何 subtitle 状态**。
+方向是纯单向的 push，没有时序耦合。
+
+### 度量
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `deps.bidirectional_pairs` | 48 | **47** |
+| `player ↔ subtitle` | 双向（1/8） | **已断**（仅剩 `subtitle→player` 单向） |

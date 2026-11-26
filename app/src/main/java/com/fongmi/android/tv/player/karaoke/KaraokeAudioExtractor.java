@@ -7,7 +7,7 @@ import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Xml;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.google.common.net.HttpHeaders;
@@ -327,7 +327,7 @@ class KaraokeAudioExtractor {
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme();
         if ("content".equalsIgnoreCase(scheme) || "android.resource".equalsIgnoreCase(scheme)) {
-            extractor.setDataSource(App.get(), uri, headers);
+            extractor.setDataSource(AppContext.current().context(), uri, headers);
         } else if ("file".equalsIgnoreCase(scheme)) {
             extractor.setDataSource(Uri.decode(uri.getPath()));
         } else if (TextUtils.isEmpty(scheme)) {

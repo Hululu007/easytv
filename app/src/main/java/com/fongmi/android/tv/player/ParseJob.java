@@ -14,6 +14,7 @@ import com.fongmi.android.tv.ui.custom.CustomWebView;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.WebViewUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Json;
@@ -308,7 +309,7 @@ public class ParseJob implements ParseCallback {
         } else {
             App.post(() -> {
                 try {
-                    CustomWebView view = CustomWebView.create(App.get()).start(key, from, headers, url, click, callback, !url.contains("player/?url="));
+                    CustomWebView view = CustomWebView.create(AppContext.current().context()).start(key, from, headers, url, click, callback, !url.contains("player/?url="));
                     webViews.add(view);
                     future.complete(view);
                 } catch (Throwable e) {

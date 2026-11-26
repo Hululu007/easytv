@@ -5,7 +5,7 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.DebugLogStore;
 
 import static com.github.catvod.crawler.diagnostics.DiagnosticEvent.Status.*;
@@ -17,7 +17,7 @@ public final class SystemAudioDiagnosticCollector {
     public static void snapshot(PlaybackDiagnosticCollector log, PlaybackDiagnosticCollector.Context owner) {
         if (!PlaybackDiagnosticCollector.enabled()) return;
         try {
-            AudioManager manager = (AudioManager) App.get().getSystemService(Context.AUDIO_SERVICE);
+            AudioManager manager = (AudioManager) AppContext.current().context().getSystemService(Context.AUDIO_SERVICE);
             if (manager == null) return;
             log.emit(owner, "audio.volume", "AudioManager", "system-stream-not-output-route", e -> {
                 e.observed("systemVolume", manager.getStreamVolume(AudioManager.STREAM_MUSIC))

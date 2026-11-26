@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.player;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.crawler.diagnostics.DiagnosticEvent;
 import java.io.BufferedReader;
@@ -50,7 +50,7 @@ public final class NativeLibraryDiagnostics {
     }
 
     private static void capture() throws Exception {
-        android.content.pm.ApplicationInfo info = App.get().getApplicationInfo();
+        android.content.pm.ApplicationInfo info = AppContext.current().context().getApplicationInfo();
         Set<String> apks = new LinkedHashSet<>(); apks.add(info.sourceDir);
         if (info.splitSourceDirs != null) java.util.Collections.addAll(apks, info.splitSourceDirs);
         List<Mapping> mappings = new ArrayList<>(); Set<String> files = new LinkedHashSet<>();
@@ -62,7 +62,7 @@ public final class NativeLibraryDiagnostics {
                 if (fields.length < 6 || !fields[1].contains("x")) continue;
                 String path = fields[5];
                 if (apks.contains(path)) mappings.add(new Mapping(new File(path), Long.parseLong(fields[2], 16)));
-                else if (path.endsWith(".so") && (path.startsWith(info.nativeLibraryDir + "/") || path.startsWith(ExternalCoreLoader.outDir(App.get(), "", "").getParent() + "/")) && files.add(path)) {
+                else if (path.endsWith(".so") && (path.startsWith(info.nativeLibraryDir + "/") || path.startsWith(ExternalCoreLoader.outDir(AppContext.current().context(), "", "").getParent() + "/")) && files.add(path)) {
                     File file = new File(path);
                     String source = path.startsWith(info.nativeLibraryDir + "/") ? "nativeLibraryDir" : "external-core";
                     libraries.add(new Library(file, file.getName(), source, 0, file.length(), null));
@@ -167,7 +167,7 @@ public final class NativeLibraryDiagnostics {
             file.seek(library.offset);
             while (remaining > 0) { int length = file.read(buffer, 0, (int) Math.min(buffer.length, remaining)); if (length < 0) throw new java.io.EOFException(); digest.update(buffer, 0, length); remaining -= length; }
             String actual = hex(digest.digest()), expected = null;
-            if (library.asset != null) try (InputStream input = App.get().getAssets().open(library.asset)) {
+            if (library.asset != null) try (InputStream input = AppContext.current().context().getAssets().open(library.asset)) {
                 digest.reset(); int length; long size = 0;
                 while ((length = input.read(buffer)) >= 0) { if ((size += length) > (128L << 20)) throw new java.io.IOException("asset budget"); digest.update(buffer, 0, length); }
                 expected = hex(digest.digest());
@@ -176,7 +176,7 @@ public final class NativeLibraryDiagnostics {
                 // The executable map points into this exact packaged ELF; no extracted copy exists.
                 expected = actual;
             } else {
-                android.content.pm.ApplicationInfo info = App.get().getApplicationInfo();
+                android.content.pm.ApplicationInfo info = AppContext.current().context().getApplicationInfo();
                 List<String> packages = new ArrayList<>(); packages.add(info.sourceDir);
                 if (info.splitSourceDirs != null) java.util.Collections.addAll(packages, info.splitSourceDirs);
                 for (String path : packages) try (java.util.zip.ZipFile archive = new java.util.zip.ZipFile(path)) {

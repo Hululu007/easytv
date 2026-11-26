@@ -5,6 +5,7 @@ import android.net.Uri;
 import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Path;
 import com.p2p.P2PClass;
 
@@ -31,7 +32,7 @@ public class JianPian implements Source.Extractor {
 
     /** PLUGIN-05: preload the p2p native lib (soname libp2p.so) by absolute path. */
     private static void ensureExternalCore() {
-        android.content.Context app = com.fongmi.android.tv.App.get();
+        android.content.Context app = AppContext.current().context();
         for (String abi : android.os.Build.SUPPORTED_ABIS) {
             com.fongmi.android.tv.player.ExternalCoreLoader.ensure(app, "jpa", abi);
             java.io.File dir = com.fongmi.android.tv.player.ExternalCoreLoader.installedDir(app, "jpa", abi);

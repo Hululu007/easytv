@@ -20,8 +20,8 @@ import androidx.media3.common.Tracks;
 import androidx.media3.common.VideoSize;
 import androidx.media3.common.util.UnstableApi;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.exo.ExoUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.common.collect.ImmutableList;
 import com.google.common.net.HttpHeaders;
 import com.google.common.util.concurrent.Futures;
@@ -295,7 +295,7 @@ class SystemSimplePlayer extends SimpleBasePlayer implements MediaPlayer.OnPrepa
             playerError = null;
             mediaPlayer.reset();
             bindVideoOutput();
-            mediaPlayer.setDataSource(App.get(), mediaItem.localConfiguration.uri, headersWithRange());
+            mediaPlayer.setDataSource(AppContext.current().context(), mediaItem.localConfiguration.uri, headersWithRange());
             mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
             mediaPlayer.setScreenOnWhilePlaying(true);
             mediaPlayer.setLooping(repeatOne);

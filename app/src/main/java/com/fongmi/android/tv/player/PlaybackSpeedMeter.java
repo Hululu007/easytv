@@ -4,9 +4,9 @@ import android.net.TrafficStats;
 
 import androidx.annotation.Nullable;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
 import com.fongmi.android.tv.player.exo.PlaybackAnalyticsListener;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.net.OkTrafficCounter;
 
 import java.text.DecimalFormat;
@@ -227,7 +227,7 @@ public final class PlaybackSpeedMeter {
     }
 
     private static long readUidRxBytes() {
-        long total = TrafficStats.getUidRxBytes(App.get().getApplicationInfo().uid);
+        long total = TrafficStats.getUidRxBytes(AppContext.current().context().getApplicationInfo().uid);
         return total == TrafficStats.UNSUPPORTED ? UNSUPPORTED : total;
     }
 }

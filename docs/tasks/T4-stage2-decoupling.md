@@ -375,3 +375,48 @@ App.get().installOriginContext(context);
 以及 `engine/IjkSimplePlayer`(2)、`extractor/TVBus`(2)、`ParseJob`、`PlaybackSpeedMeter`、
 `SystemAudioDiagnosticCollector`、`engine/IjkSubtitleTrack`、`engine/SystemSimplePlayer`、
 `extractor/{JianPian,MpdSanitizer,Thunder}`、`karaoke/{KaraokeAudioExtractor,KaraokeMicRecorder}` 各 1。
+
+## 批次 B.7 执行记录（2026-11-27）
+
+### 范围：`player` 剩余 18 文件 → 全部清完（44 迁移 + 2 保留）
+
+分两个子批执行，但合并为**一个提交**（同属 `player` 包、同一逻辑单元）：
+
+| 子批 | 文件 | 处数 |
+|---|---|---:|
+| B.7a | `PlayerManager`(11)、`engine/MpvPlayerEngine`(8)、`NativeLibraryDiagnostics`(4)、`PlayerHelper`(3)、`engine/ExoPlayerEngine`(3)、`engine/IjkSimplePlayer`(2)、`engine/IjkSubtitleTrack`(1)、`engine/SystemSimplePlayer`(1) | 33 |
+| B.7b | `extractor/Force`(3)、`extractor/TVBus`(2→保留 2)、`extractor/{JianPian,MpdSanitizer,Thunder}`(各 1)、`karaoke/{KaraokeAudioExtractor,KaraokeMicRecorder}`(各 1)、`ParseJob`、`PlaybackSpeedMeter`、`SystemAudioDiagnosticCollector` | 13 |
+
+### 再次遇到并回退：`App` 业务方法
+
+`TVBus.java:40,46` 是 `App.get().setHook(...)`。`setHook` 在 `App.java:125` 声明，
+是 **`App` 的业务方法**，不是 `Context` 能力 —— 机械替换后编译失败
+（`找不到符号: 方法 setHook`），已回退保留 `App.get()`。
+
+这已经是第三次同类情况（B.4 `installOriginContext`、B.5 `invalidateResources`、
+B.7 `setHook`）。**规律**：`AppContext` 只能替代「当作 `Context` 用」的 `App.get()`；
+凡是调用 `App` 自己的方法，都属于「要 Application 服务」，不是「要 Context」。
+
+`player/extractor/TVBus` 因此成为 `player` 包唯一保留项（2 处）。
+
+### 度量
+
+| 指标 | B.6 后 | B.7 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 33 | **16** |
+| `player` 包 | 18 文件 / 46 处 | **1 文件 / 2 处**（`TVBus`，业务方法） |
+
+### 剩余 16 个文件：只剩 `ui`(10) 与 6 个保留项
+
+| 范围 | 文件 | 性质 |
+|---|---:|---|
+| `ui` | 10 | 上层，最后做 |
+| `core/AppContext` | 1 | 抽象实现 |
+| `playback/origin/OriginSessionBootstrap` | 1 | 业务方法 |
+| `setting/Setting` | 1 | 业务方法 |
+| `title/MediaTitleLearningStore` | 1 | 空值检查 + `App.gson()` |
+| `player/extractor/TVBus` | 1 | 业务方法（本批） |
+| `PlayerManager`(?) | — | 见下 |
+
+> 待 B.8 完成后核对：若 `app_get_files` 最终停在「保留项」数量上而不是 0，
+> 需要与目标里的「降到 0」做一次如实对账 —— 保留项是设计边界，不是遗漏。

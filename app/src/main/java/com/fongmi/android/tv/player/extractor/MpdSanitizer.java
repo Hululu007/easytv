@@ -2,7 +2,7 @@ package com.fongmi.android.tv.player.extractor;
 
 import android.util.Base64;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.File;
@@ -131,7 +131,7 @@ public final class MpdSanitizer {
     }
 
     private static void save(String xml) {
-        try (FileOutputStream output = new FileOutputStream(new File(App.get().getCacheDir(), "youtube-mpd.xml"))) {
+        try (FileOutputStream output = new FileOutputStream(new File(AppContext.current().context().getCacheDir(), "youtube-mpd.xml"))) {
             output.write(xml.getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {
             SpiderDebug.log("mpd-sanitizer", "save failed: %s", e.getClass().getSimpleName());

@@ -44,6 +44,7 @@ import com.fongmi.android.tv.setting.PlaybackPerformanceCatalog;
 import com.fongmi.android.tv.setting.PlaybackPerformanceSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.Futures;
@@ -761,7 +762,7 @@ class IjkSimplePlayer extends SimpleBasePlayer implements IMediaPlayer.Listener 
             startSubtitleLoad(mediaItem);
             hlsProxy.clear();
             invalidateResourceObservation();
-            ijk.setWakeMode(App.get(), PowerManager.PARTIAL_WAKE_LOCK);
+            ijk.setWakeMode(AppContext.current().context(), PowerManager.PARTIAL_WAKE_LOCK);
             Uri sourceUri = mediaItem.localConfiguration.uri;
             Map<String, String> headers = ExoUtil.extractHeaders(mediaItem);
             String playableUrl = sourceUri.toString();
@@ -802,7 +803,7 @@ class IjkSimplePlayer extends SimpleBasePlayer implements IMediaPlayer.Listener 
             currentPlayableUrl = playableUrl;
             configureOptions(sourceUri, dash);
             bindVideoOutput();
-            ijk.setDataSource(App.get(), Uri.parse(playableUrl), headers);
+            ijk.setDataSource(AppContext.current().context(), Uri.parse(playableUrl), headers);
             advanceOpenStage(IjkPlayerEngine.OpenStage.SOURCE_SET);
             ijk.setAudioStreamType(AudioManager.STREAM_MUSIC);
             ijk.setScreenOnWhilePlaying(true);

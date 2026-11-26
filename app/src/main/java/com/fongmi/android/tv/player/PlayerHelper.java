@@ -19,6 +19,7 @@ import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.FileUtil;
+import com.fongmi.android.tv.core.AppContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,7 @@ import java.util.function.Supplier;
 public class PlayerHelper {
 
     public static String getDefaultUa() {
-        return Util.getUserAgent(App.get(), BuildConfig.APPLICATION_ID);
+        return Util.getUserAgent(AppContext.current().context(), BuildConfig.APPLICATION_ID);
     }
 
     public static String getUa() {
@@ -119,9 +120,9 @@ public class PlayerHelper {
 
     private static Intent getChooser(Intent intent) {
         List<ComponentName> components = new ArrayList<>();
-        for (ResolveInfo resolveInfo : App.get().getPackageManager().queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)) {
+        for (ResolveInfo resolveInfo : AppContext.current().context().getPackageManager().queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)) {
             String pkgName = resolveInfo.activityInfo.packageName;
-            if (pkgName.equals(App.get().getPackageName())) {
+            if (pkgName.equals(AppContext.current().context().getPackageName())) {
                 components.add(new ComponentName(pkgName, resolveInfo.activityInfo.name));
             }
         }

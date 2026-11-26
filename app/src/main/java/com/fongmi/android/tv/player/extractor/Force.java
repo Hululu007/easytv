@@ -7,9 +7,9 @@ import android.net.Uri;
 import android.os.IBinder;
 import android.os.SystemClock;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.forcetech.Util;
 import com.github.catvod.net.OkHttp;
 import com.google.common.net.HttpHeaders;
@@ -29,7 +29,7 @@ public class Force implements Source.Extractor, ServiceConnection {
     }
 
     private void init(String scheme) {
-        App.get().bindService(Util.intent(App.get(), scheme), this, Context.BIND_AUTO_CREATE);
+        AppContext.current().context().bindService(Util.intent(AppContext.current().context(), scheme), this, Context.BIND_AUTO_CREATE);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class Force implements Source.Extractor, ServiceConnection {
     @Override
     public void exit() {
         try {
-            if (!set.isEmpty()) App.get().unbindService(this);
+            if (!set.isEmpty()) AppContext.current().context().unbindService(this);
         } catch (Exception e) {
             e.printStackTrace();
         } finally {

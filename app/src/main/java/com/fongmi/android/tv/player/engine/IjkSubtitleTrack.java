@@ -12,9 +12,9 @@ import androidx.media3.extractor.text.DefaultSubtitleParserFactory;
 import androidx.media3.extractor.text.Subtitle;
 import androidx.media3.extractor.text.SubtitleParser;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.player.PlayerHelper;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 
@@ -104,7 +104,7 @@ final class IjkSubtitleTrack {
         String scheme = uri.getScheme();
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) return loadHttp(uri, headers);
         if ("file".equalsIgnoreCase(scheme) || scheme == null || scheme.isEmpty()) return loadFile(uri);
-        try (InputStream input = App.get().getContentResolver().openInputStream(uri)) {
+        try (InputStream input = AppContext.current().context().getContentResolver().openInputStream(uri)) {
             if (input == null) throw new IOException("Unable to open subtitle URI: " + uri);
             return readAll(input);
         }

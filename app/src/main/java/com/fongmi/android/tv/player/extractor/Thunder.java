@@ -10,6 +10,7 @@ import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.utils.Download;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Util;
 import com.xunlei.downloadlib.XLTaskHelper;
@@ -40,7 +41,7 @@ public class Thunder implements Source.Extractor {
 
     /** PLUGIN-05: preload XL SDK native libs by absolute path (soname hit) before the SDK loads them. */
     private static void ensureExternalCore() {
-        android.content.Context app = com.fongmi.android.tv.App.get();
+        android.content.Context app = AppContext.current().context();
         for (String abi : android.os.Build.SUPPORTED_ABIS) {
             com.fongmi.android.tv.player.ExternalCoreLoader.ensure(app, "thunder", abi);
             java.io.File dir = com.fongmi.android.tv.player.ExternalCoreLoader.installedDir(app, "thunder", abi);

@@ -129,6 +129,7 @@ import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.google.common.net.HttpHeaders;
@@ -5948,14 +5949,14 @@ public void resetTrack(int type) {
                 && mpv.isDv7Hdr10Active();
         MpvAutoOutputPolicy.DolbyVisionSupport dolbyVisionSupport = dolbyVision
                 ? CodecCapabilityInspector.dolbyVisionSupport(
-                App.get(), videoDetails, format, width, height)
+                AppContext.current().context(), videoDetails, format, width, height)
                 : MpvAutoOutputPolicy.DolbyVisionSupport.UNKNOWN;
         MpvAutoOutputPolicy.DolbyVisionSupport profile81Support =
                 dolbyVision && videoDetails.dolbyVisionProfile() == 7
                         && PlaybackPerformanceSetting.getMpvDv7HandlingMode()
                         == PlaybackPerformanceSetting.DV7_HANDLING_P81
                         ? CodecCapabilityInspector.dolbyVisionProfileSupport(
-                        App.get(), 8, videoDetails.dolbyVisionLevel(),
+                        AppContext.current().context(), 8, videoDetails.dolbyVisionLevel(),
                         videoDetails.sourceCodecs(), format, width, height)
                         : MpvAutoOutputPolicy.DolbyVisionSupport.UNKNOWN;
         boolean dv7HandlingChanged = dolbyVision
@@ -5964,7 +5965,7 @@ public void resetTrack(int type) {
         MpvAutoOutputPolicy.DolbyVisionSupport hevcHdr10Support =
                 dolbyVision && videoDetails.dolbyVisionProfile() == 8
                         ? CodecCapabilityInspector.hevcHdr10Support(
-                        App.get(), format, width, height)
+                        AppContext.current().context(), format, width, height)
                         : MpvAutoOutputPolicy.DolbyVisionSupport.UNKNOWN;
         boolean dv8HandlingChanged = dolbyVision
                 && videoDetails.dolbyVisionProfile() == 8
@@ -5998,8 +5999,8 @@ public void resetTrack(int type) {
                 PlaybackPerformanceSetting.isAuto(
                         PlayerSetting.MPV, PlaybackPerformanceCatalog.MPV_RENDER),
                 engine.isHard(), dolbyVisionProfile, dolbyVisionSupport,
-                MPVLib.isBundledVulkanEnabled(App.get()),
-                MPVLib.isDeviceVulkan13Capable(App.get()),
+                MPVLib.isBundledVulkanEnabled(AppContext.current().context()),
+                MPVLib.isDeviceVulkan13Capable(AppContext.current().context()),
                 currentlyVulkan, mpvAutoVulkanDisabledForItem,
                 mpv.isDv7FelOutputEnabled());
         boolean enableAutoVulkan = renderDecision.action()
@@ -6709,7 +6710,7 @@ public void resetTrack(int type) {
     private void registerNoisyReceiver() {
         if (noisyReceiverRegistered) return;
         try {
-            App.get().registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+            AppContext.current().context().registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
             noisyReceiverRegistered = true;
         } catch (Throwable e) {
             if (SpiderDebug.isEnabled()) SpiderDebug.log("player", "register noisy receiver failed error=%s", causeChain(e));
@@ -6719,7 +6720,7 @@ public void resetTrack(int type) {
     private void unregisterNoisyReceiver() {
         if (!noisyReceiverRegistered) return;
         try {
-            App.get().unregisterReceiver(noisyReceiver);
+            AppContext.current().context().unregisterReceiver(noisyReceiver);
         } catch (Throwable e) {
             if (SpiderDebug.isEnabled()) SpiderDebug.log("player", "unregister noisy receiver failed error=%s", causeChain(e));
         }
@@ -6769,7 +6770,7 @@ public void resetTrack(int type) {
     }
 
     private AudioManager audioManager() {
-        return (AudioManager) App.get().getSystemService(Context.AUDIO_SERVICE);
+        return (AudioManager) AppContext.current().context().getSystemService(Context.AUDIO_SERVICE);
     }
 
     private static final class AudioFocusApi26 {
@@ -7373,7 +7374,7 @@ public void resetTrack(int type) {
     private void connectLiveDanmakuSession(String url) {
         if (TextUtils.isEmpty(url)) return;
         if (liveDanmakuSession == null) {
-            liveDanmakuSession = new LiveDanmakuWebSocketSession(App.get(), new LiveDanmakuWebSocketSession.Listener() {
+            liveDanmakuSession = new LiveDanmakuWebSocketSession(AppContext.current().context(), new LiveDanmakuWebSocketSession.Listener() {
                 @Override
                 public void onStateChanged(LiveDanmakuWebSocketSession.State state, long generation, String sourceUrl, int code, String detail) {
                     liveDanmakuGeneration = generation;
@@ -9777,13 +9778,13 @@ public void resetTrack(int type) {
 
     private int resolveManualPlayer(int type) {
         if (PlayerSetting.isPlayerAvailable(type)) return type;
-        SpiderDebug.log("player", "manual player unavailable type=%s package=%s", getPlayerText(type), App.get().getPackageName());
+        SpiderDebug.log("player", "manual player unavailable type=%s package=%s", getPlayerText(type), AppContext.current().context().getPackageName());
         Notify.show(ResUtil.getString(R.string.error_play_ijk_unavailable));
         return playerType;
     }
 
     private void logUnavailablePlayer(int from, int to) {
-        SpiderDebug.log("player", "player unavailable from=%s to=%s package=%s", getPlayerText(from), getPlayerText(to), App.get().getPackageName());
+        SpiderDebug.log("player", "player unavailable from=%s to=%s package=%s", getPlayerText(from), getPlayerText(to), AppContext.current().context().getPackageName());
     }
 
     private void resetPlayerFallback() {

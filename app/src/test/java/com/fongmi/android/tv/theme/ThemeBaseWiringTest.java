@@ -532,7 +532,13 @@ public class ThemeBaseWiringTest {
         };
         for (String[] entry : selectors) {
             String name = entry[0];
-            String source = read("src/mobile/res/color/" + name);
+            // 单包化标定批把与 main 逐字节相同的 flavor 副本删了；缺失时回落到 main。
+            String source;
+            try {
+                source = read("src/mobile/res/color/" + name);
+            } catch (java.nio.file.NoSuchFileException gone) {
+                source = read("src/main/res/color/" + name);
+            }
             assertTrue(name + " must declare a selected state",
                     source.contains("state_selected=\"true\""));
             assertTrue(name + " must fall back to the light wallpaper foreground",

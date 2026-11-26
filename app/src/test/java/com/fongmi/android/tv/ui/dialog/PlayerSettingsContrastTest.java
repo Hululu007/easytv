@@ -22,14 +22,13 @@ public class PlayerSettingsContrastTest {
 
     @Test
     public void playerSettingsRowsUseTheDedicatedThemeRenderer() throws Exception {
-        String leanbackOsdLayout = read("src/leanback/res/layout/adapter_player_osd.xml");
-        String mobileOsdLayout = read("src/mobile/res/layout/adapter_player_osd.xml");
+        // 4.4：adapter_player_osd.xml 两侧原为逐字节相同，已合并进 main（单份）。
+        // 不变量不变：屏显行不得回退到固定浅色 GitCloud 卡片。
+        String sharedOsdLayout = read("src/main/res/layout/adapter_player_osd.xml");
         String buttonLayout = read("src/main/res/layout/adapter_player_button_config.xml");
-        assertFalse("leanback OSD rows must not use the fixed light GitCloud card", leanbackOsdLayout.contains("selector_git_cloud_card"));
-        assertFalse("mobile OSD rows must not use the fixed light GitCloud card", mobileOsdLayout.contains("selector_git_cloud_card"));
+        assertFalse("OSD rows must not use the fixed light GitCloud card", sharedOsdLayout.contains("selector_git_cloud_card"));
         assertFalse("button rows must not use the fixed light GitCloud card", buttonLayout.contains("selector_git_cloud_card"));
-        assertTrue("leanback OSD row must expose the row name for palette application", leanbackOsdLayout.contains("@+id/name"));
-        assertTrue("mobile OSD row must expose the row name for palette application", mobileOsdLayout.contains("@+id/name"));
+        assertTrue("OSD row must expose the row name for palette application", sharedOsdLayout.contains("@+id/name"));
         assertTrue("button row must expose the row name for palette application", buttonLayout.contains("@+id/name"));
 
         assertUsesRenderer("src/leanback/java/com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java");

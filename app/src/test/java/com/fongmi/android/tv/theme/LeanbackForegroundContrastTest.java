@@ -384,7 +384,9 @@ public class LeanbackForegroundContrastTest {
                 {"adapter_tmdb_item.xml", "?attr/colorOnSurface", "?attr/colorOnSurfaceVariant"},
         };
         for (String[] expectation : expectations) {
+            // 4.4：部分布局两侧逐字节相同、已合并进 main；flavor 侧找不到时回落到 main。
             String source = readIfExists("src/leanback/res/layout/" + expectation[0]);
+            if (source == null) source = readIfExists("src/main/res/layout/" + expectation[0]);
             assertTrue(expectation[0] + " is missing", source != null);
             for (int i = 1; i < expectation.length; i++) {
                 assertTrue(expectation[0] + " must keep " + expectation[i]

@@ -177,12 +177,24 @@ def main():
             inh.add("<method-ref-on-this>")
         refs[m["name"]] = (f, c, inh)
 
-    # ADR-0011 T5-A-1 known exception: a method that is *only* a Setting default-value
-    # guard cannot be hoisted without either adding a host interface (defeating the
-    # point) or inlining its two Setting references at every call site (violating the
-    # "setting_static_callsites only decreases" rule). Such a method stays in the host
-    # and is reported separately rather than counted against the pool.
-    SETTING_GUARD = {"normalizeDetailMode"}
+    # ADR-0011 T5-A-1 registered exceptions. These are methods that the caliber *would*
+    # count as zero-dependency but which cannot move without pushing another
+    # only-decrease metric up. They are reported separately so the pool number stays
+    # honest rather than being either inflated or quietly argued away.
+    #
+    #   normalizeDetailMode
+    #     Its only body is a Setting default-value guard (2 references). Inlining it
+    #     multiplies setting_static_callsites at every call site; moving it needs a host
+    #     for the same reason. Neither direction is a real improvement.
+    #
+    #   startDirectFromHistory
+    #     Takes a History bean and forwards it to VideoActivity.startDirect, which needs
+    #     the whole object: it reads getCid() and passes it to HistoryResumePayload.encode.
+    #     Hosting this helper in InlineQuickFocus therefore adds that file to
+    #     bean_history_files - measured: 56 -> 57 - i.e. it trades one only-decrease
+    #     metric for another. Reducing the parameter to primitives would require changing
+    #     HistoryResumePayload.encode's public contract, which is out of scope here.
+    SETTING_GUARD = {"normalizeDetailMode", "startDirectFromHistory"}
 
     pool = {n for n in names if not refs[n][0] and not refs[n][1] and not refs[n][2]}
     exceptions = {n for n in pool if n in SETTING_GUARD}

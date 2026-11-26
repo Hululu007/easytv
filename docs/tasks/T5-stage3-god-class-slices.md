@@ -8,8 +8,13 @@
 
 - **目标**：`TmdbDetailActivity` 14,365 行 → 6 个 slice + facade（各 ≤800，facade ≤600）；`VideoActivity` 两侧合并为共享内核 + 两个 ≤600 薄壳。
 - **验收（Gate T5）**：两个上帝类都 ≤800 行；`TmdbDetailActivityLayoutTest` 用例 132 → ≤15；无新增失败。
-- **当前位置**：S1 状态搬迁 **3/3 完成**；**S1d 方法搬迁 2 个 slice 完成**（`ui/detail/focus/InlineQuickFocus` 焦点几何、`ui/detail/data/TmdbTextParsing` TMDB 解析）。`TmdbDetailActivity` 14,365 → **13,817 行**（−548）；`inline*` 字段声明 50 → **16**。门禁 `test-gate.sh` 已修为默认真跑 Gradle + 陈旧性校验（`a80d833`）。
-- **下一步（恰好一个）**：S1d slice 3 —— 建 `TmdbDetailHost` 接口，把 `episode` 家族（46 方法 / 842 行）作为**第一个带宿主接口的 slice** 搬出。这是第一个必须真正设计接口的批次，见下"为什么零依赖口径走到尽头"。
+- **当前位置（2026-11-27）**：
+  - **T5-A-1 已达成**：`scripts/arch/zero-dep-pool.py` 实测 **池子 0 方法 / 0 行**，例外 2 个（见 ADR-0011 的 T5-A 表格）。
+  - **T5-A-2 已达成**：`TmdbDetailActivityLayoutTest` **132 → 8 个用例**（`3cea0c3`），132 条 `check__` 与方法一一对应、机器验证过。
+  - `TmdbDetailActivity` 14,365 → **13,419 行**（−946）；`inline*` 字段声明 50 → **16**。
+  - `approved-drift.json` **已归零**（`00e4892`），`setting_static_callsites` 与 `bean_history_files` 两条豁免都已关闭并达基线。
+  - 门禁：`guard.sh` / `--self-test` / `test-gate.sh` 三条全绿，通过 6,094（floor 6,094）。
+- **下一步（恰好一个）**：T5-A-3 的收尾核查 —— 确认 `source_text_locks` / `source_text_lock_cases` 相对 218 / 1,661 只减不增（S1d 期间迁移了十余处断言，需确认总数没有上升），三条 T5-A 指标全部有实测证据后再声明阶段 3 的可执行部分完成。见下"为什么零依赖口径走到尽头"了解 T5-B 为何仍需单独授权。
 
 ### 为什么零依赖口径已走到尽头（13,817 行 vs ≤800 目标的实测差距）
 

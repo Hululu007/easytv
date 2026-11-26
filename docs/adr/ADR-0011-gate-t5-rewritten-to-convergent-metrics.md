@@ -43,8 +43,20 @@
 ### T5-A（本阶段，必须达成）
 
 1. `TmdbDetailActivity` 的**零宿主依赖方法池清空**：该口径下剩余方法数 = 0。
-   口径定义与测量脚本固定在 `docs/tasks/T5-stage3-god-class-slices.md`，任何人都能重跑。
-   起点 81 方法 / 434 行；终态 0。
+   口径由 `scripts/arch/zero-dep-pool.py` 实现，任何人都能重跑。
+   起点 51 方法 / 324 行（在干净 HEAD 上用该脚本实测的口径值）；终态 **0 / 0，已达成**。
+
+   **两个已登记的例外**（脚本以 `known_exceptions` 单独报告，不计入池子）：
+   它们在这个口径下本来会被算成"可搬"，但搬走会把**另一个只减不增的指标**推高，
+   所以留在宿主里，并把理由写死在测量脚本和本节，而不是靠口头解释：
+
+   | 方法 | 为什么不动 |
+   |---|---|
+   | `normalizeDetailMode` | 方法体只有一句设置默认值回退（2 处 `Setting.` 引用）。内联会在每个调用点复制这两处引用，搬走同样需要一个宿主对接设置——两个方向都不是改进。 |
+   | `startDirectFromHistory` | 接收 `History` 对象并转交 `VideoActivity.startDirect`，后者需要整个对象（读 `getCid()`、调 `HistoryResumePayload.encode`）。把它放进 `InlineQuickFocus` 会把这个文件推进 `bean_history_files`——实测 56 → 57，等于拿一个只减不增的指标换另一个。改成 primitives 需要动 `HistoryResumePayload.encode` 的公开契约，超出本阶段范围。 |
+
+   因此 T5-A-1 的判定是：**池子 0 方法 / 0 行，例外 2 个，每个都有实测理由**。
+   这与"池子本来就没有东西可搬"是不同的结论，不能混为一谈。
 2. `TmdbDetailActivityLayoutTest` 用例数 **132 → ≤15**，且 `passed_floor` 不下降。
    这是原指标里第二条，独立于行数，因而可以在不改状态机的前提下达成。
 3. `source_text_locks` 与 `source_text_lock_cases` 只减不增（当前 218 / 1,661）。

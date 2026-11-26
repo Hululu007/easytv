@@ -6,6 +6,7 @@ import android.os.storage.StorageManager;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Prefers;
 
 import java.util.concurrent.ExecutorService;
@@ -38,7 +39,7 @@ public final class CacheCenter {
         CacheCenter current = instance;
         if (current != null) return current;
         synchronized (CacheCenter.class) {
-            if (instance == null) instance = new CacheCenter(App.get());
+            if (instance == null) instance = new CacheCenter(AppContext.current().context());
             return instance;
         }
     }

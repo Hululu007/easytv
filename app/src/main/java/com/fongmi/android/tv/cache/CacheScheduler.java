@@ -9,6 +9,7 @@ import android.os.StatFs;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.exo.MediaSourceFactory;
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Prefers;
 
@@ -66,7 +67,7 @@ public final class CacheScheduler {
                     LIMIT_INTERVAL_MS, TimeUnit.MILLISECONDS);
         }
         if (!CachePolicyStore.isAutoCleanupEnabled()) return;
-        schedulePersistent(App.get());
+        schedulePersistent(AppContext.current().context());
         if (!started.compareAndSet(false, true)) return;
         executor.schedule(this::startupCheck, STARTUP_DELAY_MS, TimeUnit.MILLISECONDS);
         executor.scheduleWithFixedDelay(this::periodicCheck, PERIODIC_INTERVAL_MS,
@@ -219,7 +220,7 @@ public final class CacheScheduler {
             clearBlocked();
             return false;
         }
-        CacheCleanupPlan plan = CachePolicyEngine.convergencePlan(App.get().getCacheDir());
+        CacheCleanupPlan plan = CachePolicyEngine.convergencePlan(AppContext.current().context().getCacheDir());
         if (plan.modules().isEmpty()) return false;
         long protectedBytes = unclaimableBytes(snapshot, plan);
         if (protectedBytes > effective) {
@@ -260,7 +261,7 @@ public final class CacheScheduler {
                 CacheCenter.get().systemQuotaBytes());
         CacheSnapshot after = scanQuietly();
         if (after == null) return;
-        CacheCleanupPlan plan = CachePolicyEngine.convergencePlan(App.get().getCacheDir());
+        CacheCleanupPlan plan = CachePolicyEngine.convergencePlan(AppContext.current().context().getCacheDir());
         long over = Math.max(0L, after.totalBytes() - effective);
         long protectedBytes = unclaimableBytes(after, plan);
         boolean retryable = PlaybackService.isRunning()
@@ -312,7 +313,7 @@ public final class CacheScheduler {
 
     private CacheSnapshot scanQuietly() {
         try {
-            return new CacheInventory(App.get()).scan();
+            return new CacheInventory(AppContext.current().context()).scan();
         } catch (Throwable ignored) {
             return null;
         }
@@ -358,7 +359,7 @@ public final class CacheScheduler {
     }
 
     private boolean sampleLowSpace() {
-        File cache = App.get().getCacheDir();
+        File cache = AppContext.current().context().getCacheDir();
         try {
             StatFs stat = new StatFs(existingPath(cache).getAbsolutePath());
             long available = stat.getAvailableBytes();

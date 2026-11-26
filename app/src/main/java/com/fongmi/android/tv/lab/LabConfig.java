@@ -7,6 +7,7 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.server.Server;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.Proxy;
 import com.github.catvod.utils.Path;
 import com.google.gson.Gson;
@@ -62,7 +63,7 @@ public final class LabConfig {
     }
 
     private SharedPreferences sp() {
-        return App.get().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        return AppContext.current().context().getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
     /** 只有本地配置和网络 URL 两种；历史上存过的"内置配置"(0) 一律按本地配置处理。 */
@@ -99,8 +100,8 @@ public final class LabConfig {
     }
 
     private String fallbackRoot() {
-        File external = App.get().getExternalFilesDir(null);
-        return external == null ? App.get().getFilesDir().getAbsolutePath() : external.getAbsolutePath();
+        File external = AppContext.current().context().getExternalFilesDir(null);
+        return external == null ? AppContext.current().context().getFilesDir().getAbsolutePath() : external.getAbsolutePath();
     }
 
     public void setRoot(String root) {
@@ -236,7 +237,7 @@ public final class LabConfig {
     }
 
     private File configCacheFile() {
-        return new File(App.get().getFilesDir(), "lab_cache/lab_config_cache.json");
+        return new File(AppContext.current().context().getFilesDir(), "lab_cache/lab_config_cache.json");
     }
 
     private void saveConfigCache(String text) {
@@ -273,7 +274,7 @@ public final class LabConfig {
                 if (new File(candidate).exists()) return;
             }
             if (target.getParentFile() != null) target.getParentFile().mkdirs();
-            try (InputStream in = App.get().getAssets().open("lab_template.json")) {
+            try (InputStream in = AppContext.current().context().getAssets().open("lab_template.json")) {
                 Path.copy(in, target);
             }
         } catch (Exception ignored) {
@@ -306,7 +307,7 @@ public final class LabConfig {
         for (String candidate : localCandidates()) {
             try {
                 if (candidate.startsWith("content://")) {
-                    InputStream in = App.get().getContentResolver().openInputStream(Uri.parse(candidate));
+                    InputStream in = AppContext.current().context().getContentResolver().openInputStream(Uri.parse(candidate));
                     if (in != null) return in;
                 } else {
                     File file = new File(candidate);
@@ -574,7 +575,7 @@ public final class LabConfig {
 
     private String describeSource() {
         int key = getSource() == SOURCE_URL ? com.fongmi.android.tv.R.string.lab_source_url : com.fongmi.android.tv.R.string.lab_source_local;
-        return App.get().getString(key);
+        return AppContext.current().context().getString(key);
     }
 
     public static String serverPort() {

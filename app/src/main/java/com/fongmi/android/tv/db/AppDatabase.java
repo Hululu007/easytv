@@ -32,6 +32,7 @@ import com.fongmi.android.tv.db.dao.TmdbSeasonProgressDao;
 import com.fongmi.android.tv.utils.AppBackup;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
 
@@ -64,7 +65,7 @@ public abstract class AppDatabase extends RoomDatabase {
     private static volatile AppDatabase instance;
 
     public static synchronized AppDatabase get() {
-        if (instance == null) instance = create(App.get());
+        if (instance == null) instance = create(AppContext.current().context());
         return instance;
     }
 

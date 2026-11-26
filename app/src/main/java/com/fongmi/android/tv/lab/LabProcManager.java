@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.lab;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
@@ -44,7 +44,7 @@ public final class LabProcManager {
     }
 
     private static File stateFile() {
-        return new File(App.get().getFilesDir(), "lab_process_state.json");
+        return new File(AppContext.current().context().getFilesDir(), "lab_process_state.json");
     }
 
     private static File pidFile(String key) {

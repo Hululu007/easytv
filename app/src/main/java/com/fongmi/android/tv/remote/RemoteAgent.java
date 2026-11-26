@@ -10,6 +10,7 @@ import com.fongmi.android.tv.remote.RemoteModels.RemoteProfile;
 import com.fongmi.android.tv.remote.RemoteModels.RemoteStoreFile;
 import com.fongmi.android.tv.remote.RemoteModels.ServerCapabilities;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.net.OkHttp;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -59,7 +60,7 @@ public final class RemoteAgent {
     public synchronized void stop() {
         for (Session session : sessions.values()) session.stop();
         sessions.clear();
-        RemoteAgentService.stop(App.get());
+        RemoteAgentService.stop(AppContext.current().context());
     }
 
     public boolean isRunning() {
@@ -90,8 +91,8 @@ public final class RemoteAgent {
                 it.remove();
             }
             if (manageService) {
-                if (keepOnline) RemoteAgentService.start(App.get());
-                else RemoteAgentService.stop(App.get());
+                if (keepOnline) RemoteAgentService.start(AppContext.current().context());
+                else RemoteAgentService.stop(AppContext.current().context());
             }
         } catch (Throwable e) {
             log("agent start failed error=%s", e.getMessage());

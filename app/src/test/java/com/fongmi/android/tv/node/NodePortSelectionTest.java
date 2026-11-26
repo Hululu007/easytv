@@ -187,10 +187,10 @@ public class NodePortSelectionTest {
 
         assertTrue("必须有 servingSourceKey 的赋值", !assigned.isEmpty());
         assertTrue("已安装来源键只能在 READY 后从磁盘读取",
-                assigned.contains("NodeBundle.installedSourceKey(App.get())"));
+                assigned.contains("NodeBundle.installedSourceKey(AppContext.current().context())"));
         for (String value : assigned) {
             assertTrue("servingSourceKey 不能被赋成 " + value + "（只允许 \"\" 或 installedSourceKey）",
-                    value.equals("\"\"") || value.equals("NodeBundle.installedSourceKey(App.get())"));
+                    value.equals("\"\"") || value.equals("NodeBundle.installedSourceKey(AppContext.current().context())"));
         }
     }
 

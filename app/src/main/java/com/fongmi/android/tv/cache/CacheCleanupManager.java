@@ -16,6 +16,7 @@ import com.fongmi.android.tv.server.process.ApkUrlPush;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.web.WebHomeRawAdapter;
 import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.utils.Path;
 
@@ -87,7 +88,7 @@ public final class CacheCleanupManager {
     }
 
     public static void applyConfiguredLimits() {
-        File cache = App.get().getCacheDir();
+        File cache = AppContext.current().context().getCacheDir();
         long retention = CachePolicyStore.getRetentionDays() * 24L * 60L * 60L * 1000L;
         long now = System.currentTimeMillis();
         CacheRetentionManager.applyLimit(new File(cache, "lyrics"),
@@ -166,7 +167,7 @@ public final class CacheCleanupManager {
      */
     private static CacheCleanupResult cleanEverything(CacheCleanupPlan plan,
                                                       Consumer<CacheCleanupProgress> progress) {
-        File cache = App.get().getCacheDir();
+        File cache = AppContext.current().context().getCacheDir();
         List<CacheModule> registry = CacheModuleRegistry.modules(cache);
         CacheUsage before = measureCache(cache);
         ArrayList<String> warnings = new ArrayList<>();
@@ -338,7 +339,7 @@ public final class CacheCleanupManager {
     }
 
     private static Outcome executeCleanup(CacheModuleId id, CacheCleanupMode mode) {
-        File cache = App.get().getCacheDir();
+        File cache = AppContext.current().context().getCacheDir();
         long limit = CachePolicyStore.getLimit(id);
         long retention = CachePolicyStore.getRetentionDays() * 24L * 60L * 60L * 1000L;
         boolean now = explicitRequest(mode);
@@ -364,7 +365,7 @@ public final class CacheCleanupManager {
                     : outcome(CacheRetentionManager.applyLimit(new File(cache, "epg"), limit,
                     Math.min(retention, 6L * 60L * 60L * 1000L), System::currentTimeMillis, Set.of()));
             case GLIDE -> {
-                Glide.get(App.get()).clearDiskCache();
+                Glide.get(AppContext.current().context()).clearDiskCache();
                 yield new Outcome(true, List.of());
             }
             case PLUGIN_SCRIPTS -> clearPluginCache(explicitRetention(mode, retention),
@@ -500,7 +501,7 @@ public final class CacheCleanupManager {
     }
 
     private static Outcome clearPluginCache(long retentionMs, Set<String> activeKeys) {
-        File cache = App.get().getCacheDir();
+        File cache = AppContext.current().context().getCacheDir();
         boolean success = true;
         ArrayList<String> warnings = new ArrayList<>();
         success &= deleteExpiredPluginFiles(new File(cache, "jar"), ".jar", activeKeys, retentionMs, warnings);

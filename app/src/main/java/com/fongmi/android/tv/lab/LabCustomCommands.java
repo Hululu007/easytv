@@ -3,7 +3,7 @@ package com.fongmi.android.tv.lab;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -41,7 +41,7 @@ public final class LabCustomCommands {
     }
 
     private static SharedPreferences sp() {
-        return App.get().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        return AppContext.current().context().getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
     private static String key(String module) {

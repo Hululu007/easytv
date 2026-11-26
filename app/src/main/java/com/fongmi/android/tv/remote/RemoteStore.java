@@ -12,6 +12,7 @@ import com.fongmi.android.tv.remote.RemoteModels.RemoteGroup;
 import com.fongmi.android.tv.remote.RemoteModels.RemoteProfile;
 import com.fongmi.android.tv.remote.RemoteModels.RemoteStoreFile;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Prefers;
@@ -78,7 +79,7 @@ public final class RemoteStore {
 
     public static synchronized RemoteProfile prepareProfile(String serverUrl, boolean enabled, boolean keepOnline) {
         String origin = RemoteTokens.normalizeOrigin(serverUrl);
-        if (TextUtils.isEmpty(origin)) throw new IllegalArgumentException(App.get().getString(R.string.remote_trust_server_required));
+        if (TextUtils.isEmpty(origin)) throw new IllegalArgumentException(AppContext.current().context().getString(R.string.remote_trust_server_required));
         RemoteStoreFile store = get();
         RemoteProfile profile = findProfile(store, origin);
         if (profile == null) {

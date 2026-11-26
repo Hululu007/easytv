@@ -61,7 +61,7 @@ public class DanmakuBundleEndpointSourceTest {
         assertTrue(serviceAt > 0);
         String isService = source.substring(serviceAt);
 
-        assertTrue(probe.contains("readPorts(new File(NodeBundle.dir(App.get()), \"port\"))"));
+        assertTrue(probe.contains("readPorts(new File(NodeBundle.dir(AppContext.current().context()), \"port\"))"));
         assertTrue(probe.contains("candidate == catPort"));
         assertTrue(probe.contains("isDanmakuService(client, candidate)"));
         assertTrue(probe.contains("Task.execute("));

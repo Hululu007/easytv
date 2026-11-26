@@ -10,6 +10,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogNodeProgressBinding;
 
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.core.AppContext;
 import java.util.Locale;
 
 /**
@@ -73,7 +74,7 @@ final class NodeDialog {
 
     /** 下载进度：百分比、已下载/总量、实时速度。 */
     void progress(String text, long done, long total) {
-        String detail = total > 0 ? App.get().getString(R.string.node_size_pair, size(done), size(total)) : size(done);
+        String detail = total > 0 ? AppContext.current().context().getString(R.string.node_size_pair, size(done), size(total)) : size(done);
         int percent = total > 0 ? (int) Math.min(100, done * 100 / total) : -1;
         String rate = rate(done);
         App.post(() -> {
@@ -149,7 +150,7 @@ final class NodeDialog {
         long elapsed = now - windowStart;
         if (elapsed >= SPEED_WINDOW) {
             long perSecond = windowBytes * 1000 / elapsed;
-            speed = App.get().getString(R.string.node_speed, size(perSecond));
+            speed = AppContext.current().context().getString(R.string.node_speed, size(perSecond));
             windowStart = now;
             windowBytes = 0;
         }

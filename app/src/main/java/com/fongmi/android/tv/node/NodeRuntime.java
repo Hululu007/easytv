@@ -12,6 +12,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.File;
@@ -128,7 +129,7 @@ public final class NodeRuntime {
      */
     private static boolean serviceAlive() {
         try {
-            return isProcessRunning(App.get(), App.get().getPackageName() + ":node");
+            return isProcessRunning(AppContext.current().context(), AppContext.current().context().getPackageName() + ":node");
         } catch (Throwable e) {
             // 探测本身不可用时不能把功能一起判死：宁可退回旧行为（信任标志位）。
             return true;
@@ -361,20 +362,20 @@ public final class NodeRuntime {
                     port = msg.arg1;
                     danmakuPort = 0;
                     running = true;
-                    servingSourceKey = NodeBundle.installedSourceKey(App.get());
+                    servingSourceKey = NodeBundle.installedSourceKey(AppContext.current().context());
                     resolveDanmakuPort(port, generation);
                     STARTING.set(false);
                     pendingCallback = null;
                     replyMessenger = null;
-                    String ready = App.get().getString(R.string.node_ready);
-                    NodeNotify.done(App.get(), ready + "，端口 " + port);
+                    String ready = AppContext.current().context().getString(R.string.node_ready);
+                    NodeNotify.done(AppContext.current().context(), ready + "，端口 " + port);
                     Notify.show(ready);
                     if (callback != null) callback.onReady(baseUrl());
                     break;
                 }
                 case NodeService.MSG_PROGRESS: {
                     String text = msg.getData() != null ? msg.getData().getString("text") : "";
-                    NodeNotify.progress(App.get(), text, -1);
+                    NodeNotify.progress(AppContext.current().context(), text, -1);
                     if (callback != null) callback.onProgress(text);
                     break;
                 }
@@ -386,7 +387,7 @@ public final class NodeRuntime {
                     clearPort();
                     pendingCallback = null;
                     replyMessenger = null;
-                    NodeNotify.done(App.get(), "猫源启动失败：" + text);
+                    NodeNotify.done(AppContext.current().context(), "猫源启动失败：" + text);
                     Notify.show("猫源启动失败：" + text);
                     if (callback != null) callback.onError(text);
                     break;
@@ -471,7 +472,7 @@ public final class NodeRuntime {
                     // 换源会 incrementAndGet 出新世代：旧线程把上一代 bundle 的端口写回，
                     // 界面就会「选了 B 源却连到 A 源」，所以每一轮都要核对世代。
                     while (running && generation == START_GENERATION.get() && danmakuPort == 0 && System.currentTimeMillis() < deadline) {
-                        for (int candidate : readPorts(new File(NodeBundle.dir(App.get()), "port"))) {
+                        for (int candidate : readPorts(new File(NodeBundle.dir(AppContext.current().context()), "port"))) {
                             if (candidate == catPort) continue;
                             if (!isDanmakuService(client, candidate)) continue;
                             // 探一次要一秒左右，回来时可能已经换了源，写之前必须再核对一次。

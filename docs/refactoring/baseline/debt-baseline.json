@@ -429,7 +429,7 @@
     "isLeanback_callsites": 13,
     "setting_static_callsites": 628,
     "setting_static_files": 111,
-    "app_get_files": 62,
+    "app_get_files": 48,
     "player_manager_files": 48,
     "bean_history_files": 56,
     "eventbus_files": 17,

@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.core.AppContext;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -1000,7 +1001,7 @@ public final class LabEnv {
     private static boolean extract7zNative(File archive, File root, long total, ExtractProgress cb) throws IOException {
         try {
             if (Build.VERSION.SDK_INT < 24) return false;
-            File sevenZz = ensure7z(App.get());
+            File sevenZz = ensure7z(AppContext.current().context());
             if (sevenZz == null || !sevenZz.exists() || !sevenZz.canExecute()) return false;
             if (!root.exists()) root.mkdirs();
             ProcessBuilder pb = new ProcessBuilder(

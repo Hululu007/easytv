@@ -237,3 +237,57 @@ working 基线也收紧到 2692（= 当时实测值），于是 working 成了�
 
 `core/AppContext.java` 自身有 6 处 `App.get()` —— 那是**抽象的实现**（唯一允许持有
 Application 单例的地方），不计入迁移目标。
+
+## 批次 B.4 执行记录（2026-11-27）
+
+### 范围（15 文件 / 39 处）
+
+`cache`(3 文件/11)、`lab`(5/11)、`node`(2/10)、`db`(1/1)、`remote`(2/4)、
+`playback/origin`(1/1)、`plugin`(1/1)。
+
+### 一处必须回退的改动（重要）
+
+`playback/origin/OriginSessionBootstrap.java:61` 原为：
+
+```java
+App.get().installOriginContext(context);
+```
+
+机械替换后变成 `AppContext.current().context().installOriginContext(context)` —— **编译失败**，
+因为 `installOriginContext` 是 `App` 上的业务方法，不是 `Context` 的能力。
+
+这不是"漏改"，而是 `AppContext` **设计边界**的体现：它只暴露「拿到一个 Context」，
+不应承载 `App` 的业务 API。所以这一处**保留 `App.get()`**，并在代码里写明原因。
+
+> 这条边界值得记住：`App.get()` 的替换目标是**把 Application 单例降级为 Context 需求**。
+> 凡是调用 `App` 自身业务方法（`installOriginContext`、`gson()`、`startActivity` 等）的地方，
+> 不是在要 Context，而是在要 Application 服务 —— 那类调用要么该注入一个具体能力接口，
+> 要么暂时保留，不能用 `AppContext` 假装已解耦。
+
+### 度量
+
+| 指标 | B.3 后 | B.4 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 62 | **48** |
+| `cache` / `lab` / `node` / `db` / `remote` / `plugin` | 有 | **0** |
+
+### 源码文本断言的同步迁移（3 处，§2.9.4 B 类）
+
+`node` 包迁移后两个测试变红，都是锁定 `App.get()` 字面量：
+
+| 测试 | 断言 |
+|---|---|
+| `NodePortSelectionTest:190,193` | `NodeBundle.installedSourceKey(App.get())` |
+| `DanmakuBundleEndpointSourceTest:64` | `NodeBundle.dir(App.get())` |
+
+断言内容不变，只把被查找的 token 换成 `AppContext.current().context()`。
+
+### 剩余（批次 B 未完成）
+
+| 包 | 文件 | 说明 |
+|---|---:|---|
+| `player` | 27 | 最大块，需按子包拆 2–3 个子批 |
+| `ui` | 10 | 上层，最后做 |
+| 零散 | 9 | `Updater` / `gitcloud` / `setting`×3 / `theme` / `title` / `tts` / `playback`(保留项) |
+
+`core/AppContext.java` 自身 = 抽象实现，不是迁移目标。

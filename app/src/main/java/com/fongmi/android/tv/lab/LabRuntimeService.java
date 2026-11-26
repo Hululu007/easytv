@@ -14,8 +14,8 @@ import android.os.PowerManager;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.core.AppContext;
 
 public class LabRuntimeService extends Service {
 
@@ -40,7 +40,7 @@ public class LabRuntimeService extends Service {
     };
 
     public static void update() {
-        Context context = App.get();
+        Context context = AppContext.current().context();
         boolean enabled = LabConfig.get().getForeground();
         int count = LabRunner.runningCount();
         if (!enabled || count <= 0) {

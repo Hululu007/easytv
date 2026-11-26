@@ -23,12 +23,17 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.AppContext;
 
 public class ResUtil {
 
+    /** 无参重载的兜底 Context（批次 2.2）：只换来源，600 个调用点零改动。见 T4 锚点文档。 */
+    private static Context context() {
+        return AppContext.current().context();
+    }
+
     public static DisplayMetrics getDisplayMetrics() {
-        return getDisplayMetrics(App.get());
+        return getDisplayMetrics(context());
     }
 
     public static DisplayMetrics getDisplayMetrics(Context context) {
@@ -36,7 +41,7 @@ public class ResUtil {
     }
 
     public static int getScreenWidth() {
-        return getScreenWidth(App.get());
+        return getScreenWidth(context());
     }
 
     public static int getScreenWidth(Context context) {
@@ -54,7 +59,7 @@ public class ResUtil {
     }
 
     public static int getScreenHeight() {
-        return getScreenHeight(App.get());
+        return getScreenHeight(context());
     }
 
     public static int getScreenHeight(Context context) {
@@ -80,7 +85,7 @@ public class ResUtil {
     }
 
     public static boolean isPad() {
-        return App.get().getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        return context().getResources().getConfiguration().smallestScreenWidthDp >= 600;
     }
 
     public static int sp2px(int sp) {
@@ -102,35 +107,35 @@ public class ResUtil {
      */
     public static int dpOf(@DimenRes int resId) {
         float density = getDisplayMetrics().density;
-        return density <= 0f ? 0 : Math.round(App.get().getResources().getDimension(resId) / density);
+        return density <= 0f ? 0 : Math.round(context().getResources().getDimension(resId) / density);
     }
 
     public static String getString(@StringRes int resId) {
-        return App.get().getResources().getString(resId);
+        return context().getResources().getString(resId);
     }
 
     public static String getString(@StringRes int resId, Object... formatArgs) {
-        return App.get().getResources().getString(resId, formatArgs);
+        return context().getResources().getString(resId, formatArgs);
     }
 
     public static String[] getStringArray(@ArrayRes int resId) {
-        return App.get().getResources().getStringArray(resId);
+        return context().getResources().getStringArray(resId);
     }
 
     public static TypedArray getTypedArray(@ArrayRes int resId) {
-        return App.get().getResources().obtainTypedArray(resId);
+        return context().getResources().obtainTypedArray(resId);
     }
 
     public static Drawable getDrawable(@DrawableRes int resId) {
-        return ContextCompat.getDrawable(App.get(), resId);
+        return ContextCompat.getDrawable(context(), resId);
     }
 
     public static int getColor(@ColorRes int resId) {
-        return ContextCompat.getColor(App.get(), resId);
+        return ContextCompat.getColor(context(), resId);
     }
 
     public static Animation getAnim(@AnimRes int resId) {
-        return AnimationUtils.loadAnimation(App.get(), resId);
+        return AnimationUtils.loadAnimation(context(), resId);
     }
 
     public static Display getDisplay(Context context) {

@@ -134,3 +134,53 @@ import `dlna` 的两个类，`service → dlna` 边不消失、环照旧。核�
 ### 门禁
 
 `guard.sh` rc=0 · `test-gate.sh --variant mobile` rc=0 · 双变体 `assemble*Debug` BUILD SUCCESSFUL
+
+## 批次 B.2 执行记录（2026-11-26）
+
+### 范围
+
+B.1 明确延后的 `utils/ResUtil`（12 处），外加同属下层、规模很小的 `service`（5 处）
+与 `web`（2 处）一并做完，使「下层包 `App.get()` 基本清空」。
+
+### 做法（`ResUtil` 的关键点）
+
+`ResUtil` 的无参重载有 **约 600 个调用点**（`getString` 186 / `getScreenWidth` 104 /
+`isLand` 94 / 等等）。给它们改签名会波及远超单批上限的文件数，而收益只是"少一次静态取用"。
+
+因此**不改任何调用点**，只换 context 的来源：新增一个私有辅助
+
+```java
+private static Context context() {
+    return AppContext.current().context();
+}
+```
+
+12 处 `App.get()` 全部替换为 `context()`。依赖边从「依赖 Application 单例」降为
+「依赖一个只要 Context 的接口」，而 600 个调用点零改动、行为完全等价（同一个 Context 对象）。
+
+顺带把一条注释里的 `{@code App.get()}` 改写为「Application 单例」——因为 `metrics.sh`
+的口径会统计注释行，留着会让 `app_get_files` 虚高一个文件（这是口径细节，不是洁癖）。
+
+`service/ReaderTtsService`、`service/Timer`、`web/HomeWebBridge`、`web/WebHomeThemeBridge`
+按 B.1 的同一模式迁移（`App.get()` → `AppContext.current().context()`）。
+
+### 度量
+
+| 指标 | B.1 后 | B.2 后 |
+|---|---:|---:|
+| `offenders.app_get_files` | 79 | **74** |
+| `utils` 包 `App.get()` | 12 | **0** |
+| `service` 包 `App.get()` | 5 | **0** |
+| `web` 包 `App.get()` | 2 | **0** |
+
+### 剩余
+
+| 包 | 文件数 | 调用数 | 说明 |
+|---|---:|---:|---|
+| `player` | 27 | 96 | 最大的剩余块，需按子包分批 |
+| `ui` | 10 | — | 最后做（上层，方案允许保留更久） |
+| `server` | 6 | 17 | 独立子批 |
+| 其余（`lab`/`cache`/`following`/`setting`/`subtitle`/`node`/`remote`/…） | ~18 | — | 零散 |
+
+`approved-drift` 的 `offenders.app_get_files` 条目在 B.1 已删除（对象已不存在），
+本批无需再删豁免。

@@ -3,9 +3,9 @@ package com.fongmi.android.tv.service;
 import android.content.Intent;
 import android.os.CountDownTimer;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.event.ActionEvent;
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.core.AppContext;
 
 import java.util.concurrent.TimeUnit;
 
@@ -61,9 +61,9 @@ public class Timer {
     }
 
     private void sendPause() {
-        Intent intent = new Intent(App.get(), PlaybackService.class);
+        Intent intent = new Intent(AppContext.current().context(), PlaybackService.class);
         intent.setAction(ActionEvent.PAUSE);
-        App.get().startService(intent);
+        AppContext.current().context().startService(intent);
     }
 
     public void delay() {

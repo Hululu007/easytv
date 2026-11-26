@@ -40,9 +40,9 @@
     {
       "kind": "increment",
       "metric": "totals.java_lines",
-      "increment": 25,
+      "increment": 30,
       "batch": "B.1",
-      "reason": "同上：AppContext.java 共 64 行，扣掉 1% 容差（上限 50 行）后需 20 行额度；另加 5 行容纳 SettingPlaybackDefaultsTest 的断言迁移注释（源码文本断言按 §2.9.4 B 类迁移时必须说明改了什么）。这批代码是注释为主的接口声明，不含业务逻辑。修法：阶段 3 开始时显式重冻 totals 基线，本豁免随之下线。",
+      "reason": "容纳 core/AppContext.java（64 行）与 2.2 迁移的机械折行：B.1 的 SettingPlaybackDefaultsTest 断言注释 +5 行、B.2 的 ResUtil 12 处调用替换与 context() 辅助 +7 行。扣掉 1% 容差（上限 50）后需 25~30 行。修法：阶段 3 开始时显式重冻 totals 基线，本豁免随之下线。",
       "expires_stage": 3
     }
   ]

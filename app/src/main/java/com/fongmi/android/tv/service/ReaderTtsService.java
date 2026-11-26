@@ -21,12 +21,12 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.tts.ReaderTtsController;
 import com.fongmi.android.tv.tts.TtsEngineConfig;
 import com.fongmi.android.tv.tts.TtsOptions;
 import com.fongmi.android.tv.tts.TtsVoice;
+import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.List;
@@ -37,7 +37,7 @@ import java.util.List;
  * 对齐 legado {@code BaseReadAloudService} 的能力：朗读在后台/锁屏后继续、通知栏提供
  * 上一段/播放暂停/下一段/停止/定时、遵守音频焦点、拔耳机（ACTION_AUDIO_BECOMING_NOISY）自动暂停。
  *
- * 与服务外的交互采用本仓库既有模式（{@link PlaybackService} 的静态访问 + {@code App.get()}），
+ * 与服务外的交互采用本仓库既有模式（{@link PlaybackService} 的静态访问 + AppContext），
  * 不额外引入 Binder/绑定抽象：阅读页启动服务后通过 {@link #get()} 拿到实例下发朗读任务，
  * 服务再通过 {@link WebCallback} 把状态回传给阅读页 WebView。
  */
@@ -154,7 +154,7 @@ public class ReaderTtsService extends Service implements ReaderTtsController.Lis
         ReaderTtsService service = instance;
         if (service != null) service.shutdown();
         try {
-            App.get().stopService(new Intent(App.get(), ReaderTtsService.class));
+            AppContext.current().context().stopService(new Intent(AppContext.current().context(), ReaderTtsService.class));
         } catch (Throwable ignore) {
         }
     }

@@ -8,8 +8,8 @@
 
 - **目标**：`TmdbDetailActivity` 14,365 行 → 6 个 slice + facade（各 ≤800，facade ≤600）；`VideoActivity` 两侧合并为共享内核 + 两个 ≤600 薄壳。
 - **验收（Gate T5）**：两个上帝类都 ≤800 行；`TmdbDetailActivityLayoutTest` 用例 132 → ≤15；无新增失败。
-- **当前位置**：HEAD `8c6e370` + 本批（S1 状态搬迁第 1/3 子批）。`TmdbDetailActivity` 14,365 行；`inline*` 字段 50 → 39。
-- **下一步（恰好一个）**：S1 状态搬迁第 2/3 子批 —— 再搬 12 个中频字段（`inlinePlaybackEpisode`/`Key`/`Flag`/`FlagKey`、`inlineStartPosition`、`inlineSearchKeyword` 等，约 76 处引用）。
+- **当前位置**：S1 状态搬迁 2/3 完成。`TmdbDetailActivity` 14,365 行；`inline*` 字段声明 50 → **27**。
+- **下一步（恰好一个）**：S1c —— 搬剩余 11 个高频值字段（`inlineStarted` 41 处、`inlineFullscreen` 57 处、`inlinePiPLayout` 18 处等，约 173 处引用），字段 27 → 16（只剩 UI/Launcher/Runnable 那 16 个不可搬的）。
 
 ## 阶段 3 之前遗留的结构性依赖（已如实登记，不假装完成）
 
@@ -34,9 +34,9 @@ Gate C 的 ≤20 目标本任务**未达成**，这是如实状态，不是遗�
 
 | 子批 | 字段数 | 引用数 | 状态 |
 |---|---:|---:|---|
-| 1 | 11 | 46 | **本批完成** |
-| 2 | 12 | ≈76 | 待做 |
-| 3 | 11 | ≈173 | 待做 |
+| S1a | 11 | 46 | 完成（`9ac28f1`） |
+| S1b | 12 | 65 | **完成（本批）** |
+| S1c | 11 | ≈173 | 待做 |
 
 剩下 16 个字段**不能进状态容器**，各有硬约束：
 
@@ -65,3 +65,32 @@ grep -cE "^[[:space:]]{4}(private|protected|public)[^;={(]*[[:space:]]inline[A-Z
 ```
 
 修正后精确得到 50（与方案表格一致），搬迁后为 39。
+
+## S1b 执行记录（2026-11-27）
+
+搬迁 12 个中频纯值字段（65 处引用）：
+
+`inlinePlaybackEpisode` / `Key` / `Flag` / `FlagKey`、`inlineHttpRefreshAttempted`、
+`inlinePlaybackReconnectPending`、`inlinePlayerMediaReady`、`inlinePlayHealthKey`、
+`inlineStartPositionApplied`、`inlineStartPosition`、`inlineSearchKeyword`、`inlineKeySeekTime`
+
+字段声明 **39 → 27**（27 = 剩余 16 个不可搬的 UI/Launcher/Runnable + 11 个待搬高频值）。
+
+### 6 个源码文本断言同步迁移（§2.9.4 B 类）
+
+| 测试 | 原断言的字段 | 迁移方式 |
+|---|---|---|
+| `FlagSwitchPlaybackWiringTest` | `inlinePlaybackFlagKey` ×5 | 改为 `inlineState.playbackFlagKey`；字段声明断言改读 `InlinePlaybackState.java` |
+| `SiteHealthReportSourceTest` | `inlinePlayHealthKey` | 同上 |
+| `TmdbDetailActivityLayoutTest` ×4 用例 | `inlinePlaybackEpisode`/`Key`/`Flag`/`ReconnectPending`/`PlayerMediaReady` | 同上；新增 `stateSource()` 辅助读状态类 |
+
+**没有删除任何测试**，断言的不变量全部保留（例如「内联停止必须清空线路稳定键」
+仍断言 `inlineState.playbackFlagKey = ""`，只是字段搬了家）。
+
+### 踩到并修掉的坑
+
+1. 我第一版写了个不存在的 `StateFields.hasKey()` 辅助类 —— 编译立即失败。改为用测试已有的
+   `readJava(...)` / `sourcePath(...)` 直接读状态类源码，与仓库既有模式一致。
+2. `stateSource()` 需 `throws Exception`（`readJava` 会抛）。
+
+两个错误都是编译期可见的，没有静默通过。

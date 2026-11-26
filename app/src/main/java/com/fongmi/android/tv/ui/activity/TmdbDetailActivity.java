@@ -403,10 +403,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private Flag selectedFlag;
     private Episode selectedEpisode;
     private boolean playbackSelectionTouched;
-    private Episode inlinePlaybackEpisode;
-    private String inlinePlaybackKey = "";
-    private String inlinePlaybackFlag = "";
-    private String inlinePlaybackFlagKey = "";
     private TmdbEpisodeAdapter episodeAdapter;
     private TmdbPersonAdapter castAdapter;
     private TmdbPersonAdapter creatorAdapter;
@@ -433,7 +429,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             binding.playerLoading.postDelayed(this, 1000L);
         }
     };
-    private boolean inlineHttpRefreshAttempted;
     private boolean detailPlayerActive;
     private boolean detailPlayerFullscreenPending;
     private boolean autoPlayed;
@@ -460,7 +455,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      */
     private int inlineManualOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private boolean inlinePauseInfo;
-    private boolean inlinePlaybackReconnectPending;
     private boolean savingTmdbPhoto;
     private boolean pendingInlineLutImport;
     private PlayerGesture inlineGestureDetector;
@@ -482,18 +476,13 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private int detailActionIndex;
     private View inlineControlFocus;
     private long lastInlineControlInteraction;
-    private long inlineKeySeekTime;
-    private boolean inlineStartPositionApplied;
     /** 切集异步解析窗口期内为 false：此时播放器仍在旧集上，进度禁止写入已指向新集的 history。 */
     private boolean inlinePlaybackSettled = true;
     /** 播放器当前媒体是否已就绪（STATE_READY）。stop 后到新集 READY 前，Exo getPosition()
      * 仍返回旧集残留位置，这段加载期禁止把播放器读数写回 history。 */
-    private boolean inlinePlayerMediaReady = true;
-    private String inlinePlayHealthKey = "";
     private View mNightModeOverlay;
     private int mNightModeLevel = PlayerSetting.NIGHT_MODE_OFF;
     private boolean inlinePiPLayout;
-    private long inlineStartPosition = C.TIME_UNSET;
     private int selectedSeasonNumber = -1;
     private int followingUiGeneration;
     private boolean followingActionPending;
@@ -534,7 +523,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private int sourceSearchGeneration;
     private SiteViewModel inlineSearchViewModel;
     private Object inlineQuickSearchDialog;
-    private String inlineSearchKeyword = "";
     private boolean inlineSearchClosed;
     private int seasonSourceRouteGeneration;
     private int backdropSlideGeneration;
@@ -866,7 +854,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         tmdbApplyGeneration++;
         tmdbEpisodeDetailGeneration++;
         sourceSearchGeneration++;
-        inlineStartPosition = C.TIME_UNSET;
+        inlineState.startPosition = C.TIME_UNSET;
         pendingInlineResult = null;
         currentInlineResult = null;
         activeTmdbBundle = null;
@@ -7975,10 +7963,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 && currentInlineResult != null
                 && selectedFlag != null
                 && episode != null
-                && episode.equals(inlinePlaybackEpisode)
-                && TextUtils.equals(getKeyText(), inlinePlaybackKey)
-                && TextUtils.equals(selectedFlag.getFlag(), inlinePlaybackFlag)
-                && TextUtils.equals(selectedSeasonFlagKey(), inlinePlaybackFlagKey);
+                && episode.equals(inlineState.playbackEpisode)
+                && TextUtils.equals(getKeyText(), inlineState.playbackKey)
+                && TextUtils.equals(selectedFlag.getFlag(), inlineState.playbackFlag)
+                && TextUtils.equals(selectedSeasonFlagKey(), inlineState.playbackFlagKey);
     }
 
     private boolean enterInlineFullscreenIfCurrentInlinePlayback(Episode episode) {
@@ -8014,7 +8002,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void playInline() {
-        inlineHttpRefreshAttempted = false;
+        inlineState.httpRefreshAttempted = false;
         playInline(C.TIME_UNSET, "", "");
     }
 
@@ -8083,17 +8071,17 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void stopInlinePlayerForReload() {
         mAdFeedbackGeneration++;
         subtitlePlaybackSession.stop(this);
-        inlineStartPosition = C.TIME_UNSET;
-        inlineStartPositionApplied = false;
+        inlineState.startPosition = C.TIME_UNSET;
+        inlineState.startPositionApplied = false;
         // 播放器已清空：窗口态回安全默认，避免残留的 false 永久禁用后续同集进度更新。
         inlinePlaybackSettled = true;
-        inlinePlayerMediaReady = true;
+        inlineState.playerMediaReady = true;
         pendingInlineResult = null;
         currentInlineResult = null;
-        inlinePlaybackEpisode = null;
-        inlinePlaybackKey = "";
-        inlinePlaybackFlag = "";
-        inlinePlaybackFlagKey = "";
+        inlineState.playbackEpisode = null;
+        inlineState.playbackKey = "";
+        inlineState.playbackFlag = "";
+        inlineState.playbackFlagKey = "";
         introSkipPlayback.reset();
         if (service() == null || player() == null || player().isEmpty()) {
             updateInlineButtons(false);
@@ -8139,15 +8127,15 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             return;
         }
         inlineStarted = true;
-        inlinePlayHealthKey = getKeyText();
-        SiteHealthStore.recordPlayAttempt(inlinePlayHealthKey);
+        inlineState.playHealthKey = getKeyText();
+        SiteHealthStore.recordPlayAttempt(inlineState.playHealthKey);
         inlineState.playHealthRecorded = false;
         inlineState.firstReady = false;  // 重置标志,允许新播放首次 READY 时显示控制栏
         inlineState.buttonsReordered = false;  // 重置标志,允许新播放重新排序按钮
-        inlinePlaybackEpisode = selectedEpisode;
-        inlinePlaybackKey = getKeyText();
-        inlinePlaybackFlag = selectedFlag == null ? "" : selectedFlag.getFlag();
-        inlinePlaybackFlagKey = selectedFlag == null ? "" : selectedSeasonFlagKey();
+        inlineState.playbackEpisode = selectedEpisode;
+        inlineState.playbackKey = getKeyText();
+        inlineState.playbackFlag = selectedFlag == null ? "" : selectedFlag.getFlag();
+        inlineState.playbackFlagKey = selectedFlag == null ? "" : selectedSeasonFlagKey();
         pendingInlineResult = null;
         hideInlineControls();
         resetInlineShortDramaMode();
@@ -8157,12 +8145,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         // 播放器读数写回 history，旧集的末尾位置就会记到新集名下——新集 READY 后
         // applyInlineStartPosition 会顺着它 seekTo 到上一集看过的位置，表现为「下一集从
         // 上一集的进度开始」。短剧快切尤其必现（解析快，tick 大概率落在加载窗口内）。
-        inlinePlayerMediaReady = false;
+        inlineState.playerMediaReady = false;
         player().stop();
         player().clear();
         if (resumePosition == C.TIME_UNSET) resetInlineHistoryIfNearEnding();
-        inlineStartPosition = resumePosition == C.TIME_UNSET ? getInlineResumePosition() : Math.max(0, resumePosition);
-        inlineStartPositionApplied = false;
+        inlineState.startPosition = resumePosition == C.TIME_UNSET ? getInlineResumePosition() : Math.max(0, resumePosition);
+        inlineState.startPositionApplied = false;
         player().preparePlayer(inlineHistoryPlayerKernel());
         // 内核不一致时 preparePlayer() 会在 PlaySpec 建立之前就重建引擎，那一刻 getKey() 还是
         // null、归属判定必为假，PlaybackActivity.onPlayerRebuild() 会整段跳过——其中就包含
@@ -8231,7 +8219,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private void toggleInlinePlayback() {
         if (!isInlinePlayerMode()) return;
-        if (inlinePlaybackReconnectPending) return;
+        if (inlineState.playbackReconnectPending) return;
         if (isSamePendingInlinePlayback(selectedEpisode)) return;
         if (controller() == null || service() == null || player().isEmpty()) {
             onPlay();
@@ -9489,7 +9477,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                         Notify.show(result != null && result.hasMsg() ? result.getMsg() : getString(R.string.error_play_url));
                     } else {
                         currentInlineResult = result;
-                        inlineHttpRefreshAttempted = false;
+                        inlineState.httpRefreshAttempted = false;
                         useParse = result.shouldUseParse();
                                         player().switchPlayer(playerType, result, activePlaybackKey(), metadata, useParse, position, speed, repeat);
                         rememberInlinePlayerKernel(playerType);
@@ -11001,10 +10989,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         detailPlayerActive = false;
         pendingInlineResult = null;
         currentInlineResult = null;
-        inlinePlaybackEpisode = null;
-        inlinePlaybackKey = "";
-        inlinePlaybackFlag = "";
-        inlinePlaybackFlagKey = "";
+        inlineState.playbackEpisode = null;
+        inlineState.playbackKey = "";
+        inlineState.playbackFlag = "";
+        inlineState.playbackFlagKey = "";
         useParse = false;
         updateInlineButtons(false);
         DanmakuApi.cancel();
@@ -11397,12 +11385,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private boolean handleInlineSeekKey(KeyEvent event) {
         if (!canInlineKeySeek(event)) return false;
         if (KeyUtil.isActionDown(event)) {
-            inlineKeySeekTime += KeyUtil.isSeekBackKey(event) ? -Constant.INTERVAL_SEEK : Constant.INTERVAL_SEEK;
-            onSeeking(inlineKeySeekTime);
+            inlineState.keySeekTime += KeyUtil.isSeekBackKey(event) ? -Constant.INTERVAL_SEEK : Constant.INTERVAL_SEEK;
+            onSeeking(inlineState.keySeekTime);
             return true;
         }
         if (KeyUtil.isActionUp(event)) {
-            if (inlineKeySeekTime == 0) inlineKeySeekTime = KeyUtil.isSeekBackKey(event) ? -Constant.INTERVAL_SEEK : Constant.INTERVAL_SEEK;
+            if (inlineState.keySeekTime == 0) inlineState.keySeekTime = KeyUtil.isSeekBackKey(event) ? -Constant.INTERVAL_SEEK : Constant.INTERVAL_SEEK;
             App.post(inlineKeySeekEnd, 250);
             return true;
         }
@@ -11431,8 +11419,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void onInlineKeySeekEnd() {
-        long time = inlineKeySeekTime;
-        inlineKeySeekTime = 0;
+        long time = inlineState.keySeekTime;
+        inlineState.keySeekTime = 0;
         onSeekEnd(time);
         hideInlineGestureOverlays();
     }
@@ -11497,7 +11485,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private long getInlineStartPosition() {
-        return inlineStartPosition != C.TIME_UNSET ? inlineStartPosition : getInlineResumePosition();
+        return inlineState.startPosition != C.TIME_UNSET ? inlineState.startPosition : getInlineResumePosition();
     }
 
     private void prepareInlineStartPosition() {
@@ -11508,9 +11496,9 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /** @return 本次是否真的下发了续播 seek——落点还没生效前不能让自动跳过介入。 */
     private boolean applyInlineStartPosition() {
-        if (inlineStartPositionApplied || history == null || controller() == null) return false;
+        if (inlineState.startPositionApplied || history == null || controller() == null) return false;
         long position = getInlineStartPosition();
-        inlineStartPositionApplied = true;
+        inlineState.startPositionApplied = true;
         if (position <= 0) return false;
         introSkipPlayback.setResumePosition(position);
         controller().seekTo(position);
@@ -11521,7 +11509,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     public void onServiceDisconnected(ComponentName name) {
         if (inlineStarted && currentInlineResult != null) {
             saveInlineHistory();
-            inlinePlaybackReconnectPending = true;
+            inlineState.playbackReconnectPending = true;
         }
         super.onServiceDisconnected(name);
     }
@@ -11545,8 +11533,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void restoreInlinePlaybackIfNeeded() {
-        if (!inlinePlaybackReconnectPending || service() == null || controller() == null || player() == null) return;
-        inlinePlaybackReconnectPending = false;
+        if (!inlineState.playbackReconnectPending || service() == null || controller() == null || player() == null) return;
+        inlineState.playbackReconnectPending = false;
         if (currentInlineResult != null && player().isEmpty()) {
             startInlinePlayer(currentInlineResult, getInlineResumePosition());
         }
@@ -11561,7 +11549,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void recordInlinePlayHealth(boolean success, String error) {
         if (inlineState.playHealthRecorded) return;
         inlineState.playHealthRecorded = true;
-        SiteHealthStore.recordPlay(TextUtils.isEmpty(inlinePlayHealthKey) ? getKeyText() : inlinePlayHealthKey, success, error);
+        SiteHealthStore.recordPlay(TextUtils.isEmpty(inlineState.playHealthKey) ? getKeyText() : inlineState.playHealthKey, success, error);
     }
 
     @Override
@@ -11602,7 +11590,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (!isInlinePlayerMode()) return;
         if (state == Player.STATE_READY) {
             // 新集媒体真正就绪：此后播放器读数才属于本集，进度写入重新放行。
-            inlinePlayerMediaReady = true;
+            inlineState.playerMediaReady = true;
             hideInlineControls();
             player().reset();
             boolean pendingResumeSeekApplied = applyInlineStartPosition();
@@ -11686,11 +11674,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     protected boolean onSourceHttpError(int statusCode, String msg) {
         if (!isInlinePlayerMode() || !isOwner() || !isCurrentInlinePlayback(selectedEpisode)) return false;
         String episodeUrl = selectedEpisode.getUrl();
-        if (!WebHomeInlineVodStore.shouldRefreshYoutubeEpisode(getKeyText(), episodeUrl, statusCode, inlineHttpRefreshAttempted)) return false;
+        if (!WebHomeInlineVodStore.shouldRefreshYoutubeEpisode(getKeyText(), episodeUrl, statusCode, inlineState.httpRefreshAttempted)) return false;
         String failedUrl = currentInlineResult.getUrl() == null ? "" : currentInlineResult.getUrl().v();
         if (!WebHomeInlineVodStore.invalidateResolvedEpisode(episodeUrl)) return false;
         long position = player() == null ? C.TIME_UNSET : player().getPosition();
-        inlineHttpRefreshAttempted = true;
+        inlineState.httpRefreshAttempted = true;
         String status = String.valueOf(statusCode);
         String failureMessage = TextUtils.isEmpty(msg) ? "HTTP " + status : msg.contains(status) ? msg : msg + " (" + status + ")";
         SpiderDebug.log("webhome-inline", "http refresh start status=%d position=%d id=%s", statusCode, position, episodeUrl);
@@ -12002,7 +11990,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /** 播放器已实际承载本集媒体且进入 READY；期间任何进度写入都可能是旧集残留。 */
     private boolean isInlinePlayerCurrentMediaReady() {
-        return inlinePlayerMediaReady;
+        return inlineState.playerMediaReady;
     }
 
     /**
@@ -12156,7 +12144,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (!isOwner() || history == null || service() == null || player() == null || player().isEmpty()) return;
         long position = player().getPosition();
         long duration = player().getDuration();
-        boolean canUpdateProgress = inlineStartPositionApplied || getInlineStartPosition() <= 0;
+        boolean canUpdateProgress = inlineState.startPositionApplied || getInlineStartPosition() <= 0;
         if (canUpdateProgress) canUpdateProgress = isInlinePlayerSettledOnSelection();
         if (canUpdateProgress) {
             updateInlineHistoryProgress(time, position, duration);
@@ -12586,7 +12574,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             return;
         }
         closeInlineSearch();
-        inlineSearchKeyword = keyword;
+        inlineState.searchKeyword = keyword;
         inlineSearchClosed = false;
         observeInlineSearch();
         showInlineQuickSearchDialog(new ArrayList<>());
@@ -12629,7 +12617,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (item == null || TextUtils.isEmpty(item.getSiteKey())) return true;
         if (TextUtils.equals(item.getSiteKey(), getKeyText()) && TextUtils.equals(item.getId(), getIdText())) return true;
         String name = item.getName();
-        return TextUtils.isEmpty(name) || !name.contains(inlineSearchKeyword);
+        return TextUtils.isEmpty(name) || !name.contains(inlineState.searchKeyword);
     }
 
     /**
@@ -12669,8 +12657,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      * 两版的 dismiss 回调类型也不同。都按"有就接、没有就跳过"处理。
      */
     private void wireInlineQuickSearchExtras(Class<?> dialogClass, Object dialog) {
-        invokeQuiet(dialog, "title", new Class<?>[]{String.class}, getString(R.string.play_search) + " " + inlineSearchKeyword);
-        invokeQuiet(dialog, "keyword", new Class<?>[]{String.class}, inlineSearchKeyword);
+        invokeQuiet(dialog, "title", new Class<?>[]{String.class}, getString(R.string.play_search) + " " + inlineState.searchKeyword);
+        invokeQuiet(dialog, "keyword", new Class<?>[]{String.class}, inlineState.searchKeyword);
         invokeQuiet(dialog, "currentSiteKey", new Class<?>[]{String.class}, getKeyText());
         // 手机版：弹层内改关键词重搜 + 自有 dismiss 接口
         bindProxyListener(dialogClass, dialog, "searchListener", dialogClass.getName() + "$OnSearchListener",
@@ -12703,7 +12691,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void restartInlineSourceSearch(String keyword) {
         if (TextUtils.isEmpty(keyword)) return;
         inlineSearchModel().stopSearch();
-        inlineSearchKeyword = keyword;
+        inlineState.searchKeyword = keyword;
         if (invokeQuiet(inlineQuickSearchDialog, "clear", new Class<?>[0])) {
             startInlineSourceSearch(keyword);
             return;

@@ -234,7 +234,7 @@ public class SiteHealthReportSourceTest {
         String error = methodBody(source, "protected void onError(String msg)");
         String recorder = methodBody(source, "private void recordInlinePlayHealth(boolean success, String error)");
 
-        assertTrue(start.contains("SiteHealthStore.recordPlayAttempt(inlinePlayHealthKey)"));
+        assertTrue(start.contains("SiteHealthStore.recordPlayAttempt(inlineState.playHealthKey)"));
         assertEquals(1, count(start, "recordPlayAttempt("));
         assertTrue(firstFrame.contains("recordInlinePlayHealth(true, \"\")"));
         assertTrue(error.contains("recordInlinePlayHealth(false, msg)"));

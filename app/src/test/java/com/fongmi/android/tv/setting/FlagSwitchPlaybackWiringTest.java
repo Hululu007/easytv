@@ -202,15 +202,15 @@ public class FlagSwitchPlaybackWiringTest {
     public void detailInlinePlaybackAlsoComparesTheAppliedFlagKey() throws Exception {
         String source = read(DETAIL);
         assertTrue("详情页必须记住内联播放的线路稳定键",
-                source.contains("private String inlinePlaybackFlagKey = \"\";"));
+                read(sourcePath("main", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "detail", "inline", "InlinePlaybackState.java"))).contains("public String playbackFlagKey = \"\";"));
         String start = methodBody(source, "private void startInlinePlayer(Result result, long resumePosition)");
         assertTrue("内联起播必须记录线路稳定键",
-                start.contains("inlinePlaybackFlagKey = selectedFlag == null ? \"\" : selectedSeasonFlagKey();"));
+                start.contains("inlineState.playbackFlagKey = selectedFlag == null ? \"\" : selectedSeasonFlagKey();"));
         String stop = methodBody(source, "private void stopInlinePlayerForReload()");
-        assertTrue("内联停止必须清空线路稳定键", stop.contains("inlinePlaybackFlagKey = \"\";"));
+        assertTrue("内联停止必须清空线路稳定键", stop.contains("inlineState.playbackFlagKey = \"\";"));
         assertTrue("同名线路必须靠稳定键区分是否仍是当前播放",
-                source.contains("&& TextUtils.equals(selectedSeasonFlagKey(), inlinePlaybackFlagKey)"));
-        assertTrue("所有内联停止点都必须清空线路稳定键", occurrences(source, "inlinePlaybackFlagKey = \"\";") >= 2);
+                source.contains("&& TextUtils.equals(selectedSeasonFlagKey(), inlineState.playbackFlagKey)"));
+        assertTrue("所有内联停止点都必须清空线路稳定键", occurrences(source, "inlineState.playbackFlagKey = \"\";") >= 2);
     }
 
     private static int occurrences(String source, String token) {

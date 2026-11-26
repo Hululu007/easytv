@@ -727,12 +727,12 @@ public class TmdbDetailActivityLayoutTest {
                 disconnectBody.contains("saveInlineHistory();")
                         && disconnectBody.indexOf("saveInlineHistory();") < disconnectBody.indexOf("super.onServiceDisconnected(name);"));
         assertTrue("disconnecting inline playback must mark the session for reconnect before detaching",
-                disconnectBody.contains("inlinePlaybackReconnectPending = true;")
-                        && disconnectBody.indexOf("inlinePlaybackReconnectPending = true;") < disconnectBody.indexOf("super.onServiceDisconnected(name);"));
+                disconnectBody.contains("inlineState.playbackReconnectPending = true;")
+                        && disconnectBody.indexOf("inlineState.playbackReconnectPending = true;") < disconnectBody.indexOf("super.onServiceDisconnected(name);"));
         assertTrue("inline playback must have a dedicated reconnect restore path", restore >= 0 && restoreEnd > restore);
         String restoreBody = source.substring(restore, restoreEnd);
         assertTrue("reconnect restore must require the previous inline result and an empty player",
-                restoreBody.contains("inlinePlaybackReconnectPending")
+                restoreBody.contains("inlineState.playbackReconnectPending")
                         && restoreBody.contains("currentInlineResult != null")
                         && restoreBody.contains("player().isEmpty()"));
         assertTrue("reconnect restore must resume from the position saved before detaching",
@@ -751,8 +751,8 @@ public class TmdbDetailActivityLayoutTest {
         String body = toggle >= 0 && toggleEnd > toggle ? source.substring(toggle, toggleEnd) : "";
 
         assertTrue("playback toggle must wait for service reconnect instead of resolving the source again",
-                body.contains("inlinePlaybackReconnectPending")
-                        && body.indexOf("inlinePlaybackReconnectPending") < body.indexOf("onPlay();"));
+                body.contains("inlineState.playbackReconnectPending")
+                        && body.indexOf("inlineState.playbackReconnectPending") < body.indexOf("onPlay();"));
     }
 
     @Test
@@ -3241,19 +3241,19 @@ public class TmdbDetailActivityLayoutTest {
         // 加载期守卫：stop 后到新集 READY 前，播放器 getPosition() 仍是旧集残留位置，
         // 这段窗口的每秒 tick 同样不得写回（红果短剧快切实测复现点）。
         assertTrue("media-ready guard field must exist",
-                source.contains("private boolean inlinePlayerMediaReady = true;"));
+                readJava("com","fongmi","android","tv","ui","detail","inline","InlinePlaybackState.java").contains("public boolean playerMediaReady = true;"));
         assertTrue("startInlinePlayer must invalidate media readiness before stopping the old episode",
-                startPlayer.indexOf("inlinePlayerMediaReady = false;") >= 0
-                        && startPlayer.indexOf("inlinePlayerMediaReady = false;") < startPlayer.indexOf("player().stop();"));
+                startPlayer.indexOf("inlineState.playerMediaReady = false;") >= 0
+                        && startPlayer.indexOf("inlineState.playerMediaReady = false;") < startPlayer.indexOf("player().stop();"));
         String onStateChanged = javaBlockAt(source, "protected void onStateChanged(int state)");
         assertTrue("STATE_READY must restore media readiness before applying the resume seek",
-                onStateChanged.indexOf("inlinePlayerMediaReady = true;") >= 0
-                        && onStateChanged.indexOf("inlinePlayerMediaReady = true;") < onStateChanged.indexOf("applyInlineStartPosition();"));
+                onStateChanged.indexOf("inlineState.playerMediaReady = true;") >= 0
+                        && onStateChanged.indexOf("inlineState.playerMediaReady = true;") < onStateChanged.indexOf("applyInlineStartPosition();"));
         assertTrue("cache writes must also require ready media",
                 saveHistory.contains("if (!isInlinePlayerSettledOnSelection())")
                         && source.contains("return inlinePlaybackSettled && isInlinePlayerCurrentMediaReady();"));
         assertTrue("stopInlinePlayerForReload must restore the media-ready default too",
-                stopForReload.contains("inlinePlayerMediaReady = true;"));
+                stopForReload.contains("inlineState.playerMediaReady = true;"));
     }
 
     @Test
@@ -3280,19 +3280,19 @@ public class TmdbDetailActivityLayoutTest {
                         && enterFullscreen >= 0
                         && startPlayback > enterFullscreen);
         assertTrue("current inline playback identity must include episode, site key, and line flag",
-                source.contains("private Episode inlinePlaybackEpisode;")
-                        && source.contains("private String inlinePlaybackKey = \"\";")
-                        && source.contains("private String inlinePlaybackFlag = \"\";")
-                        && source.contains("TextUtils.equals(getKeyText(), inlinePlaybackKey)")
-                        && source.contains("TextUtils.equals(selectedFlag.getFlag(), inlinePlaybackFlag)"));
+                stateSource().contains("public Episode playbackEpisode;")
+                        && stateSource().contains("public String playbackKey = \"\";")
+                        && stateSource().contains("public String playbackFlag = \"\";")
+                        && source.contains("TextUtils.equals(getKeyText(), inlineState.playbackKey)")
+                        && source.contains("TextUtils.equals(selectedFlag.getFlag(), inlineState.playbackFlag)"));
         assertTrue("current inline playback identity must be cleared before a real reload",
-                stopBody.contains("inlinePlaybackEpisode = null;")
-                        && stopBody.contains("inlinePlaybackKey = \"\";")
-                        && stopBody.contains("inlinePlaybackFlag = \"\";"));
+                stopBody.contains("inlineState.playbackEpisode = null;")
+                        && stopBody.contains("inlineState.playbackKey = \"\";")
+                        && stopBody.contains("inlineState.playbackFlag = \"\";"));
         assertTrue("current inline playback identity must be recorded when playback starts",
-                startBody.contains("inlinePlaybackEpisode = selectedEpisode;")
-                        && startBody.contains("inlinePlaybackKey = getKeyText();")
-                        && startBody.contains("inlinePlaybackFlag = selectedFlag == null ? \"\" : selectedFlag.getFlag();"));
+                startBody.contains("inlineState.playbackEpisode = selectedEpisode;")
+                        && startBody.contains("inlineState.playbackKey = getKeyText();")
+                        && startBody.contains("inlineState.playbackFlag = selectedFlag == null ? \"\" : selectedFlag.getFlag();"));
     }
 
     @Test
@@ -3937,4 +3937,9 @@ public class TmdbDetailActivityLayoutTest {
         assertTrue("leaving inline detail must stop playback before finish", stop >= 0 && finish > stop);
     }
 
+
+    /** 内联状态字段已移入 InlinePlaybackState（阶段 3.2 · S1b），断言改读该文件。 */
+    private String stateSource() throws Exception {
+        return readJava("com", "fongmi", "android", "tv", "ui", "detail", "inline", "InlinePlaybackState.java");
+    }
 }

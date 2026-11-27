@@ -400,3 +400,53 @@ compile Mobile + Leanback  BUILD SUCCESSFUL
 但先做一件更有价值的事：**核实 `Palette` 能否直接替代 `ThemeColors`**——
 如果能，46 处引用 + 10 条断言可以直接删掉一份重复定义（净减约 40 行），
 比继续搬 5 个只读方法收益更大。
+
+---
+
+## 提案被实测推翻：`ThemeColors` 不能合并进 `Palette`
+
+上一批结尾我提出「`ThemeColors` 与 `Palette` 是重复定义，合并可净减约 40 行」。
+**这个提案是错的。** 字段名相同不代表取值相同——机械对比 14 个字段的实际色值：
+
+| 字段 | `ThemeColors.dark` | `Palette.dark` | 相同 |
+|---|---|---|---|
+| background | `0xFF0F141A` | `0xFF090B0F` | ❌ |
+| panel | `0xA6141B23` | `0xC914171C` | ❌ |
+| control | `0xFF2B3743` | `0xFF252A32` | ❌ |
+| chip | `0x332B3743` | `0x40252A32` | ❌ |
+| chipActive | `0x6630A86B` | `0x664B8F72` | ❌ |
+| line | `0x26FFFFFF` | `0x24FFFFFF` | ❌ |
+| lineStrong | `0x4DFFFFFF` | `0x42FFFFFF` | ❌ |
+| primary | `0xFFFFFFFF` | `0xFFFFFFFF` | ✅ |
+| secondary | `0xCCFFFFFF` | `0xD9FFFFFF` | ❌ |
+| muted | `0x99FFFFFF` | `0x99FFFFFF` | ✅ |
+| body | `0xE6FFFFFF` | `0xE6FFFFFF` | ✅ |
+| accent | `0xFF7EE7A2` | `0xFF8FE7B6` | ❌ |
+| play | `0xFF2CC56F` | `0xFF2DBA76` | ❌ |
+| backdropShade | `0x180F141A` | `0xB3090B0F` | ❌ |
+
+**dark 只有 3/14 相同，light 只有 1/14 相同。**
+
+两者是两套独立设计的配色板，只是恰好用了同一组字段名（都是「背景/面板/文字/强调」这类通用命名）。
+把 46 处调用从 `ThemeColors` 换成 `Palette` 会**改变详情页所有颜色**，
+这是视觉回归而不是重构，且现有测试体系没有一条能检测色值差异。
+
+### 由此得到的判断
+
+- 前一批把 `ThemeColors` 提进 `TmdbCinemaTheme` 是**正确的**（等价搬迁，值不变）；
+- 「合并两份定义」是**错误方向**，撤回；
+- 若确实想统一配色，那是产品设计决策，需要明确说明「详情页应采用电影院配色」，
+  而不是作为一个重构顺带做掉。
+
+### 记录这次错误的价值
+
+我在上一批只比对了**字段名与顺序**（确实精确匹配），就下了「同一概念两份定义」的结论。
+`ThemeColors.cinema()` 从 `Palette` 投影这一事实强化了错觉——但那只是一个方向的适配器，
+不代表 `light()`/`dark()` 也同源。
+
+**教训：判断两份定义是否重复，必须比取值，不能只比形状。**
+
+### 下一步（恰好一个）
+
+撤回合并提案后，路径 A 继续。剩余 40 个候选中下一组取 `scroll` 之外的独立依赖，
+仍按「加方法→编译→改调用点→编译→工具删声明→编译」序列。

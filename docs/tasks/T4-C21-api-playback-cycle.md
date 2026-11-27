@@ -134,3 +134,70 @@ grep api/ import playback   无
 上一批 `db↔playback` 被回滚也是同一原因（Room 迁移先于 entity 初始化）。两次踩同一个坑，
 下次遇到"把静态单例换成注册槽"必须先回答：**谁保证注册方被加载？**
 本项目的答案是：不能靠"某个调用方碰巧引用它"来保证。
+
+---
+
+## 补记二：继续往下三对，逐对实测后都无法在不引入新问题的前提下剪除
+
+34 对里按反向边升序还有 6 对。逐个查了它们反向边的**性质**，结果如下。
+
+### `bean↔web`（1/42）—— 反向边最薄，但不是错位
+
+`bean/Backup` 只依赖 `web` 两处：
+
+```
+WebHomeExtensionRegistry.get().clear();      // 清扩展缓存
+HomeWebController.requestExtensionReload();  // 通知活动控制器
+```
+
+两处都在同一个方法 `Backup.refreshWebHomeExtensions()` 里，只有一个外部调用者
+（`utils/AppBackup`）。看起来很好办，但试了三条路都不成立：
+
+1. **移到 `utils`**：`web→utils` 已有 8 个文件，加一条 `utils→web` 就**新建** `utils↔web`
+   这一对，净收益为零。
+2. **换成 `RefreshEvent` 事件**：`web` 侧**没有任何 `@Subscribe` 订阅者**，
+   加事件等于加一个没人监听的广播，刷新会静默失效。
+3. **注入槽 / 静态块注册**：`requestExtensionReload` 的语义是「清注册表 + 通知活动
+   控制器」，`clear()` 是 `WebHomeExtensionRegistry` 的实例方法，`bean` 拿不到实例。
+   而且前两次静态块注册方案（`db↔playback`、`api↔server`）都已因「注册方未被加载」
+   回滚，不能第三次踩同一个坑。
+
+结论：这是真实功能依赖，与 `bean↔history` 同性质。
+
+### `plugin↔ui`（2/12）—— `instanceof` 判定是设计耦合
+
+- `PluginSurface` 用 `activity instanceof PlaybackActivity` 区分 playback/detail 两种宿主。
+  注释明确说「必须先判名字：TmdbDetailActivity 也是 PlaybackActivity 的子类」——
+  这个判定顺序本身就是设计约束，不能用字符串或反射替代而不失语义。
+- `PluginController` 用 `PluginPanelDialog` 的 5 个静态方法（show/fill/dismissLoading/
+  showLoading）。这是插件宿主与宿主 UI 的真实耦合。
+
+### `playback↔setting`（6/2）—— 反向边含缓存与写库副作用
+
+`setting` 侧两处都调 `PlaybackConfigIdentity`：
+
+- `SiteNameStore` 的 `keyForUrl` —— 这个已在 `utils.PlaybackAddressIdentity`，**可以改**；
+- 但两处都还调 `currentKey()`，它走 `keyForCid` → `KEY_CACHE` + `Config.find` +
+  `config.ensureInterfaceKey()` + `config.save()`。
+
+`currentKey` 带进程内缓存和写库副作用，就地复制会绕过 `invalidateAll()` 失效机制，
+造成缓存与数据库不一致。搬或复制都不可接受。
+
+## 当前结论
+
+34 对中反向边 ≤2 的 8 对，已全部实测：
+
+| 对 | 结论 |
+|---|---|
+| `bean↔history` | 真依赖（`HistoryDisplayPolicy` 自身依赖 playback/title/ui，搬则 1 边换 3 边） |
+| `node↔playback` | 共享协议（8 处反向引用含对象同一性隔离校验） |
+| `api↔server` | 已尝试并回滚（静态块注册 + 测试状态污染，见补记一） |
+| `bean↔player` | `bean/History`、`bean/Sub` 依赖 player 的类型，属领域模型↔播放层 |
+| `bean↔web` | 本文补记二 |
+| `playback↔setting` | 本文补记二（缓存副作用） |
+| `plugin↔ui` | 本文补记二（`instanceof` 设计耦合） |
+| `server↔service` | 真耦合：`ManageService` 用 `Server` 的 8 个方法（`startManage`/`stopManage`/`getAddress`/`isRunning`），它就是管理服务的宿主 |
+
+**继续下降需要的不再是「找更便宜的环」，而是设计改动**：把 `bean` 的 17 个反向依赖
+逐个反转（阶段 5 的模块抽取），或改变 `api`/`server`/`playback` 三者的分层契约。
+按任务纪律，这超出批次 C 的颗粒度。

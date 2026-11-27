@@ -9,6 +9,10 @@ import com.fongmi.android.tv.bean.Vod;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import android.text.TextUtils;
+import java.util.ArrayList;
 
 /**
  * TMDB 候选打分：把「同名候选排序」这件事从详情页里拿出来，变成可以单独验证的纯计算。
@@ -181,4 +185,40 @@ public final class TmdbMatchScoring {
 
         List<TmdbPerson> creators(JsonObject detail);
     }
+
+    public static String firstName(JsonObject detail, String... path) {
+        for (JsonElement element : TmdbTextParsing.array(detail, path)) {
+            if (element.isJsonObject()) return TmdbTextParsing.string(element.getAsJsonObject(), "name");
+        }
+        return "";
+    }
+
+    /** 出品国回落到 origin_country（那里存的是裸字符串）。 */
+    public static String firstCountry(JsonObject detail) {
+        String name = firstName(detail, "production_countries");
+        if (!name.isEmpty()) return name;
+        for (JsonElement element : TmdbTextParsing.array(detail, "origin_country")) if (element.isJsonPrimitive()) return element.getAsString();
+        return "";
+    }
+
+    public static String castNames(List<TmdbPerson> cast) {
+        List<String> names = new ArrayList<>();
+        for (TmdbPerson person : cast) {
+            String name = person.getName();
+            if (TextUtils.isEmpty(name) || names.contains(name)) continue;
+            names.add(name);
+            if (names.size() >= 8) break;
+        }
+        return TextUtils.join(" / ", names);
+    }
+
+    public static String firstCrew(JsonObject detail, String job) {
+        for (JsonElement element : TmdbTextParsing.array(detail, "credits", "crew")) {
+            if (!element.isJsonObject()) continue;
+            JsonObject object = element.getAsJsonObject();
+            if (job.equalsIgnoreCase(TmdbTextParsing.string(object, "job"))) return TmdbTextParsing.string(object, "name");
+        }
+        return "";
+    }
+
 }

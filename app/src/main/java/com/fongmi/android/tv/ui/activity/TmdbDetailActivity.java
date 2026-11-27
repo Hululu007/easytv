@@ -4557,7 +4557,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (!episodeInfo.isSeasonScoped()) {
             addMetaChip(currentSeasonContextLabel());
         }
-        addMetaChip(firstGenre());
+        addMetaChip(TmdbMatchScoring.firstName(matchedTmdbDetail, "genres"));
         addMetaChip(firstCountry());
         addMetaChip(certificationLabel());
     }
@@ -7209,15 +7209,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         setRequestedOrientation(target);
     }
 
-    private String episodeDetailTitle(Episode episode, int episodeNumber, JsonObject detail) {
-        String name = TmdbLanguagePolicy.bestDisplayValue(TmdbTextParsing.string(detail, "name"), TmdbTextParsing.array(detail, "translations", "translations"), "name", TmdbLanguagePolicy.requestLanguage(tmdbConfig, Setting.getLanguage()));
-        if (TextUtils.isEmpty(name)) {
-            TmdbEpisode tmdbEpisode = tmdbEpisodes.get(episodeNumber);
-            name = tmdbEpisode == null ? "" : tmdbEpisode.getTitle();
-        }
-        if (TextUtils.isEmpty(name) && episode != null) name = episode.getName();
-        return getString(R.string.detail_episode_detail_title, episodeNumber, name);
-    }
 
     private String episodeMeta(JsonObject detail) {
         List<String> parts = new ArrayList<>();
@@ -11434,9 +11425,9 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         history.setVodPic(playbackHistoryPic());
         // 富集字段：TMDB 优先，回退源站 Vod。仅补空字段，避免匹配失败时用空值覆盖已有数据（老记录也可补齐）
         history.enrichMeta(
-                TmdbTextParsing.coalesce(firstGenre(), vod == null ? "" : vod.getTypeName()),
+                TmdbTextParsing.coalesce(TmdbMatchScoring.firstName(matchedTmdbDetail, "genres"), vod == null ? "" : vod.getTypeName()),
                 TmdbTextParsing.coalesce(firstCountry(), vod == null ? "" : vod.getArea()),
-                TmdbTextParsing.coalesce(castNames(), vod == null ? "" : vod.getActor()),
+                TmdbTextParsing.coalesce(TmdbMatchScoring.castNames(detailCastItems), vod == null ? "" : vod.getActor()),
                 TmdbTextParsing.coalesce(firstCrew("Director"), vod == null ? "" : vod.getDirector()),
                 yearLabel());
         if (modeController.shouldPublishPlaybackHistory()) PlaybackEventCollector.get().updateHistory(history);
@@ -12698,23 +12689,13 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         item.setPic(playbackHistoryPic());
         item.setYear(yearLabel());
         item.setArea(TmdbTextParsing.coalesce(firstCountry(), vod.getArea()));
-        item.setTypeName(TmdbTextParsing.coalesce(firstGenre(), vod.getTypeName()));
+        item.setTypeName(TmdbTextParsing.coalesce(TmdbMatchScoring.firstName(matchedTmdbDetail, "genres"), vod.getTypeName()));
         item.setDirector(TmdbTextParsing.coalesce(firstCrew("Director"), vod.getDirector()));
-        item.setActor(TmdbTextParsing.coalesce(castNames(), vod.getActor()));
+        item.setActor(TmdbTextParsing.coalesce(TmdbMatchScoring.castNames(detailCastItems), vod.getActor()));
         item.setRemarks(TmdbTextParsing.coalesce(tmdbEpisodeInfo().detailText(this), getMarkText(), vod.getRemarks()));
         return item;
     }
 
-    private String castNames() {
-        List<String> names = new ArrayList<>();
-        for (TmdbPerson person : detailCastItems) {
-            String name = person.getName();
-            if (TextUtils.isEmpty(name) || names.contains(name)) continue;
-            names.add(name);
-            if (names.size() >= 8) break;
-        }
-        return TextUtils.join(" / ", names);
-    }
 
     private String yearLabel() {
         String date = releaseDate();
@@ -12764,34 +12745,13 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return "tv".equalsIgnoreCase(matchedTmdbItem.getMediaType()) ? getString(R.string.detail_media_tv) : getString(R.string.detail_media_movie);
     }
 
-    private String firstGenre() {
-        JsonArray genres = TmdbTextParsing.array(matchedTmdbDetail, "genres");
-        for (JsonElement element : genres) {
-            if (element.isJsonObject()) return TmdbTextParsing.string(element.getAsJsonObject(), "name");
-        }
-        return "";
-    }
 
     private String firstCountry() {
-        JsonArray countries = TmdbTextParsing.array(matchedTmdbDetail, "production_countries");
-        for (JsonElement element : countries) {
-            if (element.isJsonObject()) return TmdbTextParsing.string(element.getAsJsonObject(), "name");
-        }
-        JsonArray origins = TmdbTextParsing.array(matchedTmdbDetail, "origin_country");
-        for (JsonElement element : origins) {
-            if (element.isJsonPrimitive()) return element.getAsString();
-        }
-        return "";
+        return TmdbMatchScoring.firstCountry(matchedTmdbDetail);
     }
 
     private String firstCrew(String job) {
-        JsonArray crew = TmdbTextParsing.array(matchedTmdbDetail, "credits", "crew");
-        for (JsonElement element : crew) {
-            if (!element.isJsonObject()) continue;
-            JsonObject object = element.getAsJsonObject();
-            if (job.equalsIgnoreCase(TmdbTextParsing.string(object, "job"))) return TmdbTextParsing.string(object, "name");
-        }
-        return "";
+        return TmdbMatchScoring.firstCrew(matchedTmdbDetail, job);
     }
 
     private Site getCurrentSite() {

@@ -407,19 +407,7 @@ public final class InlineQuickFocus {
         return KeyUtil.isSeekBackKey(event) || KeyUtil.isSeekForwardKey(event);
     }
 
-    /**
-     * 全屏且控制条已隐藏时，哪些键应当唤醒内联播放控制。
-     *
-     * <p><b>为什么抽到这里。</b>这段判定原本内联在 {@code TmdbDetailActivity} 的
-     * {@code isInlineFullscreenHiddenPlaybackKey} 里，六个条件全是「不读 Activity 的三个入参就够」
-     * 的纯判断。抽成静态函数后它可被单测直接覆盖，而 Activity 侧只剩一行委托——
-     * <b>方法名与签名不变，因此不触碰任何锁定它的源码文本断言。</b>
-     *
-     * @param event          按键事件，可为 null
-     * @param playerMode     当前是否处于内联播放模式
-     * @param fullscreen     当前是否内联全屏
-     * @param controlsVisible 控制条当前是否可见
-     */
+    /** 全屏且控制条隐藏时应当唤醒控制的按键集合。 */
     public static boolean isFullscreenHiddenPlaybackKey(KeyEvent event, boolean playerMode,
                                                         boolean fullscreen, boolean controlsVisible) {
         if (event == null || !playerMode || !fullscreen || controlsVisible) return false;
@@ -427,19 +415,12 @@ public final class InlineQuickFocus {
                 || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event);
     }
 
-    /**
-     * 控制条失焦前记住当前焦点视图；不在控制条内或没有焦点时返回 {@code previous}。
-     *
-     * <p><b>这是 Host 接口的第一刀（§4.6.2 纪律 4）。</b>原实现
-     * {@code TmdbDetailActivity.rememberInlineControlFocus()} 读两个 Activity 状态：
-     * {@code getCurrentFocus()} 与 {@code inlineControlsView()}。抽成参数后，Activity 只负责
-     * 「取哪个容器」（它知道手机用 detailControlHost、电视用 playerControls），
-     * 判断与写入归本类。方法从 Activity 移出后，锁定该类的文本断言不受影响（它零测试引用）。
-     *
-     * @param container 控制条根视图，null 表示当前没有控制条
-     * @param current   当前焦点视图，null 表示无焦点
-     * @param previous  上一次记住的焦点，作为不满足条件时的回落值
-     */
+    /** 记住控制条内的焦点；容器缺失、无焦点或焦点在外时返回 {@code previous}。 */
+    /** 该剧集是否就是当前已在等待起播的那一集（Host 接口：状态以参数传入，不持有 Activity）。 */
+    public static boolean isSamePendingEpisode(boolean pending, Episode selected, Episode episode) {
+        return pending && selected != null && selected.equals(episode);
+    }
+
     public static View rememberFocus(View container, View current, View previous) {
         if (container == null || current == null) return previous;
         return isInside(container, current) ? current : previous;

@@ -9798,7 +9798,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private boolean isSamePendingInlinePlayback(Episode episode) {
-        return inlineState.playbackPending && selectedEpisode != null && selectedEpisode.equals(episode);
+        return InlineQuickFocus.isSamePendingEpisode(inlineState.playbackPending, selectedEpisode, episode);
     }
 
     private void selectInlineEpisode(Episode episode) {

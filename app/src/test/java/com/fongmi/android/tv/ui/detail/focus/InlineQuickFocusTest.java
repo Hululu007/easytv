@@ -24,6 +24,7 @@ import org.robolectric.RobolectricTestRunner;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.fongmi.android.tv.bean.Episode;
 
 /**
  * {@link InlineQuickFocus} 的行为契约（阶段 3.2 S1 第一个 slice 的回归闸门）。
@@ -284,5 +285,22 @@ public class InlineQuickFocusTest {
         assertTrue("焦点在控制条外时应当保留上一次的值",
                 previous == InlineQuickFocus.rememberFocus(container, outside, previous));
         assertNull("无焦点时不该记住任何东西", InlineQuickFocus.rememberFocus(container, null, null));
+    }
+
+    /** 起播去重判定的四个分支。 */
+    @Test
+    public void samePendingEpisodeRequiresPendingFlagAndEqualEpisode() {
+        Episode first = Episode.create("第01集", "https://example.com/1.m3u8");
+        Episode same = Episode.create("第01集", "https://example.com/1.m3u8");
+        Episode other = Episode.create("第02集", "https://example.com/2.m3u8");
+
+        assertTrue("同一集且确实在等待起播时应判为重复",
+                InlineQuickFocus.isSamePendingEpisode(true, first, same));
+        assertFalse("没有等待中的起播时不判重复",
+                InlineQuickFocus.isSamePendingEpisode(false, first, same));
+        assertFalse("当前无选中剧集时不判重复",
+                InlineQuickFocus.isSamePendingEpisode(true, null, same));
+        assertFalse("不同剧集不判重复",
+                InlineQuickFocus.isSamePendingEpisode(true, first, other));
     }
 }

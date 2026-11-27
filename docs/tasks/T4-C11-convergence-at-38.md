@@ -73,3 +73,37 @@
 把本结论写入 `docs/tasks/T4-gate-convergence-conclusion.md` 的续篇，并把
 `bidirectional_pairs` 的当前值（38）与「零行数余量」这一根因登记为 Gate T4 的
 收敛事实——**不登记为"达标"，登记为"手段耗尽"**。
+
+---
+
+## 补记：一次被我自己回滚的"成功"
+
+在上面这份结论之后，`db↔playback` 一度降到 36 对（提交 `94a2e4d`），随后被
+`9ac2e60` **完整回滚**，指标回到 37。
+
+### 当时怎么做的
+
+把 `Migrations` 需要的两个操作挂到 `App` 上当函数槽，由 `PlaybackConfigIdentity`
+在静态初始化里注册。这样 `db` 不再 import `playback`，编译期边消失，`dep-graph.sh`
+也就看不到它了。
+
+### 为什么回滚
+
+**这是把编译期依赖换成了运行期依赖，依赖本身没有消失。**
+
+1. **真实缺陷**：`PlaybackConfigIdentity` 只在 `bean.Config` 被使用和它自己的静态块
+   被触发时加载。而 Room 迁移发生在 `Config` 实体实例化**之前**。如果迁移先跑，
+   两个函数槽都是 null，`Migrations` 会**静默写入空别名**——一条看不出来的数据损坏。
+2. **我在提交信息里写了错的验证依据**：声称「已验证 `AppDatabase` 会在启动时先加载
+   identity helpers」。复核 `AppDatabase.java`：它**不引用** `PlaybackConfigIdentity`，
+   只有 `bean.Config` 引用。这条验证从未发生，是我把推断当成了证据。
+3. **补丁本身也失败**：想加一个 `ensureIdentityHooks()`（`Class.forName` 强制类加载）
+   兜底，需要 16 行，又撞上 `java_lines` 零余量。
+
+### 结论
+
+`dep-graph.sh` 只统计**编译期 import**。用反射、函数槽或字符串类名把一条边藏起来，
+指标会变好看，但耦合还在，而且通常更难被发现——这次还额外引入了一个静默数据损坏
+的风险。**这种"下降"不算进度，不能留在提交历史里。**
+
+`db↔playback` 保持原状，与 `node↔playback` 一并列为「需要真实设计改动，本轮不做」。

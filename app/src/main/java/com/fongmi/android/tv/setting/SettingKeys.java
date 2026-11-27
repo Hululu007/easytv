@@ -40,6 +40,15 @@ public final class SettingKeys {
     /** 同步路径列表（换行分隔）。默认 {@code "TV\nTVBox\nTVData"}。 */
     public static final String SYNC_PATHS = "sync_paths";
 
+    // ------------------------------------------- playback / service / server / ai / tmdb
+
+    public static final String INCOGNITO = "incognito";
+    public static final String SHELL_PROXY_URL = "shell_proxy_url";
+    public static final String SHELL_PROXY_RULES = "shell_proxy_rules";
+    public static final String AI_CONFIG = "ai_config";
+    public static final String KEYWORD = "keyword";
+    public static final String TMDB_CONFIG = "tmdb_config";
+
     // ---------------------------------------------------------------- web 包
 
     /** WebHome 全屏（隐藏系统 chrome）。默认 true。 */

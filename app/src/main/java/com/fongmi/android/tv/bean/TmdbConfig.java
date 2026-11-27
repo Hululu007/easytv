@@ -3,7 +3,8 @@ package com.fongmi.android.tv.bean;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.config.SubscriptionTmdbCredentialStore;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.TmdbProxy;
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
@@ -107,7 +108,7 @@ public class TmdbConfig {
     }
 
     public static TmdbConfig effectiveCurrent() {
-        TmdbConfig configured = objectFrom(Setting.getTmdbConfig());
+        TmdbConfig configured = objectFrom(SettingSource.current().getString(SettingKeys.TMDB_CONFIG, ""));
         if (configured.isReady()) SubscriptionTmdbCredentialStore.discardCredential();
         SubscriptionTmdbCredentialStore.Scope scope = SubscriptionTmdbCredentialStore.currentScope();
         return effective(configured, SubscriptionTmdbCredentialStore.snapshot(scope));

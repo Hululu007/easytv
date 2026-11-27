@@ -28,6 +28,8 @@ import com.fongmi.android.tv.setting.InterfaceFailoverState;
 import com.fongmi.android.tv.setting.InterfaceOrderStore;
 import com.fongmi.android.tv.setting.GroupRuleConfig;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -238,7 +240,7 @@ public class VodConfig extends BaseConfig {
             SpiderDebug.log("tmdb-credential", "config-candidate skip candidate=%s config=%s", candidateApiKey != null && !candidateApiKey.isEmpty(), config != null);
             return;
         }
-        boolean userReady = TmdbConfig.objectFrom(Setting.getTmdbConfig()).isReady();
+        boolean userReady = TmdbConfig.objectFrom(SettingSource.current().getString(SettingKeys.TMDB_CONFIG, "")).isReady();
         SubscriptionTmdbCredentialStore.Scope scope = SubscriptionTmdbCredentialStore.currentScope();
         boolean urlMatch = scope.isAvailable() && scope.getConfigUrl().equals(normalizeConfigUrl(config.getUrl()));
         SpiderDebug.log("tmdb-credential", "config-candidate present=true userReady=%s scopeAvailable=%s scopeId=%d configId=%d urlMatch=%s",
@@ -248,7 +250,7 @@ public class VodConfig extends BaseConfig {
             return;
         }
         if (!scope.isAvailable() || scope.getConfigId() != config.getId() || !scope.getConfigUrl().equals(normalizeConfigUrl(config.getUrl()))) return;
-        if (TmdbConfig.objectFrom(Setting.getTmdbConfig()).isReady()) {
+        if (TmdbConfig.objectFrom(SettingSource.current().getString(SettingKeys.TMDB_CONFIG, "")).isReady()) {
             SubscriptionTmdbCredentialStore.discardCredential();
             return;
         }

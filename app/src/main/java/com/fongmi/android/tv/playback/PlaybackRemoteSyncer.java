@@ -6,7 +6,8 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.event.RefreshEvent;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.github.catvod.crawler.SpiderDebug;
@@ -51,7 +52,7 @@ public final class PlaybackRemoteSyncer {
 
     public static void syncDue(boolean startup) {
         if (!started) return;
-        if (!ViewingRecordSyncStore.isEnabled() || Setting.isIncognito()) return;
+        if (!ViewingRecordSyncStore.isEnabled() || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return;
         long now = System.currentTimeMillis();
         for (RemoteSyncConfig config : PlaybackRemoteSyncStore.list()) {
             if (!started) return;
@@ -75,7 +76,7 @@ public final class PlaybackRemoteSyncer {
     private static PlaybackRemoteSyncResult sync(RemoteSyncConfig config) {
         try {
             if (!ViewingRecordSyncStore.isEnabled()) return PlaybackRemoteSyncResult.failure("观影记录同步未开启");
-            if (Setting.isIncognito()) return PlaybackRemoteSyncResult.failure("隐身模式不允许同步");
+            if (SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return PlaybackRemoteSyncResult.failure("隐身模式不允许同步");
             if (!config.isUsable()) return PlaybackRemoteSyncResult.failure("远端同步源未完成配置");
             int cid = VodConfig.getCid();
             String configKey = PlaybackConfigIdentity.keyForCid(cid);

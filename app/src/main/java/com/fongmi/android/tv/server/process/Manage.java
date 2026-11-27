@@ -739,8 +739,8 @@ public class Manage implements Process {
     private Response proxy(Map<String, String> params) {
         if (params.containsKey("enabled") || params.containsKey("url") || params.containsKey("rules")) {
             boolean enabled = bool(params.get("enabled"), Setting.isShellProxy());
-            String url = params.getOrDefault("url", Setting.getShellProxyUrl());
-            String rules = params.getOrDefault("rules", Setting.getShellProxyRules());
+            String url = params.getOrDefault("url", SettingSource.current().getString(SettingKeys.SHELL_PROXY_URL, ""));
+            String rules = params.getOrDefault("rules", SettingSource.current().getString(SettingKeys.SHELL_PROXY_RULES, ""));
             if (enabled && !ProxySetting.isValidRules(rules, url)) return Nano.error(Status.BAD_REQUEST, "Invalid proxy rules");
             if (!enabled) Setting.putShellProxy(false);
             Setting.putShellProxyConfig(url, rules);
@@ -748,10 +748,10 @@ public class Manage implements Process {
         }
         JsonObject object = new JsonObject();
         object.addProperty("enabled", Setting.isShellProxy());
-        object.addProperty("url", Setting.getShellProxyUrl());
-        object.addProperty("rules", Setting.getShellProxyRules());
+        object.addProperty("url", SettingSource.current().getString(SettingKeys.SHELL_PROXY_URL, ""));
+        object.addProperty("rules", SettingSource.current().getString(SettingKeys.SHELL_PROXY_RULES, ""));
         object.addProperty("count", ProxySetting.count());
-        object.addProperty("valid", ProxySetting.isValidRules(Setting.getShellProxyRules(), Setting.getShellProxyUrl()));
+        object.addProperty("valid", ProxySetting.isValidRules(SettingSource.current().getString(SettingKeys.SHELL_PROXY_RULES, ""), SettingSource.current().getString(SettingKeys.SHELL_PROXY_URL, "")));
         return json(object);
     }
 

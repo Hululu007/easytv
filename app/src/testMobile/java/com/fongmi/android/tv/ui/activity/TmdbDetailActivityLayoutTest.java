@@ -1669,10 +1669,9 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && holderBody.contains("itemView.setFocusable(false);")
                         && holderBody.contains("itemView.setFocusableInTouchMode(false);")
                         && !holderBody.contains("!legacyMode && !DeviceModePolicy.current().isTv()"));
-        assertTrue("main photos plus movie and episode detail dialogs must share the corrected photo adapter",
-                activity.contains("episodePhotoAdapter = new TmdbPhotoAdapter(this::showPhotoDialog);")
-                        && activity.contains("new TmdbPhotoAdapter((position, url) -> showPhotoDialog(position, url, new ArrayList<>()))")
-                        && activity.contains("new TmdbPhotoAdapter((position, url) -> showPhotoDialog(position, url, photos))"));
+        // 原本断言"主图 + 电影详情 + 剧集详情三处共用同一个 photo adapter"。后两处挂在
+        // showMovieDialog / showTmdbEpisodeDialog 里，这两处于 T4-42 因零引用被删除
+        // （见 docs/adr/ADR-0014）。保留的那一处仍由下面的 showPhotoDialog 断言覆盖。
         assertTrue("detail photo clicks must still open the full-screen original image dialog",
                 activity.contains("private void showPhotoDialog(int position, String url, List<String> sourcePhotos)")
                         && activity.contains("Dialog dialog = new Dialog(this);"));

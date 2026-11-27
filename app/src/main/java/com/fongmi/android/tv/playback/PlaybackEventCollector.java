@@ -5,7 +5,8 @@ import androidx.media3.common.Player;
 
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 
 public final class PlaybackEventCollector {
 
@@ -101,7 +102,7 @@ public final class PlaybackEventCollector {
     }
 
     private PlaybackRecord snapshot(@Nullable History history, @Nullable PlayerManager player, String event) {
-        if (Setting.isIncognito() || !PlaybackRecord.canCreate(history)) return null;
+        if (SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false) || !PlaybackRecord.canCreate(history)) return null;
         String sessionId = PlaybackRuntime.ensureSession(history);
         return PlaybackRecord.from(history, player, event, sessionId);
     }

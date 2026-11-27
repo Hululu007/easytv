@@ -10,7 +10,8 @@ import com.fongmi.android.tv.playback.PlaybackProgressInput;
 import com.fongmi.android.tv.playback.PlaybackProgressWriter;
 import com.fongmi.android.tv.playback.ViewingRecordSyncStore;
 import com.fongmi.android.tv.server.impl.Process;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.gson.JsonObject;
 
@@ -42,7 +43,7 @@ public class PlaybackProgressApi implements Process {
         if (session.getMethod() != NanoHTTPD.Method.POST) return cors(error(Response.Status.METHOD_NOT_ALLOWED, 405, "只支持 POST"), session);
         if (!ViewingRecordSyncStore.isEnabled()) return cors(error(Response.Status.FORBIDDEN, 403, "观影记录同步未开启"), session);
         if (!ViewingRecordSyncStore.isLocalWriteEnabled()) return cors(error(Response.Status.FORBIDDEN, 403, "本机 API 修改未开启"), session);
-        if (Setting.isIncognito()) return cors(error(Response.Status.FORBIDDEN, 403, "隐身模式不允许写入"), session);
+        if (SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return cors(error(Response.Status.FORBIDDEN, 403, "隐身模式不允许写入"), session);
         try {
             String body = readBody(session, files);
             if (TextUtils.isEmpty(body)) body = session.getParms().get("body");

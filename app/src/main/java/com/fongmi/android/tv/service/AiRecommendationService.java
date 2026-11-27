@@ -10,7 +10,8 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.ui.helper.TmdbMatcher;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
@@ -59,7 +60,7 @@ public class AiRecommendationService {
         this.tmdbService = tmdbService == null ? new TmdbService() : tmdbService;
         this.tmdbConfig = tmdbConfig == null ? new TmdbConfig() : tmdbConfig;
         this.tmdbMatcher = new TmdbMatcher(this.tmdbService, this.tmdbConfig);
-        this.config = AiConfig.objectFrom(Setting.getAiConfig());
+        this.config = AiConfig.objectFrom(SettingSource.current().getString(SettingKeys.AI_CONFIG, ""));
     }
 
     private AiRecommendationService(TmdbService tmdbService, TmdbConfig tmdbConfig, AiConfig config) {
@@ -70,7 +71,7 @@ public class AiRecommendationService {
     }
 
     public PersonalRecommendationService.RecommendationPage load(@Nullable Vod currentVod, @Nullable String currentTitle, @Nullable String historyFingerprint, int pageSize) {
-        String fingerprint = fingerprint(currentTitle, historyFingerprint, Setting.getKeyword(), config);
+        String fingerprint = fingerprint(currentTitle, historyFingerprint, SettingSource.current().getString(SettingKeys.KEYWORD, ""), config);
         if (!config.isReady()) return PersonalRecommendationService.RecommendationPage.empty(fingerprint);
         CachedPage cached = loadCached(currentTitle, historyFingerprint, pageSize);
         if (cached.isExact() && cached.isResolved()) return cached.getPage();
@@ -84,7 +85,7 @@ public class AiRecommendationService {
     }
 
     public CachedPage loadCached(@Nullable String currentTitle, @Nullable String historyFingerprint, int pageSize) {
-        String fingerprint = fingerprint(currentTitle, historyFingerprint, Setting.getKeyword(), config);
+        String fingerprint = fingerprint(currentTitle, historyFingerprint, SettingSource.current().getString(SettingKeys.KEYWORD, ""), config);
         if (!config.isReady()) return CachedPage.empty(fingerprint);
         List<TmdbItem> resolved = readResolvedCache(resolvedCacheFile(fingerprint));
         if (!resolved.isEmpty()) return new CachedPage(pageItems(resolved, fingerprint), true, true);
@@ -110,7 +111,7 @@ public class AiRecommendationService {
     }
 
     public PersonalRecommendationService.RecommendationPage resolveCached(@Nullable String currentTitle, @Nullable String historyFingerprint, int pageSize) {
-        String fingerprint = fingerprint(currentTitle, historyFingerprint, Setting.getKeyword(), config);
+        String fingerprint = fingerprint(currentTitle, historyFingerprint, SettingSource.current().getString(SettingKeys.KEYWORD, ""), config);
         if (!config.isReady()) return PersonalRecommendationService.RecommendationPage.empty(fingerprint);
         List<AiRecommendation> recommendations = readCache(fingerprint);
         if (recommendations.isEmpty()) return PersonalRecommendationService.RecommendationPage.empty(fingerprint);
@@ -118,7 +119,7 @@ public class AiRecommendationService {
     }
 
     public PersonalRecommendationService.RecommendationPage refresh(@Nullable Vod currentVod, @Nullable String currentTitle, @Nullable String historyFingerprint, int pageSize) {
-        String fingerprint = fingerprint(currentTitle, historyFingerprint, Setting.getKeyword(), config);
+        String fingerprint = fingerprint(currentTitle, historyFingerprint, SettingSource.current().getString(SettingKeys.KEYWORD, ""), config);
         if (!config.isReady()) return PersonalRecommendationService.RecommendationPage.empty(fingerprint);
         List<AiRecommendation> recommendations = requestRecommendations(currentVod, currentTitle);
         if (recommendations.isEmpty()) return PersonalRecommendationService.RecommendationPage.empty(fingerprint);
@@ -548,7 +549,7 @@ public class AiRecommendationService {
     private List<String> searchKeywords() {
         List<String> keywords = new ArrayList<>();
         try {
-            JsonElement element = JsonParser.parseString(Setting.getKeyword());
+            JsonElement element = JsonParser.parseString(SettingSource.current().getString(SettingKeys.KEYWORD, ""));
             if (element != null && element.isJsonArray()) {
                 for (JsonElement item : element.getAsJsonArray()) {
                     if (!item.isJsonPrimitive()) continue;

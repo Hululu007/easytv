@@ -3,7 +3,8 @@ package com.fongmi.android.tv.api;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.TmdbConfig;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.web.WebHomeInlineVodStore;
 
 /** Resolves the real site identity behind synthetic playback routes before applying TMDB rules. */
@@ -13,7 +14,7 @@ public final class TmdbSitePolicy {
     }
 
     public static boolean isEnabled(String key, String id) {
-        return isEnabled(TmdbConfig.objectFrom(Setting.getTmdbConfig()), key, id);
+        return isEnabled(TmdbConfig.objectFrom(SettingSource.current().getString(SettingKeys.TMDB_CONFIG, "")), key, id);
     }
 
     public static boolean isEnabled(TmdbConfig config, String key, String id) {

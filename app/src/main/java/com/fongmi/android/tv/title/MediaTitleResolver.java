@@ -5,6 +5,8 @@ import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.utils.TmdbLanguagePolicy;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.MediaTitleParser;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.utils.MediaTitleRequest;
@@ -55,7 +57,7 @@ public final class MediaTitleResolver {
             return resolution;
         }
 
-        AiConfig config = AiConfig.objectFrom(Setting.getAiConfig());
+        AiConfig config = AiConfig.objectFrom(SettingSource.current().getString(SettingKeys.AI_CONFIG, ""));
         MediaTitleResolution ai = cache.read(safe, config);
         if (ai != null) SpiderDebug.log("ai-title", "cache hit raw=%s canonical=%s confidence=%.2f candidates=%s", safe.getRawTitle(), ai.getCanonicalTitle(), ai.getConfidence(), ai.queryTitles());
         if (ai == null) {

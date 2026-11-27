@@ -11,7 +11,8 @@ import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.db.dao.HistoryDao;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.following.FollowingStore;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 
 import java.util.ArrayList;
@@ -156,7 +157,7 @@ public final class PlaybackProgressWriter {
     private static synchronized PlaybackProgressApplyResult applyInternal(PlaybackProgressInput input,
                                                                            List<PlaybackDeleteTombstone> tombstones,
                                                                            boolean remote) {
-        if (Setting.isIncognito()) return PlaybackProgressApplyResult.failed(input, "隐身模式不允许写入");
+        if (SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return PlaybackProgressApplyResult.failed(input, "隐身模式不允许写入");
         if (input == null) return PlaybackProgressApplyResult.failed((PlaybackProgressInput) null, "请求体不能为空");
         input.normalize();
         int cid = targetCid(input);
@@ -361,7 +362,7 @@ public final class PlaybackProgressWriter {
             RemoteSyncConfig filter,
             boolean remote,
             boolean userInitiated) {
-        if (!userInitiated && Setting.isIncognito()) {
+        if (!userInitiated && SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) {
             return PlaybackProgressApplyResult.failed(input, "隐身模式不允许清理");
         }
         if (input == null) return PlaybackProgressApplyResult.failed((PlaybackProgressDeleteInput) null, "请求体不能为空");
@@ -388,7 +389,7 @@ public final class PlaybackProgressWriter {
             RemoteSyncConfig filter,
             boolean remote,
             boolean userInitiated) {
-        if (!userInitiated && Setting.isIncognito()) return PlaybackProgressApplyResult.failed(input, "隐身模式不允许清理");
+        if (!userInitiated && SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return PlaybackProgressApplyResult.failed(input, "隐身模式不允许清理");
         if (input == null) return PlaybackProgressApplyResult.failed((PlaybackProgressDeleteInput) null, "请求体不能为空");
         input.normalize();
         if (input.hasMalformedSeasonScope()) {

@@ -4,7 +4,8 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.ai.AiCompletionClient;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -33,7 +34,7 @@ public class ViewingReportAiAnalyzer {
     private final AiConfig config;
 
     public ViewingReportAiAnalyzer() {
-        this(AiConfig.objectFrom(Setting.getAiConfig()));
+        this(AiConfig.objectFrom(SettingSource.current().getString(SettingKeys.AI_CONFIG, "")));
     }
 
     public ViewingReportAiAnalyzer(AiConfig config) {

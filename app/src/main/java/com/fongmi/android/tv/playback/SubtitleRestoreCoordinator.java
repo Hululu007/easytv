@@ -4,7 +4,8 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +27,7 @@ public final class SubtitleRestoreCoordinator {
      * @return true 表示 history 被改动，调用方需要落盘
      */
     public static boolean remember(History history, Sub sub) {
-        if (history == null || Setting.isIncognito()) return false;
+        if (history == null || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return false;
         SubtitleSource source = SubtitleSource.of(sub, history.getEpisodeUrl());
         if (source == null) return false;
         history.setSubtitleSourceObject(source);
@@ -45,7 +46,7 @@ public final class SubtitleRestoreCoordinator {
     public static boolean restore(History history, PlayerManager player, Result result) {
         if (player == null) return false;
         player.setPendingRestoreSub(null);
-        if (history == null || Setting.isIncognito()) return false;
+        if (history == null || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return false;
         SubtitleSource source = history.getSubtitleSourceObject();
         SubtitleRestorePolicy.Decision decision = SubtitleRestorePolicy.decide(
                 source, history.getEpisodeUrl(), history.isCrossSourcePlayback());

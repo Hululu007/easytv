@@ -20,6 +20,8 @@ import com.fongmi.android.tv.player.audio.PlaybackMediaAudioProcessor;
 import com.fongmi.android.tv.player.audio.PlaybackMediaClock;
 import com.fongmi.android.tv.player.audio.PlaybackMediaSignalHub;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.subtitle.RealtimeSubtitleModelCatalog.ModelFile;
 import com.fongmi.android.tv.subtitle.RealtimeSubtitleModelCatalog.ModelSpec;
 import com.fongmi.android.tv.core.AppContext;
@@ -313,7 +315,7 @@ public final class RealtimeSubtitleController {
             });
             RealtimeSubtitleTranslator createdTranslator;
             try {
-                createdTranslator = new RealtimeSubtitleTranslator(AiConfig.objectFrom(Setting.getAiConfig()));
+                createdTranslator = new RealtimeSubtitleTranslator(AiConfig.objectFrom(SettingSource.current().getString(SettingKeys.AI_CONFIG, "")));
             } catch (Throwable error) {
                 createdRecognizer.release();
                 throw error;

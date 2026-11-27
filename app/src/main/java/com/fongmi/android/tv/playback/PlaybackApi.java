@@ -8,7 +8,8 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public final class PlaybackApi {
 
     @Nullable
     public static PlaybackRecord current(String callerSiteKey) {
-        if (TextUtils.isEmpty(callerSiteKey) || Setting.isIncognito()) return null;
+        if (TextUtils.isEmpty(callerSiteKey) || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return null;
         History history = PlaybackRuntime.currentHistory();
         if (!PlaybackRecord.canCreate(history)) return null;
         if (!TextUtils.equals(callerSiteKey, history.getSiteKey())) return null;
@@ -57,7 +58,7 @@ public final class PlaybackApi {
      *                超过 {@link #MAX_HISTORY_LIMIT} 则夹取到上限
      */
     public static List<PlaybackRecord> history(String siteKey, int limit) {
-        if (TextUtils.isEmpty(siteKey) || Setting.isIncognito()) return Collections.emptyList();
+        if (TextUtils.isEmpty(siteKey) || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return Collections.emptyList();
         int effective = effectiveHistoryLimit(limit);
         List<History> rows;
         try {

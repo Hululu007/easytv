@@ -19,6 +19,8 @@ import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.playback.PlaybackEventCollector;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.utils.Trans;
 import com.google.common.collect.ImmutableList;
@@ -126,7 +128,7 @@ class VodBrowse {
     }
 
     static boolean saveProgress(long position, long duration, @Nullable PlayerManager player) {
-        if (browseHistory == null || Setting.isIncognito()) return false;
+        if (browseHistory == null || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return false;
         History history = browseHistory;
         history.setPosition(position);
         history.setDuration(duration);

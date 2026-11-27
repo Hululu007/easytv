@@ -125,4 +125,14 @@ public final class InlinePlaybackState {
     public boolean searchClosed;
     /** 剧集列表是否使用网格模式。 */
     public boolean episodeGridMode = true;
+
+    // ---------------------------------------------------------------- LUT 导入与控制空闲
+
+    /**
+     * 是否还有一个 LUT 导入在等选目录/选文件的结果。由 {@code ActivityResultLauncher}
+     * 回调写入——它活在 Activity 生命周期里，但本身只是纯标志位。
+     */
+    public boolean pendingLutImport;
+    /** 最后一次操作内联控制条的 uptimeMillis，用于空闲隐藏。 */
+    public long lastControlInteraction;
 }

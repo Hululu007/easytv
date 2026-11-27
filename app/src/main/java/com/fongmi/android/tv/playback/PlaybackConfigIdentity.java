@@ -131,12 +131,6 @@ public final class PlaybackConfigIdentity {
         return "vod";
     }
 
-    public static IdentitySnapshot snapshotForCid(int cid) {
-        Config config = Config.find(cid);
-        if (config == null) return new IdentitySnapshot("", 0, Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
-        return snapshot(config);
-    }
-
     public static IdentitySnapshot snapshot(Config config) {
         if (config == null) return new IdentitySnapshot("", 0, Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
         List<String> urls = config.getUrls();
@@ -158,20 +152,12 @@ public final class PlaybackConfigIdentity {
         return new IdentitySnapshot(normalizeKey(config.ensureInterfaceKey()), config.getType(), strict, endpoint, host, legacy);
     }
 
-    public static List<String> strictAddressKeysForCid(int cid) {
-        return snapshotForCid(cid).strictAddressKeys;
-    }
-
-    public static List<String> endpointMatchKeysForCid(int cid) {
-        return snapshotForCid(cid).endpointMatchKeys;
-    }
-
-    public static List<String> hostMatchKeysForCid(int cid) {
-        return snapshotForCid(cid).hostMatchKeys;
-    }
-
-    public static List<String> legacyKeysForCid(int cid) {
-        return snapshotForCid(cid).legacyConfigKeys;
+    /** All three alias kinds at once - one pass over the URL list for callers that want them all. */
+    public static List<String> allAddressKeys(int type, List<String> urls) {
+        List<String> all = new ArrayList<>(strictAddressKeys(type, urls));
+        all.addAll(endpointMatchKeys(type, urls));
+        all.addAll(hostMatchKeys(type, urls));
+        return all;
     }
 
     public static List<String> strictAddressKeys(int type, List<String> urls) {

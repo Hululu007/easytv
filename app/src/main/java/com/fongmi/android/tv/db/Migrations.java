@@ -216,10 +216,7 @@ public class Migrations {
                         String key = PlaybackConfigIdentity.keyForUrl(item);
                         if (!key.isEmpty()) legacy.add(key);
                     }
-                    List<String> aliases = new ArrayList<>();
-                    aliases.addAll(PlaybackConfigIdentity.strictAddressKeys(type >= 0 ? cursor.getInt(type) : 0, urls));
-                    aliases.addAll(PlaybackConfigIdentity.endpointMatchKeys(type >= 0 ? cursor.getInt(type) : 0, urls));
-                    aliases.addAll(PlaybackConfigIdentity.hostMatchKeys(type >= 0 ? cursor.getInt(type) : 0, urls));
+                    List<String> aliases = PlaybackConfigIdentity.allAddressKeys(type >= 0 ? cursor.getInt(type) : 0, urls);
                     ContentValues values = new ContentValues();
                     values.put("legacyConfigKeysJson", gson.toJson(new ArrayList<>(legacy)));
                     values.put("addressMatchAliasesJson", gson.toJson(aliases));

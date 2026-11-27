@@ -114,3 +114,64 @@ sig=re.compile(r"^    (?:private|protected|public)\s+(?:static\s+)?(?:final\s+)?
 # 逐个方法花括号配平，统计 body 里 binding\.(\w+) 的去重数量
 PY
 ```
+
+---
+
+## 路径 A 第一批：失败并回滚（工具缺陷）
+
+### 选了什么
+
+从 47 个「≤3 视图且不碰 `this`/`inlineState`/同类方法」的候选中选了 5 个纯视图工具：
+
+| 方法 | 目标 |
+|---|---|
+| `isInsideDetailScroll` | `InlineQuickFocus.isInsideScroll(scroll, view)` |
+| `isInsideRecyclerRow` | `InlineQuickFocus.isInsideRecyclerRow(scroll, view)` |
+| `scrollDetailChildIntoViewNow` | `InlineQuickFocus.scrollChildIntoViewNow(scroll, child, dp)` |
+| `firstVisibleDetailEpisodePosition` | `InlineQuickFocus.firstVisibleItemPosition(container)` |
+| `updateEpisodeViewport` | `InlineQuickFocus.wrapContentHeight(container)`（顺带删掉两个未使用参数） |
+
+并入 `InlineQuickFocus` 而非新建类：`java_files` 恰好 2701 / 无余量，而该类已有
+`isInside`、`findRecyclerView` 等同类工具，语义重合。
+
+### 怎么失败的
+
+`InlineQuickFocus` 侧的 5 个方法一次编译通过。Activity 侧的删除出了问题：
+
+我的脚本用「匹配声明行 → 记录行号 → 删除该行」的方式处理，**只删了 `private xxx name(...) {`
+这一行，没有删方法体**。结果文件里留下 4 段孤立的方法体：
+
+```java
+    /** 该 View 是否位于 binding.scroll 之内。 */
+        for (View current = view; current != null; ) {      // <- 没有方法头
+            ...
+        }
+```
+
+依次暴露三次（`isInsideDetailScroll` → `isInsideRecyclerRow` → `scrollDetailChildIntoViewNow`
+→ `firstVisibleDetailEpisodePosition`），每次修一个又冒出下一个。
+
+### 为什么这是工具缺陷而不是设计问题
+
+同一个错误在本会话里已经出现过一次（`TmdbMatchScoring` 那批，`scoreTmdbPeople(JsonObject,…)`
+与 `tmdbItemYear()` 的重载误指）。两次的共同点：
+
+> **我用「按名字/行号的正则改写」处理一个 1.3 万行的 Java 文件，而没有用已有的
+> `delete-symbol.py` / `delete-overload.py`。**
+
+那两个脚本都有花括号配平与唯一性校验——正是为了防这种错。这次为了让「调用点改写」和
+「声明删除」一步完成，绕过了它们。
+
+### 按纪律停止
+
+「同一批次连续失败 2 次即停」——第 3 次、第 4 次报错时已属同一批次。已 `git checkout`
+回滚全部改动（`InlineQuickFocus` 的 5 个新方法也一并撤销），工作区干净、`guard.sh` rc=0、
+编译通过。
+
+### 下一批的正确做法
+
+1. **调用点改写**与**声明删除**分成两个独立步骤，各自编译；
+2. 声明删除**必须**走 `delete-symbol.py` 或 `delete-overload.py`，不用自写正则；
+3. 先删一个方法 + 编译验证，确认流程正确后再批量。
+
+这 5 个方法都是安全候选，方案本身没有错。**下一批可以原样重做，只是换执行顺序。**

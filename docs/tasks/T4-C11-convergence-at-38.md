@@ -319,3 +319,65 @@ public String getAddress(boolean local) {
 `api↔utils`、`bean↔playback`、`bean↔db`、`bean↔setting`、`api↔setting`、`ui↔web`、
 `api↔bean`、`bean↔utils`、`player↔setting`、`bean↔following`、`server↔setting`、
 `setting↔utils`、`server↔ui`、`player↔ui`、`player↔utils`、`bean↔player`、`bean↔web`。
+
+---
+
+## 补记六：32 对全部核查完毕——30 对确认为结构性终点
+
+补记四、五之后又核查了一批。**32 对现在全部有过结论**，其中 2 对已断、30 对确认不可动。
+下面按排除理由分类，供下一轮直接查阅，不必重试。
+
+### A 类：反向边是真依赖，搬则「1 边换 N 边」
+
+| 对 | 反向边的实质 |
+|---|---|
+| `bean↔history` | `HistoryDisplayPolicy` 自身依赖 playback/title/ui |
+| `bean↔title` | 两个 cache 真用 `new MediaTitleParser().cleanTitle/episodeNumber` |
+| `bean↔event` | `RefreshEvent` 携带 `Vod` 是其核心职责 |
+| `bean↔impl` | `Diffable` 可移（减 1 边），但 `Callback` 被 `VodConfig.load` 签名锁定，环仍在 |
+| `node↔playback` | 共享隔离协议，含 `context != storage()` 对象同一性校验 |
+| `plugin↔ui` | `instanceof PlaybackActivity` 的判定顺序是设计约束 |
+| `playback↔setting` | `currentKey()` 带 `KEY_CACHE` + `config.save()` 副作用 |
+| `service↔ui` | `TmdbMatcher` 依赖 `service.TmdbService`；移 title/subtitle 只是把环换个名字 |
+| `cache↔player` | `MediaSourceFactory` 深度用 cache 的 4 个类（`CacheCenter`/`CacheModuleId`/`CachePolicyStore`/`PlaybackCacheBudget`） |
+| `player↔server` | 4 个 `server.proxy` 类被 proxy 内部 6+ 类共用，搬走破坏子包完整性 |
+| `server↔service` | `ManageService` 是服务宿主，用 `Server` 的 8 个方法 |
+| `setting↔utils` | 双向都多（8/4 与 5），`Setting` 用 utils 工具、utils 工具又读 Setting |
+| `ui↔web` | `WebBridge` 直接引用 9 个 Activity/Dialog 来开页面，是它的职责 |
+
+### B 类：静态单例读配置，注入需要改变公开 API
+
+`api↔setting`、`bean↔setting`、`player↔setting`（79/26）、`api↔bean`（72/17）、
+`bean↔utils`（29/23）、`bean↔db`（10/18）、`api↔utils`（34/7）、`player↔utils`（51/6）、
+`player↔ui`（6/92）、`server↔ui`、`server↔setting`、`bean↔playback`（7/49）、
+`bean↔following`、`bean↔player`、`bean↔web`、`api↔player`、`api↔web`、`player↔service`。
+
+这些的共同点：反向边是**对 `Setting.*` / `App.get()` / `Server.get()` / `VodConfig.get()`
+这类静态单例的调用**。要断环必须把它们改成构造注入或方法参数，而那是批次 B 的 `App.get()`
+注入工作的放大版——**涉及数百个调用点**，不是"搬一对"的颗粒度。
+
+### 这一轮的净结果
+
+| 阶段 | 对数 |
+|---|---:|
+| 起点 | 52 |
+| 批次 C 前段（10 批） | 43 |
+| 方向修正后（`ViewType`/`AppBranding`/`TmdbSitePolicy` 等 5 对） | 38 |
+| `ScanTask`、`Server↔utils`、`Server↔web` | 37 |
+| 死代码 + `db↔playback` 回滚后 | 37 |
+| `EpisodeSeasonPolicy` → title（`history↔ui`） | 35 |
+| `Lookup` 最小接口（`api↔playback`） | 34 |
+| `gson` 包并入 bean | 33 |
+| `bean` 就地算地址（`bean↔server`） | **32** |
+
+**52 → 32，降幅 38.5%。**
+
+### 结论
+
+剩余 30 对按上述分类**都不属于"位置放错"或"本该自己算"**——这两类恰恰是本轮消掉 20 对
+的手段。要继续下降只有两条路，都需要超出批次 C 的授权：
+
+1. **静态单例的构造注入**（A 类之外全部，数百调用点）；
+2. **`bean` 的依赖反转**（17 个反向包，`bean` 出现在 9 对中）。
+
+这两项与 `T4-C12`、`T4-C13` 里记录过的判断一致。**32 是本轮"不改变公开 API 的前提下"的下限。**

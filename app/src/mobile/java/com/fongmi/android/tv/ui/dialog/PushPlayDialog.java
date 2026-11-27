@@ -16,7 +16,7 @@ import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.ui.adapter.SyncDeviceAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.NsdDeviceDiscovery;
-import com.fongmi.android.tv.utils.ScanTask;
+import com.fongmi.android.tv.server.ScanTask;
 
 public class PushPlayDialog extends BaseBottomSheetDialog implements SyncDeviceAdapter.OnClickListener, ScanTask.Listener, NsdDeviceDiscovery.Listener {
 

@@ -31,7 +31,7 @@ import com.fongmi.android.tv.ui.adapter.DeviceAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
-import com.fongmi.android.tv.utils.ScanTask;
+import com.fongmi.android.tv.server.ScanTask;
 import com.github.catvod.net.OkHttp;
 
 import java.io.IOException;

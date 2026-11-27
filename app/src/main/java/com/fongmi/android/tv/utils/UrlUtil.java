@@ -2,7 +2,7 @@ package com.fongmi.android.tv.utils;
 
 import android.net.Uri;
 
-import com.fongmi.android.tv.server.Server;
+import com.github.catvod.Proxy;
 import com.github.catvod.utils.UriUtil;
 import com.google.common.net.HttpHeaders;
 
@@ -49,7 +49,7 @@ public class UrlUtil {
         if ("assets".equals(scheme)) path = "/";
         else if ("file".equals(scheme)) path = "/file/";
         else if ("proxy".equals(scheme)) path = "/proxy?";
-        return path != null ? url.replace(scheme + "://", Server.get().getAddress(path)) : GithubProxy.apply(url);
+        return path == null ? GithubProxy.apply(url) : url.replace(scheme + "://", "http://127.0.0.1:" + Proxy.getPort() + path);
     }
 
     public static String getName(String url) {

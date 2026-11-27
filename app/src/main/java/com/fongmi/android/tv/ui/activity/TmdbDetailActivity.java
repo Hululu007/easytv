@@ -117,6 +117,7 @@ import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.detail.focus.InlineQuickFocus;
 import com.fongmi.android.tv.ui.detail.data.TmdbTextParsing;
 import com.fongmi.android.tv.ui.detail.data.TmdbMatchScoring;
+
 import com.fongmi.android.tv.ui.detail.DetailModeHost;
 import com.fongmi.android.tv.ui.detail.EnhancedDetailController;
 import com.fongmi.android.tv.ui.detail.FusionDetailController;
@@ -329,6 +330,19 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private ActivityResultLauncher<Intent> inlineLutFile;
 
     private final TmdbService tmdbService = new TmdbService();
+
+    /** 把 tmdbService + 当前 tmdbConfig 适配成 slice 需要的最小面（§4.6.2 纪律 4）。 */
+    private final TmdbMatchScoring.Lookup tmdbLookup = new TmdbMatchScoring.Lookup() {
+        @Override public com.google.gson.JsonObject detail(TmdbItem item) throws Exception {
+            return tmdbService.detail(item, tmdbConfig);
+        }
+        @Override public java.util.List<TmdbPerson> cast(com.google.gson.JsonObject detail) {
+            return tmdbService.cast(detail, tmdbConfig);
+        }
+        @Override public java.util.List<TmdbPerson> creators(com.google.gson.JsonObject detail) {
+            return tmdbService.creators(detail, tmdbConfig);
+        }
+    };
     private final Task.Scope detailTasks = new Task.Scope(Task.executor());
     /** identity 已知时与站点详情并行取回 TMDB 详情；单槽、按 tmdbId+mediaType 匹配。 */
     private final TmdbDetailPrefetch detailPrefetch = new TmdbDetailPrefetch(Task.largeExecutor());
@@ -12470,7 +12484,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             JsonObject detail = details[i];
             if (detail == null) continue;
             try {
-                int peopleScore = TmdbTextParsing.hasSourcePeople(sourceVod) ? scoreTmdbPeople(detail, sourceVod) : 0;
+                int peopleScore = TmdbTextParsing.hasSourcePeople(sourceVod) ? TmdbMatchScoring.scorePeople(tmdbLookup, detail, sourceVod) : 0;
                 int splitSeasonScore = TmdbMatchPolicy.splitSeasonDetailScore(tmdbMatchSourceText(keyword, sourceVod), detail);
                 int score = candidate.score() + peopleScore + splitSeasonScore;
                 TmdbTextParsing.logTmdbMatch("详情消歧候选：标题=%s，年份=%d，基础分=%d，演员主创分=%d，分季分=%d，总分=%d",
@@ -12558,7 +12572,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             boolean seasonYearMatched = false;
             // 第二层过滤看年份：只要站源侧有年份，TMDB 侧必须同年；源标题带季数时，可用对应季年份命中根剧集。
             if (sourceYear > 0 && itemYear != sourceYear) {
-                seasonYearMatched = tmdbSeasonYearMatches(item, sourceSeason, sourceYear);
+                seasonYearMatched = TmdbMatchScoring.seasonYearMatches(tmdbLookup, item, sourceSeason, sourceYear);
                 if (!seasonYearMatched) {
                     TmdbTextParsing.logTmdbMatch("候选过滤：年份不一致，关键词=%s，候选=%s，站源年份=%d，TMDB年份=%d，站源季=%d", keyword, item.getTitle(), sourceYear, itemYear, sourceSeason);
                     continue;
@@ -12595,7 +12609,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             if (detail == null) continue;
             try {
                 int detailScore = TmdbTextParsing.scoreTmdbCountry(detail, sourceVod)
-                        + scoreTmdbPeople(detail, sourceVod)
+                        + TmdbMatchScoring.scorePeople(tmdbLookup, detail, sourceVod)
                         + TmdbMatchPolicy.splitSeasonDetailScore(tmdbMatchSourceText(keyword, sourceVod), detail);
                 int score = candidate.score() + detailScore;
                 TmdbTextParsing.logTmdbMatch("智能匹配候选：标题=%s，媒体=%s，年份=%d，基础分=%d，详情分=%d，总分=%d",
@@ -12660,49 +12674,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
 
 
-    private boolean tmdbSeasonYearMatches(TmdbItem item, int seasonNumber, int sourceYear) {
-        if (item == null || seasonNumber <= 0 || sourceYear <= 0 || !"tv".equalsIgnoreCase(item.getMediaType())) return false;
-        try {
-            JsonObject detail = tmdbService.detail(item, tmdbConfig);
-            int seasonYear = TmdbTextParsing.tmdbSeasonYear(detail, seasonNumber);
-            boolean matched = seasonYear == sourceYear;
-            TmdbTextParsing.logTmdbMatch("候选季年%s：标题=%s，季=%d，站源年份=%d，TMDB季年份=%d",
-                    matched ? "命中" : "未命中", item.getTitle(), seasonNumber, sourceYear, seasonYear);
-            return matched;
-        } catch (Throwable ignored) {
-            TmdbTextParsing.logTmdbMatch("候选季年检查失败：标题=%s，季=%d，错误=%s", item.getTitle(), seasonNumber, ignored.getMessage());
-            return false;
-        }
-    }
 
 
 
-    private int scoreTmdbPeople(JsonObject detail, Vod sourceVod) {
-        // 用 TMDB 详情里的演员和主创完整姓名，去站源演员、导演、简介中查找。
-        // 命中越多，说明同名候选越可能是同一部作品；但它只负责同名候选排序，不负责扩大候选范围。
-        if (sourceVod == null) return 0;
-        String source = TmdbTextParsing.normalize(sourceVod.getActor() + " " + sourceVod.getDirector() + " " + sourceVod.getContent());
-        if (TextUtils.isEmpty(source)) return 0;
-        int score = 0;
-        int hits = 0;
-        for (TmdbPerson person : tmdbService.cast(detail, tmdbConfig)) {
-            if (hits >= 3) break;
-            String name = TmdbTextParsing.normalize(person.getName());
-            if (name.length() < 2 || !source.contains(name)) continue;
-            TmdbTextParsing.logTmdbMatch("演员命中：%s，角色/说明=%s，加分=80", person.getName(), person.getSubtitle());
-            score += 80;
-            hits++;
-        }
-        for (TmdbPerson person : tmdbService.creators(detail, tmdbConfig)) {
-            if (hits >= 4) break;
-            String name = TmdbTextParsing.normalize(person.getName());
-            if (name.length() < 2 || !source.contains(name)) continue;
-            TmdbTextParsing.logTmdbMatch("主创命中：%s，职位=%s，加分=70", person.getName(), person.getSubtitle());
-            score += 70;
-            hits++;
-        }
-        return score;
-    }
+
+
 
     private String tmdbMatchSourceText(String keyword, @Nullable Vod sourceVod) {
         StringBuilder builder = new StringBuilder(Objects.toString(keyword, ""));

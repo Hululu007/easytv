@@ -99,3 +99,77 @@ compile + assemble Mobile/Leanback  BUILD SUCCESSFUL
 但后者依赖 `tmdbService` 实例，需要先定义一个最小 `TmdbLookup` 接口
 （只有 `detail` / `cast` / `creators` 三个方法），把它作为构造参数注入。
 这是 §4.6.2 纪律 4「禁止 slice 持有 Activity，构造参数必须是最小接口」的第一次实操。
+
+---
+
+## 第二批：`TmdbLookup` 最小接口 + 两个需要查询的方法（S4 续）
+
+### 做了什么
+
+定义 `TmdbMatchScoring.Lookup` 三方法接口（`detail` / `cast` / `creators`），
+由 Activity 用一个匿名实现把 `tmdbService` + 当前 `tmdbConfig` 闭包进去；然后把两个
+此前留在原类的方法切进 `TmdbMatchScoring`：
+
+| 方法 | 原依赖 | 切出后签名 |
+|---|---|---|
+| `tmdbSeasonYearMatches` | `tmdbService.detail` + `tmdbConfig` | `seasonYearMatches(Lookup, TmdbItem, int, int)` |
+| `scoreTmdbPeople(JsonObject, Vod)` | `tmdbService.cast/creators` + `tmdbConfig` | `scorePeople(Lookup, JsonObject, Vod)` |
+
+旧方法**全部删除**（`delete-overload.py` 报告 `declarations of that name left: 0`）。
+
+### 一处差点踩坑：`java_files` 指标
+
+第一版把 `Lookup` 写成独立文件 `ui/detail/data/TmdbLookup.java`，`guard.sh` 立刻红：
+
+```
+totals.java_files: 2702 > ceiling 2701
+```
+
+**拆类如果增加文件数，就是"为重构而扩张"，正是本项目禁止的。** 改法是把接口作为
+嵌套类型放进 `TmdbMatchScoring`——它只被同类的两个方法使用，没有独立成文件的理由。
+文件数回到 2701，门禁绿。
+
+这条对后续 6 个 slice 是通用约束：**切出的类必须能在腾出空间的同时不增加文件数**，
+否则要么合并到已有类，要么先删掉一个等量文件。
+
+### 纪律 4 的第一次实操
+
+§4.6.2 纪律 4 要求「slice 的构造参数必须是最小接口（如 Host 提供 Context/Lifecycle），
+不是 TmdbDetailActivity」。这次是本项目的第一次实操：
+
+```java
+private final TmdbMatchScoring.Lookup tmdbLookup = new TmdbMatchScoring.Lookup() {
+    @Override public JsonObject detail(TmdbItem item) throws Exception { return tmdbService.detail(item, tmdbConfig); }
+    @Override public List<TmdbPerson> cast(JsonObject detail) { return tmdbService.cast(detail, tmdbConfig); }
+    @Override public List<TmdbPerson> creators(JsonObject detail) { return tmdbService.creators(detail, tmdbConfig); }
+};
+```
+
+`TmdbService` 有 20 多个公开方法，slice 只看到 3 个；`TmdbConfig` 完全不可见。
+测试方今后可以直接给 lambda 验证消歧逻辑，不需要构造 Activity。
+
+### 指标
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `TmdbDetailActivity` | 13,334 | **13,310** |
+| `TmdbMatchScoring` | 107 | 166 |
+| `totals.java_files` | 2701 | **2701**（净增 0） |
+| `totals.java_lines` | 576,983 | 577,047（余量 368） |
+
+### 验证
+
+```
+guard.sh rc=0 | --self-test rc=0
+test-gate.sh --variant both rc=0
+    mobile 6,253/21/3 | leanback 5,699/21/3（与基线逐条相同）
+compile Mobile + Leanback  BUILD SUCCESSFUL
+```
+
+### 下一步（恰好一个）
+
+S4 还剩 `tmdb*` 字段与方法的搬运。下一批搬**字段**（状态先动）：
+`tmdbApplyGeneration`、`tmdbEpisodeDetailGeneration` 两个纯计数器进
+`TmdbDetailSession`（新建，但需同时把 `InlinePlaybackState` 的同类计数迁入合并，
+以维持文件数不增）。若字段搬运后发现文件数必然增加，则改为并入
+`InlinePlaybackState` 并重命名为通用的 `DetailSessionState`。

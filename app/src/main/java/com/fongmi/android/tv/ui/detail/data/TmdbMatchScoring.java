@@ -3,6 +3,8 @@ package com.fongmi.android.tv.ui.detail.data;
 import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.bean.TmdbItem;
+import com.google.gson.JsonObject;
+import com.fongmi.android.tv.bean.TmdbPerson;
 import com.fongmi.android.tv.bean.Vod;
 
 import java.time.LocalDateTime;
@@ -103,5 +105,80 @@ public final class TmdbMatchScoring {
         String credit = TmdbTextParsing.normalize(item.getCredit());
         if (text.isEmpty() || credit.isEmpty()) return 0;
         return text.contains(credit) || credit.contains(text) ? 80 : 0;
+    }
+
+    // ------------------------------------------------------------ 需要查询 TMDB 的两项
+
+    /**
+     * 候选的「季年」是否等于站源年份。
+     *
+     * <p>只对 tv 类型生效；任何异常都按「不匹配」处理而不是抛出——消歧阶段失败一次
+     * 只该让这个候选掉分，不该中断整轮匹配。
+     */
+    public static boolean seasonYearMatches(Lookup lookup, TmdbItem item, int seasonNumber, int sourceYear) {
+        if (lookup == null || item == null || seasonNumber <= 0 || sourceYear <= 0
+                || !"tv".equalsIgnoreCase(item.getMediaType())) return false;
+        try {
+            JsonObject detail = lookup.detail(item);
+            int seasonYear = TmdbTextParsing.tmdbSeasonYear(detail, seasonNumber);
+            boolean matched = seasonYear == sourceYear;
+            TmdbTextParsing.logTmdbMatch("候选季年%s：标题=%s，季=%d，站源年份=%d，TMDB季年份=%d",
+                    matched ? "命中" : "未命中", item.getTitle(), seasonNumber, sourceYear, seasonYear);
+            return matched;
+        } catch (Throwable ignored) {
+            TmdbTextParsing.logTmdbMatch("候选季年检查失败：标题=%s，季=%d，错误=%s",
+                    item.getTitle(), seasonNumber, ignored.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 用 TMDB 详情里的演员与主创完整姓名，去站源演员/导演/简介中查找。
+     *
+     * <p>命中越多，同名候选越可能是同一部作品；但它只负责同名候选排序，
+     * 不负责扩大候选范围。演员每个 80 分（最多 3 个），主创每个 70 分（最多 4 个）。
+     */
+    public static int scorePeople(Lookup lookup, JsonObject detail, @Nullable Vod sourceVod) {
+        if (lookup == null || sourceVod == null) return 0;
+        String source = TmdbTextParsing.normalize(
+                sourceVod.getActor() + " " + sourceVod.getDirector() + " " + sourceVod.getContent());
+        if (source.isEmpty()) return 0;
+        int score = 0;
+        int hits = 0;
+        for (TmdbPerson person : lookup.cast(detail)) {
+            if (hits >= 3) break;
+            String name = TmdbTextParsing.normalize(person.getName());
+            if (name.length() < 2 || !source.contains(name)) continue;
+            TmdbTextParsing.logTmdbMatch("演员命中：%s，角色/说明=%s，加分=80", person.getName(), person.getSubtitle());
+            score += 80;
+            hits++;
+        }
+        for (TmdbPerson person : lookup.creators(detail)) {
+            if (hits >= 4) break;
+            String name = TmdbTextParsing.normalize(person.getName());
+            if (name.length() < 2 || !source.contains(name)) continue;
+            TmdbTextParsing.logTmdbMatch("主创命中：%s，职位=%s，加分=70", person.getName(), person.getSubtitle());
+            score += 70;
+            hits++;
+        }
+        return score;
+    }
+
+    /**
+     * TMDB 消歧所需的最小查询面（§4.6.2 纪律 4：slice 的参数必须是最小接口，不是 Activity）。
+     *
+     * <p>三个方法就是「判断两个同名候选是不是同一部作品」真正需要的全部东西：拉详情、
+     * 看演员、看主创。刻意不包含 Config / Context / 任何 Android 类型——实现方把「当前配置」
+     * 闭包进去，测试方给个 lambda 就能验证消歧逻辑。
+     *
+     * <p>放在这里而不是独立文件：它只被本类的两个方法使用，独立成文件会让
+     * {@code java_files} 指标净增一个，而那正是本项目禁止的"为重构而扩张"。
+     */
+    public interface Lookup {
+        JsonObject detail(TmdbItem item) throws Exception;
+
+        List<TmdbPerson> cast(JsonObject detail);
+
+        List<TmdbPerson> creators(JsonObject detail);
     }
 }

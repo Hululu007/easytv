@@ -176,7 +176,8 @@ for row in rows:
             setting_files.add(row["path"])
         if L.SETTING_USE_RX.search(text):
             setting_use_files.add(row["path"])
-        if L.APP_GET_RX.search(text): app_get_files.add(row["path"])
+        # code_only, like isLeanback above: a javadoc that *names* App.get() is not a call
+        if L.APP_GET_RX.search(L.code_only(text)): app_get_files.add(row["path"])
         if L.PLAYER_MANAGER_RX.search(text): player_manager_files.add(row["path"])
         if L.HISTORY_RX.search(text): history_files.add(row["path"])
         if L.EVENTBUS_RX.search(text): eventbus_files.add(row["path"])

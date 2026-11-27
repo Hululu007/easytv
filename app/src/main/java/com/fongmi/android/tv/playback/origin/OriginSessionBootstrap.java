@@ -59,8 +59,7 @@ public final class OriginSessionBootstrap {
         }
         storage = context;
         // 这里调用的是 App 上的业务方法（installOriginContext），不是 Context 能力，
-        // 因此保留 App.get()：AppContext 只暴露"拿到一个 Context"，不应承载 App 的业务 API。
-        com.fongmi.android.tv.App.get().installOriginContext(context);
+        com.fongmi.android.tv.core.AppHooks.installOriginContext(context);
         Init.set(context);
         Path.setRootOverride(context.root());
         return context;

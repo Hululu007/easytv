@@ -424,7 +424,7 @@ public class Setting {
         int value = isLanguage(language) ? language : LANGUAGE_FOLLOW_SYSTEM;
         Prefers.put("language", value);
         applyLanguage(value);
-        App.get().invalidateResources();
+        com.fongmi.android.tv.core.AppHooks.invalidateResources();
     }
 
     public static void applyLanguage() {

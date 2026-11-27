@@ -12,5 +12,17 @@
     "  3. 本条目不抬高 pinned 基线，也不改 debt-baseline.json；下一批仍要在这条增量之内运行。",
     "  4. 禁止用它把『基线改成现实』。只允许一次性、具名、可解释的漂移；说不清理由的增长应当被修掉。"
   ],
-  "entries": []
+  "entries": [
+    {
+      "kind": "new_item",
+      "metric": "offenders.app_get_files",
+      "items": [
+        "app/src/main/java/com/fongmi/android/tv/core/AppContext.java"
+      ],
+      "batch": "T4-31",
+      "reason": "Batch 2.2 close-out. App.get() call sites went 93 -> 1. The last one is the migration mechanism itself: core/AppContext.ApplicationAppContext.context() returns App.get() by design, because its whole purpose is to give lower layers a Context without them importing App. Counting it as an offender penalises the fix. This is a named, single-file exception, not a reset of the metric: the 93 -> 1 curve stays comparable under the same regex, and the file is deleted together with App.java when stage 4 removes the singleton.",
+      "expires_stage": 4,
+      "fix": "Stage 4 deletes the App singleton; ApplicationAppContext is removed in the same change and the implementation moves into the :core module, so nothing is left to exempt."
+    }
+  ]
 }

@@ -30,6 +30,7 @@ import android.widget.TextView;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Episode;
@@ -471,6 +472,69 @@ public final class InlineQuickFocus {
         } catch (Throwable e) {
             com.fongmi.android.tv.utils.ImgUtil.load(title, highResTmdbImage(image), target, true);
         }
+    }
+
+    /** {@code view} 是否位于 {@code scroll} 之内（沿父链向上查找）。 */
+    public static boolean isInsideScroll(View scroll, View view) {
+        for (View current = view; current != null; ) {
+            if (current == scroll) return true;
+            Object parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return false;
+    }
+
+    /**
+     * {@code view} 是否是横向列表（RecyclerView）里的条目。
+     * 这类条目有各自的滚动/对齐逻辑，外层不再叠加通用留白，避免相互打架。
+     */
+    public static boolean isInsideRecyclerRow(View scroll, View view) {
+        for (View current = view; current != null; ) {
+            if (current == scroll) return false;
+            if (current instanceof RecyclerView) return true;
+            Object parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return false;
+    }
+
+    /** 立刻把 {@code child} 滚到 {@code scroll} 内，保留 {@code topPaddingDp} 的顶部间距。 */
+    public static void scrollChildIntoViewNow(NestedScrollView scroll, View child, int topPaddingDp) {
+        if (scroll == null || child == null) return;
+        Rect rect = new Rect();
+        child.getDrawingRect(rect);
+        scroll.offsetDescendantRectToMyCoords(child, rect);
+        scroll.scrollTo(0, Math.max(0, rect.top - ResUtil.dp2px(topPaddingDp)));
+    }
+
+    /**
+     * 容器里第一个可见条目的位置。优先问 {@link LinearLayoutManager}；
+     * 不是线性布局时退化为遍历子项取最小 adapter position。
+     */
+    public static int firstVisibleItemPosition(RecyclerView container) {
+        if (container == null) return RecyclerView.NO_POSITION;
+        RecyclerView.LayoutManager layoutManager = container.getLayoutManager();
+        if (layoutManager instanceof LinearLayoutManager linearLayoutManager) {
+            int position = linearLayoutManager.findFirstVisibleItemPosition();
+            if (position != RecyclerView.NO_POSITION) return position;
+        }
+        int first = Integer.MAX_VALUE;
+        for (int i = 0; i < container.getChildCount(); i++) {
+            int position = container.getChildAdapterPosition(container.getChildAt(i));
+            if (position != RecyclerView.NO_POSITION) first = Math.min(first, position);
+        }
+        return first == Integer.MAX_VALUE ? RecyclerView.NO_POSITION : first;
+    }
+
+    /** 让容器按内容撑开（高度 WRAP_CONTENT）并关掉自身嵌套滚动。 */
+    public static void wrapContentHeight(RecyclerView container) {
+        if (container == null || container.getLayoutParams() == null) return;
+        ViewGroup.LayoutParams params = container.getLayoutParams();
+        if (params.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            container.setLayoutParams(params);
+        }
+        container.setNestedScrollingEnabled(false);
     }
 
 }

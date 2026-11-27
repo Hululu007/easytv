@@ -175,3 +175,71 @@ PY
 3. 先删一个方法 + 编译验证，确认流程正确后再批量。
 
 这 5 个方法都是安全候选，方案本身没有错。**下一批可以原样重做，只是换执行顺序。**
+
+---
+
+## 路径 A 第一批（重做）：成功，13,308 → 13,267
+
+上一版失败并回滚（`9f8eb7b`），根因是我用自写正则同时做「调用点改写」和「声明删除」。
+重做时按修正后的流程，**顺序完全分开**：
+
+| 步骤 | 动作 | 编译 |
+|---|---|---|
+| 1 | 只搬 1 个方法（`isInsideDetailScroll`）到 `InlineQuickFocus.isInsideScroll` | ✅ 9s |
+| 2 | 只改调用点（1 处），不动声明 | ✅ 12s |
+| 3 | 用 `delete-symbol.py` 删声明 | ✅ 20s |
+
+确认流程正确后，同一序列批量处理剩余 4 个：
+
+| 步骤 | 动作 | 结果 |
+|---|---|---|
+| 4 | 加 4 个方法到 `InlineQuickFocus` | ✅ 10s |
+| 5 | 改 13 处调用点 | ❌ 报错 `updateEpisodeViewport` 的残留参数尾巴 |
+| 6 | 修参数尾巴 | ✅ 11s |
+| 7 | 删 4 个声明 | 3 个走 `delete-symbol.py`，1 个走 `delete-overload.py` |
+
+### 搬走的 5 个方法
+
+| 原方法 | 新位置 | 减少行数 |
+|---|---|---:|
+| `isInsideDetailScroll` | `InlineQuickFocus.isInsideScroll(scroll, view)` | 7 |
+| `isInsideRecyclerRow` | `InlineQuickFocus.isInsideRecyclerRow(scroll, view)` | 8 |
+| `scrollDetailChildIntoViewNow` | `InlineQuickFocus.scrollChildIntoViewNow(scroll, child, dp)` | 6 |
+| `firstVisibleDetailEpisodePosition` | `InlineQuickFocus.firstVisibleItemPosition(container)` | 13 |
+| `updateEpisodeViewport(itemCount, spanCount)` | `InlineQuickFocus.wrapContentHeight(container)` | 7 |
+
+`updateEpisodeViewport` 的两个参数**原本就完全未使用**，搬家时一并删掉。
+
+### 两个删除工具的分工，这次被实际验证
+
+- `delete-symbol.py` 要求名字全文唯一，**拒绝**了 `isInsideRecyclerRow`
+  （因为新调用点 `InlineQuickFocus.isInsideRecyclerRow(...)` 含旧名子串）；
+- `delete-overload.py` 按声明行定位、校验花括号配平，**接受**并正确删除了它。
+
+这正是两个工具存在的理由。上一批我在同一个文件上写自写正则，四次破坏结构。
+
+### 指标
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `TmdbDetailActivity` | 13,308 | **13,267** |
+| `InlineQuickFocus` | 476 | 540 |
+| `totals.java_files` | 2701 | **2701**（净增 0） |
+| `totals.java_lines` | 577,049 | 577,072（+23） |
+
+### 验证
+
+```
+guard.sh rc=0 | --self-test rc=0
+test-gate.sh --variant both rc=0
+    mobile 6,253/21/3 | leanback 5,699/21/3（与基线逐条相同）
+compile Mobile + Leanback  BUILD SUCCESSFUL
+残留检查：0（五个旧名在新文件中均无定义）
+```
+
+### 下一步（恰好一个）
+
+同一流程处理下一批：`47 个候选中剩余的 42 个`，按依赖视图分组，每组 ≤8 个方法，
+仍走「一步一编译」的序列。下一组建议取 `overview` / `metaContainer` / `ratingsContainer`
+三个容器相关的只读工具（`isOverviewOverflowing`、`styleMetaChips`、`findRatingChip`），
+它们都只有 1 个视图依赖。

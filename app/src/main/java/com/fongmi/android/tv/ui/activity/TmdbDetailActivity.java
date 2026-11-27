@@ -5179,7 +5179,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         int spanCount = episodeSpanCount();
         episodeAdapter.setDisplayMode(episodeGridMode ? TmdbEpisodeAdapter.Mode.GRID : TmdbEpisodeAdapter.Mode.LIST, spanCount);
         updateEpisodeLayoutManager(spanCount);
-        updateEpisodeViewport(items.size(), spanCount);
+        InlineQuickFocus.wrapContentHeight(binding.episodeContainer);
         lastDetailEpisodeFocusRowStart = RecyclerView.NO_POSITION;
         episodeAdapter.setFallbackStillUrl(episodeFallbackStillUrl());
         boolean changed = episodeAdapter.setItems(items, tmdbEpisodes, episodeNumbers, selectedEpisode, forceRefresh);
@@ -5547,19 +5547,19 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (adapter == null || adapter.getItemCount() == 0) return false;
         binding.scroll.post(() -> {
             recycler.stopScroll();
-            scrollDetailChildIntoViewNow(recycler, 12);
+            InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, recycler, 12);
             recycler.scrollToPosition(0);
             RecyclerView.ViewHolder visibleHolder = recycler.findViewHolderForAdapterPosition(0);
             if (visibleHolder != null) {
                 visibleHolder.itemView.requestFocus();
-                scrollDetailChildIntoViewNow(recycler, 12);
+                InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, recycler, 12);
                 return;
             }
             recycler.post(() -> {
                 RecyclerView.ViewHolder holder = recycler.findViewHolderForAdapterPosition(0);
                 if (holder != null) holder.itemView.requestFocus();
                 else recycler.requestFocus();
-                scrollDetailChildIntoViewNow(recycler, 12);
+                InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, recycler, 12);
             });
         });
         return true;
@@ -5643,28 +5643,13 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     /** 该 View 是否位于 binding.scroll 之内。 */
-    private boolean isInsideDetailScroll(View view) {
-        for (View current = view; current != null; ) {
-            if (current == binding.scroll) return true;
-            Object parent = current.getParent();
-            current = parent instanceof View ? (View) parent : null;
-        }
-        return false;
-    }
+
 
     /**
      * 该 View 是否是横向列表（RecyclerView）里的条目。
      * 这类条目有各自的滚动/对齐逻辑，这里不再叠加通用留白，避免相互打架。
      */
-    private boolean isInsideRecyclerRow(View view) {
-        for (View current = view; current != null; ) {
-            if (current == binding.scroll) return false;
-            if (current instanceof RecyclerView) return true;
-            Object parent = current.getParent();
-            current = parent instanceof View ? (View) parent : null;
-        }
-        return false;
-    }
+
 
     /**
      * 按钮/控件获得焦点时保留上下间距。
@@ -5675,7 +5660,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void ensureButtonVisibleWithMargin(View focused) {
         if (binding == null || focused == null || !focused.isShown()) return;
         if (focused == binding.scroll) return;
-        if (!isInsideDetailScroll(focused) || isInsideRecyclerRow(focused)) return;
+        if (!InlineQuickFocus.isInsideScroll(binding.scroll, focused) || InlineQuickFocus.isInsideRecyclerRow(binding.scroll, focused)) return;
         if (focused.getHeight() == 0 || binding.scroll.getHeight() == 0) return;
         int[] loc = new int[2];
         binding.scroll.getLocationOnScreen(loc);
@@ -5742,13 +5727,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.scroll.scrollBy(0, delta);
     }
 
-    private void scrollDetailChildIntoViewNow(View child, int topPaddingDp) {
-        if (binding == null || child == null) return;
-        Rect rect = new Rect();
-        child.getDrawingRect(rect);
-        binding.scroll.offsetDescendantRectToMyCoords(child, rect);
-        binding.scroll.scrollTo(0, Math.max(0, rect.top - ResUtil.dp2px(topPaddingDp)));
-    }
+
 
     private boolean focusDetailEpisodeToolButton(int direction) {
         if (binding == null || binding.episodeHeader.getVisibility() != View.VISIBLE) return false;
@@ -5761,7 +5740,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private boolean focusDetailButton(View button, int direction) {
         if (binding == null || button == null || button.getVisibility() != View.VISIBLE || !button.isShown() || !button.isEnabled() || !button.isFocusable()) return false;
         View previousFocus = getCurrentFocus();
-        scrollDetailChildIntoViewNow(button, 12);
+        InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, button, 12);
         button.requestFocus(direction);
         binding.scroll.requestChildFocus(button, button);
         button.postDelayed(() -> retryDetailButtonFocus(button, previousFocus), 120);
@@ -5774,7 +5753,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         View focus = getCurrentFocus();
         if (focus == button) return;
         if (focus != null && previousFocus != null && focus != previousFocus) return;
-        scrollDetailChildIntoViewNow(button, 12);
+        InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, button, 12);
         button.requestFocus();
     }
 
@@ -5795,7 +5774,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         View child = binding.seasonContainer.getChildAt(target);
         if (child == null) return false;
         child.post(() -> {
-            scrollDetailChildIntoViewNow(child, 12);
+            InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, child, 12);
             child.requestFocus();
         });
         return true;
@@ -5814,7 +5793,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         int direction = up ? View.FOCUS_UP : View.FOCUS_DOWN;
         View target = FocusFinder.getInstance().findNextFocus(binding.seasonContainer, focus, direction);
         if (target == null) return false;
-        scrollDetailChildIntoViewNow(target, 12);
+        InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, target, 12);
         return target.requestFocus(direction);
     }
     private boolean focusDetailFlagButton() {
@@ -5851,7 +5830,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private boolean focusDetailEpisodeBelow(View source) {
         if (episodeAdapter == null || episodeAdapter.getItemCount() == 0) return false;
         int target = nearestVisibleDetailEpisodePositionBelow(source);
-        if (target == RecyclerView.NO_POSITION) target = firstVisibleDetailEpisodePosition();
+        if (target == RecyclerView.NO_POSITION) target = InlineQuickFocus.firstVisibleItemPosition(binding.episodeContainer);
         if (target == RecyclerView.NO_POSITION) target = 0;
         return focusDetailEpisode(target);
     }
@@ -5882,20 +5861,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return bestPosition;
     }
 
-    private int firstVisibleDetailEpisodePosition() {
-        if (binding == null) return RecyclerView.NO_POSITION;
-        RecyclerView.LayoutManager layoutManager = binding.episodeContainer.getLayoutManager();
-        if (layoutManager instanceof LinearLayoutManager linearLayoutManager) {
-            int position = linearLayoutManager.findFirstVisibleItemPosition();
-            if (position != RecyclerView.NO_POSITION) return position;
-        }
-        int first = Integer.MAX_VALUE;
-        for (int i = 0; i < binding.episodeContainer.getChildCount(); i++) {
-            int position = binding.episodeContainer.getChildAdapterPosition(binding.episodeContainer.getChildAt(i));
-            if (position != RecyclerView.NO_POSITION) first = Math.min(first, position);
-        }
-        return first == Integer.MAX_VALUE ? RecyclerView.NO_POSITION : first;
-    }
+
 
     private boolean focusDetailEpisode() {
         if (episodeAdapter == null || episodeAdapter.getItemCount() == 0) return false;
@@ -6067,21 +6033,14 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
     }
 
-    private void updateEpisodeViewport(int itemCount, int spanCount) {
-        ViewGroup.LayoutParams params = binding.episodeContainer.getLayoutParams();
-        if (params.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
-            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            binding.episodeContainer.setLayoutParams(params);
-        }
-        binding.episodeContainer.setNestedScrollingEnabled(false);
-    }
+
 
     private void updateEpisodeLayoutForCurrentItems() {
         if (episodeAdapter == null || binding == null) return;
         int spanCount = episodeSpanCount();
         episodeAdapter.setGridSpanCount(spanCount);
         updateEpisodeLayoutManager(spanCount);
-        updateEpisodeViewport(episodeAdapter.getItemCount(), spanCount);
+        InlineQuickFocus.wrapContentHeight(binding.episodeContainer);
     }
 
     private int episodeSpanCount() {
@@ -10641,7 +10600,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (!KeyUtil.isActionDown(event)) return true;
         View target = InlineQuickFocus.horizontalFocusTarget(group, focus, KeyUtil.isLeftKey(event));
         if (target == null) return true;
-        scrollDetailChildIntoViewNow(target, 12);
+        InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, target, 12);
         target.requestFocus(KeyUtil.isLeftKey(event) ? View.FOCUS_LEFT : View.FOCUS_RIGHT);
         InlineQuickFocus.scrollHorizontalChildIntoView(scroll, target);
         return true;
@@ -10665,7 +10624,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         int targetIndex = index + (up ? -1 : 1);
         if (index < 0 || targetIndex < 0 || targetIndex >= focusables.size()) return true;
         View target = focusables.get(targetIndex);
-        scrollDetailChildIntoViewNow(target, 12);
+        InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, target, 12);
         target.requestFocus(up ? View.FOCUS_UP : View.FOCUS_DOWN);
         return true;
     }

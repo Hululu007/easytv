@@ -135,7 +135,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public void setHook(com.fongmi.hook.Hook hook) { App.this.setHook(hook); }
             @Override public void installOriginContext(Context context) { App.this.installOriginContext(context); }
             @Override public void invalidateResources() { App.this.invalidateResources(); }
+            @Override public Context applicationContext() { return App.this; }
         });
+        com.fongmi.android.tv.core.AppContext.install(this);
         // 原源子进程必须先被识别：它的私有 Context 只在租约 open 时安装，此前不得做任何主进程初始化。
         if (com.fongmi.android.tv.playback.origin.OriginSessionBootstrap.identify(base)) return;
         boolean errorProcess = CrashReport.isErrorProcess(base);

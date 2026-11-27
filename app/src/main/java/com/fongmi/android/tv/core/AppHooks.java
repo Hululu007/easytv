@@ -23,9 +23,17 @@ public final class AppHooks {
         void installOriginContext(Context context);
 
         void invalidateResources();
+
+        android.content.Context applicationContext();
     }
 
     private static volatile Impl impl;
+
+    /** Resolves the Application context when {@code AppContext} has no registration (tests). */
+    public static android.content.Context applicationContext() {
+        Impl value = impl;
+        return value == null ? null : value.applicationContext();
+    }
 
     private AppHooks() {
     }

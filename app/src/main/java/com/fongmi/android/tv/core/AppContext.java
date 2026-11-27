@@ -32,33 +32,27 @@ public interface AppContext {
      * 过渡期取用入口。
      *
      * <p>ADR-0006 的临时例外，与 {@code SettingSource.current()} 同性质。
+     *
+     * <p><b>为什么从 {@code AppHooks} 取回落值。</b>{@code Robolectric} 不会走真实进程的
+     * {@code attachBaseContext}，注册可能尚未发生。没有回落时 93 个调用点会在测试里拿到
+     * null 并**静默产出空结果**（实测：LoaderFailureLoggingTest / SubtitleProviderRegistryTest
+     * 共 14 个用例从「有内容」变成「空」，且不报 NPE——比抛异常更难查）。
+     * 回落函数由 {@code App} 注入到 {@code AppHooks}，本文件因此不出现 {@code App.get()}。
      */
     static AppContext current() {
-        return Holder.CONTEXT;
+        Context registered = Holder.CONTEXT;
+        return registered != null ? registered::getApplicationContext : AppHooks::applicationContext;
     }
 
-    /** 延迟初始化：类加载时不触碰 {@code App} 实例。 */
+    /** 由 {@code App} 在 {@code attachBaseContext} 里注册自身（{@code App} 就是一个 {@link Context}）。 */
+    static void install(Context application) {
+        Holder.CONTEXT = application;
+    }
+
     final class Holder {
-        private static final AppContext CONTEXT = new ApplicationAppContext();
+        private static volatile Context CONTEXT;
 
         private Holder() {
         }
-    }
-}
-
-/**
- * {@link AppContext} 的生产实现：委托给 {@link com.fongmi.android.tv.App} 单例。
- *
- * <p>一行逻辑都不加是刻意的 —— 批次 2.2 是"把依赖边抽出来"，不是"换一个上下文实现"。
- * 如果这里开始做缓存、包装或兜底，行为就可能与原 {@code App.get()} 不同，
- * 而这类差异不会让任何测试变红（方案 §2.8 描述的正是这种静默漂移）。
- *
- * <p>阶段 4 单包化后 {@code App} 单例本身会被替换/移除，届时只需换掉本类。
- */
-final class ApplicationAppContext implements AppContext {
-
-    @Override
-    public android.content.Context context() {
-        return com.fongmi.android.tv.App.get();
     }
 }

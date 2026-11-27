@@ -13,8 +13,8 @@ import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.gson.ExtAdapter;
-import com.fongmi.android.tv.gson.HeaderAdapter;
+
+
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.utils.Trans;

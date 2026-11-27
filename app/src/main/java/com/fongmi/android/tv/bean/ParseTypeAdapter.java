@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.gson;
+package com.fongmi.android.tv.bean;
 
 import android.text.TextUtils;
 

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.gson;
+package com.fongmi.android.tv.bean;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -7,12 +7,10 @@ import com.google.gson.JsonParseException;
 
 import java.lang.reflect.Type;
 
-public class ExtAdapter implements JsonDeserializer<String> {
+public class MsgAdapter implements JsonDeserializer<String> {
 
     @Override
     public String deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-        if (json.isJsonPrimitive()) return json.getAsJsonPrimitive().getAsString();
-        if (json.isJsonArray() || json.isJsonObject()) return json.toString();
-        return "";
+        return json.getAsString();
     }
 }

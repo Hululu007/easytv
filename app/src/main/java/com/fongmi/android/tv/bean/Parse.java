@@ -7,8 +7,8 @@ import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.gson.HeaderAdapter;
-import com.fongmi.android.tv.gson.ParseTypeAdapter;
+
+
 import com.fongmi.android.tv.impl.Diffable;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;

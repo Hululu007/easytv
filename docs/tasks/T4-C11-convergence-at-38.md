@@ -200,3 +200,50 @@ node 现有依赖:      App 2, core 2, R 5, utils 4, theme 1, databind 1, nodejs
 
 至此 37 对中，`db↔playback` 与 `node↔playback` 两项都已有**明确的技术结论**：
 前者可行但需手工移植，后者需要协议整体提取。
+
+---
+
+## 补记四：34 不是下限——我之前只查了反向边 ≤2 的 8 对
+
+我在补记三里写「34 是当前手段的真实下限」，依据是「反向边 ≤2 的 8 对全部实测为设计耦合」。
+**这个推理有漏洞**：34 对里有 26 对反向边 ≥3，我从未逐一核查就往下了结论。
+
+补齐后立刻找到一对可动的：**`bean↔gson`（13/3）**。
+
+### 为什么之前没看到
+
+`gson` 包（7 个文件 / 170 行）是 `bean` 的序列化适配器：
+
+| Adapter | 依赖 |
+|---|---|
+| `DanmakuAdapter` | `bean.Danmaku` |
+| `FilterAdapter` | `bean.Filter` |
+| `UrlAdapter` | `bean.Url` |
+
+而 `bean` 的 6 个类又 import 这些 adapter。**适配器与它适配的模型分居两个包**——
+这是位置问题，不是耦合问题，和 `EpisodeSeasonPolicy`、`CookieBridge` 同性质。
+
+### 处置
+
+整个 `gson` 包移入 `bean`（7 个文件），包名改为 `com.fongmi.android.tv.bean`，
+`bean` 内的 import 删除、`setting/CustomCspSetting` 的 1 处改为指向 `bean`。
+
+预先核实过：`gson` 只被 `bean`（13 处）和 `setting`（1 处）使用，而 `setting↔bean`
+已在双向对中，**不会新增环对**。
+
+### 结果
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `deps.bidirectional_pairs` | 34 | **33** |
+| `totals.java_files` | 2701 | **2701**（包移动，文件数不变） |
+
+验证：`guard.sh` rc=0、`--self-test` rc=0、双变体 `test-gate` rc=0、双变体编译通过。
+
+### 教训
+
+**「剩下的都很贵」这个判断，必须建立在「全部核查过」之上，而不是「最便宜的几对核查过」。**
+反向边数量是排序启发式，不是难度度量——`bean↔gson` 有 13 条正向边，按"反向边升序"
+排在很后面，但 13 条正向边恰恰说明 `bean` 大量使用 `gson`，而 `gson` 是它的适配器。
+
+剩余的 26 对需要同样逐对核查，不能再用「都贵」打发。

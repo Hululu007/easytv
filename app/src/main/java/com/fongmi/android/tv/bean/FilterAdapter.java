@@ -1,6 +1,5 @@
-package com.fongmi.android.tv.gson;
+package com.fongmi.android.tv.bean;
 
-import com.fongmi.android.tv.bean.Filter;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;

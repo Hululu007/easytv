@@ -25,8 +25,13 @@ public class CatWebWiringTest {
         int open = source.indexOf("static void open(String url)");
         assertTrue("CatWebview 必须有 open", open >= 0);
 
-        int inApp = source.indexOf("CatWebActivity.intent(", open);
+        // 内嵌页的 Intent 由 ui 侧注册进来（server -> ui 曾是一对双向包依赖），
+        // 断言改为"主路径取注入的 Intent + ui 侧确实注册了 CatWebActivity::intent"。
+        int inApp = source.indexOf("ApkPushUi.webPageIntent(", open);
         assertTrue("必须优先用内嵌 CatWebActivity 打开", inApp > open);
+        String catWebActivity = read("com/fongmi/android/tv/ui/web/CatWebActivity.java");
+        assertTrue("内嵌页 Intent 必须由 ui 侧注册",
+                catWebActivity.contains("ApkPushUi.installWebPageIntent(CatWebActivity::intent)"));
 
         int actionView = source.indexOf("Intent.ACTION_VIEW");
         assertTrue("ACTION_VIEW 只该出现在兜底路径里，不能是主路径",

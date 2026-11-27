@@ -50,6 +50,25 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 public class CustomWebView extends WebView implements DialogInterface.OnDismissListener {
+    static {
+        // Registered here so server.process.CatMessage does not import this WebView.
+        com.fongmi.android.tv.server.ApkPushUi.installSniffer((context, pattern, url, callback) -> {
+            CustomWebView view = CustomWebView.create(context).sniff(pattern)
+                    .start("", "", new HashMap<>(), url, "", callback, false);
+            return new com.fongmi.android.tv.server.ApkPushUi.SniffSession() {
+                @Override
+                public void stop() {
+                    view.stop(false);
+                }
+
+                @Override
+                public void destroy() {
+                    view.destroy();
+                }
+            };
+        });
+    }
+
 
     private static final String TAG = CustomWebView.class.getSimpleName();
 

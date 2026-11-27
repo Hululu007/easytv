@@ -6,7 +6,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.impl.ParseCallback;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
-import com.fongmi.android.tv.ui.custom.CustomWebView;
 import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.gson.JsonObject;
@@ -78,8 +77,8 @@ public class CatMessage implements Process {
             }
         };
         // WebView 只能在主线程创建；这里是 Nano 的工作线程，所以 post 过去再等结果
-        AtomicReference<CustomWebView> holder = new AtomicReference<>();
-        App.post(() -> holder.set(CustomWebView.create(AppContext.current().context()).sniff(pattern).start("", "", new HashMap<>(), target, "", callback, false)));
+        AtomicReference<com.fongmi.android.tv.server.ApkPushUi.SniffSession> holder = new AtomicReference<>();
+        App.post(() -> holder.set(com.fongmi.android.tv.server.ApkPushUi.sniff(AppContext.current().context(), pattern, target, callback)));
         try {
             latch.await(Math.max(1000, timeout), TimeUnit.MILLISECONDS);
         } catch (InterruptedException ignored) {
@@ -102,12 +101,12 @@ public class CatMessage implements Process {
     }
 
     /** 与创建时同线程（主线程）销毁，参照 ParseJob 的释放顺序。 */
-    private void release(AtomicReference<CustomWebView> holder) {
+    private void release(AtomicReference<com.fongmi.android.tv.server.ApkPushUi.SniffSession> holder) {
         App.post(() -> {
-            CustomWebView webView = holder.getAndSet(null);
+            com.fongmi.android.tv.server.ApkPushUi.SniffSession webView = holder.getAndSet(null);
             if (webView == null) return;
             try {
-                webView.stop(false);
+                webView.stop();
                 webView.destroy();
             } catch (Exception ignored) {
             }

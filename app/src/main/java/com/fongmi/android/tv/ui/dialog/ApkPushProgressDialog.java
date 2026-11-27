@@ -21,6 +21,32 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public final class ApkPushProgressDialog extends BaseAlertDialog {
 
+    static {
+        // Registered here so server.ApkUrlPush does not import a dialog class.
+        com.fongmi.android.tv.server.ApkPushUi.install(new com.fongmi.android.tv.server.ApkPushUi.Opener() {
+            @Override
+            public com.fongmi.android.tv.server.ApkPushUi.Handle open(androidx.fragment.app.FragmentActivity activity, Runnable onCancel) {
+                ApkPushProgressDialog dialog = ApkPushProgressDialog.open(activity, onCancel::run);
+                return dialog == null ? null : new com.fongmi.android.tv.server.ApkPushUi.Handle() {
+                    @Override
+                    public void setProgress(int progress, long bytes, long total, long speed, long elapsed) {
+                        dialog.setProgress(progress, bytes, total, speed, elapsed);
+                    }
+
+                    @Override
+                    public void dismiss() {
+                        dialog.dismissAllowingStateLoss();
+                    }
+                };
+            }
+
+            @Override
+            public void dismiss(androidx.fragment.app.FragmentActivity activity) {
+                ApkPushProgressDialog.dismiss(activity);
+            }
+        });
+    }
+
     private static final String TAG = "apk_push_progress";
 
     private DialogApkPushProgressBinding binding;

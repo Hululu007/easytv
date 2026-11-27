@@ -6,7 +6,6 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.ui.dialog.ApkPushProgressDialog;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
@@ -63,7 +62,7 @@ public final class ApkUrlPush {
     private volatile long lastTotal;
     private volatile long lastSpeed;
     private volatile long lastElapsed;
-    private ApkPushProgressDialog dialog;
+    private com.fongmi.android.tv.server.ApkPushUi.Handle dialog;
 
     public static ApkUrlPush get() {
         return INSTANCE;
@@ -91,7 +90,7 @@ public final class ApkUrlPush {
 
     public void resume(FragmentActivity activity) {
         if (!active.get()) {
-            ApkPushProgressDialog.dismiss(activity);
+            com.fongmi.android.tv.server.ApkPushUi.dismiss(activity);
             return;
         }
         showDialog(activity);
@@ -270,16 +269,16 @@ public final class ApkUrlPush {
 
     private void showDialog(FragmentActivity activity) {
         if (!active.get() || canceled) return;
-        dialog = ApkPushProgressDialog.open(activity, this::cancel);
+        dialog = com.fongmi.android.tv.server.ApkPushUi.open(activity, this::cancel);
         if (dialog != null) dialog.setProgress(lastProgress, lastBytes, lastTotal, lastSpeed, lastElapsed);
     }
 
     private void dismissDialog() {
-        ApkPushProgressDialog current = dialog;
+        com.fongmi.android.tv.server.ApkPushUi.Handle current = dialog;
         dialog = null;
-        if (current != null) current.dismissAllowingStateLoss();
+        if (current != null) current.dismiss();
         Activity activity = App.activity();
-        if (activity instanceof FragmentActivity) ApkPushProgressDialog.dismiss((FragmentActivity) activity);
+        if (activity instanceof FragmentActivity) com.fongmi.android.tv.server.ApkPushUi.dismiss((FragmentActivity) activity);
     }
 
     private void resetProgress() {

@@ -41,6 +41,11 @@ import java.io.File;
  * addJavascriptInterface 是 WebView 级别的，一旦挂上就等于把 Java 方法交给页面脚本。
  */
 public class CatWebActivity extends AppCompatActivity {
+    static {
+        // Registered here so server.process.CatWebview does not import this activity.
+        com.fongmi.android.tv.server.ApkPushUi.installWebPageIntent(CatWebActivity::intent);
+    }
+
 
     private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 

@@ -92,6 +92,11 @@ import okhttp3.FormBody;
 import okhttp3.Request;
 
 public final class RemoteTrustDialog {
+    static {
+        // Registered here so server.process.RemoteTrustSetup does not import this dialog.
+        com.fongmi.android.tv.server.ApkPushUi.installRelaySaved(RemoteTrustDialog::onRelaySetupSaved);
+    }
+
 
     private static final int PAGE_DEVICES = 0;
     private static final int PAGE_DETAIL = 1;

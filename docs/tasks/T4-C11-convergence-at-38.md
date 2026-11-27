@@ -107,3 +107,55 @@
 的风险。**这种"下降"不算进度，不能留在提交历史里。**
 
 `db↔playback` 保持原状，与 `node↔playback` 一并列为「需要真实设计改动，本轮不做」。
+
+---
+
+## 补记二：`node↔playback` 评估结论——并入与注入都不可行，登记为结构性终点
+
+### 环的两侧实测
+
+| 方向 | 引用点数 | 内容 |
+|---|---:|---|
+| `node → playback` | **8** | `OriginNodeService` 2 个 import（`OriginSessionBootstrap`、`OriginStorageContext` 作字段类型）+ `NodeRuntime` 6 处全限定名 |
+| `playback → node` | **3** | `OriginSessionService` 调 `NodeRuntime.openOrigin / originPorts / closeOrigin` |
+
+### 方案 A：把 `playback/origin`（2,014 行 / 12 文件）并入 `node`
+
+先看合并后 `node` 会新增哪些包依赖：
+
+```
+origin 的外部依赖: bean 6, api 3, player 2, utils 2, setting 1, core 1, node 1, db 1
+node 现有依赖:      App 2, core 2, R 5, utils 4, theme 1, databind 1, nodejs 1, playback 1
+```
+
+`api`、`bean`、`db`、`player`、`setting` 是新增。其中 **`api`(2 文件)、`player`(1)、`setting`(1) 已经 import `node`**，
+所以合并会让 `node` 反过来 import 它们 → **新增 3 对双向依赖**。
+
+净变化：`-1`（`node↔playback` 消失）`+3`（新环）= **+2，净恶化**。方案否决。
+
+### 方案 B：把 `OriginSessionService` 的 3 个静态调用改为注入
+
+只断 `playback→node` 不解环——`node→playback` 那 8 处仍在，双向环依旧成立。
+必须同时反转 `node→playback`，而它包含：
+
+- `OriginSessionBootstrap.isWorker()`：进程角色判定（Node 进程 vs 主进程）
+- `OriginSessionBootstrap.storage()`：取单例存储句柄
+- `context != OriginSessionBootstrap.storage()`：**对象同一性比对**
+- `OriginMediaRelay.port(leaseId) != workerProxyPort`：中继端口一致性校验
+- `OriginStorageContext` 作 `OriginNodeService` 的**字段类型**
+
+前三项构成进程隔离的校验核心。`storage()` 的对象同一性比对表达的是「只有持有本进程
+安装的那个 storage 实例才允许开租约」，把它参数化就等于允许任意 storage 通过校验，
+**隔离语义会被破坏**。这不是「搬个位置」能解决的。
+
+### 结论
+
+`node ↔ playback` 不是错位的包，是**两个包共同实现同一个 Origin 进程隔离协议**：
+`node` 负责 Node 进程与租约，`playback/origin` 负责会话宿主与快照，两者通过
+`OriginSessionBootstrap`/`OriginStorageContext`/`OriginMediaRelay` 三个共享类型和一个
+双向生命周期契约绑定。
+
+正确做法是把这个协议**整体**提取为一个独立模块（阶段 5 的模块抽取），让两侧都依赖它，
+而不是把任意一侧塞进另一侧。这远超批次 C 的颗粒度。
+
+**登记为结构性终点。** 与 `db↔playback`（见补记一）一并列入「需要真实设计改动」。

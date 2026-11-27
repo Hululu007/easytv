@@ -88,6 +88,16 @@ public class App extends Application implements Application.ActivityLifecycleCal
         return instance;
     }
 
+    /** Registered by playback.PlaybackConfigIdentity so db migrations need no playback import. */
+    static volatile java.util.function.Function<String, String> identityKeyFn;
+    static volatile java.util.function.BiFunction<Integer, java.util.List<String>, java.util.List<String>> identityKeysFn;
+
+    public static void setIdentityKeyFn(java.util.function.Function<String, String> key) { identityKeyFn = key; }
+    public static void setIdentityKeysFn(java.util.function.BiFunction<Integer, java.util.List<String>, java.util.List<String>> keys) { identityKeysFn = keys; }
+
+    public static String identityKeyForUrl(String url) { var f = identityKeyFn; return f == null ? "" : f.apply(url); }
+    public static java.util.List<String> identityAllAddressKeys(int t, java.util.List<String> u) { var f = identityKeysFn; return f == null ? java.util.Collections.emptyList() : f.apply(t, u); }
+
     public static Gson gson() {
         return get().gson;
     }

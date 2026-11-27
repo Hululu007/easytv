@@ -43,6 +43,12 @@ public final class PlaybackConfigIdentity {
     private PlaybackConfigIdentity() {
     }
 
+    static {
+        // db.Migrations needs these but must not import this package.
+        com.fongmi.android.tv.App.setIdentityKeyFn(PlaybackConfigIdentity::keyForUrl);
+        com.fongmi.android.tv.App.setIdentityKeysFn(PlaybackConfigIdentity::allAddressKeys);
+    }
+
     /** 丢弃全部 cid 身份缓存；Config 的每个写路径都必须调用。 */
     public static void invalidateAll() {
         synchronized (CACHE_LOCK) {

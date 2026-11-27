@@ -6547,9 +6547,7 @@ public void resetTrack(int type) {
 
 
 
-    private void setActualPlaybackSpeed(float speed) {
-        player.setPlaybackParameters(player.getPlaybackParameters().withSpeed(speed));
-    }
+
 
     private void setMediaItemNow(long timeout, boolean notifyPrepare) {
         if (spec == null || spec.getUrl() == null || engine == null) return;

@@ -825,41 +825,6 @@ public class PlaybackPerformanceSetting {
         }
     }
 
-    private static void completeRecommendedProfileRollback(
-            PlaybackProfileMergePolicy.State state) {
-        PlaybackProfileMergePolicy.State pending = state;
-        for (int kernel : new int[]{
-                PlayerSetting.EXO, PlayerSetting.MPV, PlayerSetting.IJK}) {
-            PlaybackProfileMergePolicy.Slot slot = mergeSlot(kernel);
-            if (!pending.wasMigrated(slot)) continue;
-            int rawProfile = rawProfile(kernel);
-            if (PlaybackProfileMergePolicy.shouldRestore(
-                    pending, slot, rawProfile)) {
-                try {
-                    applyRecommendedProfile(kernel);
-                    Prefers.put(profileKey(kernel), PROFILE_RECOMMENDED);
-                    rawProfile = PROFILE_RECOMMENDED;
-                } catch (Throwable ignored) {
-                    continue;
-                }
-            }
-            if (kernel == PlayerSetting.getPlayer()) {
-                try {
-                    Prefers.put(KEY_PROFILE, rawProfile);
-                } catch (Throwable ignored) {
-                    continue;
-                }
-            }
-            PlaybackProfileMergePolicy.State completed =
-                    pending.withoutMigrated(slot);
-            if (!writeProfileMergeState(completed)) return;
-            pending = completed;
-        }
-        try {
-            Prefers.put(KEY_PROFILE, rawProfile(PlayerSetting.getPlayer()));
-        } catch (Throwable ignored) {
-        }
-    }
 
     private static PlaybackProfileMergePolicy.Resolution
     profileMergeResolution() {

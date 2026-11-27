@@ -198,15 +198,6 @@ public class ShortDramaSourceDialog {
         return site.getDisplayName();
     }
 
-    private List<String> splitRules(String text) {
-        List<String> result = new ArrayList<>();
-        if (TextUtils.isEmpty(text)) return result;
-        for (String item : text.split("[,，;；\\n]")) {
-            String s = item.trim();
-            if (!s.isEmpty() && !result.contains(s)) result.add(s);
-        }
-        return result;
-    }
 
     private String toJsonArray(List<String> values) {
         if (values == null || values.isEmpty()) return "[]";

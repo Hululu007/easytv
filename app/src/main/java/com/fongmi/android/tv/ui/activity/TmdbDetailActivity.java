@@ -8035,9 +8035,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return true;
     }
 
-    private boolean isInlineDisplaySuppressed() {
-        return SystemClock.uptimeMillis() < inlineState.displaySuppressUntil;
-    }
+
 
     private long inlineControlsHideDelayMs() {
         return Util.isMobile() ? Constant.INTERVAL_HIDE : INLINE_CONTROLS_HIDE_DELAY_MS;
@@ -9887,17 +9885,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setBackground(background);
     }
 
-    private void applyEpisodeDialogIconState(ImageView icon, boolean focused) {
-        GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(ResUtil.dp2px(6));
-        if (focused) {
-            background.setColor(ThemeController.focusRingColor(this, 0.33f));
-            background.setStroke(focusRingWidthPx(), focusStroke());
-        } else {
-            background.setColor(0x00000000);
-        }
-        icon.setBackground(background);
-    }
+
 
     private MaterialButton createInlineEpisodeModeButton() {
         MaterialButton button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
@@ -9940,12 +9928,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setStrokeWidth(focused ? focusRingWidthPx() : ResUtil.dp2px(1));
     }
 
-    private void updateInlineEpisodeModeIcon(ImageView icon) {
-        // 图标表达当前视图状态，描述表达点击后的动作。
-        icon.setImageResource(inlineState.episodeGridMode ? R.drawable.ic_site_grid : R.drawable.ic_site_list);
-        icon.setContentDescription(getString(inlineState.episodeGridMode ? R.string.detail_episode_view_list_action : R.string.detail_episode_view_grid_action));
-        icon.setColorFilter(0xFFEAF2F8);
-    }
+
 
     private void updateInlineEpisodeLayoutManager(RecyclerView recycler) {
         RecyclerView.LayoutManager current = recycler.getLayoutManager();
@@ -10420,19 +10403,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         setNightMode();
     }
 
-    private void scheduleInlinePlayerPanelRestoreAfterOverlay() {
-        if (binding == null) return;
-        binding.playerPanel.post(() -> {
-            if (binding == null) return;
-            restoreInlineDetailScrollAfterOverlay();
-            syncInlinePlayerToSpacer();
-        });
-        binding.root.postDelayed(() -> {
-            if (binding == null) return;
-            restoreInlineDetailScrollAfterOverlay();
-            syncInlinePlayerToSpacer();
-        }, 180);
-    }
+
 
     private void exitInlineFullscreen() {
         if (!inlineState.fullscreen) return;
@@ -13085,16 +13056,9 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return vod == null ? "" : vod.getYear();
     }
 
-    private String metaYear() {
-        if (matchedTmdbDetail != null) return yearLabel();
-        if (hasTmdbOverview()) return tmdbItemYear();
-        return vod == null ? "" : vod.getYear();
-    }
 
-    private String ratingLabel() {
-        if (matchedTmdbDetail == null || !matchedTmdbDetail.has("vote_average") || matchedTmdbDetail.get("vote_average").isJsonNull()) return "";
-        return getString(R.string.detail_score, String.format(Locale.US, "%.1f", matchedTmdbDetail.get("vote_average").getAsDouble()));
-    }
+
+
 
     private boolean hasTmdbOverview() {
         return !TextUtils.isEmpty(tmdbOverview());

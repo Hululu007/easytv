@@ -1001,42 +1001,8 @@ public class CustomCspDialog extends BaseAlertDialog {
         return container;
     }
 
-    private View createOtherEditPanel(MaterialButton fieldButton, TextInputLayout valueLayout) {
-        LinearLayoutCompat container = new LinearLayoutCompat(requireContext());
-        container.setOrientation(LinearLayoutCompat.VERTICAL);
-        container.setPadding(ResUtil.dp2px(20), ResUtil.dp2px(8), ResUtil.dp2px(20), 0);
-        MaterialTextView label = text(getString(R.string.setting_custom_csp_other_fields), 12, themeTokens().colorOnSurfaceVariant(), true);
-        container.addView(label, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayoutCompat.LayoutParams buttonParams = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
-        buttonParams.topMargin = dp(4);
-        container.addView(fieldButton, buttonParams);
-        LinearLayoutCompat.LayoutParams inputParams = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        inputParams.topMargin = dp(10);
-        container.addView(valueLayout, inputParams);
-        return container;
-    }
 
-    private MaterialButton createOtherFieldButton(String field) {
-        MaterialButton button = new MaterialButton(requireContext());
-        button.setText(field);
-        button.setGravity(Gravity.CENTER_VERTICAL);
-        button.setMinHeight(dp(40));
-        button.setMinimumHeight(dp(40));
-        button.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_tonal_button_text));
-        button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_tonal_button_bg));
-        return button;
-    }
 
-    private TextInputLayout createOtherValueLayout(TextInputEditText input) {
-        TextInputLayout layout = new TextInputLayout(requireContext());
-        ThemeTokens tokens = themeTokens();
-        layout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
-        layout.setBoxBackgroundColor(tokens.colorSurfaceContainerHighest());
-        layout.setBoxStrokeColor(tokens.colorOutline());
-        layout.setHintTextColor(ColorStateList.valueOf(tokens.colorOnSurfaceVariant()));
-        layout.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return layout;
-    }
 
     private void updateOtherInput(TextInputEditText input, TextInputLayout layout, String field, JsonElement value) {
         boolean stringField = CustomCspSetting.isOtherStringField(field);

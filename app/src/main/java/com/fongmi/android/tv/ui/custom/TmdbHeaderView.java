@@ -1268,34 +1268,6 @@ public class TmdbHeaderView {
     /**
      * 异步请求 OMDB 并渲染多来源评分。匹配不到数据时保持隐藏。
      */
-    private void fetchOmdbRatings(String imdbId, String omdbApiKey, String cacheKey, com.google.android.material.textview.MaterialTextView label, View scroll, ViewGroup container) {
-        backgroundTasks.submit(() -> {
-            try {
-                JsonObject jsonObj = OmdbService.fetch(imdbId, omdbApiKey);
-                if (jsonObj == null) {
-                    android.util.Log.w("TmdbHeaderView", "OMDB 请求失败");
-                    return;
-                }
-                if (jsonObj.has("Response") && "False".equals(jsonObj.get("Response").getAsString())) {
-                    android.util.Log.w("TmdbHeaderView", "OMDB 返回 Response=False");
-                    return;
-                }
-
-                final java.util.List<String[]> chips = buildRatingChips(jsonObj);
-                putCachedOmdbRatingChips(cacheKey, chips);
-                android.util.Log.d("TmdbHeaderView", "OMDB 评分卡片数=" + chips.size());
-                if (chips.isEmpty()) return;
-
-                activity.runOnUiThread(() -> {
-                    if (headerRoot == null) return;
-                    if (!(container.getTag() instanceof String) || !cacheKey.equals(container.getTag())) return;
-                    renderSourceRatingChips(label, scroll, container, chips);
-                });
-            } catch (Exception e) {
-                android.util.Log.w("TmdbHeaderView", "获取 OMDB 评分失败: " + e.getMessage());
-            }
-        });
-    }
 
     private void renderSourceRatingChips(com.google.android.material.textview.MaterialTextView label, View scroll, ViewGroup container, java.util.List<String[]> chips) {
         container.removeAllViews();

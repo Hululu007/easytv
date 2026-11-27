@@ -80,7 +80,6 @@ public class PlayerOsdController {
     private static volatile String cachedDeviceText;
     private static volatile String cachedSystemText;
     private static volatile String cachedWebViewText;
-    private static volatile String cachedHevcDecoderText;
     /**
      * The verdict threshold for "掉帧较多". It used to be a bare raw count of 60, but media3
      * settles its dropped-frame accumulator whenever the renderer stops, so the count also
@@ -1692,32 +1691,6 @@ public class PlayerOsdController {
     }
 
 
-    private HevcDecoderSummary summarizeHevcDecoder(MediaCodecInfo info) {
-        try {
-            MediaCodecInfo.VideoCapabilities caps = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_HEVC).getVideoCapabilities();
-            boolean uhd60 = supports(caps, 3840, 2160, 60);
-            boolean uhd30 = supports(caps, 3840, 2160, 30);
-            boolean qhd60 = supports(caps, 2560, 1440, 60);
-            boolean fhd60 = supports(caps, 1920, 1080, 60);
-            int score = (uhd60 ? 8 : 0) + (uhd30 ? 4 : 0) + (qhd60 ? 2 : 0) + (fhd60 ? 1 : 0);
-            String bitrate = "";
-            try {
-                android.util.Range<Integer> range = caps.getBitrateRange();
-                if (range != null && range.getUpper() > 0) bitrate = "bitrate<=" + formatBitrate(range.getUpper());
-            } catch (Throwable ignored) {
-            }
-            String text = join(" / ",
-                    "decoder " + info.getName(),
-                    "4K60=" + yesNo(uhd60),
-                    "4K30=" + yesNo(uhd30),
-                    "1440p60=" + yesNo(qhd60),
-                    "1080p60=" + yesNo(fhd60),
-                    TextUtils.isEmpty(bitrate) ? "" : bitrate.replace("bitrate<=", "码率上限 "));
-            return new HevcDecoderSummary(score, text);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
 
     private boolean supports(MediaCodecInfo.VideoCapabilities caps, int width, int height, double fps) {
         try {

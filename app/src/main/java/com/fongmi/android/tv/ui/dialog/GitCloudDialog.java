@@ -1362,16 +1362,6 @@ public class GitCloudDialog extends BaseAlertDialog {
     }
 
 
-    private void launchDownloadFile(GitFile file, String initialDocumentId) {
-        pendingDownloadFile = file;
-        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/octet-stream");
-        intent.putExtra(Intent.EXTRA_TITLE, cleanDownloadName(file.name));
-        intent.putExtra("android.content.extra.SHOW_ADVANCED", true);
-        putInitialUri(intent, initialDocumentId);
-        downloadFilePicker.launch(intent);
-    }
 
     private void putInitialUri(Intent intent, String documentId) {
         if (intent == null || TextUtils.isEmpty(documentId) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;

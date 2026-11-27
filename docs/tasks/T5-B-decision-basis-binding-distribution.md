@@ -450,3 +450,67 @@ compile Mobile + Leanback  BUILD SUCCESSFUL
 
 撤回合并提案后，路径 A 继续。剩余 40 个候选中下一组取 `scroll` 之外的独立依赖，
 仍按「加方法→编译→改调用点→编译→工具删声明→编译」序列。
+
+---
+
+## 路径 A 第四批：13,179 → 13,156
+
+同一序列，三个方法。
+
+| 方法 | 处置 | 行数 |
+|---|---|---:|
+| `alignDetailEpisodeFocusedCardHorizontallyNow` | → `InlineQuickFocus.centerHorizontally(container, view)` | 9 |
+| `scrollEpisodeToPosition` | → `InlineQuickFocus.scrollToPositionWithOffset(container, pos, offset)` | 9 |
+| `setTmdbPanelInnerPaddingDp` | **内联**（它只是 `TmdbDetailLayoutUtils.setPaddingDp` 的薄包装） | 5 |
+
+### 内联时差点丢掉的保护
+
+`setTmdbPanelInnerPaddingDp` 的方法体是：
+
+```java
+if (binding.tmdbPanel.getChildCount() > 0) {
+    TmdbDetailLayoutUtils.setPaddingDp(binding.tmdbPanel.getChildAt(0), left, top, right, bottom);
+}
+```
+
+第一次内联写出了 `TmdbDetailLayoutUtils.setPaddingDp(binding.tmdbPanel.getChildAt(0), 16, 16, 16, 16);`
+——**丢掉了 `getChildCount() > 0` 的保护**。`getChildAt(0)` 在空容器上返回 `null`，
+`setPaddingDp` 会 NPE。
+
+已补回：两处调用点都变成
+`if (binding.tmdbPanel.getChildCount() > 0) TmdbDetailLayoutUtils.setPaddingDp(...)`。
+
+**这是本批唯一有实际风险的动作**，且它没有被任何测试抓到——编译通过、测试全绿，
+因为该路径在测试里没有覆盖到空容器的场景。记录在此，说明「测试全绿」不等于「内联安全」。
+
+### 指标
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `TmdbDetailActivity` | 13,179 | **13,156** |
+| `InlineQuickFocus` | 586 | 613 |
+| `totals.java_files` | 2701 | **2701**（净增 0） |
+
+### 验证
+
+```
+guard.sh rc=0 | --self-test rc=0
+test-gate.sh --variant both rc=0
+    mobile 6,253/21/3 | leanback 5,699/21/3（与基线逐条相同）
+compile Mobile + Leanback  BUILD SUCCESSFUL
+```
+
+### 路径 A 累计
+
+| 批 | 减少 | 提交 |
+|---|---:|---|
+| 批一 | -41 | `4e52103` |
+| 批二 | -14 | `dcfb7a5` |
+| 批三 | -74 | `7a828fb` |
+| 批四 | -23 | 本批 |
+| **合计** | **-152** | 13,308 → **13,156** |
+
+阶段 3 全期：13,419 → **13,156**（-263）。
+
+候选池从 47 降到 41，本批用掉 3 个。**剩余 38 个候选约 380 行**——即使全部搬完，
+`TmdbDetailActivity` 仍在 12,776 行。这个数字再次确认 ADR-0013 的结论。

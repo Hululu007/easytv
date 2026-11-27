@@ -2225,7 +2225,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.contentPanel.setRadius(ResUtil.dp2px(20));
         binding.tmdbPanel.setRadius(ResUtil.dp2px(20));
         TmdbDetailLayoutUtils.setPaddingDp(binding.contentInner, 16, 16, 16, 16);
-        setTmdbPanelInnerPaddingDp(16, 16, 16, 16);
+        if (binding.tmdbPanel.getChildCount() > 0) TmdbDetailLayoutUtils.setPaddingDp(binding.tmdbPanel.getChildAt(0), 16, 16, 16, 16);
         binding.heroRow.setOrientation(LinearLayout.HORIZONTAL);
         binding.heroRow.setGravity(0);
         binding.posterCard.setVisibility(View.VISIBLE);
@@ -2273,7 +2273,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.contentPanel.setRadius(0);
         binding.tmdbPanel.setRadius(0);
         TmdbDetailLayoutUtils.setPaddingDp(binding.contentInner, 0, 0, 0, 0);
-        setTmdbPanelInnerPaddingDp(0, 0, 0, 0);
+        if (binding.tmdbPanel.getChildCount() > 0) TmdbDetailLayoutUtils.setPaddingDp(binding.tmdbPanel.getChildAt(0), 0, 0, 0, 0);
         binding.heroRow.setOrientation(LinearLayout.HORIZONTAL);
         binding.heroRow.setGravity(compact ? 0 : android.view.Gravity.CENTER_VERTICAL);
         binding.posterCard.setVisibility(compact ? View.VISIBLE : View.GONE);
@@ -2320,12 +2320,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return getResources().getConfiguration().smallestScreenWidthDp < 600;
     }
 
-    private void setTmdbPanelInnerPaddingDp(int left, int top, int right, int bottom) {
-        if (binding.tmdbPanel.getChildCount() > 0) {
-            View inner = binding.tmdbPanel.getChildAt(0);
-            TmdbDetailLayoutUtils.setPaddingDp(inner, left, top, right, bottom);
-        }
-    }
+
 
     private Drawable cinemaBackdropShade() {
         if (lightTheme) return cinemaLightBackdropShade();
@@ -5373,29 +5368,20 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.episodeContainer.post(() -> {
             if (scrollEpisodeStartOnce) {
                 scrollEpisodeStartOnce = false;
-                scrollEpisodeToPosition(0, ResUtil.dp2px(8));
+                InlineQuickFocus.scrollToPositionWithOffset(binding.episodeContainer, 0, ResUtil.dp2px(8));
                 return;
             }
             if (selectedEpisode == null) return;
             int position = episodeAdapter.getPosition(selectedEpisode);
             if (position < 0) {
-                scrollEpisodeToPosition(0, ResUtil.dp2px(8));
+                InlineQuickFocus.scrollToPositionWithOffset(binding.episodeContainer, 0, ResUtil.dp2px(8));
                 return;
             }
-            scrollEpisodeToPosition(position, ResUtil.dp2px(12));
+            InlineQuickFocus.scrollToPositionWithOffset(binding.episodeContainer, position, ResUtil.dp2px(12));
         });
     }
 
-    private void scrollEpisodeToPosition(int position, int offset) {
-        RecyclerView.LayoutManager layoutManager = binding.episodeContainer.getLayoutManager();
-        if (layoutManager instanceof GridLayoutManager gridLayoutManager) {
-            gridLayoutManager.scrollToPositionWithOffset(position, offset);
-        } else if (layoutManager instanceof LinearLayoutManager linearLayoutManager) {
-            linearLayoutManager.scrollToPositionWithOffset(position, offset);
-        } else {
-            binding.episodeContainer.scrollToPosition(position);
-        }
-    }
+
 
     private void onDetailEpisodeFocusChange(View view, boolean focused) {
         if (binding == null) return;
@@ -5883,7 +5869,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             }
         } else if (attempt == 0) {
             binding.episodeContainer.stopScroll();
-            scrollEpisodeToPosition(rowStart, ResUtil.dp2px(8));
+            InlineQuickFocus.scrollToPositionWithOffset(binding.episodeContainer, rowStart, ResUtil.dp2px(8));
         }
         if (attempt >= DETAIL_EPISODE_FOCUS_MAX_ATTEMPTS) return true;
         binding.episodeContainer.postOnAnimation(() -> {
@@ -5913,7 +5899,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             focusedView.post(() -> {
                 if (binding == null || episodeGridMode || getCurrentFocus() != focusedView) return;
                 if (binding.episodeContainer.getChildAdapterPosition(focusedView) != position) return;
-                alignDetailEpisodeFocusedCardHorizontallyNow(focusedView);
+                InlineQuickFocus.centerHorizontally(binding.episodeContainer, focusedView);
             });
             return;
         }
@@ -5925,16 +5911,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         });
     }
 
-    private void alignDetailEpisodeFocusedCardHorizontallyNow(View focusedView) {
-        if (binding == null || binding.episodeContainer.getWidth() <= 0) return;
-        int contentLeft = binding.episodeContainer.getPaddingLeft();
-        int contentRight = binding.episodeContainer.getWidth() - binding.episodeContainer.getPaddingRight();
-        int viewportCenter = contentLeft + (contentRight - contentLeft) / 2;
-        int cardCenter = focusedView.getLeft() + focusedView.getWidth() / 2;
-        int delta = cardCenter - viewportCenter;
-        if (Math.abs(delta) <= ResUtil.dp2px(2)) return;
-        binding.episodeContainer.smoothScrollBy(delta, 0);
-    }
+
 
     private void alignDetailEpisodeFocusedCardNow(View focusedView) {
         if (binding == null || binding.scroll.getHeight() <= 0) return;

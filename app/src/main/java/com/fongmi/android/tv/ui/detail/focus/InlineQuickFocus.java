@@ -31,6 +31,7 @@ import android.widget.TextView;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -581,6 +582,31 @@ public final class InlineQuickFocus {
             background.setStroke(1, colors.line());
             chip.setBackground(background);
         }
+    }
+
+    /** 把列表滚到指定位置并保留 offset；按 LayoutManager 类型选择最合适的方式。 */
+    public static void scrollToPositionWithOffset(RecyclerView container, int position, int offset) {
+        if (container == null) return;
+        RecyclerView.LayoutManager layoutManager = container.getLayoutManager();
+        if (layoutManager instanceof GridLayoutManager grid) {
+            grid.scrollToPositionWithOffset(position, offset);
+        } else if (layoutManager instanceof LinearLayoutManager linear) {
+            linear.scrollToPositionWithOffset(position, offset);
+        } else {
+            container.scrollToPosition(position);
+        }
+    }
+
+    /** 让被聚焦卡片在横向视口里居中；偏差小于 2dp 时不动，避免抖动。 */
+    public static void centerHorizontally(RecyclerView container, View focusedView) {
+        if (container == null || focusedView == null || container.getWidth() <= 0) return;
+        int contentLeft = container.getPaddingLeft();
+        int contentRight = container.getWidth() - container.getPaddingRight();
+        int viewportCenter = contentLeft + (contentRight - contentLeft) / 2;
+        int cardCenter = focusedView.getLeft() + focusedView.getWidth() / 2;
+        int delta = cardCenter - viewportCenter;
+        if (Math.abs(delta) <= ResUtil.dp2px(2)) return;
+        container.smoothScrollBy(delta, 0);
     }
 
 }

@@ -3459,7 +3459,7 @@ public class VideoActivityLayoutTest {
         int refresh = source.indexOf("refreshDetailThemeDynamicViews();", apply);
         int method = source.indexOf("private int addExternalLink(String name, String url)");
         int nextMethod = source.indexOf("private void openExternalLink(String url)", method);
-        int style = source.indexOf("private void styleExternalLinkRow(View view, ThemeColors colors)");
+        int style = source.indexOf("private void styleExternalLinkRow(View view, TmdbCinemaTheme.ThemeColors colors)");
         int styleEnd = source.indexOf("private void openExternalLink(String url)", style);
         String methodBody = nextMethod > method ? source.substring(method, nextMethod) : source.substring(method);
         String styleBody = styleEnd > style ? source.substring(style, styleEnd) : source.substring(style);

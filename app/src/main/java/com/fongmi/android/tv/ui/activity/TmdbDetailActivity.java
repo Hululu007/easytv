@@ -2074,7 +2074,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void applyDetailTheme() {
         lightTheme = resolveLightTheme();
         applyDetailEdgeToEdge();
-        ThemeColors colors = currentThemeColors();
+        TmdbCinemaTheme.ThemeColors colors = currentThemeColors();
         applyBackdropSurface(colors);
         binding.backdropFill.setAlpha(backdropSlideAlpha());
         binding.backdrop.setAlpha(backdropSlideAlpha());
@@ -2152,7 +2152,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (personalAiAdapter != null) personalAiAdapter.setLight(light);
     }
 
-    private void tintTmdbSectionTitles(ThemeColors colors) {
+    private void tintTmdbSectionTitles(TmdbCinemaTheme.ThemeColors colors) {
         TextView[] titles = {
                 binding.flagTitle,
                 binding.episodeLabel,
@@ -2193,7 +2193,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.themeModeDetail.setVisibility(fusionMode || playbackPage ? View.GONE : (showMobileButton || showLargeScreenButton ? View.VISIBLE : View.GONE));
     }
 
-    private void applyTemplateCardChrome(ThemeColors colors) {
+    private void applyTemplateCardChrome(TmdbCinemaTheme.ThemeColors colors) {
         if (modeController.isCinemaStyle()) {
             binding.contentPanel.setCardBackgroundColor(0x00000000);
             binding.contentPanel.setStrokeWidth(0);
@@ -2401,7 +2401,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.themeModeDetail.setText(themeModeLabel());
     }
 
-    private void setPlayerCard(ThemeColors colors) {
+    private void setPlayerCard(TmdbCinemaTheme.ThemeColors colors) {
         if (!isInlinePlayerMode()) return;
         binding.playerPanel.setCardBackgroundColor(0xFF000000);
         binding.playerPanel.setRadius(inlineState.fullscreen || inlineState.piPLayout ? 0 : ResUtil.dp2px(20));
@@ -2409,10 +2409,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void updatePlayerPanelFocus() {
-        updatePlayerPanelFocus(lightTheme ? ThemeColors.light() : ThemeColors.dark());
+        updatePlayerPanelFocus(lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark());
     }
 
-    private void updatePlayerPanelFocus(ThemeColors colors) {
+    private void updatePlayerPanelFocus(TmdbCinemaTheme.ThemeColors colors) {
         if (!isInlinePlayerMode()) return;
         if (inlineState.fullscreen || inlineState.piPLayout) {
             binding.playerPanel.setStrokeColor(0x00000000);
@@ -2441,7 +2441,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         });
     }
 
-    private void setDetailActionButton(MaterialButton button, ThemeColors colors) {
+    private void setDetailActionButton(MaterialButton button, TmdbCinemaTheme.ThemeColors colors) {
         if (lightTheme) {
             int[][] states = new int[][]{
                     new int[]{android.R.attr.state_selected},
@@ -2489,7 +2489,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return ThemeController.focusRingColor(this);
     }
 
-    private void setEpisodeToolButton(MaterialButton button, ThemeColors colors) {
+    private void setEpisodeToolButton(MaterialButton button, TmdbCinemaTheme.ThemeColors colors) {
         button.setSelected(false);
         button.setActivated(false);
         button.setRippleColor(ColorStateList.valueOf(0x00000000));
@@ -2501,7 +2501,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setOnFocusChangeListener((view, focused) -> applyEpisodeToolButtonsFocus());
     }
 
-    private void setEpisodeTitleButton(MaterialButton button, ThemeColors colors) {
+    private void setEpisodeTitleButton(MaterialButton button, TmdbCinemaTheme.ThemeColors colors) {
         button.setSelected(false);
         button.setActivated(false);
         button.setRippleColor(ColorStateList.valueOf(Color.TRANSPARENT));
@@ -2512,14 +2512,14 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private void applyEpisodeToolButtonsFocus() {
         if (binding == null) return;
-        ThemeColors colors = currentThemeColors();
+        TmdbCinemaTheme.ThemeColors colors = currentThemeColors();
         applyEpisodeTitleButtonFocus(binding.episodeTitle, colors);
         applyEpisodeToolButtonFocus(binding.episodeReverse, colors);
         applyEpisodeToolButtonFocus(binding.episodeViewMode, colors);
         applyEpisodeToolButtonFocus(binding.episodeFileName, colors);
     }
 
-    private void applyEpisodeTitleButtonFocus(MaterialButton button, ThemeColors colors) {
+    private void applyEpisodeTitleButtonFocus(MaterialButton button, TmdbCinemaTheme.ThemeColors colors) {
         boolean actionable = button.isFocusable() && button.isEnabled();
         boolean focused = actionable && button.hasFocus();
         boolean lightCinemaPlate = lightTheme && isCinemaStyle();
@@ -2531,7 +2531,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setStrokeColor(ColorStateList.valueOf(focused ? focusStroke() : (lightCinemaPlate ? colors.line : Color.TRANSPARENT)));
     }
 
-    private void applyEpisodeToolButtonFocus(MaterialButton button, ThemeColors colors) {
+    private void applyEpisodeToolButtonFocus(MaterialButton button, TmdbCinemaTheme.ThemeColors colors) {
         boolean focused = button.hasFocus();
         button.setSelected(false);
         button.setActivated(false);
@@ -2542,7 +2542,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setStrokeColor(ColorStateList.valueOf(focused ? focusStroke() : colors.lineStrong));
     }
 
-    private void tintTextTree(View view, ThemeColors colors) {
+    private void tintTextTree(View view, TmdbCinemaTheme.ThemeColors colors) {
         if (view instanceof RecyclerView) return;
         if (view.getId() == R.id.loading) return;
         // 加载中的网速文字固定压在黑色播放面板上，必须与同屏 spinner 一样是白色；
@@ -4491,16 +4491,16 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return getIntent().getIntExtra("detail_mode", Setting.getDetailOpenMode()) == Setting.DETAIL_OPEN_CINEMA || Setting.isTmdbCinemaStyle();
     }
 
-    private ThemeColors currentThemeColors() {
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
-        return isCinemaStyle() ? ThemeColors.cinema(lightTheme) : colors;
+    private TmdbCinemaTheme.ThemeColors currentThemeColors() {
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
+        return isCinemaStyle() ? TmdbCinemaTheme.ThemeColors.cinema(lightTheme) : colors;
     }
 
     private void refreshBackdropSurface() {
         applyBackdropSurface(currentThemeColors());
     }
 
-    private void applyBackdropSurface(ThemeColors colors) {
+    private void applyBackdropSurface(TmdbCinemaTheme.ThemeColors colors) {
         int backdropBackground = useAppWallpaperBackdrop() ? Color.TRANSPARENT : backdropFallbackBackground(colors);
         binding.root.setBackgroundColor(backdropBackground);
         binding.hero.setBackgroundColor(backdropBackground);
@@ -4512,7 +4512,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return vod != null && matchedTmdbDetail == null;
     }
 
-    private int backdropFallbackBackground(ThemeColors colors) {
+    private int backdropFallbackBackground(TmdbCinemaTheme.ThemeColors colors) {
         return modeController.isPlayerMode() ? 0xFF0F141A : colors.background;
     }
 
@@ -4629,7 +4629,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void refreshDetailThemeDynamicViews() {
-        styleMetaChips();
+        InlineQuickFocus.styleMetaChips(binding.metaContainer, lightTheme);
         styleExternalLinks();
         if (vod == null) return;
         renderFlagSelection();
@@ -4651,7 +4651,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private int addExternalLink(String name, String url) {
         if (TextUtils.isEmpty(name) || TextUtils.isEmpty(url)) return 0;
-        ThemeColors colors = currentThemeColors();
+        TmdbCinemaTheme.ThemeColors colors = currentThemeColors();
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -4681,13 +4681,13 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private void styleExternalLinks() {
         if (binding == null || binding.externalLinksContainer == null) return;
-        ThemeColors colors = currentThemeColors();
+        TmdbCinemaTheme.ThemeColors colors = currentThemeColors();
         for (int i = 0; i < binding.externalLinksContainer.getChildCount(); i++) {
             styleExternalLinkRow(binding.externalLinksContainer.getChildAt(i), colors);
         }
     }
 
-    private void styleExternalLinkRow(View view, ThemeColors colors) {
+    private void styleExternalLinkRow(View view, TmdbCinemaTheme.ThemeColors colors) {
         if (!(view instanceof LinearLayout row)) return;
         boolean focused = row.hasFocus();
         GradientDrawable background = new GradientDrawable();
@@ -4775,7 +4775,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void styleDetailRatingChip(TextView chip, int color) {
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         GradientDrawable background = new GradientDrawable();
         background.setColor(lightTheme ? ratingChipBackground(colors) : 0x6610141A);
         background.setCornerRadius(ResUtil.dp2px(8));
@@ -4784,7 +4784,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         chip.setTextColor(readableDetailRatingColor(color));
     }
 
-    private int ratingChipBackground(ThemeColors colors) {
+    private int ratingChipBackground(TmdbCinemaTheme.ThemeColors colors) {
         return modeController.isCinemaStyle() ? TmdbCinemaTheme.palette(true).ratingChip() : colors.chip;
     }
 
@@ -5326,7 +5326,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void setEpisodeRangeFocusChange(MaterialButton button, int index) {
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         button.setOnFocusChangeListener((view, focused) -> {
             applyChipFocus(button, index == episodeRangeIndex, focused, colors);
             if (!focused) return;
@@ -6909,7 +6909,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void showMovieDialog(Episode episode) {
         DialogTmdbEpisodeBinding dialogBinding = DialogTmdbEpisodeBinding.inflate(getLayoutInflater());
         AlertDialog dialog = new WebHtvAlertDialogBuilder(this).setView(dialogBinding.getRoot()).create();
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         dialogBinding.panel.setCardBackgroundColor(colors.panel);
         dialogBinding.panel.setStrokeColor(colors.line);
         tintTextTree(dialogBinding.getRoot(), colors);
@@ -7016,7 +7016,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void showTmdbEpisodeDialog(Episode episode, int episodeNumber, JsonObject detail, List<String> photos, List<TmdbPerson> guests) {
         DialogTmdbEpisodeBinding dialogBinding = DialogTmdbEpisodeBinding.inflate(getLayoutInflater());
         AlertDialog dialog = new WebHtvAlertDialogBuilder(this).setView(dialogBinding.getRoot()).create();
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         dialogBinding.panel.setCardBackgroundColor(colors.panel);
         dialogBinding.panel.setStrokeColor(colors.line);
         tintTextTree(dialogBinding.getRoot(), colors);
@@ -7691,7 +7691,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         detailPlayerActive = true;
         binding.playerError.setTextColor(0xFFFFFFFF);
         InlineQuickFocus.tintInlineControl(inlineControlsView());
-        setPlayerCard(lightTheme ? ThemeColors.light() : ThemeColors.dark());
+        setPlayerCard(lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark());
         ensureInlineDanmakuController();
         binding.playerPanel.setVisibility(View.VISIBLE);
         binding.playerPanelSpacer.setVisibility(View.VISIBLE); // spacer 作为焦点桥梁需要可见
@@ -9311,7 +9311,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             showNativeEnhancedInlineEpisodes();
             return;
         }
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable background = new GradientDrawable();
@@ -9660,7 +9660,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void applyNativeEnhancedInlineChipState(TextView button, boolean selected, boolean focused) {
-        ThemeColors colors = currentThemeColors();
+        TmdbCinemaTheme.ThemeColors colors = currentThemeColors();
         GradientDrawable background = new GradientDrawable();
         background.setCornerRadius(ResUtil.dp2px(4));
         background.setColor(focused ? colors.control : selected ? colors.chipActive : colors.chip);
@@ -9825,7 +9825,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void applyEpisodeDialogPageState(TextView button, boolean selected, boolean focused) {
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         GradientDrawable background = new GradientDrawable();
         background.setCornerRadius(ResUtil.dp2px(6));
         if (focused) {
@@ -9878,7 +9878,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void applyInlineEpisodeModeButtonState(MaterialButton button, boolean focused) {
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         int text = focused ? (lightTheme ? colors.primary : 0xFFFFFFFF) : colors.primary;
         button.setTextColor(text);
         button.setIconTint(ColorStateList.valueOf(text));
@@ -10352,7 +10352,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         InlineQuickFocus.setCenteredFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         binding.playerPanel.setTranslationZ(0f);
         binding.playerPanel.setVisibility(View.VISIBLE);
-        setPlayerCard(lightTheme ? ThemeColors.light() : ThemeColors.dark());
+        setPlayerCard(lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark());
         binding.playerPanel.requestLayout();
         binding.exo.requestLayout();
         View surface = binding.exo.getVideoSurfaceView();
@@ -12786,7 +12786,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void setChipState(MaterialButton button, boolean selected) {
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         button.setTextColor(colors.primary);
         // 必须走 backgroundTint 通道，不能用 setBackgroundColor。
         // setBackgroundColor 只把颜色写进当前那个 MaterialShapeDrawable 实例，
@@ -12801,7 +12801,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setOnFocusChangeListener((view, focused) -> applyChipFocus(button, selected, focused, colors));
     }
 
-    private void applyChipFocus(MaterialButton button, boolean selected, boolean focused, ThemeColors colors) {
+    private void applyChipFocus(MaterialButton button, boolean selected, boolean focused, TmdbCinemaTheme.ThemeColors colors) {
         button.setSelected(!DeviceModePolicy.current().isTv() || selected || focused);
         button.setStrokeWidth(focused ? focusRingWidthPx() : ResUtil.dp2px(selected ? 2 : CHIP_STROKE_DP));
         button.setStrokeColor(ColorStateList.valueOf(focused ? focusStroke() : (selected ? colors.accent : colors.line)));
@@ -12815,25 +12815,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setPadding(horizontal, vertical, horizontal, vertical);
     }
 
-    private void styleMetaChips() {
-        if (binding == null || binding.metaContainer == null) return;
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
-        for (int i = 0; i < binding.metaContainer.getChildCount(); i++) {
-            View child = binding.metaContainer.getChildAt(i);
-            if (!(child instanceof TextView chip)) continue;
-            chip.setTextColor(colors.primary);
-            GradientDrawable background = new GradientDrawable();
-            background.setColor(colors.chip);
-            background.setCornerRadius(999f);
-            background.setStroke(1, colors.line);
-            chip.setBackground(background);
-        }
-    }
+
 
     private void addMetaChip(String text) {
         if (TextUtils.isEmpty(text)) return;
         text = TmdbTextParsing.normalizeImdbBrand(text);
-        ThemeColors colors = lightTheme ? ThemeColors.light() : ThemeColors.dark();
+        TmdbCinemaTheme.ThemeColors colors = lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
         TextView chip = new TextView(this);
         chip.setText(text);
         chip.setTextColor(colors.primary);
@@ -13188,66 +13175,5 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /** 消歧候选的 lite 详情（只用于打分）；赢家再取完整详情渲染。 */
 
-
-    private record ThemeColors(int background, int panel, int control, int chip, int chipActive, int line, int lineStrong, int primary, int secondary, int muted, int body, int accent, int play, int backdropShade) {
-
-        static ThemeColors dark() {
-            return new ThemeColors(
-                    0xFF0F141A,
-                    0xA6141B23,
-                    0xFF2B3743,
-                    0x332B3743,
-                    0x6630A86B,
-                    0x26FFFFFF,
-                    0x4DFFFFFF,
-                    0xFFFFFFFF,
-                    0xCCFFFFFF,
-                    0x99FFFFFF,
-                    0xE6FFFFFF,
-                    0xFF7EE7A2,
-                    0xFF2CC56F,
-                    0x180F141A
-            );
-        }
-
-        static ThemeColors light() {
-            return new ThemeColors(
-                    0xFFF3F6F9,
-                    0xAFFFFFFF,
-                    0xFFE7EDF3,
-                    0xFFEAF0F5,
-                    0xFFE5F7EC,
-                    0x33424B57,
-                    0x66424B57,
-                    0xFF12202D,
-                    0xCC12202D,
-                    0x9912202D,
-                    0xE612202D,
-                    0xFF1D8F5A,
-                    0xFF20B866,
-                    0x00F7FAFC
-            );
-        }
-
-        static ThemeColors cinema(boolean light) {
-            TmdbCinemaTheme.Palette palette = TmdbCinemaTheme.palette(light);
-            return new ThemeColors(
-                    palette.background(),
-                    palette.panel(),
-                    palette.control(),
-                    palette.chip(),
-                    palette.chipActive(),
-                    palette.line(),
-                    palette.lineStrong(),
-                    palette.primary(),
-                    palette.secondary(),
-                    palette.muted(),
-                    palette.body(),
-                    palette.accent(),
-                    palette.play(),
-                    palette.backdropShade()
-            );
-        }
-    }
 
 }

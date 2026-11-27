@@ -589,7 +589,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && containsViewAttribute(layout, title, "android:insetBottom=\"0dp\""));
         assertTrue("episode title must use the shared episode-tool focus chrome when it is actionable",
                 activity.contains("setEpisodeTitleButton(binding.episodeTitle, colors);")
-                        && activity.contains("private void applyEpisodeTitleButtonFocus(MaterialButton button, ThemeColors colors)"));
+                        && activity.contains("private void applyEpisodeTitleButtonFocus(MaterialButton button, TmdbCinemaTheme.ThemeColors colors)"));
         assertTrue("unfocused season action keeps a light-cinema chip and stays transparent in other themes",
                 activity.contains("boolean lightCinemaPlate = lightTheme && isCinemaStyle();")
                         && activity.contains("return lightCinemaPlate ? colors.chip : Color.TRANSPARENT;")
@@ -671,7 +671,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                 activity.contains("private TextView createNativeEnhancedInlineChipButton(String text)")
                         && activity.contains("new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ResUtil.dp2px(34))")
                         && activity.contains("button.setMinWidth(ResUtil.dp2px(64));")
-                        && activity.contains("ThemeColors colors = currentThemeColors();")
+                        && activity.contains("TmdbCinemaTheme.ThemeColors colors = currentThemeColors();")
                         && activity.contains("background.setColor(focused ? colors.control : selected ? colors.chipActive : colors.chip);")
                         && activity.contains("background.setStroke(focused ? focusRingWidthPx() : ResUtil.dp2px(selected ? 2 : CHIP_STROKE_DP), focused ? focusStroke() : selected ? colors.accent : colors.line);")
                         && activity.contains("button.setTextColor(colors.primary);")
@@ -1024,9 +1024,9 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
     private void check__detailEpisodeToolButtonsUseSharedFocusStroke() throws Exception {
         Path activityPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String activity = new String(Files.readAllBytes(activityPath), StandardCharsets.UTF_8);
-        int setup = activity.indexOf("private void setEpisodeToolButton(MaterialButton button, ThemeColors colors)");
+        int setup = activity.indexOf("private void setEpisodeToolButton(MaterialButton button, TmdbCinemaTheme.ThemeColors colors)");
         int setupEnd = activity.indexOf("private void applyEpisodeToolButtonsFocus()", setup);
-        int apply = activity.indexOf("private void applyEpisodeToolButtonFocus(MaterialButton button, ThemeColors colors)");
+        int apply = activity.indexOf("private void applyEpisodeToolButtonFocus(MaterialButton button, TmdbCinemaTheme.ThemeColors colors)");
         int applyEnd = activity.indexOf("private void tintTextTree", apply);
         String setupBody = setup >= 0 && setupEnd > setup ? activity.substring(setup, setupEnd) : "";
         String applyBody = apply >= 0 && applyEnd > apply ? activity.substring(apply, applyEnd) : "";
@@ -1602,7 +1602,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int theme = source.indexOf("private void applyDetailTheme()");
         int themeEnd = source.indexOf("private void styleSourceValue()", theme);
-        int helper = source.indexOf("private void setDetailActionButton(MaterialButton button, ThemeColors colors)");
+        int helper = source.indexOf("private void setDetailActionButton(MaterialButton button, TmdbCinemaTheme.ThemeColors colors)");
         assertTrue(sourcePath + " is missing applyDetailTheme", theme >= 0 && themeEnd > theme);
         assertTrue(sourcePath + " is missing setDetailActionButton", helper >= 0);
 
@@ -1895,7 +1895,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int bind = source.indexOf("private void bindBackdrop()");
-        int surface = source.indexOf("private void applyBackdropSurface(ThemeColors colors)");
+        int surface = source.indexOf("private void applyBackdropSurface(TmdbCinemaTheme.ThemeColors colors)");
         int wallpaper = source.indexOf("private boolean useAppWallpaperBackdrop()");
         int customWall = source.indexOf("protected boolean customWall()");
 
@@ -2966,7 +2966,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                 restoreBody.contains("InlineQuickFocus.setCenteredFrame(binding.exo, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);")
                         && restoreBody.contains("InlineQuickFocus.setCenteredFrame(binding.danmaku, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);")
                         && restoreBody.contains("binding.playerPanel.setTranslationZ(0f);")
-                        && restoreBody.contains("setPlayerCard(lightTheme ? ThemeColors.light() : ThemeColors.dark());"));
+                        && restoreBody.contains("setPlayerCard(lightTheme ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark());"));
         assertTrue("embedded player restore must force a layout pass for the PlayerView, SurfaceView, danmaku, and detail scroll",
                 restoreBody.contains("binding.playerPanel.requestLayout();")
                         && restoreBody.contains("binding.exo.requestLayout();")
@@ -3415,7 +3415,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String source = readJava("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java");
         String create = javaBlockAt(source, "private MaterialButton createChipButton(String text)");
         String padding = javaBlockAt(source, "private void applyChipPadding(MaterialButton button)");
-        String focus = javaBlockAt(source, "private void applyChipFocus(MaterialButton button, boolean selected, boolean focused, ThemeColors colors)");
+        String focus = javaBlockAt(source, "private void applyChipFocus(MaterialButton button, boolean selected, boolean focused, TmdbCinemaTheme.ThemeColors colors)");
         String shape = readMainRes("drawable", "shape_video_item.xml");
 
         int horizontal = dpConstant(source, "CHIP_PADDING_H_DP");

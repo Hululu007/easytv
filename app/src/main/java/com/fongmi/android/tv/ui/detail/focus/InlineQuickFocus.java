@@ -3,6 +3,7 @@ package com.fongmi.android.tv.ui.detail.focus;
 import android.graphics.Rect;
 import androidx.core.widget.NestedScrollView;
 import java.util.Map;
+import com.fongmi.android.tv.ui.helper.TmdbCinemaTheme;
 import com.fongmi.android.tv.ui.helper.TmdbEpisodeInfo;
 import com.fongmi.android.tv.following.Following;
 import com.fongmi.android.tv.following.FollowingMetadataSnapshot;
@@ -561,6 +562,25 @@ public final class InlineQuickFocus {
             if (platform.equals(tag)) return text;
         }
         return null;
+    }
+
+    /**
+     * 给一组 meta chip 统一换色：文字用主题主色，背景用主题 chip 色 + 圆角描边。
+     */
+    public static void styleMetaChips(ViewGroup container, boolean lightTheme) {
+        if (container == null) return;
+        TmdbCinemaTheme.ThemeColors colors = lightTheme
+                ? TmdbCinemaTheme.ThemeColors.light() : TmdbCinemaTheme.ThemeColors.dark();
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if (!(child instanceof TextView chip)) continue;
+            chip.setTextColor(colors.primary());
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(colors.chip());
+            background.setCornerRadius(999f);
+            background.setStroke(1, colors.line());
+            chip.setBackground(background);
+        }
     }
 
 }

@@ -320,3 +320,83 @@ compile Mobile + Leanback  BUILD SUCCESSFUL
 `ui/helper/DetailThemeColors` 需要改多少处引用（已知 46 处，但需确认其中多少在
 `TmdbDetailActivity` 内、多少在测试里）。如果全部在 Activity 内，则是一次纯机械的
 改名 + 移动，可以和新文件数约束一起解决（`java_files` 零余量）。
+
+---
+
+## 路径 A 第三批：13,253 → 13,179（-74）
+
+本批做的是上一批推迟的 `styleMetaChips`，但它依赖 `ThemeColors`（60 行 private record，
+46 处引用），所以必须先提取。两部分合起来 -74 行，是路径 A 至今最大的一批。
+
+### 第一部分：`ThemeColors` → `TmdbCinemaTheme.ThemeColors`
+
+**没有新建文件**：`java_files` 是 2701 / 零余量。而 `ui/helper/TmdbCinemaTheme.java`（68 行）
+已有 `Palette` record，且 `ThemeColors.cinema()` 正是从 `Palette` 投影而来——
+**实测两者字段是精确子集关系**：
+
+```
+ThemeColors: background panel control chip chipActive line lineStrong
+             primary secondary muted body accent play backdropShade      (14)
+Palette:     以上 14 项 + card cardStroke imagePlaceholder ratingChip     (18)
+```
+
+所以把 `ThemeColors` 作为 `TmdbCinemaTheme` 的嵌套类型，语义上完全合理，文件数不增。
+
+**从 record 改成显式 class**：record 的组件字段在嵌套使用时仍是 `private`（编译器报
+`backdropShade 在 ThemeColors 中是 private 访问控制`）。改为显式 `public final` 字段
++ 同名访问器，跨包可读。
+
+### 第二部分：`styleMetaChips` → `InlineQuickFocus.styleMetaChips(container, lightTheme)`
+
+原来读 `lightTheme` 字段，现在作为参数传入（§4.6.2 纪律 4：不持有宿主状态）。
+
+### 10 条源码文本断言因限定名变化失配，同批处置
+
+`ThemeColors` 变成 `TmdbCinemaTheme.ThemeColors` 后，4 个测试用例变红：
+
+| 测试 | 失败形态 |
+|---|---|
+| `TmdbDetailActivityLayoutTest.inline` | `indexOf` 返回 -1 → 后续判断失败 |
+| `TmdbDetailActivityLayoutTest.theme` | `is missing setDetailActionButton` |
+| `TmdbDetailActivityLayoutTest.tmdbMatch` | `is missing applyBackdropSurface` |
+| `VideoActivityLayoutTest.tmdbDetailThemeToggleRestylesExternalLinks` | `StringIndexOutOfBoundsException: Range [-1, 241425)` |
+
+根因同一个：断言用 `source.indexOf("private void applyBackdropSurface(ThemeColors colors)")`
+这类**完整签名串**定位方法，限定名一变就返回 -1；其中 `VideoActivityLayoutTest` 那条
+更直接——`substring(-1, n)` 抛异常。
+
+处置：10 处断言串改为 `TmdbCinemaTheme.ThemeColors`。**用例数不变、断言条数不变、
+检查的行为不变**，只是把"类型在哪"这个易变细节更新到当前位置。
+
+### 指标
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `TmdbDetailActivity` | 13,253 | **13,179** |
+| `TmdbCinemaTheme` | 68 | 130 |
+| `InlineQuickFocus` | 566 | 586 |
+| `totals.java_files` | 2701 | **2701**（净增 0） |
+| `totals.java_lines` | 577,084 | 577,094 |
+
+### 验证
+
+```
+guard.sh rc=0 | --self-test rc=0
+test-gate.sh --variant both rc=0
+    mobile 6,253/21/3 | leanback 5,699/21/3（与基线逐条相同）
+compile Mobile + Leanback  BUILD SUCCESSFUL
+```
+
+### 一条值得记录的观察
+
+`ThemeColors` 与 `Palette` 的字段是子集关系，说明这个项目里**同一个配色概念存在两份定义**。
+本批选择了等价搬迁（不扩大改动面），合并留给后续——但这是一个真实的重复，
+`Palette` 多出的 4 个字段（`card` / `cardStroke` / `imagePlaceholder` / `ratingChip`）
+在详情页的 46 处调用里全都没用到。
+
+### 下一步（恰好一个）
+
+路径 A 剩余 40 个候选中，下一组取 `scroll` / `episodeContainer` 之外的新依赖组。
+但先做一件更有价值的事：**核实 `Palette` 能否直接替代 `ThemeColors`**——
+如果能，46 处引用 + 10 条断言可以直接删掉一份重复定义（净减约 40 行），
+比继续搬 5 个只读方法收益更大。

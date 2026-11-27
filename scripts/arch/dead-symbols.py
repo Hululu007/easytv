@@ -12,6 +12,18 @@ Two output classes, deliberately kept separate:
   SAFE        private members with zero references outside their own declaration.
               Deleting these cannot break another file because nothing can see them.
 
+              THIS IS NOT ENOUGH TO DELETE SAFELY. It only proves "no Java reference". It says
+              nothing about source-text assertions that lock a member's *contents* or presence
+              in a file. Two deletions broke the build this way:
+                - VodApiTest asserts VodSiteCatalog contains a specific call string;
+                - TmdbDetailActivityLayoutTest asserts two TmdbPhotoAdapter construction lines
+                  that happen to live inside showMovieDialog / showTmdbEpisodeDialog. Neither
+                  test names those methods, so no name-based scan can find the lock.
+              Before deleting anything from SAFE, grep the whole app/src/test* and
+              app/src/androidTest trees for a distinctive line from the member body, and run
+              test-gate.sh. Budget a revert: this check is why the scanner reports rather than
+              deletes.
+
   REVIEW      package-private / public members with zero external references.
               NOT safe to delete blindly: reflection, tests, XML/manifest names,
               generated code and framework callbacks all reach members without a
@@ -124,6 +136,7 @@ def main():
         pkg_m = PACKAGE.search(code)
         pkg = pkg_m.group(1) if pkg_m else ""
         class_names.update(CLASS_DECL.findall(code))
+
 
         for m in DECL.finditer(code):
             ret, name, paren = m.group(1), m.group(2), m.group(3)

@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-public class SiteDialogThemeSourceTest {
+public class SiteDialogThemeMobileSourceTest {
     @Test
     public void siteDialogSharesOnePaletteAcrossSearchSitesAndGroups() throws Exception {
         String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java");

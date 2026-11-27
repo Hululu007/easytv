@@ -24,7 +24,7 @@ import java.lang.reflect.Method;
  * <p>触屏侧的数值断言见 {@code testLeanback} 下的同名类（那边才有 Robolectric，
  * 能拿到真实的 {@code Context}）。
  */
-public class ProductContractTest {
+public class ProductContractMobileTest {
 
     /** TV -> 0，触屏 -> 1；本变体是 mobile，所以必须是 1。 */
     @Test

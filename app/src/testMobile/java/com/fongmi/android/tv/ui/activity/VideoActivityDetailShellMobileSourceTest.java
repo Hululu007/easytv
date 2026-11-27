@@ -10,7 +10,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** Source-contract checks for the TV detail shell; these do not replace device rendering tests. */
-public class VideoActivityDetailShellSourceTest {
+public class VideoActivityDetailShellMobileSourceTest {
 
     @Test
     public void initialDetailModeIsPreparedBeforePreviewCanBeRevealed() throws Exception {

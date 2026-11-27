@@ -524,8 +524,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private final List<View> inlineCustomActionViews = new ArrayList<>();
     private AlertDialog aiSeasonLoadingDialog;
-    private int tmdbApplyGeneration;
-    private int tmdbEpisodeDetailGeneration;
     private int pendingManualTmdbEpisodeRebindGeneration = -1;
     private TmdbItem pendingManualTmdbEpisodeRebindItem;
     private int sourceSearchGeneration;
@@ -848,8 +846,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         autoPlayed = false;
         inlineState.playbackGeneration++;
         tmdbDialogGeneration++;
-        tmdbApplyGeneration++;
-        tmdbEpisodeDetailGeneration++;
+        inlineState.tmdbApplyGeneration++;
+        inlineState.tmdbEpisodeDetailGeneration++;
         sourceSearchGeneration++;
         inlineState.startPosition = C.TIME_UNSET;
         pendingInlineResult = null;
@@ -4115,7 +4113,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (isFinishing() || isDestroyed()) return;
         binding.episodeContainer.postOnAnimation(() -> {
             if (isFinishing() || isDestroyed()) return;
-            if (generation != tmdbApplyGeneration || !TmdbTextParsing.isSameItem(item, matchedTmdbItem)) return;
+            if (generation != inlineState.tmdbApplyGeneration || !TmdbTextParsing.isSameItem(item, matchedTmdbItem)) return;
             rerenderEpisodeViewportOnly(false, true, true);
         });
     }
@@ -4123,7 +4121,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void applyManualTmdb(TmdbItem item) {
         binding.loading.setVisibility(View.VISIBLE);
         int generation = loadGeneration;
-        int applyGeneration = ++tmdbApplyGeneration;
+        int applyGeneration = ++inlineState.tmdbApplyGeneration;
         tmdbDialogGeneration++;
         sourceSearchGeneration++;
         pendingTmdbSeasonChoice = item != null && item.isTv() ? item : null;
@@ -4131,7 +4129,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             try {
                 TmdbBundle bundle = loadTmdbBundle(item);
                 runOnAliveUi(() -> {
-                    if (generation != loadGeneration || applyGeneration != tmdbApplyGeneration || vod == null) {
+                    if (generation != loadGeneration || applyGeneration != inlineState.tmdbApplyGeneration || vod == null) {
                         // guard 失败时也要隐藏 loading，否则覆盖层会阻挡所有界面交互
                         binding.loading.setVisibility(View.GONE);
                         return;
@@ -4149,7 +4147,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 });
             } catch (Throwable e) {
                 runOnAliveUi(() -> {
-                    if (generation != loadGeneration || applyGeneration != tmdbApplyGeneration) {
+                    if (generation != loadGeneration || applyGeneration != inlineState.tmdbApplyGeneration) {
                         binding.loading.setVisibility(View.GONE);
                         return;
                     }
@@ -4161,7 +4159,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void resetManualTmdbPresentation() {
-        tmdbEpisodeDetailGeneration++;
+        inlineState.tmdbEpisodeDetailGeneration++;
         selectedEpisode = null;
         selectedSeasonNumber = -1;
         lastEpisodeMediaSeason = Integer.MIN_VALUE;
@@ -6904,7 +6902,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
         binding.loading.setVisibility(View.VISIBLE);
         int generation = loadGeneration;
-        int detailGeneration = ++tmdbEpisodeDetailGeneration;
+        int detailGeneration = ++inlineState.tmdbEpisodeDetailGeneration;
         int displaySeasonNumber = detailSeasonNumber;
         int seasonNumber = detailSeasonNumber;
         int requestEpisodeNumber = detailEpisodeNumber;
@@ -6917,7 +6915,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 List<String> photos = tmdbService.episodePhotos(detail, config);
                 List<TmdbPerson> guests = tmdbService.episodeGuests(detail, config);
                 runOnAliveUi(() -> {
-                    if (!isTmdbRequestCurrent(generation, item) || detailGeneration != tmdbEpisodeDetailGeneration) {
+                    if (!isTmdbRequestCurrent(generation, item) || detailGeneration != inlineState.tmdbEpisodeDetailGeneration) {
                         // guard 失败时也要隐藏 loading，否则覆盖层会阻挡所有界面交互
                         binding.loading.setVisibility(View.GONE);
                         return;
@@ -6929,7 +6927,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 });
             } catch (Throwable e) {
                 runOnAliveUi(() -> {
-                    if (!isTmdbRequestCurrent(generation, item) || detailGeneration != tmdbEpisodeDetailGeneration) {
+                    if (!isTmdbRequestCurrent(generation, item) || detailGeneration != inlineState.tmdbEpisodeDetailGeneration) {
                         // guard 失败时也要隐藏 loading
                         binding.loading.setVisibility(View.GONE);
                         return;

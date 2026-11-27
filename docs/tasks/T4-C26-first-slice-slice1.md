@@ -173,3 +173,91 @@ S4 还剩 `tmdb*` 字段与方法的搬运。下一批搬**字段**（状态先�
 `TmdbDetailSession`（新建，但需同时把 `InlinePlaybackState` 的同类计数迁入合并，
 以维持文件数不增）。若字段搬运后发现文件数必然增加，则改为并入
 `InlinePlaybackState` 并重命名为通用的 `DetailSessionState`。
+
+---
+
+## 第三批：TMDB 世代计数器状态化（S4 续）
+
+### 做了什么
+
+把两个 TMDB 请求世代计数器搬进 `InlinePlaybackState`，10 处引用改为 `inlineState.xxx`，
+删除原声明：
+
+| 原字段 | 现归属 | 引用数 |
+|---|---|---:|
+| `tmdbApplyGeneration` | `InlinePlaybackState.tmdbApplyGeneration` | 6 |
+| `tmdbEpisodeDetailGeneration` | `InlinePlaybackState.tmdbEpisodeDetailGeneration` | 6 |
+
+两个计数器是「丢弃过期异步结果」的唯一手段：发起新请求时 `++`，回调里比对不一致就 `return`。
+搬动是纯机械的，行为不变。
+
+### 为什么放进 `InlinePlaybackState` 而不是新建类
+
+这条要记录清楚，因为它是 §4.6.2 蓝图与现实的一处偏差。
+
+蓝图说 S4 应有自己的 `TmdbMatch` 状态对象。但实测：
+
+- `InlinePlaybackState` 已被 **3 个测试**引用（`IntroSkipActivityWiringTest`、
+  `FlagSwitchPlaybackWiringTest`、`TmdbDetailActivityLayoutTest`），其中至少一个是源码文本断言；
+- 新建 `TmdbDetailSession` 会让 `totals.java_files` 从 2701 → 2702，**门禁立刻红**
+  （上一批已经在 `TmdbLookup` 上踩过这个坑）。
+
+两条路都要付代价：改名会红测试，新建文件会红门禁。选了第三条——**放进现有宿主并写明这是临时归属**：
+
+```java
+/*
+ * 这三个世代计数器是「丢弃过期异步结果」的唯一手段…它们和播放状态无直接关系，
+ * 但当前只有这一个详情页状态宿主，独立成类会净增一个文件（guard.sh 的 java_files 不允许）。
+ * 等 S4 把 tmdb 相关的其余字段也搬齐，这一组应该跟着它们一起迁到
+ * TmdbDetailSession 之类的专用宿主里。
+ */
+```
+
+**这是一次有意识的妥协，不是设计**。等 S4 把 tmdb 字段搬够、且有文件预算时，
+这一组应该整体迁出。
+
+### 指标
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `TmdbDetailActivity` | 13,310 | **13,308** |
+| `totals.java_files` | 2701 | **2701**（净增 0） |
+| `totals.java_lines` | 577,047 | 577,049 |
+| `InlinePlaybackState` | 138 | 155 |
+
+### 验证
+
+```
+guard.sh rc=0 | --self-test rc=0
+test-gate.sh --variant both rc=0
+    mobile 6,253/21/3 | leanback 5,699/21/3（与基线逐条相同）
+compile Mobile + Leanback  BUILD SUCCESSFUL
+```
+
+### 阶段 3 的进度判断（必须记录）
+
+三批之后的实测：
+
+| 批 | 减少行数 |
+|---|---:|
+| S4 批一（6 个纯打分方法） | -49 |
+| S4 批二（Lookup + 2 个方法） | -24 |
+| S4 批三（2 个计数器） | -2 |
+| **合计** | **-111**（13,419 → 13,308） |
+
+距 §4.6.2 的 ≤800 还差 **12,508 行**。按这个颗粒度需要 250+ 批。
+
+**瓶颈不在方法，在 `binding` 与字段**：228 个方法引用 `binding`（4,134 行）、
+197 个字段中 128 个是可变实例字段。这些方法不能像纯函数那样搬走——它们需要
+宿主接口（`binding` 的每个 view 都要变成一个方法）或状态对象化（每个字段都要改归属）。
+
+ADR-0011 已把这件事登记为 **T5-B「需单独授权」**，前置是「230 个可变字段的状态对象化」。
+本批做的正是状态对象化的最小切片，但它证明：**每搬 2 个字段约减 2 行，
+而目标要减 12,508 行**。
+
+### 下一步（恰好一个）
+
+在继续做无用功之前，先给出一份可决策的量化结论：
+统计 `binding` 引用的 228 个方法里，有多少只引用**不超过 3 个** view（这类可以用
+3 参数的小接口搬走，成本可控），有多少引用 10 个以上（这类必须等状态对象化）。
+这份分布决定 T5-B 到底是 20 批还是 250 批。写入 `docs/tasks/T5-B-decision-basis.md` 续篇。

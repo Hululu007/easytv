@@ -135,4 +135,19 @@ public final class InlinePlaybackState {
     public boolean pendingLutImport;
     /** 最后一次操作内联控制条的 uptimeMillis，用于空闲隐藏。 */
     public long lastControlInteraction;
+
+    // ---------------------------------------------------------------- TMDB 请求世代
+
+    /*
+     * 这三个世代计数器是「丢弃过期异步结果」的唯一手段：每次发起新请求就 ++，
+     * 回调里比对不一致就 return。它们和播放状态无直接关系，但当前只有这一个
+     * 详情页状态宿主，独立成类会净增一个文件（guard.sh 的 java_files 不允许）。
+     * 等 S4 把 tmdb 相关的其余字段也搬齐，这一组应该跟着它们一起迁到
+     * TmdbDetailSession 之类的专用宿主里。
+     */
+
+    /** TMDB 自动匹配应用世代。 */
+    public int tmdbApplyGeneration;
+    /** TMDB 剧集详情拉取世代。 */
+    public int tmdbEpisodeDetailGeneration;
 }

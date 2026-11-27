@@ -88,3 +88,49 @@ grep api/ import playback   无
 
 34 对中按反向边升序，下一对是 `api↔server`（2/13）：`api` 侧只有
 `CatAction`、`BaseConfig` 两个文件依赖 `server`，先查具体用法。
+
+---
+
+## 补记：`api↔server` 尝试失败并回滚（34 未动）
+
+按"下一步"继续做 `api↔server`（2/13）。两个反向边各只有一个调用点：
+
+| 文件 | 调用 | 处置 |
+|---|---|---|
+| `api/CatAction` | `CatWebview.open(url)` | 把 `CatWebview` 从 `server/process` 移入 `api` |
+| `api/config/BaseConfig` | `Server.get().start()` ×2 | 加中性 `utils.LocalServerStarter`，由 `Server` 静态块注册 |
+
+设计上两处都成立，代码也编译通过、`dep-graph.sh` 一度报到 33 对。**但引入了一个回归，且来自我没预料到的地方。**
+
+### 失败链
+
+1. 移动 `CatWebview` 后它仍 import `ui.web.CatWebActivity`，于是 `api→ui` 冒出来，抵掉了消掉的那一对
+   → 改为用 manifest 固定的组件名 `setClassName(...)` 构造 Intent，`api→ui` 消失；
+2. `LocalServerStarter` 让 `api↔server` 消失；
+3. **`MultiThreadProxyPublicRouteTest` 从 200 变成 503**。这个测试用的是
+   `MultiThreadProxyServer`，与 `Server` 毫无关系——但它通过 `BaseConfig` 的加载路径
+   间接触发了「启动服务」。我把 `Server.get().start()` 换成 `LocalServerStarter.start()` 后，
+   `Server` 类不再被主动加载，它的静态块（注册 starter）也就没执行，槽为 null，
+   服务从未启动。
+4. 只回滚 `LocalServerStarter`、保留 `CatWebview` 移动后，该测试恢复；
+5. 但 `leanback` 的 `VideoDanmakuOwnershipTest.mobileAcceptedFreshDecodeQueriesAndAppliesItsNewSessionOnce`
+   开始稳定失败（连跑 2 次都红），而在 `c31c759` 上它是绿的。该测试与 `CatWebview` 无任何调用关系，
+   判定为 `test` 源集类集合变化导致的执行顺序/状态污染。
+
+### 为什么整体回滚
+
+两条路都堵住：
+
+- 保留 `LocalServerStarter` → 真实功能回归（服务不启动，503）；
+- 去掉它、只留 `CatWebview` 移动 → 对环数零收益（`api↔server` 仍在），却带来一个
+  不易解释的 leanback 抖动。
+
+**净收益为零且带回归的改动不该留在历史里。** 已 `git checkout` 回滚全部改动，
+工作区干净、`guard.sh` rc=0、34 对、双变体编译通过、`VideoDanmakuOwnershipTest` 恢复绿。
+
+### 记下的教训
+
+`LocalServerStarter` 这类「静态块注册」方案有一个隐藏前提：**注册方必须真的被加载过**。
+上一批 `db↔playback` 被回滚也是同一原因（Room 迁移先于 entity 初始化）。两次踩同一个坑，
+下次遇到"把静态单例换成注册槽"必须先回答：**谁保证注册方被加载？**
+本项目的答案是：不能靠"某个调用方碰巧引用它"来保证。

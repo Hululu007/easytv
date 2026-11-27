@@ -7,6 +7,8 @@ import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.subtitle.model.SubtitleRequest;
 import com.fongmi.android.tv.subtitle.model.SubtitleTrigger;
 
@@ -38,7 +40,7 @@ public class SubtitleRequestFactory {
                 .episodeName(episodeName)
                 .playUrl(result.getRealUrl())
                 .playHeaders(result.getHeader())
-                .preferredLanguage(Setting.getSubtitlePreferredLanguage())
+                .preferredLanguage(SettingSource.current().getString(SettingKeys.SUBTITLE_PREFERRED_LANGUAGE_KEY, "zh"))
                 .trigger(trigger)
                 .allowTmdbLookup(Setting.isTmdbReady())
                 .tmdbItem(tmdbItem)

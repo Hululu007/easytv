@@ -24,7 +24,9 @@ public class ThemeControllerContractTest {
         String source = read("src/main/java/com/fongmi/android/tv/theme/ThemeController.java");
         assertTrue(source.contains("public static ThemeTokens resolveFromPreferences()"));
         assertTrue(source.contains("public static void applyFromPreferences(AppCompatActivity activity)"));
-        assertTrue(source.contains("Setting.getThemeColor()"));
+        // getThemeColor 在 T4-44 改为经 SettingSource（键名与默认值 -1 不变）；
+        // getWallColor 仍是门面方法，两处都断言其存在，判据不变。
+        assertTrue(source.contains("SettingSource.current().getInt(SettingKeys.THEME_COLOR, -1)"));
         assertTrue(source.contains("Setting.getWallColor()"));
         assertTrue(source.contains("ThemeSeed.WALLPAPER"));
         assertTrue(source.contains("ThemeSeed.EXPLICIT"));

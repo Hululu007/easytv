@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.subtitle;
 
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.subtitle.model.SubtitleMatchResult;
 import com.fongmi.android.tv.subtitle.model.SubtitleRequest;
 import com.fongmi.android.tv.utils.Task;
@@ -54,7 +55,7 @@ public final class SubtitleAutoController {
 
     private void schedule(SubtitleRequest request, long delayMs) {
         if (request == null || request.getPlaybackKey().isEmpty()) return;
-        if (!Setting.isSubtitleAutoMatchEnabled()) return;
+        if (!SettingSource.current().getBoolean(SettingKeys.SUBTITLE_AUTO_MATCH_ENABLED, false)) return;
         String playbackKey = request.getPlaybackKey();
         ScheduledFuture<?> old = scheduled.remove(playbackKey);
         if (old != null) old.cancel(false);

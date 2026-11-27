@@ -3,7 +3,8 @@ package com.fongmi.android.tv.bean;
 import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.google.gson.annotations.SerializedName;
 
 public class SyncOptions {
@@ -31,7 +32,7 @@ public class SyncOptions {
     @SerializedName("mpvConfig")
     private boolean mpvConfig;
     @SerializedName("paths")
-    private String paths = Setting.getSyncPaths();
+    private String paths = SettingSource.current().getString(SettingKeys.SYNC_PATHS, "TV\nTVBox\nTVData");
 
     public static SyncOptions defaults() {
         return new SyncOptions();
@@ -146,7 +147,7 @@ public class SyncOptions {
     }
 
     public String getPaths() {
-        return paths == null ? Setting.getSyncPaths() : paths;
+        return paths == null ? SettingSource.current().getString(SettingKeys.SYNC_PATHS, "TV\nTVBox\nTVData") : paths;
     }
 
     public SyncOptions paths(String paths) {

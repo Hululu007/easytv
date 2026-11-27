@@ -2,6 +2,8 @@ package com.fongmi.android.tv.web;
 
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 
 import java.net.URI;
 import java.net.InetAddress;
@@ -46,8 +48,8 @@ public final class WebHomeTarget {
     }
 
     public static WebHomeTarget resolve(Site site) {
-        return resolve(site == null ? null : site.getHomePage(), Setting.isWebHomeThemeEnabled(),
-                Setting.getWebHomeThemeUrl(), Setting.getWebHomeThemeTrustedUrl());
+        return resolve(site == null ? null : site.getHomePage(), SettingSource.current().getBoolean(SettingKeys.WEB_HOME_THEME_ENABLED, false),
+                Setting.getWebHomeThemeUrl(), SettingSource.current().getString(SettingKeys.WEB_HOME_THEME_TRUSTED_URL, ""));
     }
 
     static WebHomeTarget resolve(String siteHomePage, boolean globalEnabled, String globalUrl) {

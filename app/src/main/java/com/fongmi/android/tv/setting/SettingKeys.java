@@ -61,6 +61,14 @@ public final class SettingKeys {
     public static final String WALL = "wall";
     public static final String WALL_TYPE = "wall_type";
 
+    public static final String AUDIO_CONFIG = "audio_config";
+    public static final String SHORT_DRAMA_CONFIG = "short_drama_config";
+    public static final String SUBTITLE_PREFERRED_LANGUAGE_KEY = "subtitle_preferred_language";
+    public static final String THEME_COLOR = "theme_color";
+    public static final String WEB_HOME_THEME_TRUSTED_URL = "web_home_theme_trusted_url";
+    public static final String WEB_HOME_THEME_ENABLED = "web_home_theme_enabled";
+    public static final String SUBTITLE_AUTO_MATCH_ENABLED = "subtitle_auto_match";
+
     // ---------------------------------------------------------------- web 包
 
     /** WebHome 全屏（隐藏系统 chrome）。默认 true。 */

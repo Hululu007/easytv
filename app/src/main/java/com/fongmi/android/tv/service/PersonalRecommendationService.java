@@ -755,8 +755,8 @@ public class PersonalRecommendationService {
     }
 
     private SourceClassifier sourceClassifier() {
-        AudioConfig audioConfig = AudioConfig.objectFrom(Setting.getAudioConfig());
-        ShortDramaConfig shortDramaConfig = ShortDramaConfig.objectFrom(Setting.getShortDramaConfig());
+        AudioConfig audioConfig = AudioConfig.objectFrom(SettingSource.current().getString(SettingKeys.AUDIO_CONFIG, ""));
+        ShortDramaConfig shortDramaConfig = ShortDramaConfig.objectFrom(SettingSource.current().getString(SettingKeys.SHORT_DRAMA_CONFIG, ""));
         return new SourceClassifier() {
             @Override
             public boolean isAudio(String siteKey, String siteName) {

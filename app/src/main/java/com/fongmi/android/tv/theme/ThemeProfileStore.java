@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.theme;
 
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.github.catvod.utils.Prefers;
 
 /** SharedPreferences-backed store for the v2 profile with last-good recovery. */
@@ -19,7 +20,7 @@ public final class ThemeProfileStore {
         ThemeProfile current = parse(Prefers.getString(KEY_PROFILE));
         if (current != null) return current;
         ThemeProfile lastGood = parse(Prefers.getString(KEY_LAST_GOOD));
-        return lastGood != null ? lastGood : migrateLegacy(Setting.getThemeColor(), Prefers.getString(LEGACY_KEY_PROFILE));
+        return lastGood != null ? lastGood : migrateLegacy(SettingSource.current().getInt(SettingKeys.THEME_COLOR, -1), Prefers.getString(LEGACY_KEY_PROFILE));
     }
 
     /** Returns the last successfully persisted profile, or null when none is usable. */

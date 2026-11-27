@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.utils;
 
-import com.fongmi.android.tv.setting.Setting;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,11 +21,19 @@ public final class GithubProxy {
             "https://proxy.api.030101.xyz/"
     };
 
+    /**
+     * Where the configured proxy list comes from. Registered by {@code setting} at startup so a
+     * generic URL helper does not import the settings package (utils -> setting was a cycle).
+     */
+    public static volatile java.util.function.Supplier<String> sourcesIn = GithubProxy::defaultSources;
+    public static volatile java.util.function.Supplier<String> modeIn = () -> MODE_FULL_URL;
+    public static volatile java.util.function.BooleanSupplier enabledIn = () -> true;
+
     private GithubProxy() {
     }
 
     public static String apply(String url) {
-        return apply(url, Setting.getGithubProxy(), Setting.isGithubProxyEnabled());
+        return apply(url, sourcesIn.get(), enabledIn.getAsBoolean());
     }
 
     static String apply(String url, String configured) {
@@ -40,7 +47,7 @@ public final class GithubProxy {
     }
 
     public static Config config() {
-        return config(Setting.getGithubProxy(), Setting.getGithubProxyMode(), Setting.isGithubProxyEnabled());
+        return config(sourcesIn.get(), modeIn.get(), enabledIn.getAsBoolean());
     }
 
     public static Config config(String configured, String mode, boolean enabled) {
@@ -57,11 +64,11 @@ public final class GithubProxy {
     }
 
     public static List<String> getSources() {
-        return sources(Setting.getGithubProxy());
+        return sources(sourcesIn.get());
     }
 
     public static String getActive() {
-        return first(Setting.getGithubProxy());
+        return first(sourcesIn.get());
     }
 
     public static boolean isBuiltIn(String source) {
@@ -74,24 +81,24 @@ public final class GithubProxy {
     }
 
     public static String setActive(String source) {
-        if (isEmpty(source)) return Setting.getGithubProxy();
+        if (isEmpty(source)) return sourcesIn.get();
         String normalized = normalize(source);
         List<String> list = new ArrayList<>();
         list.add(normalized);
-        for (String item : sources(Setting.getGithubProxy())) {
+        for (String item : sources(sourcesIn.get())) {
             if (!item.equals(normalized)) list.add(item);
         }
         return String.join("\n", list);
     }
 
     public static String addSource(String source) {
-        if (isEmpty(source)) return Setting.getGithubProxy();
+        if (isEmpty(source)) return sourcesIn.get();
         String normalized = normalize(source.trim());
         if (!normalized.startsWith("http://") && !normalized.startsWith("https://")) {
-            return Setting.getGithubProxy();
+            return sourcesIn.get();
         }
-        List<String> list = sources(Setting.getGithubProxy());
-        if (list.contains(normalized)) return Setting.getGithubProxy();
+        List<String> list = sources(sourcesIn.get());
+        if (list.contains(normalized)) return sourcesIn.get();
         list.add(normalized);
         return String.join("\n", list);
     }
@@ -106,9 +113,9 @@ public final class GithubProxy {
     }
 
     public static String removeSource(String source) {
-        if (isEmpty(source)) return Setting.getGithubProxy();
+        if (isEmpty(source)) return sourcesIn.get();
         String normalized = normalize(source);
-        List<String> list = sources(Setting.getGithubProxy());
+        List<String> list = sources(sourcesIn.get());
         list.remove(normalized);
         return list.isEmpty() ? defaultSources() : String.join("\n", list);
     }
@@ -119,7 +126,7 @@ public final class GithubProxy {
     }
 
     public static String probeUrl(String source) {
-        String proxy = normalize(isEmpty(source) ? first(Setting.getGithubProxy()) : source);
+        String proxy = normalize(isEmpty(source) ? first(sourcesIn.get()) : source);
         return proxy + "https://github.com/hjdhnx/easytv/releases/download/update-channel/update.json";
     }
 

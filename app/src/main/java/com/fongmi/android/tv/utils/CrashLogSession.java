@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-import com.fongmi.android.tv.setting.PlayerSetting;
-
 import com.github.catvod.crawler.DebugLogStore;
 
 import java.io.IOException;
@@ -79,15 +77,11 @@ public final class CrashLogSession {
         }
     }
 
-    /** Default playback kernel of this install; the dying process no longer has its live session. */
+    /** Configured playback kernel name; injected by setting so utils does not import it. */
+    public static volatile java.util.function.Supplier<String> kernelNameIn = () -> "unknown";
+
     private static String kernel() {
-        return switch (PlayerSetting.getPlayer()) {
-            case PlayerSetting.EXO -> "exo";
-            case PlayerSetting.IJK -> "ijk";
-            case PlayerSetting.MPV -> "mpv";
-            case PlayerSetting.SYSTEM -> "system";
-            default -> "unknown";
-        };
+        return kernelNameIn.get();
     }
 
     /** The default process's name: this page runs in {@code :error_activity}, not in the dead one. */

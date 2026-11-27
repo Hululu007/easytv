@@ -49,6 +49,27 @@ import java.util.Locale;
 
 public class Setting {
 
+    static {
+        // Feed the utils-side ports from here; utils no longer imports setting.
+        com.fongmi.android.tv.utils.GithubProxy.sourcesIn = Setting::getGithubProxy;
+        com.fongmi.android.tv.utils.GithubProxy.modeIn = Setting::getGithubProxyMode;
+        com.fongmi.android.tv.utils.GithubProxy.enabledIn = Setting::isGithubProxyEnabled;
+        com.fongmi.android.tv.utils.PermissionUtil.fileManagerIn = Setting::hasFileManager;
+        com.fongmi.android.tv.utils.PermissionUtil.fileAccessIn = Setting::hasFileAccess;
+        com.fongmi.android.tv.utils.CrashLogSession.kernelNameIn = Setting::playerKernelName;
+    }
+
+    /** Configured playback kernel name, for crash reports. */
+    private static String playerKernelName() {
+        return switch (PlayerSetting.getPlayer()) {
+            case PlayerSetting.EXO -> "exo";
+            case PlayerSetting.IJK -> "ijk";
+            case PlayerSetting.MPV -> "mpv";
+            case PlayerSetting.SYSTEM -> "system";
+            default -> "unknown";
+        };
+    }
+
     public static final String REALTIME_SUBTITLE_MODEL_ZH = "zh";
     public static final String REALTIME_SUBTITLE_MODEL_YUE = "yue";
     public static final String REALTIME_SUBTITLE_MODEL_EN = "en";
@@ -363,38 +384,6 @@ public class Setting {
 
     public static void putSyncPaths(String paths) {
         Prefers.put("sync_paths", paths);
-    }
-
-    public static String getLoginStatePaths() {
-        return Prefers.getString("login_state_paths");
-    }
-
-    public static void putLoginStatePaths(String paths) {
-        Prefers.put("login_state_paths", paths);
-    }
-
-    public static String getLoginStatePendingPaths() {
-        return Prefers.getString("login_state_pending_paths");
-    }
-
-    public static void putLoginStatePendingPaths(String paths) {
-        Prefers.put("login_state_pending_paths", paths);
-    }
-
-    public static String getLoginStateSnapshot() {
-        return Prefers.getString("login_state_snapshot");
-    }
-
-    public static void putLoginStateSnapshot(String snapshot) {
-        Prefers.put("login_state_snapshot", snapshot);
-    }
-
-    public static String getLoginStateFindings() {
-        return Prefers.getString("login_state_findings");
-    }
-
-    public static void putLoginStateFindings(String findings) {
-        Prefers.put("login_state_findings", findings);
     }
 
     public static boolean isIncognito() {

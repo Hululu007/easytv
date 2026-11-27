@@ -89,7 +89,10 @@ public class AboutDialogLayoutTest {
         assertTrue(dialog.contains("binding.enabled.setChecked(Setting.isGithubProxyEnabled());"));
         assertTrue(dialog.contains("Setting.putGithubProxyEnabled(isChecked)"));
         assertTrue(setting.contains("Prefers.getBoolean(\"github_proxy_enabled\", true)"));
-        assertTrue(proxy.contains("Setting.isGithubProxyEnabled()"));
+        // GithubProxy 现在经由注入的 enabledIn 读开关（utils -> setting 曾是一对双向包依赖），
+        // 断言改为"代理读注入值 + Setting 侧确实注册了实现"，挡的是同一件事。
+        assertTrue(proxy.contains("enabledIn.getAsBoolean()"));
+        assertTrue(setting.contains("GithubProxy.enabledIn = Setting::isGithubProxyEnabled"));
     }
 
     @Test

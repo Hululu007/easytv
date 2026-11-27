@@ -7,7 +7,6 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
 import com.fongmi.android.tv.impl.PermissionCallback;
-import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.permissionx.guolindev.PermissionX;
@@ -15,6 +14,10 @@ import com.permissionx.guolindev.PermissionX;
 import java.util.function.Consumer;
 
 public class PermissionUtil {
+
+    /** Storage-permission facts owned by {@code setting}; injected so utils does not import it. */
+    public static volatile java.util.function.BooleanSupplier fileManagerIn = () -> false;
+    public static volatile java.util.function.BooleanSupplier fileAccessIn = () -> false;
 
     public static void requestAudio(FragmentActivity activity, Consumer<Boolean> callback) {
         PermissionX.init(activity).permissions(Manifest.permission.RECORD_AUDIO).request(new PermissionCallback(callback));
@@ -45,18 +48,18 @@ public class PermissionUtil {
     }
 
     private static boolean shouldRequestFileManager() {
-        return Setting.hasFileManager() && AppContext.current().context().getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.R;
+        return fileManagerIn.getAsBoolean() && AppContext.current().context().getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.R;
     }
 
     private static boolean hasFileAccess(Consumer<Boolean> callback) {
-        if (!Setting.hasFileAccess()) return false;
+        if (!fileAccessIn.getAsBoolean()) return false;
         SpiderDebug.log("permission", "file access already granted");
         if (callback != null) callback.accept(true);
         return true;
     }
 
     private static void finishFileRequest(Consumer<Boolean> callback, boolean result) {
-        boolean granted = Setting.hasFileAccess();
+        boolean granted = fileAccessIn.getAsBoolean();
         SpiderDebug.log("permission", "file access request result callback=%s granted=%s", result, granted);
         if (callback != null) callback.accept(granted);
     }

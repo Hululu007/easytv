@@ -351,15 +351,6 @@ public class NeteaseClient {
         entries.add(entry);
     }
 
-    private int textScore(String wanted, String actual, int exact, int contains, int mismatch) {
-        String a = LyricsMatcher.normalize(wanted);
-        String b = LyricsMatcher.normalize(actual);
-        if (TextUtils.isEmpty(a)) return 0;
-        if (TextUtils.isEmpty(b)) return mismatch / 2;
-        if (a.equals(b)) return exact;
-        if (a.contains(b) || b.contains(a)) return contains;
-        return mismatch;
-    }
 
     private int durationScore(int wantedSec, int actualSec) {
         if (wantedSec <= 0 || actualSec <= 0) return 0;

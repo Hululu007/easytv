@@ -6541,30 +6541,11 @@ public void resetTrack(int type) {
         });
     }
 
-    private void prepareExoSpeedForMediaItem(int generation) {
-        if (!isExo() || player == null || !player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
-            exoSpeedRestoreState.clear();
-            return;
-        }
-        float actualSpeed = player.getPlaybackParameters().speed;
-        float targetSpeed = getSpeed();
-        // Avoid configuring MediaCodec with an accelerated operating rate on affected Android TV decoders.
-        setActualPlaybackSpeed(exoSpeedRestoreState.beginPrepare(generation, targetSpeed));
-        if (SpiderDebug.isEnabled()) SpiderDebug.log("player", "exo speed prepare generation=%d target=%.2f previous=%.2f", generation, targetSpeed, actualSpeed);
-    }
 
-    private void restoreExoSpeedAfterPrepare(int generation) {
-        if (!isExo() || player == null || !player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) return;
-        float speed = exoSpeedRestoreState.takeReadySpeed(generation);
-        if (Float.isNaN(speed)) return;
-        setActualPlaybackSpeed(speed);
-        if (SpiderDebug.isEnabled()) SpiderDebug.log("player", "exo speed restored generation=%d target=%.2f", generation, speed);
-    }
 
-    private void cancelExoSpeedPrepare(int generation) {
-        exoSpeedRestoreState.cancelPrepare(generation);
-        if (SpiderDebug.isEnabled()) SpiderDebug.log("player", "exo speed prepare canceled generation=%d", generation);
-    }
+
+
+
 
     private void setActualPlaybackSpeed(float speed) {
         player.setPlaybackParameters(player.getPlaybackParameters().withSpeed(speed));
@@ -6854,9 +6835,7 @@ public void resetTrack(int type) {
                 && TextUtils.isEmpty(getLutUnavailableReason());
     }
 
-    private boolean shouldPrepareLutBeforePlay() {
-        return false;
-    }
+
 
     public void applyLut(boolean notify) {
         applyLut(notify, false);

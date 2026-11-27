@@ -1347,9 +1347,6 @@ public final class MpvConfigStore {
         return id != null && id.matches("[A-Za-z0-9_-]{1,64}");
     }
 
-    private static boolean isCustomButtonProfileId(String id) {
-        return id != null && id.startsWith("custom:") && isSafeCustomButtonId(id.substring("custom:".length()));
-    }
 
     private static String luaString(String value) {
         return "\"" + String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "\\r").replace("\n", "\\n") + "\"";

@@ -386,7 +386,7 @@ private int mAudioPlaylistCurrentIndex = -1;
 private int mAudioBackgroundRandomNonce;
 
     private static final int SHORT_DRAMA_SCALE = 4;
-    private static final int SHORT_DRAMA_EDGE_MARGIN_DP = 12;
+
     private static final int FUSION_PLAYER_TOP_MARGIN_DP = 72;
     private static final int FUSION_PLAYER_SIDE_MARGIN_DP = 16;
     private static final int FUSION_PLAYER_HEIGHT_DP = 252;
@@ -3121,12 +3121,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         return new ShortDramaQueueCoordinator.Episode("", episode == null ? "" : episode.getName(), index);
     }
 
-    private ShortDramaQueueCoordinator.MediaKind shortDramaMediaKind(String url, String format) {
-        PlaybackResourceClassifier.Classification classification = PlaybackResourceClassifier.classifyRequest(url, null, format);
-        return classification.protocol() == PlaybackAutoContext.Protocol.HLS
-                ? ShortDramaQueueCoordinator.MediaKind.HLS
-                : ShortDramaQueueCoordinator.MediaKind.PROGRESSIVE_MP4;
-    }
+
 
     private boolean hasShortDramaStoredPosition(Episode episode) {
         if (episode == null || skipEpisodePositionCache()) return false;
@@ -7769,9 +7764,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         return params;
     }
 
-    private LinearLayout.LayoutParams audioSheetSmallButtonParams() {
-        return new LinearLayout.LayoutParams(ResUtil.dp2px(78), ViewGroup.LayoutParams.MATCH_PARENT);
-    }
+
 
     private LinearLayout.LayoutParams audioSheetMiniButtonParams(int widthDp, boolean withStartMargin) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ResUtil.dp2px(widthDp), ResUtil.dp2px(32));
@@ -8931,9 +8924,7 @@ private void checkOrientation() {
         return shortDramaSession;
     }
 
-    private boolean isTmdbContentLoaded() {
-        return mTmdbContentLoaded;
-    }
+
 
     private void initTmdbMode() {
         // TMDB 模式：通过全局开关或 Intent 参数启用
@@ -10781,27 +10772,7 @@ private String audioQueueEpisodeKey(Episode episode) {
     }
 
 @SuppressWarnings("deprecation")
-    private void restoreKaraokeResultDialog(Bundle state) {
-        KaraokeResult result = null;
-        int action = KARAOKE_RESULT_ACTION_NONE;
-        if (state != null) {
-            Object saved = state.getSerializable(STATE_KARAOKE_RESULT);
-            if (saved instanceof KaraokeResult value) result = value;
-            action = state.getInt(STATE_KARAOKE_RESULT_ACTION, KARAOKE_RESULT_ACTION_NONE);
-        }
-        if (result == null && mViewModel != null) {
-            result = mViewModel.getKaraokeResult();
-            action = mViewModel.getKaraokeResultAction();
-        }
-        if (result == null) return;
-        mPendingKaraokeResult = result;
-        mKaraokeResultAction = action;
-        mKaraokeResultShown = true;
-        KaraokeResult restored = result;
-        int restoredAction = action;
-        SpiderDebug.log("karaoke-result", "restore action=%d bundle=%s", action, state != null);
-        mBinding.getRoot().post(() -> showKaraokeResultDialog(restored, restoredAction));
-    }
+
 
 private void ensureImmersiveAudioControllers() {
         if (!PlayerSetting.isImmersiveAudioMode() || mLyrics != null || mBinding == null) return;

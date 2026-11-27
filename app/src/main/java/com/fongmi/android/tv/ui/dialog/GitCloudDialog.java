@@ -1361,13 +1361,6 @@ public class GitCloudDialog extends BaseAlertDialog {
         });
     }
 
-    private void chooseDownloadFileTarget(GitFile file) {
-        ChoiceDialog.showSingle(getChildFragmentManager(), "保存到", new String[]{"手动选择", "TV 目录", "下载目录"}, -1, which -> {
-            if (which == 1) launchDownloadFile(file, "primary:TV");
-            else if (which == 2) launchDownloadFile(file, "primary:Download");
-            else launchDownloadFile(file, "");
-        });
-    }
 
     private void launchDownloadFile(GitFile file, String initialDocumentId) {
         pendingDownloadFile = file;
@@ -1753,21 +1746,6 @@ public class GitCloudDialog extends BaseAlertDialog {
         return paths == null || paths.isEmpty() ? "" : (paths.get(0) == null ? "" : paths.get(0));
     }
 
-    private void invalidateTree(String path) {
-        String target = path == null ? "" : path;
-        fileTree.remove(target);
-        String prefix = TextUtils.isEmpty(target) ? "" : target + "/";
-        List<String> remove = new ArrayList<>();
-        for (String key : fileTree.keySet()) {
-            if (TextUtils.isEmpty(prefix) || key.startsWith(prefix)) remove.add(key);
-        }
-        for (String key : remove) fileTree.remove(key);
-        remove.clear();
-        for (String key : selectedFiles.keySet()) {
-            if (TextUtils.isEmpty(prefix) || key.equals(target) || key.startsWith(prefix)) remove.add(key);
-        }
-        for (String key : remove) selectedFiles.remove(key);
-    }
 
     private void backup() {
         if (!requireAccount("备份需要先添加账号")) return;

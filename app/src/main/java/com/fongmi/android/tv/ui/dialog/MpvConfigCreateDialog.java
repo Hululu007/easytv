@@ -334,11 +334,6 @@ public class MpvConfigCreateDialog extends BaseAlertDialog {
         binding.scriptButtonPanel.setVisibility(View.GONE);
     }
 
-    private void enterScriptButtonEditor() {
-        scriptButtonMode = true;
-        setupScriptButton();
-        binding.name.requestFocus();
-    }
 
     private void onTriggerChecked(MaterialButtonToggleGroup group, int checkedId, boolean isChecked) {
         if (!MpvConfigStore.TARGET_SCRIPTS.equals(target) || !isChecked || checkedId == triggerId) return;

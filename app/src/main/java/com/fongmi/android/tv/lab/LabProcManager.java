@@ -289,9 +289,6 @@ public final class LabProcManager {
         }
     }
 
-    private static int pgidOf(int pid) {
-        return pgrpOf(pid);
-    }
 
     private static int pgrpOf(int pid) {
         try {

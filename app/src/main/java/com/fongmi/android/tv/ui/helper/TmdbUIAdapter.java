@@ -1297,11 +1297,7 @@ public class TmdbUIAdapter {
                 + EpisodeSeasonSnapshot.structureFingerprint(flag == null ? null : flag.getEpisodes(), seasonCounts);
     }
 
-    private Map<Integer, Integer> currentSeasonCounts() {
-        Map<Integer, Integer> counts = new HashMap<>();
-        for (SeasonOption option : seasonOptions) counts.put(option.getSeasonNumber(), option.getEpisodeCount());
-        return counts;
-    }
+
 
     static void clearEpisodeMetadata(Flag flag) {
         if (flag == null || flag.getEpisodes() == null) return;
@@ -2690,15 +2686,7 @@ public class TmdbUIAdapter {
         });
     }
 
-    private boolean hasMoreTmdbRelatedPages(JsonObject detail, String key) {
-        JsonObject object = detail != null && detail.has(key) && detail.get(key).isJsonObject() ? detail.getAsJsonObject(key) : null;
-        if (object == null || !object.has("total_pages") || object.get("total_pages").isJsonNull()) return false;
-        try {
-            return object.get("total_pages").getAsInt() > 1;
-        } catch (Throwable e) {
-            return false;
-        }
-    }
+
 
     private boolean appendUnique(List<TmdbItem> target, List<TmdbItem> source) {
         if (target == null || source == null || source.isEmpty()) return false;

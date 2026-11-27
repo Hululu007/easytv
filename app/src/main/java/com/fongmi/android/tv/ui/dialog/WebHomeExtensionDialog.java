@@ -590,11 +590,6 @@ public class WebHomeExtensionDialog extends BaseAlertDialog {
         }
     }
 
-    private String currentFormSourcesJson() {
-        JsonArray array = new JsonArray();
-        for (SourceEditor editor : editors) array.add(sourceJson(editor));
-        return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(array);
-    }
 
     private String currentSourcesJson() {
         JsonArray array = new JsonArray();
@@ -651,15 +646,6 @@ public class WebHomeExtensionDialog extends BaseAlertDialog {
         else WebHomeExtensionSourceStore.saveCodeMeta(source.getId(), inputText(editor.name), runAt(editor.runAtGroup, editor.startId, editor.idleId), match, inputText(editor.code), source.isEnabled(), "", sourceType);
     }
 
-    private void saveFormFields(WebHomeExtensionSourceStore.Entry source, String sourceType, TextInputEditText name, String runAt, TextInputEditText link, TextInputEditText code, TextInputEditText match) {
-        try {
-            if (WebHomeExtensionSourceStore.SOURCE_TYPE_LINK.equals(sourceType)) WebHomeExtensionSourceStore.saveLink(source.getId(), inputText(name), runAt, inputText(link), inputText(match), source.isEnabled(), currentSiteKey(source));
-            else WebHomeExtensionSourceStore.saveCodeMeta(source.getId(), inputText(name), runAt, inputText(match), inputText(code), source.isEnabled(), currentSiteKey(source), sourceType);
-            onSourceSaved();
-        } catch (Throwable e) {
-            Notify.show(errorText(e));
-        }
-    }
 
     private MaterialButtonToggleGroup toggleGroup() {
         MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(requireContext());

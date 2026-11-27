@@ -517,38 +517,6 @@ public class CustomCspDialog extends BaseAlertDialog {
         form.name.requestFocus();
     }
 
-    private void showOtherEdit(CustomCspSetting.Item item, int position) {
-        syncAllVisibleRows();
-        CustomCspSetting.Item editing = copy(item);
-        List<String> fields = new ArrayList<>(CustomCspSetting.otherFields());
-        String initialField = TextUtils.isEmpty(editing.getOtherKey()) ? fields.get(0) : editing.getOtherKey();
-        if (!fields.contains(initialField)) fields.add(0, initialField);
-        String[] selectedField = {initialField};
-        JsonElement[] selectedValue = {editing.getOtherValue()};
-        TextInputEditText input = createInput(true);
-        TextInputLayout valueLayout = createOtherValueLayout(input);
-        MaterialButton fieldButton = createOtherFieldButton(selectedField[0]);
-        fieldButton.setOnClickListener(view -> ChoiceDialog.showSingle(this, R.string.setting_custom_csp_other_fields, fields.toArray(new String[0]), fields.indexOf(selectedField[0]), which -> {
-            if (TextUtils.equals(selectedField[0], fields.get(which))) return;
-            selectedField[0] = fields.get(which);
-            selectedValue[0] = CustomCspSetting.defaultOtherValue(selectedField[0]);
-            fieldButton.setText(selectedField[0]);
-            updateOtherInput(input, valueLayout, selectedField[0], selectedValue[0]);
-        }));
-        updateOtherInput(input, valueLayout, selectedField[0], selectedValue[0]);
-        final Dialog[] holder = new Dialog[1];
-        holder[0] = LightDialog.create(requireContext(), getString(R.string.setting_custom_csp_other), createOtherEditPanel(fieldButton, valueLayout), getString(R.string.dialog_positive), view -> {
-            try {
-                editing.setOther(selectedField[0], parseOtherInput(selectedField[0], input.getText().toString()));
-                if (position >= 0) adapter.replace(position, editing);
-                else adapter.add(editing);
-                holder[0].dismiss();
-            } catch (Exception e) {
-                Notify.show(R.string.setting_custom_csp_json_invalid);
-            }
-        }, getString(R.string.dialog_negative), null);
-        showManualCloseDialog(holder[0]);
-    }
 
     private boolean saveEdit() {
         if (editor == null || editingItem == null) return false;

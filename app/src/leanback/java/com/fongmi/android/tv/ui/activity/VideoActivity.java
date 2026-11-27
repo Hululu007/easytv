@@ -374,7 +374,7 @@ private boolean runtimeSourceOnly;
     // 原生增强播放页统一焦点规范，取值与 app/src/main/res/drawable/selector_video_item.xml 一致：
     // 焦点 3dp @color/tv_item_focus_ring，当前播放 2dp @color/tv_item_current_ring，常态 1dp @color/tv_item_normal_stroke。
     private static final int TV_ITEM_FOCUS_WIDTH_DP = 3;
-    private static final int TV_ITEM_NORMAL_WIDTH_DP = 1;
+
     private static final String EXTRA_TMDB_PLAY_FLAG = "tmdb_play_flag";
     private static final String EXTRA_TMDB_PLAY_FLAG_KEY = "tmdb_play_flag_key";
     private static final String EXTRA_TMDB_PLAY_EPISODE_NAME = "tmdb_play_episode_name";
@@ -2829,15 +2829,9 @@ private boolean runtimeSourceOnly;
         return TextUtils.isEmpty(base) ? path : base + (path.startsWith("/") ? path : "/" + path);
     }
 
-    private JsonObject cachedTmdbObject(JsonObject object, String key) {
-        if (object == null || TextUtils.isEmpty(key) || !object.has(key) || object.get(key).isJsonNull() || !object.get(key).isJsonObject()) return null;
-        return object.getAsJsonObject(key);
-    }
 
-    private JsonArray cachedTmdbArray(JsonObject object, String key) {
-        if (object == null || TextUtils.isEmpty(key) || !object.has(key) || object.get(key).isJsonNull() || !object.get(key).isJsonArray()) return null;
-        return object.getAsJsonArray(key);
-    }
+
+
 
     private String cachedTmdbString(JsonObject object, String key) {
         if (object == null || TextUtils.isEmpty(key) || !object.has(key) || object.get(key).isJsonNull()) return "";
@@ -3725,12 +3719,7 @@ private boolean runtimeSourceOnly;
         return new ShortDramaQueueCoordinator.Episode("", episode == null ? "" : episode.getName(), index);
     }
 
-    private ShortDramaQueueCoordinator.MediaKind shortDramaMediaKind(String url, String format) {
-        PlaybackResourceClassifier.Classification classification = PlaybackResourceClassifier.classifyRequest(url, null, format);
-        return classification.protocol() == PlaybackAutoContext.Protocol.HLS
-                ? ShortDramaQueueCoordinator.MediaKind.HLS
-                : ShortDramaQueueCoordinator.MediaKind.PROGRESSIVE_MP4;
-    }
+
 
     private boolean hasShortDramaStoredPosition(Episode episode) {
         if (episode == null || skipEpisodePositionCache()) return false;
@@ -4533,15 +4522,7 @@ private boolean runtimeSourceOnly;
         // 已改为横向滚动，让其自动适应内容高度
     }
 
-    private int getEpisodeWindowHeight() {
-        int column = Math.max(1, EpisodeAdapter.getColumn(mEpisodeAdapter.getItems()));
-        int totalRows = Math.max(1, (mEpisodeAdapter.getItemCount() + column - 1) / column);
-        int rowHeight = ResUtil.dp2px(40);
-        int spacing = mBinding.episode.getVerticalSpacing();
-        int maxRows = getEpisodeMaxRows(rowHeight, spacing);
-        int rows = Math.min(totalRows, maxRows);
-        return rowHeight * rows + spacing * Math.max(0, rows - 1) + mBinding.episode.getPaddingTop() + mBinding.episode.getPaddingBottom();
-    }
+
 
     private int getEpisodeMaxRows(int rowHeight, int spacing) {
         int legacyRows = ResUtil.getScreenHeight() < ResUtil.dp2px(560) ? 2 : 3;

@@ -799,58 +799,6 @@ public class PlaybackPerformanceSetting {
         return normalized != PROFILE_AUTO || !overridden;
     }
 
-    private static synchronized void migrateRecommendedProfileMerge() {
-        PlaybackProfileMergePolicy.Resolution resolution =
-                profileMergeResolution();
-        PlaybackProfileMergePolicy.State state = resolution.state();
-        int[] kernels = {
-                PlayerSetting.EXO, PlayerSetting.MPV, PlayerSetting.IJK};
-        boolean[] migrate = new boolean[kernels.length];
-        boolean profileChanged = false;
-        if (resolution.mergeEnabled()) {
-            for (int index = 0; index < kernels.length; index++) {
-                int rawProfile = rawProfile(kernels[index]);
-                migrate[index] = PlaybackProfileMergePolicy.shouldMigrate(
-                        rawProfile, true);
-                if (!migrate[index]) continue;
-                state = state.withMigrated(mergeSlot(kernels[index]));
-                profileChanged = true;
-            }
-        }
-        int globalProfile = rawGlobalProfile();
-        boolean migrateGlobal = resolution.mergeEnabled()
-                && PlaybackProfileMergePolicy.shouldMigrate(
-                globalProfile, true);
-        if ((resolution.writeBack() || profileChanged)
-                && !writeProfileMergeState(state)) {
-            return;
-        }
-        if (!resolution.mergeEnabled()) {
-            if (resolution.sourceValid()
-                    && state.rolledBack()
-                    && state.migratedMask() != 0) {
-                completeRecommendedProfileRollback(state);
-            }
-            return;
-        }
-        for (int index = 0; index < kernels.length; index++) {
-            if (!migrate[index]) continue;
-            try {
-                applyAutoProfile(kernels[index]);
-                Prefers.put(profileKey(kernels[index]), PROFILE_AUTO);
-            } catch (Throwable ignored) {
-            }
-        }
-        if (migrateGlobal) {
-            try {
-                Prefers.put(KEY_PROFILE, PROFILE_AUTO);
-            } catch (Throwable ignored) {
-            }
-        }
-        if (PlaybackProfileAbSetting.isEnrolled()) {
-            PlaybackProfileAbSetting.putEnrolled(false);
-        }
-    }
 
     private static synchronized void migrateAutoLightProfiles() {
         if (Prefers.getBoolean(KEY_PROFILE_AUTO_LIGHT_MIGRATED)) return;

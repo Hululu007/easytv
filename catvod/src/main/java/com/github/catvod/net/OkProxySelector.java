@@ -21,7 +21,6 @@ public class OkProxySelector extends ProxySelector {
     private final List<Proxy> proxy;
     private final ProxySelector system;
     private final DebugEventLimiter debugLogLimiter;
-    private boolean authSet;
 
     public OkProxySelector() {
         proxy = new CopyOnWriteArrayList<>();

@@ -55,7 +55,6 @@ public class PlayerSetting {
     public static final int NIGHT_MODE_AUTO = 0;
     public static final int NIGHT_MODE_ALWAYS_OFF = 1;
     public static final int NIGHT_MODE_ALWAYS_ON = 2;
-    private static final int DEFAULT_PLAY_CACHE_OPTION = 0;
     private static final String KEY_IMMERSIVE_AUDIO_PLAYBACK = "immersive_audio_playback";
     private static final String KEY_FAILURE_FALLBACK = "player_failure_fallback";
     private static final String KEY_CUSTOM_ASPECT_WIDTH = "custom_aspect_width";

@@ -1691,25 +1691,6 @@ public class PlayerOsdController {
         return "app proxy 开" + (TextUtils.isEmpty(url) ? "" : " " + shortText(url, 36));
     }
 
-    private String getHevcDecoderText() {
-        String value = cachedHevcDecoderText;
-        if (value != null) return value;
-        try {
-            HevcDecoderSummary best = null;
-            int count = 0;
-            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
-                if (info.isEncoder() || !isHardwareCodec(info)) continue;
-                HevcDecoderSummary summary = summarizeHevcDecoder(info);
-                if (summary == null) continue;
-                count++;
-                if (best == null || summary.score() > best.score()) best = summary;
-            }
-            if (best == null) return cachedHevcDecoderText = "未发现硬件 HEVC decoder";
-            return cachedHevcDecoderText = best.text() + (count > 1 ? " / decoders " + count : "");
-        } catch (Throwable e) {
-            return cachedHevcDecoderText = "query failed: " + e.getClass().getSimpleName();
-        }
-    }
 
     private HevcDecoderSummary summarizeHevcDecoder(MediaCodecInfo info) {
         try {
@@ -1756,20 +1737,6 @@ public class PlayerOsdController {
         return value ? "是" : "否";
     }
 
-    private String summarizeSource(String url) {
-        if (TextUtils.isEmpty(url)) return "";
-        try {
-            Uri uri = Uri.parse(url);
-            String scheme = uri.getScheme();
-            String host = uri.getHost();
-            String path = uri.getPath();
-            String type = sourceType(scheme, path, url);
-            String ext = extension(path);
-            return join(" ", type, TextUtils.isEmpty(host) ? emptyDash(scheme) : scheme + "://" + host, ext);
-        } catch (Throwable ignored) {
-            return shortText(url, 80);
-        }
-    }
 
     private String sourceType(String scheme, String path, String url) {
         String lower = url.toLowerCase(Locale.US);

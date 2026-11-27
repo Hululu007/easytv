@@ -112,38 +112,53 @@ def top_package(root, path):
 
 
 def strip_comments(text):
-    """Return the text with // and /* */ comments removed, preserving line count."""
-    out = []
-    in_block = False
-    for line in text.splitlines():
-        buf = []
-        i = 0
-        while i < len(line):
-            if in_block:
-                end = line.find("*/", i)
-                if end < 0:
-                    i = len(line)
-                    break
-                in_block = False
-                i = end + 2
-            else:
-                line_comment = line.find("//", i)
-                block_start = line.find("/*", i)
-                candidates = [x for x in (line_comment, block_start) if x >= 0]
-                if not candidates:
-                    buf.append(line[i:])
-                    i = len(line)
-                else:
-                    first = min(candidates)
-                    buf.append(line[i:first])
-                    if first == line_comment:
-                        i = len(line)
-                    else:
-                        in_block = True
-                        i = first + 2
-        out.append("".join(buf))
-    return "\n".join(out)
+    """Return text with // and /* */ comments removed, preserving line count.
 
+    String and char literals are tracked, so a sequence like the one inside
+    setType("*/*") is not mistaken for a block-comment opener. The previous version
+    ignored literals, and that single bug swallowed every following line of the file -
+    hiding real call sites from every tool built on this helper.
+    """
+    out = []
+    i, n = 0, len(text)
+    in_block = False
+    while i < n:
+        c = text[i]
+        if in_block:
+            if c == "*" and i + 1 < n and text[i + 1] == "/":
+                in_block = False
+                i += 2
+                continue
+            if c == "\n":
+                out.append("\n")
+            i += 1
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            in_block = True
+            i += 2
+            continue
+        if c == '"' or c == "'":
+            quote = c
+            out.append(c)
+            i += 1
+            while i < n:
+                if text[i] == "\\" and i + 1 < n:
+                    out.append(text[i:i + 2])
+                    i += 2
+                    continue
+                out.append(text[i])
+                if text[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
 
 def code_only(text):
     return strip_comments(text)

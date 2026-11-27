@@ -153,9 +153,7 @@ public final class MediaTitleResolver {
         return compatible;
     }
 
-    private boolean shouldUseAi(MediaTitleRequest request, MediaTitleResolution resolution, boolean forceAi) {
-        return aiSkipReason(request, resolution, forceAi).isEmpty();
-    }
+
 
     private String aiSkipReason(MediaTitleRequest request, MediaTitleResolution resolution, boolean forceAi) {
         if (!request.isAllowAi()) return "request-disabled";

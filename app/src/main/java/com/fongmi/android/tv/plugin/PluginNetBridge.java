@@ -54,7 +54,6 @@ public final class PluginNetBridge {
     static final int MAX_HEADER_LENGTH = 1024;
 
     private static final MediaType DEFAULT_MEDIA_TYPE = MediaType.parse("text/plain; charset=utf-8");
-    private static final MediaType JSON_MEDIA_TYPE = MediaType.parse("application/json; charset=utf-8");
 
     private PluginNetBridge() {
     }

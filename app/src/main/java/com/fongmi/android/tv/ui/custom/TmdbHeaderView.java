@@ -63,7 +63,6 @@ public class TmdbHeaderView {
 
     private static final int OMDB_FULL_RATING_TEXT_MAX_LENGTH = 14;
     private static final int COLOR_NATIVE_BACKGROUND = 0xFF0F141A;
-    private static final int COLOR_CINEMA_BACKGROUND = 0xFF0F141A;
     private static final int COLOR_PROFILE_BACKGROUND = 0xFFEAF5F1;
     private static final int COLOR_FUSION_BACKDROP_TEXT = 0xFFFFFFFF;
     private static final int COLOR_FUSION_BACKDROP_TEXT_SECONDARY = 0xE6FFFFFF;
@@ -1265,53 +1264,6 @@ public class TmdbHeaderView {
      * 仅当配置了 OMDB API Key、能拿到 IMDb ID 且 OMDB 返回有效数据时显示，
      * 否则隐藏整个区域。展示 IMDb 评分（含投票数）、烂番茄、Metacritic 等多来源评分。
      */
-    private void setupOmdbRatings(TmdbUIAdapter adapter) {
-        com.google.android.material.textview.MaterialTextView label = headerRoot.findViewById(R.id.tmdbOmdbRatingsLabel);
-        View scroll = headerRoot.findViewById(R.id.tmdbOmdbRatingsScroll);
-        ViewGroup container = headerRoot.findViewById(R.id.tmdbOmdbRatings);
-        label.setVisibility(View.GONE);
-        scroll.setVisibility(View.GONE);
-        container.removeAllViews();
-        container.setTag(null);
-
-        JsonObject detail = adapter.getTmdbDetail();
-        if (detail == null) {
-            android.util.Log.d("TmdbHeaderView", "OMDB 评分跳过：detail 为空");
-            return;
-        }
-
-        // 取 IMDb ID
-        JsonObject externalIds = detail.has("external_ids") && !detail.get("external_ids").isJsonNull()
-                ? detail.getAsJsonObject("external_ids") : null;
-        if (externalIds == null || !externalIds.has("imdb_id") || externalIds.get("imdb_id").isJsonNull()) {
-            android.util.Log.d("TmdbHeaderView", "OMDB 评分跳过：无 external_ids/imdb_id，detail keys=" + detail.keySet());
-            return;
-        }
-        String imdbId = externalIds.get("imdb_id").getAsString();
-        if (TextUtils.isEmpty(imdbId)) {
-            android.util.Log.d("TmdbHeaderView", "OMDB 评分跳过：imdb_id 为空");
-            return;
-        }
-
-        // 必须配置 OMDB API Key
-        com.fongmi.android.tv.bean.TmdbConfig tmdbConfig = com.fongmi.android.tv.bean.TmdbConfig.objectFrom(com.fongmi.android.tv.setting.Setting.getTmdbConfig());
-        String omdbApiKey = tmdbConfig.getOmdbApiKey();
-        if (TextUtils.isEmpty(omdbApiKey)) {
-            android.util.Log.d("TmdbHeaderView", "OMDB 评分跳过：未配置 OMDB API Key");
-            return;
-        }
-
-        String cacheKey = omdbRatingCacheKey(imdbId, omdbApiKey);
-        java.util.List<String[]> cachedChips = getCachedOmdbRatingChips(cacheKey);
-        if (cachedChips != null) {
-            renderSourceRatingChips(label, scroll, container, cachedChips);
-            return;
-        }
-
-        container.setTag(cacheKey);
-        android.util.Log.d("TmdbHeaderView", "OMDB 评分开始请求，imdbId=" + imdbId);
-        fetchOmdbRatings(imdbId, omdbApiKey, cacheKey, label, scroll, container);
-    }
 
     /**
      * 异步请求 OMDB 并渲染多来源评分。匹配不到数据时保持隐藏。

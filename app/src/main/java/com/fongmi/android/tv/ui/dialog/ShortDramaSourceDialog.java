@@ -165,15 +165,6 @@ public class ShortDramaSourceDialog {
         updateChipsDisplay();
     }
 
-    private void updateDisabledDisplay(ShortDramaConfig config) {
-        String disabled = config.getDisplayDisabledSites();
-        if (TextUtils.isEmpty(disabled)) {
-            disabledLabel.setVisibility(View.GONE);
-        } else {
-            disabledLabel.setVisibility(View.VISIBLE);
-            disabledLabel.setText(activity.getString(R.string.dialog_short_drama_site_disabled, disabled));
-        }
-    }
 
     private boolean matchesRule(List<String> rules, Site site) {
         String key = site.getKey() == null ? "" : site.getKey().toLowerCase(Locale.ROOT);
@@ -188,26 +179,8 @@ public class ShortDramaSourceDialog {
     }
 
     // 显示文本：站点 key 转为站点名称，关键词原样保留
-    private String toDisplayText(List<String> rules) {
-        if (rules == null || rules.isEmpty()) return "";
-        List<String> display = new ArrayList<>();
-        for (String rule : rules) {
-            Site site = findSite(rule);
-            display.add(site != null ? displayName(site) : rule);
-        }
-        return String.join(";", display);
-    }
 
     // 保存时：站点名称转回 key，关键词原样保留
-    private List<String> extractKeys(String text) {
-        List<String> result = new ArrayList<>();
-        for (String rule : splitRules(text)) {
-            Site site = findSite(rule);
-            String value = site != null ? site.getKey() : rule;
-            if (!result.contains(value)) result.add(value);
-        }
-        return result;
-    }
 
     // 按 key 或名称精确查找站点
     private Site findSite(String value) {

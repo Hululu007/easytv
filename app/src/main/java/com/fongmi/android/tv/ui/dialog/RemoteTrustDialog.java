@@ -759,22 +759,6 @@ public final class RemoteTrustDialog {
         applyServer(activity, binding);
     }
 
-    private static void applyServerIfNeeded(FragmentActivity activity, Binding binding) {
-        if (binding.busy) return;
-        String serverUrl = textOf(binding.server);
-        if (TextUtils.isEmpty(serverUrl)) return;
-        String origin = RemoteTokens.normalizeOrigin(serverUrl);
-        if (TextUtils.isEmpty(origin)) {
-            Notify.show(R.string.remote_trust_server_required);
-            return;
-        }
-        RemoteProfile current = TextUtils.isEmpty(origin) ? null : RemoteStore.getProfileByOrigin(origin);
-        if (current != null && TextUtils.equals(serverUrl.trim(), current.serverUrl) && current.keepOnline && current.enabled == binding.enabled.isChecked()) {
-            if (!binding.autoDetected) detectService(activity, binding, true);
-            return;
-        }
-        applyServer(activity, binding);
-    }
 
     private static void applyServer(FragmentActivity activity, Binding binding) {
         RemoteProfile profile;
@@ -2780,9 +2764,6 @@ public final class RemoteTrustDialog {
         return device.lastSeen <= 0 ? "" : " · " + new SimpleDateFormat("MM-dd HH:mm", Locale.ROOT).format(new Date(device.lastSeen));
     }
 
-    private static String selfSuffix(Context context, RemoteProfile profile, RemoteDevice device) {
-        return profile != null && TextUtils.equals(profile.deviceId, device.deviceId) ? " · " + context.getString(R.string.remote_trust_self_device) : "";
-    }
 
     private static String deviceRole(Context context, RemoteProfile profile, RemoteDevice device) {
         return profile != null && TextUtils.equals(profile.deviceId, device.deviceId) ? context.getString(R.string.remote_trust_self_device) : context.getString(R.string.remote_trust_controlled_device);
@@ -3275,12 +3256,6 @@ public final class RemoteTrustDialog {
         binding.actions.add(button);
     }
 
-    private static View divider(Context context) {
-        View view = new View(context);
-        view.setBackgroundColor(Color.parseColor("#E8EAED"));
-        view.setMinimumHeight(dp(context, 1));
-        return view;
-    }
 
     private static GradientDrawable background(Context context, String color, int stroke, int radius) {
         GradientDrawable drawable = new GradientDrawable();
@@ -3368,12 +3343,6 @@ public final class RemoteTrustDialog {
         return new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, heightDp));
     }
 
-    private static LinearLayoutCompat.LayoutParams compactWrap() {
-        LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = 0;
-        params.bottomMargin = 0;
-        return params;
-    }
 
     private static LinearLayoutCompat.LayoutParams topMargin(LinearLayoutCompat.LayoutParams params, int topDp) {
         params.topMargin = dp(AppContext.current().context(), topDp);

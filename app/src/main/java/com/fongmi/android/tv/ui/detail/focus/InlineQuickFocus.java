@@ -407,6 +407,26 @@ public final class InlineQuickFocus {
         return KeyUtil.isSeekBackKey(event) || KeyUtil.isSeekForwardKey(event);
     }
 
+    /**
+     * 全屏且控制条已隐藏时，哪些键应当唤醒内联播放控制。
+     *
+     * <p><b>为什么抽到这里。</b>这段判定原本内联在 {@code TmdbDetailActivity} 的
+     * {@code isInlineFullscreenHiddenPlaybackKey} 里，六个条件全是「不读 Activity 的三个入参就够」
+     * 的纯判断。抽成静态函数后它可被单测直接覆盖，而 Activity 侧只剩一行委托——
+     * <b>方法名与签名不变，因此不触碰任何锁定它的源码文本断言。</b>
+     *
+     * @param event          按键事件，可为 null
+     * @param playerMode     当前是否处于内联播放模式
+     * @param fullscreen     当前是否内联全屏
+     * @param controlsVisible 控制条当前是否可见
+     */
+    public static boolean isFullscreenHiddenPlaybackKey(KeyEvent event, boolean playerMode,
+                                                        boolean fullscreen, boolean controlsVisible) {
+        if (event == null || !playerMode || !fullscreen || controlsVisible) return false;
+        return KeyUtil.isEnterKey(event) || KeyUtil.isUpKey(event) || KeyUtil.isDownKey(event)
+                || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event);
+    }
+
     public static int linearEpisodeNumber(int sourceNumber, int index) {
         return EpisodeSeasonPolicy.linearEpisodeNumber(sourceNumber, index);
     }

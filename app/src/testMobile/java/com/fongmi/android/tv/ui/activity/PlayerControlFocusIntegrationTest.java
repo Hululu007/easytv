@@ -56,14 +56,12 @@ public class PlayerControlFocusIntegrationTest {
                 hiddenPlayback > handle
                         && activity.indexOf("if (handleInlineKey(event)) return true;", hiddenPlayback) > hiddenPlayback
                         && activity.indexOf("return true;", hiddenPlayback) > hiddenPlayback);
-        assertTrue("hidden fullscreen inline playback keys must include up/down wake keys only while controls are hidden",
+        // T4-47：这段六个子串的位置检查已改为 InlineQuickFocus.isFullscreenHiddenPlaybackKey 的
+        // 行为断言（见 InlineQuickFocusTest.fullscreenHiddenPlaybackKey*）。这里只保留
+        // 「判定委托给了共享 helper」这一条契约，不再按源码文本重复验证同一件事。
+        assertTrue("hidden fullscreen inline playback keys must delegate the predicate to the shared helper",
                 hiddenPlaybackPredicate > hiddenPlayback
-                        && activity.indexOf("isInlinePlayerMode()", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("inlineState.started", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("inlineState.fullscreen", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("isInlineControlsVisible()", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("KeyUtil.isUpKey(event)", hiddenPlaybackPredicate) > hiddenPlaybackPredicate
-                        && activity.indexOf("KeyUtil.isDownKey(event)", hiddenPlaybackPredicate) > hiddenPlaybackPredicate);
+                        && activity.indexOf("InlineQuickFocus.isFullscreenHiddenPlaybackKey(", hiddenPlaybackPredicate) > hiddenPlaybackPredicate);
         assertTrue("leanback detail-player fullscreen must disable the system focus highlight that covers video when controls hide",
                 activity.contains("private boolean isLeanbackInlinePlayerPanel()")
                         && activity.contains("return DeviceModePolicy.current().isTv() && (modeController.isFusionMode() || modeController.isPlayerMode());")

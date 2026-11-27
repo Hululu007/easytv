@@ -10571,8 +10571,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private boolean isInlineFullscreenHiddenPlaybackKey(KeyEvent event) {
-        if (event == null || !isInlinePlayerMode() || !inlineState.fullscreen || isInlineControlsVisible()) return false;
-        return KeyUtil.isEnterKey(event) || KeyUtil.isUpKey(event) || KeyUtil.isDownKey(event) || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event);
+        return InlineQuickFocus.isFullscreenHiddenPlaybackKey(event, isInlinePlayerMode(), inlineState.fullscreen, isInlineControlsVisible());
     }
 
     private boolean handleInlineControlFocusKey(KeyEvent event) {

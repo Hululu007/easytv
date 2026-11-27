@@ -230,4 +230,36 @@ public class InlineQuickFocusTest {
         assertEquals(1, out.size());
         assertEquals(child, out.get(0));
     }
+
+    /**
+     * 全屏隐藏控制条时的按键接管判定。
+     *
+     * <p>这里断言的是<b>行为</b>而不是源码文本——原来的等价断言在
+     * {@code PlayerControlFocusIntegrationTest} 里靠 {@code indexOf} 在源码中找六个子串，
+     * 一旦方法被搬动就会误红。这个谓词抽成纯静态函数后可以直接喂参数验证。
+     */
+    @Test
+    public void fullscreenHiddenPlaybackKeyRequiresAllThreeConditions() {
+        KeyEvent up = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP);
+        assertTrue("全屏 + 控制条隐藏 + 播放模式 + 方向键 应当接管",
+                InlineQuickFocus.isFullscreenHiddenPlaybackKey(up, true, true, false));
+        assertFalse("控制条可见时不得接管", InlineQuickFocus.isFullscreenHiddenPlaybackKey(up, true, true, true));
+        assertFalse("非全屏不得接管", InlineQuickFocus.isFullscreenHiddenPlaybackKey(up, true, false, false));
+        assertFalse("非播放模式不得接管", InlineQuickFocus.isFullscreenHiddenPlaybackKey(up, false, true, false));
+        assertFalse("空事件不得接管", InlineQuickFocus.isFullscreenHiddenPlaybackKey(null, true, true, false));
+    }
+
+    @Test
+    public void fullscreenHiddenPlaybackKeyAcceptsOnlyNavigationKeys() {
+        assertTrue(InlineQuickFocus.isFullscreenHiddenPlaybackKey(
+                new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER), true, true, false));
+        assertTrue(InlineQuickFocus.isFullscreenHiddenPlaybackKey(
+                new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN), true, true, false));
+        assertTrue(InlineQuickFocus.isFullscreenHiddenPlaybackKey(
+                new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT), true, true, false));
+        assertTrue(InlineQuickFocus.isFullscreenHiddenPlaybackKey(
+                new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT), true, true, false));
+        assertFalse("菜单键不属于接管集合", InlineQuickFocus.isFullscreenHiddenPlaybackKey(
+                new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MENU), true, true, false));
+    }
 }

@@ -402,12 +402,36 @@
       {
         "class": "TmdbDetailActivityLayoutTest",
         "test": "episode",
-        "category": "源码断言（聚合）"
+        "category": "源码断言（聚合）",
+        "detail": [
+          "returningFromExternalPlaybackRefreshesTheSelectedEpisodeFromHistory",
+          "manualTmdbEpisodeRebindWaitsForWindowFocusBeforeNextFrame",
+          "colorfulDetailDoesNotKeepPlaybackServiceBoundBetweenEpisodeLaunches",
+          "repeatedEpisodeTapDoesNotRestartSamePendingInlinePlayback",
+          "detailThemeToggleRestylesDynamicViewsWithoutRebuildingEpisodes",
+          "switchingLongStandaloneEpisodeFlagsReusesEpisodeRenderCaches",
+          "detailEpisodeToolsAndCardsKeepDistinctFocusChrome",
+          "detailEpisodeTitleSharesToolFocusChromeAndNavigation",
+          "inlineEpisodesReuseSharedNativeEnhancedAdaptivePanel",
+          "detailEpisodeGridDpadUpDownUsesFullHeightRecyclerViewUntilBoundary",
+          "detailEpisodeRangeDpadDownUsesButtonPositionInsteadOfSelectedEpisode",
+          "detailEpisodeListModeDpadLeftRightStaysInsideHorizontalEpisodeRow",
+          "detailEpisodeListModeCentersTheFocusedCardLikeNativeEnhanced",
+          "detailEpisodeDownToTmdbRowsUsesImmediateFocusWithoutScrollFlicker",
+          "detailEpisodeHeaderToolsStayVisibleAndDpadReachable",
+          "leanbackFusionEpisodeFocusTakesPriorityOverInlineSeekKeys"
+        ],
+        "_detail_note": "聚合入口折叠了多条独立断言失败；真实失效条数见 detail 长度，不是 1。见 docs/tasks/T5-A2-stale-assertions.md"
       },
       {
         "class": "TmdbDetailActivityLayoutTest",
         "test": "focus",
-        "category": "源码断言（聚合）"
+        "category": "源码断言（聚合）",
+        "detail": [
+          "detailFocusableButtonGroupsUseExplicitDpadNavigation",
+          "detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow"
+        ],
+        "_detail_note": "聚合入口折叠了多条独立断言失败；真实失效条数见 detail 长度，不是 1。见 docs/tasks/T5-A2-stale-assertions.md"
       },
       {
         "class": "TmdbVideoTest",
@@ -545,7 +569,8 @@
       ],
       "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
       "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。"
-    }
+    },
+    "_aggregation_debt_note": "TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口在 known_failures 里各占 1 条，但实际折叠了 18 条失效的源码文本断言（16+2）。门禁按 (class,test) 匹配只能看到 2 条，故用 detail 字段显式记账，避免低估。"
   },
   "_baseline_policy": {
     "pinned": "debt-baseline.pinned.json（不可变地板，只能显式重冻）",

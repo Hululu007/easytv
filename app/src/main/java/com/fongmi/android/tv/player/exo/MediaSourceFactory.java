@@ -66,6 +66,13 @@ import okhttp3.Call;
 
 public class MediaSourceFactory implements MediaSource.Factory {
 
+    static {
+        // Registered here, not called from cache.CacheCleanupManager, so cache never imports
+        // player (that was a cache <-> player package cycle). See the Clearer doc there.
+        com.fongmi.android.tv.cache.CacheCleanupManager.onClear("exo", MediaSourceFactory::clearCacheIfIdle);
+        com.fongmi.android.tv.cache.CacheCleanupManager.onEnforceCapacity("exo", () -> { enforceCapacityNow(); return true; });
+    }
+
     private static final String CONCAT_SOURCE_SEPARATOR = "***";
     private static final String CONCAT_SOURCE_SEPARATOR_REGEX = "\\*\\*\\*";
     private static final String CONCAT_DURATION_SEPARATOR = "|||";

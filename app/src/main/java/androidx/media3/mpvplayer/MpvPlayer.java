@@ -5212,16 +5212,6 @@ public final class MpvPlayer extends SimpleBasePlayer implements MPVLib.EventObs
         }
     }
 
-    private List<MediaEdition> readChaptersFromProperties() {
-        int count = Math.max(0, intProperty("chapter-list/count", 0));
-        if (count <= 0) return List.of();
-        List<MediaEdition> items = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            String prefix = "chapter-list/" + i + "/";
-            items.add(MediaEdition.edition(i, secondsToUs(doubleProperty(prefix + "time", 0)), chapterLabel(i, stringProperty(prefix + "title", null)), i == currentChapter));
-        }
-        return items;
-    }
 
     private String chapterLabel(int index, @Nullable String title) {
         title = emptyToNull(title);
@@ -5587,9 +5577,6 @@ public final class MpvPlayer extends SimpleBasePlayer implements MPVLib.EventObs
                 variant.height());
     }
 
-    private long longProperty(String property, long fallback) {
-        return propertyCache.getLong(property, fallback);
-    }
 
     private long nativeLongProperty(String property, long fallback) {
         try {
@@ -5808,14 +5795,6 @@ public final class MpvPlayer extends SimpleBasePlayer implements MPVLib.EventObs
         return "刷新 " + formatHz(cachedDisplayFps > 0 ? cachedDisplayFps : cachedEstimatedDisplayFps);
     }
 
-    private String formatDroppedFrames() {
-        long total = cachedDecoderDroppedFrames + cachedOutputDroppedFrames;
-        if (total <= 0 && cachedMistimedFrames <= 0 && cachedDelayedFrames <= 0) return "";
-        return joinParts(
-                total > 0 ? "掉帧 dec " + cachedDecoderDroppedFrames + "/out " + cachedOutputDroppedFrames : "",
-                cachedMistimedFrames > 0 ? "mistimed " + cachedMistimedFrames : "",
-                cachedDelayedFrames > 0 ? "delayed " + cachedDelayedFrames : "");
-    }
 
     private String formatDisplaySync() {
         return cachedDisplaySyncActive ? "display-sync 开" : "";

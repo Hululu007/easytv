@@ -24,6 +24,10 @@ import java.util.concurrent.TimeUnit;
 
 public class LyricsRepository {
 
+    static {
+        com.fongmi.android.tv.cache.CacheCleanupManager.onClear("lyrics", () -> LyricsRepository.clearCache() >= 0);
+    }
+
     public interface Callback {
         void onResult(LyricsResult result);
     }

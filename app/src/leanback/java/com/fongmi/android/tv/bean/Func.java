@@ -4,7 +4,6 @@ import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.following.FollowingPlaybackBridge;
-import com.fongmi.android.tv.impl.Diffable;
 import com.fongmi.android.tv.setting.CustomCspSetting;
 import com.fongmi.android.tv.utils.ResUtil;
 

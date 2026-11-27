@@ -9,7 +9,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 
 
-import com.fongmi.android.tv.impl.Diffable;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.utils.Util;

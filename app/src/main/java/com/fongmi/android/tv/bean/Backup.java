@@ -20,7 +20,6 @@ import com.fongmi.android.tv.following.Following;
 import com.fongmi.android.tv.following.FollowingBackupCodec;
 import com.fongmi.android.tv.following.FollowingDatabase;
 import com.fongmi.android.tv.following.FollowingSource;
-import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.Gson;
@@ -179,7 +178,7 @@ public class Backup {
     }
 
     private void reloadConfig() {
-        VodConfig.get().clear("sync-restore").init().load(new Callback());
+        VodConfig.get().clear("sync-restore").init().load();
         LiveConfig.get().clear().init().load();
         WallConfig.get().initPreservingSelection().load();
         ConfigEvent.common();

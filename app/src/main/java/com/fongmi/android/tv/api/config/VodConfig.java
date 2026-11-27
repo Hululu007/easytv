@@ -132,6 +132,11 @@ public class VodConfig extends BaseConfig {
         super.load(callback);
     }
 
+    /** Load with the default no-op callback; avoids callers constructing one (bean -> impl). */
+    public void load() {
+        load(new Callback());
+    }
+
     private void loadFailoverAttempt(Config config, Callback callback) {
         clear("vod-config-failover").config(config);
         super.load(callback);

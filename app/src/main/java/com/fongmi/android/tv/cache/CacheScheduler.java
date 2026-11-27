@@ -7,7 +7,6 @@ import android.content.Context;
 import android.os.StatFs;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.player.exo.MediaSourceFactory;
 import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Prefers;
@@ -155,7 +154,7 @@ public final class CacheScheduler {
         if (CachePolicyStore.isAutoCleanupEnabled()) CacheCleanupManager.applyConfiguredLimits();
         // The playback cache converges on its own when the last player session is released; this is
         // the backstop for a device that keeps a player alive for days.
-        MediaSourceFactory.enforceCapacityNow();
+        CacheCleanupManager.enforceCapacity("exo");
         submitConvergence("limit-interval", null);
     }
 

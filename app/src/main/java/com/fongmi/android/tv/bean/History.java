@@ -19,7 +19,6 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.following.FollowingStore;
-import com.fongmi.android.tv.impl.Diffable;
 import com.fongmi.android.tv.bean.VideoAspectMode;
 import com.fongmi.android.tv.playback.PlaybackProgressWriter;
 import com.fongmi.android.tv.playback.PlaybackDeleteTombstoneStore;

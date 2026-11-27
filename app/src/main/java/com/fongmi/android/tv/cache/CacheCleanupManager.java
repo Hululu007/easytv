@@ -7,11 +7,8 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Updater;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.api.parser.EpgParser;
-import com.fongmi.android.tv.player.exo.MediaSourceFactory;
-import com.fongmi.android.tv.player.karaoke.KaraokeTrackRepository;
 import com.fongmi.android.tv.plugin.PluginAuditLog;
 import com.fongmi.android.tv.plugin.PluginHttpCache;
-import com.fongmi.android.tv.player.lyrics.LyricsRepository;
 import com.fongmi.android.tv.server.process.ApkUrlPush;
 import com.fongmi.android.tv.web.WebHomeRawAdapter;
 import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
@@ -29,6 +26,38 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 public final class CacheCleanupManager {
+
+    /**
+     * Cache owners register their clear/enforce operations here. {@code cache} is the policy
+     * layer and {@code player} owns the caches; this class used to import the player classes
+     * to call their clear methods while MediaSourceFactory imports four cache classes, which
+     * was a cache <-> player cycle built entirely out of "who frees memory when".
+     */
+    public interface Clearer {
+        boolean clear();
+    }
+
+    private static final java.util.Map<String, Clearer> CLEARERS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, java.util.function.BooleanSupplier> ENFORCERS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void onClear(String owner, Clearer clearer) {
+        if (owner != null && clearer != null) CLEARERS.put(owner, clearer);
+    }
+
+    public static void onEnforceCapacity(String owner, java.util.function.BooleanSupplier enforcer) {
+        if (owner != null && enforcer != null) ENFORCERS.put(owner, enforcer);
+    }
+
+    static boolean clearOwner(String owner) {
+        Clearer clearer = CLEARERS.get(owner);
+        return clearer == null || clearer.clear();
+    }
+
+    static void enforceCapacity(String owner) {
+        java.util.function.BooleanSupplier enforcer = ENFORCERS.get(owner);
+        if (enforcer != null) enforcer.getAsBoolean();
+    }
 
     private static final long TEMP_RETENTION_MS = 24L * 60L * 60L * 1000L;
     private static final long TEMP_MINIMUM_AGE_MS = 60L * 60L * 1000L;
@@ -343,16 +372,16 @@ public final class CacheCleanupManager {
         long retention = CachePolicyStore.getRetentionDays() * 24L * 60L * 60L * 1000L;
         boolean now = explicitRequest(mode);
         return switch (id) {
-            case EXO -> outcome(MediaSourceFactory.clearCacheIfIdle());
+            case EXO -> outcome(clearOwner("exo"));
             case MPV_HLS -> outcome(MpvHlsCacheCoordinator.shared(Path.cache("mpv_hls")).clearIfIdle());
             case MPV_DEMUXER -> clearTree(new File(cache, "mpv-demuxer-cache"));
             case MPV_RUNTIME -> clearTrees(new File(cache, "mpv_lut_shaders"), new File(cache, "fontconfig"));
             case LYRICS -> now
-                    ? outcome(LyricsRepository.clearCache() >= 0)
+                    ? outcome(clearOwner("lyrics"))
                     : outcome(CacheRetentionManager.applyLimit(new File(cache, "lyrics"), limit,
                     retention, System::currentTimeMillis, Set.of()));
             case KARAOKE -> now
-                    ? outcome(KaraokeTrackRepository.clearCache())
+                    ? outcome(clearOwner("karaoke"))
                     : outcome(CacheRetentionManager.applyLimit(new File(cache, "karaoke_tracks"), limit,
                     retention, System::currentTimeMillis, Set.of()));
             case WEBHOME_EXT -> {

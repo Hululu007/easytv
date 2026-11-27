@@ -40,6 +40,10 @@ import okhttp3.Response;
 
 public class KaraokeTrackRepository {
 
+    static {
+        com.fongmi.android.tv.cache.CacheCleanupManager.onClear("karaoke", KaraokeTrackRepository::clearCache);
+    }
+
     static final long MAX_REMOTE_BYTES = 512L * 1024L;
     private static final long MAX_SIDECAR_BYTES = 512L * 1024L;
     private static final long MAX_MIDI_BYTES = 2L * 1024L * 1024L;

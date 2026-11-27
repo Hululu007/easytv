@@ -1,7 +1,5 @@
-package com.fongmi.android.tv.history;
+package com.fongmi.android.tv.bean;
 
-import com.fongmi.android.tv.bean.History;
-import com.fongmi.android.tv.bean.TmdbSeasonProgress;
 
 import org.junit.Test;
 

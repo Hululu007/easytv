@@ -541,126 +541,12 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
         paint.setStyle(Paint.Style.FILL);
     }
 
-    private void drawLightFlow(Canvas canvas, int w, int h, long now, float phase, int accent, int accent2) {
-        float sweep = (now % 5200L) / 5200f;
-        drawFlowLight(canvas, w, h, sweep, withAlpha(Color.WHITE, 50 + (int) (phase * 30)), withAlpha(accent2, 36 + (int) (phase * 24)));
-        drawFlowLight(canvas, w, h, (sweep + 0.48f) % 1f, withAlpha(accent, 34 + (int) (phase * 24)), withAlpha(Color.WHITE, 18));
-    }
 
-    private void drawLightAurora(Canvas canvas, int w, int h, long now, float phase, int accent, int accent2) {
-        float drift = (now % 7200L) / 7200f;
-        for (int i = 0; i < 3; i++) {
-            float x = w * (-0.18f + ((drift + i * 0.31f) % 1.22f));
-            float width = w * (0.18f + i * 0.035f);
-            float lean = w * ((i % 2 == 0 ? 0.18f : -0.16f) + (phase - 0.5f) * 0.12f);
-            path.reset();
-            path.moveTo(x, -h * 0.08f);
-            path.cubicTo(x + lean, h * 0.2f, x - lean * 0.45f, h * 0.48f, x + lean, h * 1.08f);
-            path.lineTo(x + width + lean, h * 1.08f);
-            path.cubicTo(x + width - lean * 0.35f, h * 0.58f, x + width + lean, h * 0.22f, x + width * 0.82f, -h * 0.08f);
-            path.close();
-            int color = i % 2 == 0 ? withAlpha(accent, 64 + (int) (phase * 34)) : withAlpha(accent2, 52 + (int) (phase * 30));
-            paint.setShader(new LinearGradient(x, 0, x + lean, h, color, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            canvas.drawPath(path, paint);
-            paint.setShader(null);
-        }
-    }
 
-    private void drawLightTwinkle(Canvas canvas, int w, int h, int seed, long now, float phase, int accent, int accent2) {
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        int tick = (int) (now / 180L);
-        for (int i = 0; i < 42; i++) {
-            int mixed = mixSeed(seed + i * 97);
-            float x = w * randomRange(mixed, 1, 0.04f, 0.96f);
-            float y = h * randomRange(mixed, 2, 0.05f, 0.86f);
-            float local = (float) ((Math.sin((tick + i * 11) * 0.32) + 1.0) * 0.5);
-            float size = Math.max(1.8f, Math.min(w, h) * randomRange(mixed, 3, 0.0025f, 0.0085f));
-            int color = i % 3 == 0 ? accent : i % 3 == 1 ? accent2 : Color.WHITE;
-            paint.setStrokeWidth(Math.max(1f, size * 0.55f));
-            paint.setColor(withAlpha(color, 30 + (int) (local * 118)));
-            if (i % 7 == 0) {
-                canvas.drawLine(x - size, y, x + size, y, paint);
-                canvas.drawLine(x, y - size, x, y + size, paint);
-            } else {
-                canvas.drawPoint(x, y, paint);
-            }
-        }
-        fillRadial(canvas, w * (0.18f + phase * 0.58f), h * 0.28f, Math.max(w, h) * 0.38f, withAlpha(accent2, 38), Color.TRANSPARENT);
-        paint.setStrokeCap(Paint.Cap.BUTT);
-        paint.setStyle(Paint.Style.FILL);
-    }
 
-    private void drawLightPulse(Canvas canvas, int w, int h, int seed, long now, float phase, int accent, int accent2) {
-        float cx = w * randomRange(seed, 31, 0.18f, 0.82f);
-        float cy = h * randomRange(seed, 32, 0.18f, 0.66f);
-        float base = Math.max(w, h) * (0.12f + (now % 2600L) / 2600f * 0.36f);
-        fillRadial(canvas, cx, cy, base * 1.7f, withAlpha(accent, 44 + (int) (phase * 34)), Color.TRANSPARENT);
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < 3; i++) {
-            float r = base + Math.max(w, h) * i * 0.13f;
-            int alpha = Math.max(0, 92 - i * 18 - (int) (r / Math.max(w, h) * 54));
-            paint.setStrokeWidth(Math.max(1.2f, w * (0.004f + i * 0.0016f)));
-            paint.setColor(withAlpha(i % 2 == 0 ? accent : accent2, alpha));
-            canvas.drawCircle(cx, cy, r, paint);
-        }
-        paint.setStrokeCap(Paint.Cap.BUTT);
-        paint.setStyle(Paint.Style.FILL);
-    }
 
-    private void drawLightPrism(Canvas canvas, int w, int h, int seed, long now, float phase, int accent, int accent2) {
-        float drift = ((now % 6400L) / 6400f - 0.5f) * w * 0.28f;
-        for (int i = 0; i < 4; i++) {
-            float x = w * randomRange(seed, 51 + i, -0.1f, 0.82f) + drift * (i % 2 == 0 ? 1f : -0.8f);
-            float y = h * randomRange(seed, 61 + i, 0.06f, 0.72f);
-            float ww = w * randomRange(seed, 71 + i, 0.16f, 0.36f);
-            float hh = h * randomRange(seed, 81 + i, 0.07f, 0.2f);
-            path.reset();
-            path.moveTo(x + ww * 0.18f, y);
-            path.lineTo(x + ww, y + hh * (0.12f + phase * 0.18f));
-            path.lineTo(x + ww * 0.78f, y + hh);
-            path.lineTo(x, y + hh * 0.78f);
-            path.close();
-            paint.setShader(new LinearGradient(x, y, x + ww, y + hh, new int[]{withAlpha(Color.WHITE, 52), withAlpha(i % 2 == 0 ? accent : accent2, 108), withAlpha(Color.WHITE, 32)}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-            canvas.drawPath(path, paint);
-            paint.setShader(null);
-        }
-    }
 
-    private void drawLightWaves(Canvas canvas, int w, int h, long now, float phase, int accent, int accent2) {
-        float shift = ((now % 5600L) / 5600f) * w;
-        for (int i = 0; i < 3; i++) {
-            float y = h * (0.34f + i * 0.17f + (phase - 0.5f) * 0.035f);
-            float amp = h * (0.035f + i * 0.012f);
-            path.reset();
-            path.moveTo(-w * 0.18f, y);
-            for (int p = 0; p <= 4; p++) {
-                float x1 = -w * 0.18f + p * w * 0.34f - shift * 0.18f;
-                path.cubicTo(x1 + w * 0.08f, y - amp, x1 + w * 0.18f, y + amp, x1 + w * 0.34f, y);
-            }
-            path.lineTo(w * 1.18f, y + amp * 2.2f);
-            path.cubicTo(w * 0.68f, y + amp * 2.8f, w * 0.24f, y + amp * 1.1f, -w * 0.18f, y + amp * 2.1f);
-            path.close();
-            paint.setShader(new LinearGradient(0, y - amp, w, y + amp * 2.4f, i % 2 == 0 ? withAlpha(accent, 66) : withAlpha(accent2, 58), Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            canvas.drawPath(path, paint);
-            paint.setShader(null);
-        }
-    }
 
-    private void drawLightPresence(Canvas canvas, int w, int h, long now, float phase, int accent, int accent2) {
-        float drift = (now % 7800L) / 7800f;
-        float reverse = (now % 9400L) / 9400f;
-        float cx = w * (0.12f + drift * 0.76f);
-        float cy = h * (0.18f + (float) Math.sin(now / 1900.0) * 0.08f);
-        float cx2 = w * (0.88f - reverse * 0.72f);
-        float cy2 = h * (0.72f + (float) Math.cos(now / 2300.0) * 0.1f);
-        fillRadial(canvas, cx, cy, Math.max(w, h) * 0.42f, withAlpha(Color.WHITE, 42 + (int) (phase * 28)), Color.TRANSPARENT);
-        fillRadial(canvas, cx2, cy2, Math.max(w, h) * 0.5f, withAlpha(accent2, 66 + (int) (phase * 34)), Color.TRANSPARENT);
-        drawCurvedLight(canvas, w, h, drift, withAlpha(Color.WHITE, 74), withAlpha(accent, 92));
-    }
 
     private void drawCurvedLight(Canvas canvas, int w, int h, float progress, int coreColor, int edgeColor) {
         float startX = w * (-0.26f + progress * 1.42f);
@@ -835,99 +721,11 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
         canvas.drawPath(path, paint);
     }
 
-    private void drawOrbitRings(Canvas canvas, float cx, float cy, float r, int seed, int color) {
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < 4; i++) {
-            float scale = 0.72f + i * 0.28f + randomRange(seed, 20 + i, -0.05f, 0.06f);
-            float stretch = randomRange(seed, 30 + i, 0.68f, 1.28f);
-            paint.setStrokeWidth(Math.max(1.2f, r / (42f + i * 10f)));
-            paint.setColor(withAlpha(color, Math.max(28, 120 - i * 22)));
-            canvas.save();
-            canvas.rotate(randomRange(seed, 40 + i, -22f, 22f), cx, cy);
-            canvas.drawOval(cx - r * scale, cy - r * scale * stretch * 0.48f, cx + r * scale, cy + r * scale * stretch * 0.48f, paint);
-            canvas.restore();
-        }
-        paint.setStrokeCap(Paint.Cap.BUTT);
-        paint.setStyle(Paint.Style.FILL);
-    }
 
-    private void drawSparkleField(Canvas canvas, int w, int h, int seed, int count, int color) {
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < count; i++) {
-            float x = w * randomRange(seed, 80 + i * 2, -0.04f, 1.04f);
-            float y = h * randomRange(seed, 81 + i * 2, 0.04f, 0.92f);
-            float r = Math.max(1f, Math.min(w, h) * randomRange(seed, 120 + i, 0.002f, 0.008f));
-            paint.setColor(withAlpha(color, 22 + Math.floorMod(mixSeed(seed + i * 17), 86)));
-            canvas.drawCircle(x, y, r, paint);
-        }
-    }
 
-    private void drawStaffLines(Canvas canvas, int w, int h, int seed, float centerY, int lineColor, int noteColor) {
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        float spacing = h * randomRange(seed, 140, 0.022f, 0.036f);
-        float y = h * centerY;
-        paint.setStrokeWidth(Math.max(1f, w / 540f));
-        paint.setColor(lineColor);
-        for (int i = -2; i <= 2; i++) canvas.drawLine(w * 0.06f, y + i * spacing, w * 0.94f, y + i * spacing + h * randomRange(seed, 150 + i, -0.018f, 0.018f), paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(noteColor);
-        int notes = 4 + Math.floorMod(mixSeed(seed + 160), 4);
-        for (int i = 0; i < notes; i++) {
-            float nx = w * randomRange(seed, 170 + i, 0.12f, 0.88f);
-            float ny = y + spacing * randomRange(seed, 180 + i, -2.2f, 2.2f);
-            float nr = Math.max(3f, w * randomRange(seed, 190 + i, 0.011f, 0.02f));
-            canvas.drawOval(nx - nr * 1.35f, ny - nr, nx + nr * 1.35f, ny + nr, paint);
-        }
-        paint.setStrokeCap(Paint.Cap.BUTT);
-    }
 
-    private void drawLightBeams(Canvas canvas, int w, int h, int seed, int color, int color2) {
-        for (int i = 0; i < 3; i++) {
-            float topX = w * randomRange(seed, 210 + i, 0.05f, 0.95f);
-            float bottomX = w * randomRange(seed, 220 + i, -0.18f, 1.18f);
-            float width = w * randomRange(seed, 230 + i, 0.18f, 0.34f);
-            path.reset();
-            path.moveTo(topX, h * randomRange(seed, 240 + i, -0.08f, 0.18f));
-            path.lineTo(bottomX - width, h * 1.08f);
-            path.lineTo(bottomX + width, h * 1.08f);
-            path.close();
-            paint.setShader(new LinearGradient(topX, 0, bottomX, h, i == 0 ? color : color2, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            canvas.drawPath(path, paint);
-            paint.setShader(null);
-        }
-    }
 
-    private void drawConstellation(Canvas canvas, int w, int h, int seed, int pointColor, int lineColor) {
-        int count = 7 + Math.floorMod(mixSeed(seed + 250), 5);
-        float[] xs = new float[count];
-        float[] ys = new float[count];
-        for (int i = 0; i < count; i++) {
-            xs[i] = w * randomRange(seed, 260 + i, 0.08f, 0.92f);
-            ys[i] = h * randomRange(seed, 280 + i, 0.1f, 0.72f);
-        }
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1f, w / 620f));
-        paint.setColor(lineColor);
-        for (int i = 1; i < count; i++) canvas.drawLine(xs[i - 1], ys[i - 1], xs[i], ys[i], paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(pointColor);
-        for (int i = 0; i < count; i++) canvas.drawCircle(xs[i], ys[i], Math.max(2f, w * randomRange(seed, 300 + i, 0.004f, 0.01f)), paint);
-    }
 
-    private void drawGrain(Canvas canvas, int w, int h, int seed, int count, int color) {
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < count; i++) {
-            paint.setColor(withAlpha(color, 14 + Math.floorMod(mixSeed(seed + i * 19), 32)));
-            canvas.drawCircle(w * randomRange(seed, 320 + i, 0f, 1f), h * randomRange(seed, 460 + i, 0f, 1f), Math.max(0.8f, w * randomRange(seed, 600 + i, 0.0012f, 0.003f)), paint);
-        }
-    }
 
     private void drawSoftFlow(Canvas canvas, int w, int h, int seed, float startY, float endY, float thickness, int color, int edgeColor) {
         float phase = randomRange(seed, 700, -0.12f, 0.12f);
@@ -1398,15 +1196,6 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
         paint.setStyle(Paint.Style.FILL);
     }
 
-    private void drawSparseGrain(Canvas canvas, int w, int h, int seed, int count, int color) {
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < count; i++) {
-            float radius = Math.max(0.8f, w * randomRange(seed, 760 + i, 0.0012f, 0.0042f));
-            paint.setColor(withAlpha(color, 10 + Math.floorMod(mixSeed(seed + i * 23), 34)));
-            canvas.drawCircle(w * randomRange(seed, 800 + i, 0f, 1f), h * randomRange(seed, 920 + i, 0f, 1f), radius, paint);
-        }
-    }
 
     private void drawReadability(Canvas canvas, int w, int h) {
         paint.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x5E000000, 0x1A000000, 0x8C000000}, new float[]{0f, 0.46f, 1f}, Shader.TileMode.CLAMP));

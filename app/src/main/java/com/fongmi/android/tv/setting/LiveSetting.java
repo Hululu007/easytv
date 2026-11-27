@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.setting;
 
-import com.fongmi.android.tv.player.VideoAspectMode;
+import com.fongmi.android.tv.bean.VideoAspectMode;
 import com.github.catvod.utils.Prefers;
 
 public class LiveSetting {

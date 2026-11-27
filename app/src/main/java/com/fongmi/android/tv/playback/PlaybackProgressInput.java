@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.playback;
 
 import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

@@ -4,7 +4,7 @@ import android.content.Intent;
 import android.provider.Settings;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.player.VideoAspectMode;
+import com.fongmi.android.tv.bean.VideoAspectMode;
 import com.fongmi.android.tv.utils.BrightnessPolicy;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.core.AppContext;

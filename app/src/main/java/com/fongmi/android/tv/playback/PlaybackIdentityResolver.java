@@ -7,6 +7,7 @@ import com.fongmi.android.tv.bean.History;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

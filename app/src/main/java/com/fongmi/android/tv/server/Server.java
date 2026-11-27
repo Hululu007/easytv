@@ -8,6 +8,12 @@ import com.github.catvod.utils.Util;
 
 public class Server {
 
+    static {
+        // Register from this side: api.config.BaseConfig only knows a Runnable, so the
+        // api -> server edge disappears. See BaseConfig.onServerStart.
+        com.fongmi.android.tv.api.config.VodConfig.onServerStart(() -> Server.get().start());
+    }
+
     private volatile PlaybackService service;
     private volatile Nano nano;
     private volatile boolean manage;

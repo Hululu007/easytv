@@ -20,6 +20,12 @@ import com.github.catvod.crawler.SpiderDebug;
  */
 public final class CatWebview {
 
+    static {
+        // Register from this side so api.CatAction does not import server.process
+        // (api -> server was a bidirectional package edge).
+        com.fongmi.android.tv.api.CatAction.onWebsiteOpen(CatWebview::open);
+    }
+
     private CatWebview() {
     }
 

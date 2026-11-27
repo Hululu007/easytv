@@ -41,7 +41,7 @@ public class StableInterfaceIdentityAcceptanceTest {
     public void migrationAndBackupRestorePreserveStableMapping() throws Exception {
         String migration = read("app/src/main/java/com/fongmi/android/tv/db/Migrations.java");
         String backup = read("app/src/main/java/com/fongmi/android/tv/bean/Backup.java");
-        String identity = read("app/src/main/java/com/fongmi/android/tv/playback/PlaybackConfigIdentity.java");
+        String identity = read("app/src/main/java/com/fongmi/android/tv/bean/PlaybackConfigIdentity.java");
 
         assertTrue(migration.contains("MIGRATION_45_46"));
         assertTrue(migration.contains("CREATE UNIQUE INDEX IF NOT EXISTS `index_Config_interfaceKey_type`"));

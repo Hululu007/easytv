@@ -312,10 +312,12 @@ public class PluginUiPresenterTest {
         assertTrue("token 为 null 时必须有退化分支", fallback >= 0);
         // 空 html 仍然只收尾、不弹空壳：这条必须排在退化分支之前。
         assertTrue("空 html 不能借退化分支弹出空面板", body.indexOf("html == null || html.isEmpty()") < fallback);
-        int show = body.indexOf("PluginPanelDialog.show(fragment, title, html");
+        // 面板操作经由注入的 PanelPort（plugin -> ui 曾是一对双向包依赖），
+        // 断言从静态调用改为端口的等价调用，行为要求不变。
+        int show = body.indexOf("panelPort.show(fragment, title, html");
         assertTrue("退化分支必须真的开面板，而不是静默丢弃", show > fallback);
         assertTrue("有壳时仍然走 fill，不能被退化分支顶掉",
-                show < body.indexOf("PluginPanelDialog.fill(fragment, token, html)"));
+                show < body.indexOf("panelPort.fill(fragment, token, html)"));
     }
 
     /**

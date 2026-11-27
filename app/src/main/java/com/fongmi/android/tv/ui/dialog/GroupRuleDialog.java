@@ -26,7 +26,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.bean.GroupRule;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.playback.PlaybackConfigIdentity;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.fongmi.android.tv.service.AiGroupRuleService;
 import com.fongmi.android.tv.setting.AiGroupRuleStore;
 import com.fongmi.android.tv.setting.GroupRuleConfig;

@@ -6,7 +6,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.playback.PlaybackConfigIdentity;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.reflect.TypeToken;
 

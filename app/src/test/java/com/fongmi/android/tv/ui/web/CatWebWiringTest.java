@@ -314,7 +314,11 @@ public class CatWebWiringTest {
         String action = read("com/fongmi/android/tv/api/CatAction.java");
         int open = action.indexOf("public static boolean openWebsite(");
         assertTrue("CatAction 必须提供点击即开页的入口", open >= 0);
-        assertTrue("命中要直接开网页", action.indexOf("CatWebview.open(", open) > open);
+        // 打开网页的具体实现由 server 侧注册进来（api -> server 曾是一对双向包依赖），
+        // 断言从"直接调用 CatWebview.open"改为"经由注入的开页器，且注册点确实存在"。
+        assertTrue("命中要直接开网页", action.indexOf("websiteOpener.accept(url)", open) > open);
+        String catWebview = read("com/fongmi/android/tv/server/process/CatWebview.java");
+        assertTrue("开页器必须由 server 侧注册", catWebview.contains("CatAction.onWebsiteOpen(CatWebview::open)"));
         // 走 detail 让 bundle dispatch 会被详情缓存吃掉：命中缓存时压根不调 spider，消息永不再发
         assertTrue("不得靠调 detail 让 bundle 去 dispatch，那条路会被详情缓存吃掉",
                 !action.contains("detailContent("));

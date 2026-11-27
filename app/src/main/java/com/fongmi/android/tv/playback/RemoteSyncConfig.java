@@ -1,4 +1,5 @@
 package com.fongmi.android.tv.playback;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 
 import android.text.TextUtils;
 

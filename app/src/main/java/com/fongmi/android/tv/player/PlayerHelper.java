@@ -43,11 +43,7 @@ public class PlayerHelper {
     }
 
     public static String getSubtitleMimeType(String path) {
-        if (TextUtils.isEmpty(path)) return "";
-        if (path.endsWith(".vtt")) return MimeTypes.TEXT_VTT;
-        if (path.endsWith(".ssa") || path.endsWith(".ass")) return MimeTypes.TEXT_SSA;
-        if (path.endsWith(".ttml") || path.endsWith(".xml") || path.endsWith(".dfxp")) return MimeTypes.APPLICATION_TTML;
-        return MimeTypes.APPLICATION_SUBRIP;
+        return FileUtil.getSubtitleMimeType(path);
     }
 
     public static Bundle toBundle(Map<String, String> headers) {

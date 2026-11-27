@@ -35,6 +35,32 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
  */
 public final class PluginPanelDialog extends BaseSideSheetDialog {
 
+    static {
+        // Register the port from this side so plugin.PluginController does not import ui.
+        com.fongmi.android.tv.plugin.PluginController.onPanelPort(
+                new com.fongmi.android.tv.plugin.PluginController.PanelPort() {
+                    @Override
+                    public String showLoading(androidx.fragment.app.FragmentActivity activity, String title, Runnable onFocusRequest) {
+                        return PluginPanelDialog.showLoading(activity, title, onFocusRequest);
+                    }
+
+                    @Override
+                    public void show(androidx.fragment.app.FragmentActivity activity, String title, String html, Runnable onFocusRequest) {
+                        PluginPanelDialog.show(activity, title, html, onFocusRequest);
+                    }
+
+                    @Override
+                    public void fill(androidx.fragment.app.FragmentActivity activity, String token, String html) {
+                        PluginPanelDialog.fill(activity, token, html);
+                    }
+
+                    @Override
+                    public void dismissLoading(androidx.fragment.app.FragmentActivity activity, String token) {
+                        PluginPanelDialog.dismissLoading(activity, token);
+                    }
+                });
+    }
+
     private static final String TAG = "plugin-panel";
     private static final String ARG_RESUME_PARENT = "resumeParent";
     /** 请求标识也要进 Bundle：重建走无参构造器，字段不会重放，重建实例会拿不到自己的 token。 */

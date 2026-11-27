@@ -3,6 +3,7 @@ package com.fongmi.android.tv.playback;
 import com.fongmi.android.tv.bean.PlaybackDeleteTombstone;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.db.dao.PlaybackDeleteTombstoneDao;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

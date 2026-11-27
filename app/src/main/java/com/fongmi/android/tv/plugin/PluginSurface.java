@@ -5,7 +5,6 @@ import android.app.Activity;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.fongmi.android.tv.ui.activity.PlaybackActivity;
 
 import java.util.Set;
 
@@ -62,7 +61,13 @@ public final class PluginSurface {
             String name = activity.getClass().getSimpleName();
             // 必须先判名字：TmdbDetailActivity 也是 PlaybackActivity 的子类。
             if (name.contains("Detail")) return DETAIL;
-            if (activity instanceof PlaybackActivity) return PLAYBACK;
+            // Name check rather than instanceof: PlaybackActivity lives in ui, and this
+            // class is in plugin, so importing it made plugin <-> ui a package cycle. The
+            // class name is the stable part (it is already what distinguishes Detail above).
+            if (name.equals("PlaybackActivity")) return PLAYBACK;
+            for (Class<?> type = activity.getClass(); type != null; type = type.getSuperclass()) {
+                if ("PlaybackActivity".equals(type.getSimpleName())) return PLAYBACK;
+            }
             if (name.startsWith("Home")) return HOME;
             return OTHER;
         } catch (Throwable ignored) {

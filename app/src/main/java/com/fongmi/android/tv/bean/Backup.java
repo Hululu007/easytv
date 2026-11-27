@@ -21,9 +21,7 @@ import com.fongmi.android.tv.following.FollowingBackupCodec;
 import com.fongmi.android.tv.following.FollowingDatabase;
 import com.fongmi.android.tv.following.FollowingSource;
 import com.fongmi.android.tv.impl.Callback;
-import com.fongmi.android.tv.playback.PlaybackConfigIdentity;
-import com.fongmi.android.tv.web.HomeWebController;
-import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -38,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Backup {
 
@@ -358,9 +357,20 @@ public class Backup {
         }
     }
 
+    /**
+     * Post-restore WebHome refresh hook. The web layer registers itself at startup instead of
+     * being imported here, because {@code bean -> web} was one of the bidirectional package
+     * edges (master plan §2.3): a restore is bean/db work, and reloading extension registries
+     * is web work. Keeping the call direction one-way is what lets {@code bean} stay a leaf.
+     */
+    private static final List<Runnable> WEB_HOME_REFRESH_LISTENERS = new CopyOnWriteArrayList<>();
+
+    public static void onWebHomeRestored(Runnable listener) {
+        if (listener != null) WEB_HOME_REFRESH_LISTENERS.add(listener);
+    }
+
     public static void refreshWebHomeExtensions() {
-        WebHomeExtensionRegistry.get().clear();
-        HomeWebController.requestExtensionReload();
+        for (Runnable listener : WEB_HOME_REFRESH_LISTENERS) listener.run();
     }
 
     public int getWebHomeExtensionPreferenceCount() {

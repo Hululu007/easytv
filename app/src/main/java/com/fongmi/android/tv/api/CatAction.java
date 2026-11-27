@@ -8,7 +8,6 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.event.CatWebEvent;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.server.process.CatWebview;
 import com.github.catvod.crawler.SpiderDebug;
 
 /**
@@ -27,6 +26,17 @@ import com.github.catvod.crawler.SpiderDebug;
  * 时序信号在这两种情况下都会失配。也不做动作名白名单——那些名字属于 bundle，随版本变。
  */
 public final class CatAction {
+
+    /**
+     * Opens a site's own web page. Injected by the server side at startup instead of being
+     * called directly, because {@code api -> server} was a bidirectional package edge and
+     * "show a web page" is a presentation concern, not an API-loading one.
+     */
+    private static volatile java.util.function.Consumer<String> websiteOpener;
+
+    public static void onWebsiteOpen(java.util.function.Consumer<String> opener) {
+        websiteOpener = opener;
+    }
 
     private CatAction() {
     }
@@ -108,7 +118,7 @@ public final class CatAction {
         String url = websiteUrl(key, id, pic);
         if (TextUtils.isEmpty(url)) return false;
         SpiderDebug.log("cat-action", "open settings key=%s id=%s url=%s", key, id, url);
-        CatWebview.open(url);
+        if (websiteOpener != null) websiteOpener.accept(url);
         return true;
     }
 

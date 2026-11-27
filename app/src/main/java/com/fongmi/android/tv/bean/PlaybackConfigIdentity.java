@@ -1,9 +1,8 @@
-package com.fongmi.android.tv.playback;
+package com.fongmi.android.tv.bean;
 
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.config.VodConfig;
-import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.utils.PlaybackAddressIdentity;
 
 import java.util.ArrayList;
@@ -28,7 +27,7 @@ public final class PlaybackConfigIdentity {
      * 会在主线程上阻塞。只缓存「数据库中确有该行」时解析出的值：config 为 null 时
      * 回落的 key 依赖当前 VodConfig URL、回落的名字依赖当前 desc，都是易变的，不入缓存。
      *
-     * <p>失效由 {@link com.fongmi.android.tv.bean.Config} 的每个写路径调用
+     * <p>失效由 {@link Config} 的每个写路径调用
      * {@link #invalidateAll()} 完成；因此缓存值恒等于「最近一次写入后的数据库值」。
      */
     private static final ConcurrentHashMap<Integer, String> KEY_CACHE = new ConcurrentHashMap<>();

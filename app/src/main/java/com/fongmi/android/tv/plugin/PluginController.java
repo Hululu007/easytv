@@ -8,7 +8,6 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 
-import com.fongmi.android.tv.ui.dialog.PluginPanelDialog;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.core.AppContext;
 import com.google.gson.JsonObject;
@@ -35,6 +34,28 @@ import java.util.concurrent.RejectedExecutionException;
  * 卸载由 {@link #onActivityDestroyed(Activity)} 精确匹配。
  */
 public final class PluginController {
+
+    /**
+     * The panel UI operations this controller needs. Implemented by
+     * {@code ui.dialog.PluginPanelDialog} and registered at its startup, so {@code plugin}
+     * no longer imports {@code ui} (that was a bidirectional package edge). The panel is a
+     * presentation surface; the controller only decides when to show/fill/dismiss it.
+     */
+    public interface PanelPort {
+        String showLoading(FragmentActivity activity, String title, Runnable onFocusRequest);
+
+        void show(FragmentActivity activity, String title, String html, Runnable onFocusRequest);
+
+        void fill(FragmentActivity activity, String token, String html);
+
+        void dismissLoading(FragmentActivity activity, String token);
+    }
+
+    private static volatile PanelPort panelPort;
+
+    public static void onPanelPort(PanelPort port) {
+        panelPort = port;
+    }
 
     /** 点击回调结果预览的最大长度；再长就不是提示而是日志了。 */
     private static final int MAX_PREVIEW_LENGTH = 160;
@@ -113,7 +134,7 @@ public final class PluginController {
             // 必须在这里归还 key 并撤掉加载壳，否则壳一直转圈、这颗入口永久失效。
             // 壳可能压根没开（token 为 null），activity 也可能已销毁——dismissLoading 自己兜住这两种。
             if (panel) pending.remove(key);
-            PluginPanelDialog.dismissLoading(activity instanceof FragmentActivity fragment ? fragment : null, token);
+            if (panelPort != null) panelPort.dismissLoading(activity instanceof FragmentActivity fragment ? fragment : null, token);
         }
     }
 
@@ -141,7 +162,7 @@ public final class PluginController {
     private String showLoadingPanel(@Nullable Activity activity, @Nullable PluginHost.PluginSlot slot) {
         if (!isPanelSlot(slot)) return null;
         if (!(activity instanceof FragmentActivity fragment) || !isMainThread()) return null;
-        return PluginPanelDialog.showLoading(fragment, slot.slot().label(),
+        return panelPort == null ? null : panelPort.showLoading(fragment, slot.slot().label(),
                 () -> presenter().focusLastClicked());
     }
 
@@ -207,14 +228,15 @@ public final class PluginController {
             if (!(origin instanceof FragmentActivity fragment)) return;
             try {
                 if (html == null || html.isEmpty()) {
-                    PluginPanelDialog.dismissLoading(fragment, token);
+                    if (panelPort != null) panelPort.dismissLoading(fragment, token);
                     return;
                 }
+                if (panelPort == null) return;
                 if (token == null) {
-                    PluginPanelDialog.show(fragment, title, html, () -> presenter().focusLastClicked());
+                    panelPort.show(fragment, title, html, () -> presenter().focusLastClicked());
                     return;
                 }
-                PluginPanelDialog.fill(fragment, token, html);
+                panelPort.fill(fragment, token, html);
             } catch (Throwable ignored) {
                 // 面板是可选增强：填不进去也不能影响宿主页面。
             }

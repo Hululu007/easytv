@@ -18,6 +18,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.bean.Rule;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.crawler.Spider;
 import com.google.gson.JsonArray;

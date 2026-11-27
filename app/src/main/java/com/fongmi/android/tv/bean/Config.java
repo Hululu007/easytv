@@ -11,7 +11,7 @@ import androidx.room.PrimaryKey;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.playback.PlaybackConfigIdentity;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
@@ -309,11 +309,11 @@ public class Config {
     private void rememberAddressAliases(List<String> values) {
         if (values == null || values.isEmpty()) return;
         List<String> aliases = new ArrayList<>();
-        aliases.addAll(com.fongmi.android.tv.playback.PlaybackConfigIdentity.strictAddressKeys(getType(), values));
-        aliases.addAll(com.fongmi.android.tv.playback.PlaybackConfigIdentity.endpointMatchKeys(getType(), values));
-        aliases.addAll(com.fongmi.android.tv.playback.PlaybackConfigIdentity.hostMatchKeys(getType(), values));
+        aliases.addAll(PlaybackConfigIdentity.strictAddressKeys(getType(), values));
+        aliases.addAll(PlaybackConfigIdentity.endpointMatchKeys(getType(), values));
+        aliases.addAll(PlaybackConfigIdentity.hostMatchKeys(getType(), values));
         addAddressMatchAliases(aliases);
-        for (String value : values) addLegacyConfigKey(com.fongmi.android.tv.playback.PlaybackConfigIdentity.keyForUrl(value));
+        for (String value : values) addLegacyConfigKey(PlaybackConfigIdentity.keyForUrl(value));
     }
 
     private List<String> readStringList(String json) {

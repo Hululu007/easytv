@@ -213,7 +213,7 @@
   ],
   "deps": {
     "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-    "bidirectional_pairs_max": 32,
+    "bidirectional_pairs_max": 26,
     "ui_to_player_files_max": 36,
     "bidirectional_pairs": [
       [
@@ -241,10 +241,6 @@
         "utils"
       ],
       [
-        "bean",
-        "web"
-      ],
-      [
         "api",
         "utils"
       ],
@@ -255,10 +251,6 @@
       [
         "service",
         "ui"
-      ],
-      [
-        "bean",
-        "player"
       ],
       [
         "api",
@@ -279,18 +271,6 @@
       [
         "bean",
         "impl"
-      ],
-      [
-        "api",
-        "server"
-      ],
-      [
-        "bean",
-        "history"
-      ],
-      [
-        "plugin",
-        "ui"
       ],
       [
         "server",
@@ -319,10 +299,6 @@
       [
         "cache",
         "player"
-      ],
-      [
-        "playback",
-        "setting"
       ],
       [
         "player",

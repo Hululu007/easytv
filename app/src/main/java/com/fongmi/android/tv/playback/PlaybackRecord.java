@@ -13,6 +13,7 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.google.gson.JsonObject;
 
 import java.nio.charset.StandardCharsets;

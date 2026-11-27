@@ -163,6 +163,21 @@ public class FileUtil {
         return TextUtils.isEmpty(mimeType) ? "*/*" : mimeType;
     }
 
+    /**
+     * Media3 MIME type for a subtitle file, by extension.
+     *
+     * <p>Lives here rather than on {@code player.PlayerHelper} because {@code bean.Sub}
+     * needs it while parsing, and {@code bean -> player} was one of the bidirectional
+     * package edges. The mapping is a pure extension lookup with no player state.
+     */
+    public static String getSubtitleMimeType(String path) {
+        if (TextUtils.isEmpty(path)) return "";
+        if (path.endsWith(".vtt")) return androidx.media3.common.MimeTypes.TEXT_VTT;
+        if (path.endsWith(".ssa") || path.endsWith(".ass")) return androidx.media3.common.MimeTypes.TEXT_SSA;
+        if (path.endsWith(".ttml") || path.endsWith(".xml") || path.endsWith(".dfxp")) return androidx.media3.common.MimeTypes.APPLICATION_TTML;
+        return androidx.media3.common.MimeTypes.APPLICATION_SUBRIP;
+    }
+
     public static String byteCountToDisplaySize(long size) {
         if (size <= 0) return ResUtil.getString(R.string.none);
         String[] units = new String[]{"bytes", "KB", "MB", "GB", "TB"};

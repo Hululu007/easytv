@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player;
+package com.fongmi.android.tv.bean;
 
 import androidx.media3.ui.AspectRatioFrameLayout;
 

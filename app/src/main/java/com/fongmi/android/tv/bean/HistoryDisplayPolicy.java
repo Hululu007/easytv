@@ -1,7 +1,5 @@
-package com.fongmi.android.tv.history;
+package com.fongmi.android.tv.bean;
 
-import com.fongmi.android.tv.bean.History;
-import com.fongmi.android.tv.bean.TmdbSeasonProgress;
 import com.fongmi.android.tv.playback.TmdbSeasonProgressStore;
 import com.fongmi.android.tv.title.MediaTitleParser;
 import com.fongmi.android.tv.title.EpisodeSeasonPolicy;

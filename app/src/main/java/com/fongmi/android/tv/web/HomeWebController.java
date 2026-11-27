@@ -177,6 +177,16 @@ public class HomeWebController {
         init();
     }
 
+    static {
+        // Register the post-restore hook from this side so bean.Backup does not have to
+        // import the web package (bean -> web was a bidirectional edge). See Backup's
+        // onWebHomeRestored comment.
+        com.fongmi.android.tv.bean.Backup.onWebHomeRestored(() -> {
+            com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry.get().clear();
+            requestExtensionReload();
+        });
+    }
+
     public static void requestExtensionReload() {
         extensionReloadRequested = true;
         HomeWebController controller = active;

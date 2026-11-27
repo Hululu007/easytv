@@ -165,3 +165,38 @@ node 现有依赖:      App 2, core 2, R 5, utils 4, theme 1, databind 1, nodejs
 而不是把任意一侧塞进另一侧。这远超批次 C 的颗粒度。
 
 **登记为结构性终点。** 与 `db↔playback`（见补记一）一并列入「需要真实设计改动」。
+
+---
+
+## 补记三：`db↔playback` 第二次尝试也失败——这次是我的工具，不是设计
+
+有了 430 行预算后重做这一对，选了上次否掉的方案里最好的一个：
+`PlaybackConfigIdentity` 里那 11 个地址哈希成员（`keyForUrl` / `canonicalize` / `normalizePath` /
+`normalizePercentEncoding` / `keysFor` / `material` / `isUnreserved` / `sha256` / `safe` /
+`configType` / `CanonicalAddress`，共 150 行）**确认无状态**——实测不引用 `KEY_CACHE`、
+`NAME_CACHE`、`VodConfig`、`Config` 任何一项。把这块抽到 `utils.PlaybackAddressIdentity`
+（`db` 与 `playback` 都已依赖 `utils`），`db→playback` 就该消失且不新增任何环对。
+
+设计是对的。失败在执行：
+
+1. 抽取脚本把成员从类体里 `re.sub(r"^    ", "")` 去缩进时，把本该保留的 4 空格层级也吃掉了，
+   生成的方法变成顶格；
+2. 我用第二个脚本补缩进时，正则把方法体的每一行都当成"需要缩进"，插入了大量空行，
+   把 `for` / `if` 语句块打散；
+3. 期间还踩了两次字符编码坑（`§`、`send_literal` 转义），以及一次
+   `public public static` 重复修饰符。
+
+**根本原因是我在一次对话里连续用临时脚本改写一个 150 行的新文件，每改一次都不编译验证。**
+`replace-method.py` 和 `delete-symbol.py` 都带完整校验，我在这个任务里却没有用同样的纪律。
+
+已回滚全部 8 个文件改动，工作区干净、双变体编译通过、guard 绿。
+
+### 结论
+
+`db↔playback` 的**方案是可行的**（与原判断不同：之前说"要么重复算法要么搬整个类"，
+现在确认第三选项——抽纯函数到 `utils`——成立且成本约 150 行，预算已有）。
+它需要的是**一次手写、逐段编译验证的移植**，而不是脚本化的大块移动。这不属于批次 C 的
+"挑最便宜的先做"，应作为独立任务排期。
+
+至此 37 对中，`db↔playback` 与 `node↔playback` 两项都已有**明确的技术结论**：
+前者可行但需手工移植，后者需要协议整体提取。

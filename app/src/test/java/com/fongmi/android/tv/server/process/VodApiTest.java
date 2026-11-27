@@ -590,7 +590,18 @@ public class VodApiTest {
         }
 
         String catalog = code("com/fongmi/android/tv/api/config/VodSiteCatalog.java");
-        assertTrue("必须接入既有身份解析器", catalog.contains("PlaybackConfigIdentity.cidForKey(id)"));
+        // api 不再 import playback（那条包级边已剪），标识规则改为就地实现。
+        // 断言的意图不变——「必须仍用同一套标识规则」——但改用规则本身而不是类名来验证：
+        // interfaceKey / sha256(config-url) / legacy key 三选一命中，
+        // 且哈希取自两边共用的 PlaybackAddressIdentity，不能另造一套。
+        assertTrue("必须仍按既有规则匹配 interfaceKey",
+                catalog.contains("normalizeConfigKey(config.getInterfaceKey())"));
+        assertTrue("必须仍匹配 sha256(config-url)",
+                catalog.contains("PlaybackAddressIdentity.keyForUrl(url)"));
+        assertTrue("必须仍匹配 legacy key",
+                catalog.contains("config.getLegacyConfigKeys().contains(key)"));
+        assertFalse("不得再跨包调用 playback（该边已剪）",
+                catalog.contains("PlaybackConfigIdentity"));
         assertTrue("兜底按 cid 只读取行", catalog.contains("Config.find(cid)"));
         assertFalse("桥接解析绝不能走会插行的 Config.find(url, type)", catalog.contains("Config.find(url"));
     }

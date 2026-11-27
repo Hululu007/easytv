@@ -8,7 +8,7 @@ import com.fongmi.android.tv.bean.Depot;
 import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.playback.PlaybackConfigIdentity;
+import com.fongmi.android.tv.utils.PlaybackAddressIdentity;
 import com.fongmi.android.tv.setting.CustomCspSetting;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Doh;
@@ -172,8 +172,32 @@ public final class VodSiteCatalog {
 
     /** 既有解析器的兜底：命中即按 cid 只读取行，绝不使用 Config.find(url, type) 的插入语义。 */
     private static Config legacyConfig(String id) {
-        int cid = PlaybackConfigIdentity.cidForKey(id);
+        int cid = cidForKey(id);
         return cid > 0 ? Config.find(cid) : null;
+    }
+
+    /**
+     * 按 configKey 反查 cid，标识规则与 {@code PlaybackConfigIdentity.cidForKey} 一致：
+     * interfaceKey、sha256(config-url)、legacy key 三选一命中即返回该行 id。
+     *
+     * <p>就地实现而不调用 playback 侧，是为了让 {@code api} 不再依赖 {@code playback}。
+     * 两边共用的规范化与 URL 哈希已在 {@link PlaybackAddressIdentity}，
+     * 所以与进度写入路径仍然认同一套标识，只是不再跨包取。
+     */
+    private static int cidForKey(String configKey) {
+        String key = normalizeConfigKey(configKey);
+        if (key.isEmpty()) return 0;
+        for (Config config : Config.getAll(0)) {
+            if (config == null) continue;
+            if (key.equals(normalizeConfigKey(config.getInterfaceKey()))) return config.getId();
+            for (String url : config.getUrls()) if (key.equals(PlaybackAddressIdentity.keyForUrl(url))) return config.getId();
+            if (config.getLegacyConfigKeys().contains(key)) return config.getId();
+        }
+        return 0;
+    }
+
+    private static String normalizeConfigKey(String value) {
+        return PlaybackAddressIdentity.safe(value).trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     /**

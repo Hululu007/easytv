@@ -75,6 +75,16 @@ public final class PlaybackRuntime {
 
     public record SiteIdentity(String siteKey, String siteName, String siteDomain) {}
 
+    /** Published so api can read the live site identity without importing this package. */
+    static {
+        com.fongmi.android.tv.api.config.AdBlockStatsStore.playbackSiteIdentity =
+                new com.fongmi.android.tv.api.config.AdBlockStatsStore.PlaybackSiteIdentity() {
+                    @Override public String siteKey(String d) { return currentSiteIdentity(d).siteKey(); }
+                    @Override public String siteName(String d) { return currentSiteIdentity(d).siteName(); }
+                    @Override public String siteDomain(String d) { return currentSiteIdentity(d).siteDomain(); }
+                };
+    }
+
     public record PlaybackIdentity(String vodName, String lineName, String episodeName) {}
 
     static synchronized String ensureSession(History history) {

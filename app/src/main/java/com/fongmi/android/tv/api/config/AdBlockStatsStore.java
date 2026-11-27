@@ -8,7 +8,6 @@ import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.RuleHitRecord;
 import com.fongmi.android.tv.bean.UserAdRule;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.playback.PlaybackRuntime;
 import com.fongmi.android.tv.utils.HlsManifestCleaner;
 import com.fongmi.android.tv.utils.RuleIdUtil;
 import com.github.catvod.crawler.SpiderDebug;
@@ -147,7 +146,7 @@ public class AdBlockStatsStore {
             } catch (Throwable ignored) {
             }
         }
-        PlaybackRuntime.SiteIdentity current = PlaybackRuntime.currentSiteIdentity(siteDomain);
+        SiteIdentity current = currentPlaybackSiteIdentity(siteDomain);
         if (!TextUtils.isEmpty(current.siteKey())) {
             return new SiteIdentity(current.siteKey(), current.siteName(), current.siteDomain());
         }
@@ -163,6 +162,25 @@ public class AdBlockStatsStore {
     }
 
     private record SiteIdentity(String siteKey, String siteName, String siteDomain) {}
+
+    /**
+     * 当前播放会话的站点身份由 playback 侧维护。用注册回调读取，避免 {@code api} 依赖
+     * {@code playback}：没人注册时返回空身份，调用方本就有「未知站点」兜底分支。
+     */
+    public static volatile PlaybackSiteIdentity playbackSiteIdentity;
+
+    /** 三字段即可，不引用 playback 的类型；由 playback 注册时转换。 */
+    public interface PlaybackSiteIdentity {
+        String siteKey(String fallbackDomain);
+        String siteName(String fallbackDomain);
+        String siteDomain(String fallbackDomain);
+    }
+
+    private static SiteIdentity currentPlaybackSiteIdentity(String fallbackDomain) {
+        PlaybackSiteIdentity fn = playbackSiteIdentity;
+        if (fn == null) return new SiteIdentity("", "未知站点", fallbackDomain);
+        return new SiteIdentity(fn.siteKey(fallbackDomain), fn.siteName(fallbackDomain), fn.siteDomain(fallbackDomain));
+    }
 
     /**
      * 记录一次 AI 反馈

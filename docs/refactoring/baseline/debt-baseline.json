@@ -541,7 +541,103 @@
       "testMobile": 48,
       "testLeanback": 26
     },
-    "_source_text_category_note": "Batch 1.4 tagged the 4 heavy classes with @Category(SourceTextAssertion.class) so the transition switch -PexcludeSourceTextTests can separate real regressions from text drift. That is +5 lines each (2 imports, 1 comment, 1 annotation, 1 blank). The 4 large_files entries above were raised by exactly that amount; they may only go DOWN from here, and the tags are removed as each class is migrated/deleted per §2.9.4."
+    "_source_text_category_note": "Batch 1.4 tagged the 4 heavy classes with @Category(SourceTextAssertion.class) so the transition switch -PexcludeSourceTextTests can separate real regressions from text drift. That is +5 lines each (2 imports, 1 comment, 1 annotation, 1 blank). The 4 large_files entries above were raised by exactly that amount; they may only go DOWN from here, and the tags are removed as each class is migrated/deleted per §2.9.4.",
+    "baseline_leanback": {
+      "task": ":app:testLeanbackArm64_v8aDebugUnitTest",
+      "flavor": "leanbackArm64_v8aDebug",
+      "total_cases": 5699,
+      "failed": 21,
+      "skipped": 3,
+      "passed_floor": 5675,
+      "known_failures": [
+        {
+          "class": "CacheSchedulerConvergenceTest",
+          "test": "finishedRunsOnceForSkippedAndRejectedSubmissions"
+        },
+        {
+          "class": "CacheSchedulerConvergenceTest",
+          "test": "playbackResumedDuringCleanupIsNotPermanentProtection"
+        },
+        {
+          "class": "CacheTotalLimitApplyContractTest",
+          "test": "bothLimitEntriesShareThePlaybackApplyPath"
+        },
+        {
+          "class": "CacheTotalLimitApplyContractTest",
+          "test": "totalLimitChangeAppliesAndRepaintsTheSummary"
+        },
+        {
+          "class": "FfmpegVc1SupportTest",
+          "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi"
+        },
+        {
+          "class": "FollowingAlistImportTest",
+          "test": "serverlessNormalizersPreserveFollowOption"
+        },
+        {
+          "class": "LabEnvTest",
+          "test": "deleteTreeUnlocksReadOnlyDirectory"
+        },
+        {
+          "class": "MpvFontConfigTest",
+          "test": "writeIfChanged_replacesStaleConfigurationAndCleansTemporaryFile"
+        },
+        {
+          "class": "MpvHlsCacheCoordinatorTest",
+          "test": "successfulCommitPublishesCompleteFileAndReleasesReservation"
+        },
+        {
+          "class": "NativeEnhancedPlaybackStyleFocusTest",
+          "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets"
+        },
+        {
+          "class": "PlaybackOwnershipSourceTest",
+          "test": "staleSwitchCallbacksRecheckPageAndPlaybackContext"
+        },
+        {
+          "class": "PlaybackOwnershipSourceTest",
+          "test": "staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard"
+        },
+        {
+          "class": "PythonSpiderDiagnosticsWiringTest",
+          "test": "dependencyFailureKeepsAnUnconditionalLogcatChannel"
+        },
+        {
+          "class": "PythonSpiderDiagnosticsWiringTest",
+          "test": "dependencyFailureKeepsTheBridgeCallGuarded"
+        },
+        {
+          "class": "PythonStartIdempotenceSourceTest",
+          "test": "constructorStartsPythonThroughTheGuardedEntryPoint"
+        },
+        {
+          "class": "PythonStartIdempotenceSourceTest",
+          "test": "theStarterIsSynchronizedAndToleratesALostRace"
+        },
+        {
+          "class": "SpeedAdjustKeyContractTest",
+          "test": "speedAdjustmentIsDispatchedBeforeTheFocusFinderSwallowsUp"
+        },
+        {
+          "class": "ThemeBinderContractTest",
+          "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor"
+        },
+        {
+          "class": "TmdbDetailSeekProgressSourceTest",
+          "test": "inlineKernelRebuildRebindsSeekView"
+        },
+        {
+          "class": "TmdbVideoTest",
+          "test": "displayTypeUsesChineseCategoryNames"
+        },
+        {
+          "class": "TvFixedLightSurfaceContrastTest",
+          "test": "paletteForegroundsStayReadableOnFixedLightSurfaces"
+        }
+      ],
+      "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
+      "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。"
+    }
   },
   "_baseline_policy": {
     "pinned": "debt-baseline.pinned.json（不可变地板，只能显式重冻）",

@@ -61,7 +61,9 @@ public class TmdbSourceOnlyInteractionTest {
     }
 
     private static String read(String flavor) throws Exception {
-        return Files.readString(root().resolve(Path.of("app", "src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")), StandardCharsets.UTF_8);
+        // Normalise line endings: the repo stores LF but core.autocrlf turns the worktree into CRLF
+        // on Windows, and these assertions embed newline escapes inside multi-line source snippets.
+        return Files.readString(root().resolve(Path.of("app", "src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     private static Path root() {

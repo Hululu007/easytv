@@ -13,12 +13,19 @@ import androidx.core.content.ContextCompat;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.ui.activity.FollowingActivity;
 import com.fongmi.android.tv.core.AppContext;
 
 public final class FollowingNotifier {
 
     public static final String CHANNEL_ID = "webhtv.following.updates";
+    /**
+     * FollowingActivity is main-source-set UI, but importing it from following/ would make the
+     * notifications layer depend on the ui layer. The manifest already pins this name and the
+     * extra key is a public constant on the activity, so building the intent here is equivalent
+     * to calling FollowingActivity.intent() without the compile-time edge.
+     */
+    private static final String FOLLOWING_ACTIVITY = "com.fongmi.android.tv.ui.activity.FollowingActivity";
+    private static final String EXTRA_IDENTITY_KEY = "following_identity_key";
 
     private FollowingNotifier() {
     }
@@ -43,9 +50,11 @@ public final class FollowingNotifier {
         if (App.activity() != null) return false;
         if (item == null || !FollowingUpdatePolicy.shouldNotify(item) || !canNotify()) return false;
         createChannel();
-        Intent intent = FollowingActivity.intent(AppContext.current().context(), item.identityKey);
+        Context context = AppContext.current().context();
+        Intent intent = new Intent().setClassName(context.getPackageName(), FOLLOWING_ACTIVITY);
+        if (!item.identityKey.isEmpty()) intent.putExtra(EXTRA_IDENTITY_KEY, item.identityKey);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pending = PendingIntent.getActivity(AppContext.current().context(), item.identityKey.hashCode(), intent,
+        PendingIntent pending = PendingIntent.getActivity(context, item.identityKey.hashCode(), intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String text = AppContext.current().context().getString(R.string.following_notification_text,
                 FollowingUpdatePolicy.releasedEpisode(item),

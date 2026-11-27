@@ -4,7 +4,7 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.TmdbSeasonProgress;
 import com.fongmi.android.tv.playback.TmdbSeasonProgressStore;
 import com.fongmi.android.tv.title.MediaTitleParser;
-import com.fongmi.android.tv.ui.helper.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
 
 import java.util.ArrayList;
 import java.util.HashMap;

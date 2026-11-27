@@ -1,7 +1,5 @@
-package com.fongmi.android.tv.ui.helper;
+package com.fongmi.android.tv.title;
 
-import com.fongmi.android.tv.title.MediaTitleParser;
-import com.fongmi.android.tv.title.MediaTitleRequest;
 
 import java.util.ArrayList;
 import java.util.List;

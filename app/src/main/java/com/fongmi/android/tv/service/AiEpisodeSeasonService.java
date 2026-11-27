@@ -3,7 +3,7 @@ package com.fongmi.android.tv.service;
 import com.fongmi.android.tv.ai.AiCompletionClient;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.bean.Episode;
-import com.fongmi.android.tv.ui.helper.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

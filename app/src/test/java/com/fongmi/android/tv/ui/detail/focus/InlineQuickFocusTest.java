@@ -303,4 +303,13 @@ public class InlineQuickFocusTest {
         assertFalse("不同剧集不判重复",
                 InlineQuickFocus.isSamePendingEpisode(true, first, other));
     }
+
+    /** 起播切换的三种早退条件。 */
+    @Test
+    public void shouldSkipInlineToggleCoversAllThreeEarlyExits() {
+        assertFalse(InlineQuickFocus.shouldSkipInlineToggle(true, false, false));
+        assertTrue(InlineQuickFocus.shouldSkipInlineToggle(false, false, false));
+        assertTrue(InlineQuickFocus.shouldSkipInlineToggle(true, true, false));
+        assertTrue(InlineQuickFocus.shouldSkipInlineToggle(true, false, true));
+    }
 }

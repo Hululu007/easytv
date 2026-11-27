@@ -416,6 +416,11 @@ public final class InlineQuickFocus {
     }
 
     /** 记住控制条内的焦点；容器缺失、无焦点或焦点在外时返回 {@code previous}。 */
+    /** 起播切换的三种早退条件：非播放模式、等待重连、同一集已挂起。 */
+    public static boolean shouldSkipInlineToggle(boolean playerMode, boolean reconnectBusy, boolean samePending) {
+        return !playerMode || reconnectBusy || samePending;
+    }
+
     /** 该剧集是否就是当前已在等待起播的那一集（Host 接口：状态以参数传入，不持有 Activity）。 */
     public static boolean isSamePendingEpisode(boolean pending, Episode selected, Episode episode) {
         return pending && selected != null && selected.equals(episode);

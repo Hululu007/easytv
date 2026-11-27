@@ -522,6 +522,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private final com.fongmi.android.tv.ui.detail.inline.InlinePlaybackState inlineState =
             new com.fongmi.android.tv.ui.detail.inline.InlinePlaybackState();
 
+
     private final List<View> inlineCustomActionViews = new ArrayList<>();
     private AlertDialog aiSeasonLoadingDialog;
     private int pendingManualTmdbEpisodeRebindGeneration = -1;
@@ -7732,9 +7733,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void toggleInlinePlayback() {
-        if (!isInlinePlayerMode()) return;
-        if (inlineState.playbackReconnectPending) return;
-        if (isSamePendingInlinePlayback(selectedEpisode)) return;
+        if (InlineQuickFocus.shouldSkipInlineToggle(isInlinePlayerMode(), inlineState.playbackReconnectPending,
+                isSamePendingInlinePlayback(selectedEpisode))) return;
         if (controller() == null || service() == null || player().isEmpty()) {
             onPlay();
             return;

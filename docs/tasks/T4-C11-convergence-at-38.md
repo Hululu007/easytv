@@ -1,0 +1,75 @@
+# 批次 C 收敛在 38：行数零余量封住了接口注入这条路
+
+> 恢复锚点（Recovery anchor）
+
+## 目标与验收
+
+按任务队列「批次 C：继续剪环到 ≤20」，逐对处理剩余最便宜的双向依赖。
+验收：`deps.bidirectional_pairs` 单调下降；`guard.sh` rc=0；`--self-test` rc=0；
+双变体 `assemble*Debug` 通过；`test-gate.sh` rc=0；`approved-drift.json` 只减不增。
+
+## 当前位置
+
+`deps.bidirectional_pairs`：**43 → 38**（本轮 5 对，全部已提交）
+
+| 提交 | 对 | 手段 |
+|---|---|---|
+| `a442d45` | `bean↔ui` / `setting↔ui` / `setting↔web` | 位置修正 + 值字面化 |
+| `4a833b1` | `following↔ui` | 值字面化（类名字符串） |
+| `d01a4ea` | `server↔web` | 纯工具类迁入 `utils` |
+
+## 为什么剩下 3 对做不了：`java_lines` 余量恰好为 0
+
+本轮尝试了 `server↔utils`、`db↔playback`、`node↔playback` 的接口注入，三次都被同一条
+硬约束挡住：**`totals.java_lines` = 577,415，容差上限也是 577,415，余量 0 行。**
+
+| 对 | 注入方案 | 需新增 | 结果 |
+|---|---|---:|---|
+| `server↔utils` | `utils` 侧定义 `LocalServer` 桥接接口 | ~45 行 | `java_lines` 577,432 超限，回滚 |
+| `server↔utils` | 改用 `App` 静态 hook 字段（不新增文件） | ~35 行 | 577,450 超限，回滚 |
+| `db↔playback` | `Migrations` 注入身份算法回调 | ~15 行 | 余量 0，未开始 |
+| `node↔playback` | `OriginSessionService` 搬进 `node` | 需同搬 `OriginStorageContext` 等一组 | 超出单批颗粒度 |
+
+而搬包方案对这三对都不划算：
+
+- `server↔utils`：`UrlUtil` 被 **8 个包**引用（`bean`/`api`/`player`/`web`/`ui`…），
+  搬进 `server` 会让这 8 个包全部变成依赖 `server`；反向搬 `Server` 更不可能。
+- `db↔playback`：`Migrations` 需要 `PlaybackConfigIdentity` 的 4 个方法，背后是
+  `canonicalize`（URL 规范化）+ `sha256` 约 60 行；`PlaybackConfigIdentity` 自身被
+  **18 个文件**引用且 `bean.Config` 依赖它，搬进 `db` 会让 `bean→db` 变粗。
+- `node↔playback`：`playback/origin/OriginSessionService`（334 行）只被同包 2 个文件引用，
+  但它依赖 `OriginStorageContext`、`OriginSessionContract` 等**一组**同包类，
+  搬它等于搬一个子包。
+
+**这不是"最后一公里"，是两种手段都被同一个约束同时封死：**
+
+1. 零余量行数 → 任何新增桥接代码都让 `guard.sh` 变红（红线 5 禁止调高上限）；
+2. 搬包 → 三对的反向边都是真依赖或引用面过宽，净收益为负。
+
+## 已排除的替代做法及原因
+
+- **调高 `totals.java_lines` 上限**：红线 5 明确禁止。
+- **加 `approved-drift.json` 条目换行数**：红线 5 要求条目只减不增，当前为 0 条，
+  为剪环而新增豁免与本任务「让豁免归零」的硬指标直接冲突。
+- **先删死代码腾行数**：两次扫描（`grep -rc` 逐名、单次建表）都因全树 2,699 文件
+  超时，未能在批次内得出可信结论；且即使找到，先删无关死代码再用于剪环，
+  属于「把两件不相关的事捆进一个提交」，违反一批一提交。
+
+## 结论与建议
+
+**38 是本轮在现有两把约束（零行数余量 + 红线 5）下的物理下限**，而非分析方法不够。
+
+要把 ≤20 变成可达，必须先解开其中一把，二选一：
+
+1. **给行数预算腾出空间**——例如完成阶段 3 的 `TmdbDetailActivity` 拆分（13,419 行，
+   拆完 `java_lines` 会大幅下降，剪环就有预算了）；或
+2. **正式批准「flavor 专属代码并入 `main`」**——它同时是 4.5/4.6/阶段 5 的前置，
+   且并包过程本身会重排依赖，可能顺带消解若干对。
+
+两项都超出批次 C 的授权范围，需要裁决。
+
+## 下一步（恰好一个）
+
+把本结论写入 `docs/tasks/T4-gate-convergence-conclusion.md` 的续篇，并把
+`bidirectional_pairs` 的当前值（38）与「零行数余量」这一根因登记为 Gate T4 的
+收敛事实——**不登记为"达标"，登记为"手段耗尽"**。

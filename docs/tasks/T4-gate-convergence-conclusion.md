@@ -80,6 +80,42 @@ ADR-0012 的算术（等价比值 6,078、实际 6,094、余量 14→0、pinned 
 
 按任务纪律「同一批次连续失败 2 次即停下请示」，批次 C 在此停止。
 
+## 四之二、续篇：搬包之后又降到 38，然后撞上第二条约束
+
+在「搬包」耗尽后，又用三种**不属于搬包**的手段把 43 降到 38（5 对，全部已提交）：
+
+| 提交 | 对 | 手段 | 反向边的真实性质 |
+|---|---|---|---|
+| `a442d45` | `bean↔ui` | `ViewType` 合并进 `main` 再移入 `bean` | 纯常量类，两侧副本仅差 6 行常量 |
+| `a442d45` | `setting↔ui` | `AppBranding` 改用同值类名常量 | 只取 `HomeActivity.class.getName()` 的字符串 |
+| `a442d45` | `setting↔web` | `TmdbSitePolicy` 移入 `api` | 策略类归属错位，`api→web` 边已存在 |
+| `4a833b1` | `following↔ui` | `FollowingNotifier` 内联 Intent 构造 | 只调 `FollowingActivity.intent()` 工厂 |
+| `d01a4ea` | `server↔web` | `CookieBridge`/`HeaderPolicy` 移入 `utils` | 纯 HTTP 工具，非 web 逻辑 |
+
+**这三类手段能奏效的前提是：反向边不是依赖，而是文件位置放错或取值方式多余。**
+
+### 38 之后：接口注入被行数零余量封死
+
+剩下最便宜的三对（`server↔utils`、`db↔playback`、`node↔playback`）反向边都是**真调用**，
+搬包无净收益（`UrlUtil` 被 8 个包引用；`PlaybackConfigIdentity` 被 18 个文件引用且
+`bean.Config` 依赖它；`OriginSessionService` 需同搬一个子包）。唯一可行手段是接口注入。
+
+实测：**`totals.java_lines` = 577,415，容差上限也是 577,415，余量 0 行。**
+
+| 尝试 | 需新增 | 实测 | 结果 |
+|---|---|---:|---|
+| `utils.LocalServer` 桥接接口（新文件） | ~45 行 | 577,432 | 超限，回滚 |
+| `App` 静态 hook 字段（不新增文件） | ~35 行 | 577,450 | 超限，回滚 |
+| `Migrations` 注入身份算法回调 | ~15 行 | 余量 0 | 未开始 |
+
+所以 **38 是本轮在「零行数余量 + 红线 5」两把约束下的物理下限**。要再降，必须先解开其一：
+
+1. 完成阶段 3 的 `TmdbDetailActivity` 拆分（13,419 行），腾出行数预算；或
+2. 批准「flavor 专属代码并入 `main`」，它同时是 4.5/4.6/阶段 5 的前置。
+
+详见 `docs/tasks/T4-C11-convergence-at-38.md`。
+
+
 ## 五、可交付的完整清单（截至本批）
 
 | 交付物 | 状态 | 证据 |

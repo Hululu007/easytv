@@ -5,7 +5,8 @@ import android.text.TextUtils;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingKeys;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.github.catvod.utils.Json;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.JsonObject;
@@ -21,7 +22,7 @@ public final class WebHomeChromeStartup {
     }
 
     public static JsonObject restore(Config config) {
-        if (!Setting.isWebHomeFullscreen()) return null;
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) return null;
         if (!matches(config)) return null;
         JsonObject object = parse(Prefers.getString(KEY_CHROME));
         String mode = WebHomeChrome.normalize(Json.safeString(object, "mode"), WebHomeChrome.EDGE);
@@ -29,7 +30,7 @@ public final class WebHomeChromeStartup {
     }
 
     public static void remember(Config config, Site site) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) {
             clear();
             return;
         }
@@ -42,7 +43,7 @@ public final class WebHomeChromeStartup {
     }
 
     public static void remember(Config config, Site site, JsonObject chrome) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) {
             clear();
             return;
         }
@@ -55,7 +56,7 @@ public final class WebHomeChromeStartup {
     }
 
     public static JsonObject resolve(Config config, Site site) {
-        if (!Setting.isWebHomeFullscreen()) return normal();
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) return normal();
         if (site == null) return new JsonObject();
         if (matches(config) && Prefers.getBoolean(KEY_USER)) return parse(Prefers.getString(KEY_CHROME));
         return chromeFromSite(site);

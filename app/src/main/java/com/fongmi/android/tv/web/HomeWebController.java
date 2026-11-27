@@ -36,7 +36,8 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.server.Server;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingKeys;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
@@ -578,7 +579,7 @@ public class HomeWebController {
         invalidateRemoteSession();
         webView.removeJavascriptInterface(BRIDGE);
         bridgeKey = "";
-        if (Setting.isWebHomeFullscreen()) listener.applyDefaultChrome(site);
+        if (SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) listener.applyDefaultChrome(site);
         else listener.setChrome(normalChrome());
         Server.get().start();
         int token = ++manifestLoadToken;
@@ -792,7 +793,7 @@ public class HomeWebController {
                 pageHost.updateContext(site, resolved, route);
             }
         }
-        if (Setting.isWebHomeFullscreen()) listener.applyDefaultChrome(site);
+        if (SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) listener.applyDefaultChrome(site);
         else listener.setChrome(normalChrome());
         Server.get().start();
         if (!configureBridge(resolved, reload)) {
@@ -1084,7 +1085,7 @@ public class HomeWebController {
     }
 
     public void setToolbar(boolean visible) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) {
             listener.setChrome(normalChrome());
             return;
         }
@@ -1092,7 +1093,7 @@ public class HomeWebController {
     }
 
     public void setChrome(JsonObject payload) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) {
             listener.setChrome(normalChrome());
             return;
         }
@@ -1100,7 +1101,7 @@ public class HomeWebController {
     }
 
     public void restoreChrome() {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_FULLSCREEN, true)) {
             listener.setChrome(normalChrome());
             return;
         }

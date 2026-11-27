@@ -35,6 +35,16 @@ public final class SettingKeys {
     /** 字幕自动匹配开关。默认 false。 */
     public static final String SUBTITLE_AUTO_MATCH = "subtitle_auto_match";
 
+    // ---------------------------------------------------------------- server 包
+
+    /** 同步路径列表（换行分隔）。默认 {@code "TV\nTVBox\nTVData"}。 */
+    public static final String SYNC_PATHS = "sync_paths";
+
+    // ---------------------------------------------------------------- web 包
+
+    /** WebHome 全屏（隐藏系统 chrome）。默认 true。 */
+    public static final String WEB_HOME_FULLSCREEN = "web_home_fullscreen";
+
     private SettingKeys() {
     }
 }

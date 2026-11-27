@@ -23,6 +23,8 @@ import com.fongmi.android.tv.server.ManageService;
 import com.fongmi.android.tv.setting.CustomCspSetting;
 import com.fongmi.android.tv.setting.ProxySetting;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingKeys;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.LoginStateSync;
 import com.fongmi.android.tv.utils.MpvConfigSync;
 import com.fongmi.android.tv.utils.ProgressRequestBody;
@@ -310,9 +312,9 @@ public class Manage implements Process {
     }
 
     private Response syncPaths(Map<String, String> params) {
-        if (params.containsKey("paths")) Setting.putSyncPaths(SyncFiles.getPathsText(SyncFiles.getPaths(params.get("paths"))));
+        if (params.containsKey("paths")) SettingSource.current().put(SettingKeys.SYNC_PATHS, SyncFiles.getPathsText(SyncFiles.getPaths(params.get("paths"))));
         JsonObject object = new JsonObject();
-        List<String> paths = SyncFiles.getPaths(Setting.getSyncPaths());
+        List<String> paths = SyncFiles.getPaths(SettingSource.current().getString(SettingKeys.SYNC_PATHS, "TV\nTVBox\nTVData"));
         object.add("paths", array(paths));
         object.addProperty("text", SyncFiles.getPathsText(paths));
         return json(object);
@@ -515,10 +517,10 @@ public class Manage implements Process {
     }
 
     private Response detectSyncPaths() {
-        Set<String> detected = new LinkedHashSet<>(SyncFiles.getPaths(Setting.getSyncPaths()));
+        Set<String> detected = new LinkedHashSet<>(SyncFiles.getPaths(SettingSource.current().getString(SettingKeys.SYNC_PATHS, "TV\nTVBox\nTVData")));
         for (int type = 0; type <= 2; type++) for (Config config : Config.getAll(type)) addConfiguredPath(detected, config.getUrl());
         List<String> paths = detected.stream().toList();
-        Setting.putSyncPaths(SyncFiles.getPathsText(paths));
+        SettingSource.current().put(SettingKeys.SYNC_PATHS, SyncFiles.getPathsText(paths));
         JsonObject object = new JsonObject();
         object.add("paths", array(paths));
         object.addProperty("text", SyncFiles.getPathsText(paths));

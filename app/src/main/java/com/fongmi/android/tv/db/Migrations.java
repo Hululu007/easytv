@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.fongmi.android.tv.playback.PlaybackConfigIdentity;
+import com.fongmi.android.tv.utils.PlaybackAddressIdentity;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -213,10 +213,10 @@ public class Migrations {
                     List<String> urls = urls(cursor, url >= 0 ? cursor.getString(url) : "", urlsJson >= 0 ? cursor.getString(urlsJson) : "");
                     Set<String> legacy = new LinkedHashSet<>();
                     for (String item : urls) {
-                        String key = PlaybackConfigIdentity.keyForUrl(item);
+                        String key = PlaybackAddressIdentity.keyForUrl(item);
                         if (!key.isEmpty()) legacy.add(key);
                     }
-                    List<String> aliases = PlaybackConfigIdentity.allAddressKeys(type >= 0 ? cursor.getInt(type) : 0, urls);
+                    List<String> aliases = PlaybackAddressIdentity.allAddressKeys(type >= 0 ? cursor.getInt(type) : 0, urls);
                     ContentValues values = new ContentValues();
                     values.put("legacyConfigKeysJson", gson.toJson(new ArrayList<>(legacy)));
                     values.put("addressMatchAliasesJson", gson.toJson(aliases));

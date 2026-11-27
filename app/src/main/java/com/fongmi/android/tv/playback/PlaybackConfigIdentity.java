@@ -4,11 +4,8 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.utils.PlaybackAddressIdentity;
 
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -74,7 +71,7 @@ public final class PlaybackConfigIdentity {
     }
 
     public static String currentName() {
-        return safe(VodConfig.getDesc());
+        return PlaybackAddressIdentity.safe(VodConfig.getDesc());
     }
 
     public static String keyForCid(int cid) {
@@ -121,14 +118,11 @@ public final class PlaybackConfigIdentity {
 
     /** The old protocol is intentionally byte-for-byte URL hashing. */
     public static String keyForUrl(String url) {
-        url = safe(url).trim();
-        return TextUtils.isEmpty(url) ? "" : sha256(url);
+        return PlaybackAddressIdentity.keyForUrl(url);
     }
 
     public static String configType(int type) {
-        if (type == 1) return "live";
-        if (type == 2) return "wall";
-        return "vod";
+        return PlaybackAddressIdentity.configType(type);
     }
 
     public static IdentitySnapshot snapshot(Config config) {
@@ -143,11 +137,11 @@ public final class PlaybackConfigIdentity {
         for (String url : urls) {
             String legacyKey = keyForUrl(url);
             if (!TextUtils.isEmpty(legacyKey) && !legacy.contains(legacyKey)) legacy.add(legacyKey);
-            CanonicalAddress address = canonicalize(url);
+            PlaybackAddressIdentity.CanonicalAddress address = PlaybackAddressIdentity.canonicalize(url);
             if (address == null) continue;
-            add(strict, sha256(material(configType(config.getType()), address, "strict")));
-            add(endpoint, sha256(material(configType(config.getType()), address, "endpoint")));
-            add(host, sha256(material(configType(config.getType()), address, "host")));
+            add(strict, PlaybackAddressIdentity.sha256(PlaybackAddressIdentity.material(configType(config.getType()), address, "strict")));
+            add(endpoint, PlaybackAddressIdentity.sha256(PlaybackAddressIdentity.material(configType(config.getType()), address, "endpoint")));
+            add(host, PlaybackAddressIdentity.sha256(PlaybackAddressIdentity.material(configType(config.getType()), address, "host")));
         }
         return new IdentitySnapshot(normalizeKey(config.ensureInterfaceKey()), config.getType(), strict, endpoint, host, legacy);
     }
@@ -161,96 +155,23 @@ public final class PlaybackConfigIdentity {
     }
 
     public static List<String> strictAddressKeys(int type, List<String> urls) {
-        return keysFor(type, urls, "strict");
+        return PlaybackAddressIdentity.keysFor(type, urls, "strict");
     }
 
     public static List<String> endpointMatchKeys(int type, List<String> urls) {
-        return keysFor(type, urls, "endpoint");
+        return PlaybackAddressIdentity.keysFor(type, urls, "endpoint");
     }
 
     public static List<String> hostMatchKeys(int type, List<String> urls) {
-        return keysFor(type, urls, "host");
+        return PlaybackAddressIdentity.keysFor(type, urls, "host");
     }
 
     public static String normalizeKey(String value) {
-        return safe(value).trim().toLowerCase(Locale.ROOT);
+        return PlaybackAddressIdentity.safe(value).trim().toLowerCase(Locale.ROOT);
     }
 
-    public static CanonicalAddress canonicalize(String value) {
-        String source = safe(value).trim();
-        if (TextUtils.isEmpty(source)) return null;
-        try {
-            URI uri = URI.create(source);
-            String scheme = safe(uri.getScheme()).toLowerCase(Locale.ROOT);
-            if (!"http".equals(scheme) && !"https".equals(scheme)) return null;
-            if (!TextUtils.isEmpty(uri.getUserInfo()) || TextUtils.isEmpty(uri.getHost())) return null;
-            String host = uri.getHost().toLowerCase(Locale.ROOT);
-            int portNumber = uri.getPort();
-            if (("http".equals(scheme) && portNumber == 80) || ("https".equals(scheme) && portNumber == 443)) portNumber = -1;
-            String port = portNumber < 0 ? "" : String.valueOf(portNumber);
-            String path = normalizePath(uri.getRawPath());
-            String query = normalizePercentEncoding(uri.getRawQuery());
-            return new CanonicalAddress(scheme, host, port, path, query);
-        } catch (Exception ignored) {
-            return null;
-        }
-    }
-
-    public static String normalizePath(String value) {
-        String input = TextUtils.isEmpty(value) ? "/" : value;
-        if (!input.startsWith("/")) input = "/" + input;
-        boolean trailing = input.length() > 1 && input.endsWith("/");
-        ArrayDeque<String> stack = new ArrayDeque<>();
-        for (String part : input.split("/", -1)) {
-            if (TextUtils.isEmpty(part) || ".".equals(part)) continue;
-            if ("..".equals(part)) {
-                if (!stack.isEmpty()) stack.removeLast();
-            } else stack.addLast(part);
-        }
-        StringBuilder output = new StringBuilder("/");
-        for (String item : stack) {
-            if (output.length() > 1) output.append('/');
-            output.append(item);
-        }
-        if (trailing && output.length() > 1) output.append('/');
-        return normalizePercentEncoding(output.toString());
-    }
-
-    public static String normalizePercentEncoding(String value) {
-        String input = safe(value);
-        StringBuilder output = new StringBuilder(input.length());
-        for (int i = 0; i < input.length(); i++) {
-            char current = input.charAt(i);
-            if (current == '%' && i + 2 < input.length()) {
-                int high = Character.digit(input.charAt(i + 1), 16);
-                int low = Character.digit(input.charAt(i + 2), 16);
-                if (high >= 0 && low >= 0) {
-                    int decoded = high * 16 + low;
-                    if (isUnreserved(decoded)) output.append((char) decoded);
-                    else output.append('%').append(Character.toUpperCase(input.charAt(i + 1))).append(Character.toUpperCase(input.charAt(i + 2)));
-                    i += 2;
-                    continue;
-                }
-            }
-            output.append(current);
-        }
-        return output.toString();
-    }
-
-    private static List<String> keysFor(int type, List<String> urls, String kind) {
-        LinkedHashSet<String> result = new LinkedHashSet<>();
-        if (urls != null) for (String url : urls) {
-            CanonicalAddress address = canonicalize(url);
-            if (address != null) result.add(sha256(material(configType(type), address, kind)));
-        }
-        return new ArrayList<>(result);
-    }
-
-    private static String material(String type, CanonicalAddress address, String kind) {
-        if ("strict".equals(kind)) return String.join("\n", "webhtv.address.strict.v1", type, address.scheme, address.host, address.port, address.path, address.query);
-        if ("endpoint".equals(kind)) return String.join("\n", "webhtv.address.endpoint.v1", type, address.host, address.port, address.path, address.query);
-        return String.join("\n", "webhtv.address.host.v1", type, address.host, address.port);
-    }
+    // canonicalize / normalizePath / normalizePercentEncoding / keysFor / material /
+    // isUnreserved / sha256 / safe / CanonicalAddress moved to utils.PlaybackAddressIdentity.
 
     private static void add(List<String> values, String value) {
         if (!TextUtils.isEmpty(value) && !values.contains(value)) values.add(value);
@@ -258,42 +179,6 @@ public final class PlaybackConfigIdentity {
 
     private static List<String> unique(List<String> values) {
         return values == null ? new ArrayList<>() : new ArrayList<>(new LinkedHashSet<>(values));
-    }
-
-    private static boolean isUnreserved(int value) {
-        return value >= 'A' && value <= 'Z' || value >= 'a' && value <= 'z' || value >= '0' && value <= '9' || value == '-' || value == '_' || value == '.' || value == '~';
-    }
-
-    private static String sha256(String value) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] bytes = digest.digest(safe(value).getBytes(StandardCharsets.UTF_8));
-            StringBuilder builder = new StringBuilder(bytes.length * 2);
-            for (byte b : bytes) builder.append(String.format(Locale.ROOT, "%02x", b));
-            return builder.toString();
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    private static String safe(String value) {
-        return value == null ? "" : value;
-    }
-
-    public static final class CanonicalAddress {
-        public final String scheme;
-        public final String host;
-        public final String port;
-        public final String path;
-        public final String query;
-
-        private CanonicalAddress(String scheme, String host, String port, String path, String query) {
-            this.scheme = scheme;
-            this.host = host;
-            this.port = port;
-            this.path = path;
-            this.query = query;
-        }
     }
 
     public static final class IdentitySnapshot {

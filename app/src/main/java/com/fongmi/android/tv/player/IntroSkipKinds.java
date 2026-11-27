@@ -20,12 +20,29 @@ import com.github.catvod.crawler.SpiderDebug;
  */
 public final class IntroSkipKinds {
 
+    /**
+     * 片段跳过模式与片段类型常量。
+     *
+     * <p>原本在 {@code setting.Setting} 里，但只有 {@code player} 包用它们（本类与
+     * {@code IntroSkipPlayback}），{@code Setting} 留一份自己的副本供读写方法使用。
+     * 搬出来让 {@code player} 内部不再出现 {@code Setting.*} 引用。
+     */
+    public static final int OFF = 0;
+    public static final int AUTO = 1;
+    public static final int CONFIRM = 2;
+    public static final int KIND_RECAP = 1;
+    public static final int KIND_INTRO = 1 << 1;
+    public static final int KIND_OUTRO = 1 << 2;
+    public static final int KIND_PREVIEW = 1 << 3;
+    public static final int KIND_ALL = KIND_RECAP | KIND_INTRO | KIND_OUTRO | KIND_PREVIEW;
+    public static final int KIND_DEFAULT = KIND_RECAP | KIND_INTRO | KIND_OUTRO;
+
     /** 与多选框行序一致的位掩码，改动顺序时两处要一起改。 */
     private static final int[] FLAGS = {
-            Setting.INTRO_SKIP_KIND_RECAP,
-            Setting.INTRO_SKIP_KIND_INTRO,
-            Setting.INTRO_SKIP_KIND_OUTRO,
-            Setting.INTRO_SKIP_KIND_PREVIEW,
+            KIND_RECAP,
+            KIND_INTRO,
+            KIND_OUTRO,
+            KIND_PREVIEW,
     };
 
     private static final int[] LABELS = {
@@ -73,9 +90,9 @@ public final class IntroSkipKinds {
 
     /** 当前选择的摘要，用于设置页那一行的右侧文字。 */
     public static String summary() {
-        int kinds = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, Setting.INTRO_SKIP_KIND_DEFAULT);
+        int kinds = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, KIND_DEFAULT);
         if (kinds == 0) return ResUtil.getString(R.string.intro_skip_kinds_none);
-        if (kinds == Setting.INTRO_SKIP_KIND_ALL) return ResUtil.getString(R.string.intro_skip_kinds_all);
+        if (kinds == KIND_ALL) return ResUtil.getString(R.string.intro_skip_kinds_all);
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < FLAGS.length; i++) {
             if ((kinds & FLAGS[i]) == 0) continue;
@@ -90,7 +107,7 @@ public final class IntroSkipKinds {
      */
     public static void show(Activity activity, Runnable onChanged) {
         if (activity == null || activity.isFinishing()) return;
-        int kinds = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, Setting.INTRO_SKIP_KIND_DEFAULT);
+        int kinds = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, KIND_DEFAULT);
         String[] labels = new String[FLAGS.length];
         boolean[] checked = new boolean[FLAGS.length];
         for (int i = 0; i < FLAGS.length; i++) {
@@ -103,7 +120,7 @@ public final class IntroSkipKinds {
                 .setPositiveButton(R.string.dialog_positive, (d, w) -> {
                     int result = 0;
                     for (int i = 0; i < FLAGS.length; i++) if (checked[i]) result |= FLAGS[i];
-                    SettingSource.current().put(SettingKeys.INTRO_SKIP_KINDS, result & Setting.INTRO_SKIP_KIND_ALL);
+                    SettingSource.current().put(SettingKeys.INTRO_SKIP_KINDS, result & KIND_ALL);
                     if (onChanged != null) onChanged.run();
                 })
                 .setNegativeButton(R.string.dialog_negative, null)

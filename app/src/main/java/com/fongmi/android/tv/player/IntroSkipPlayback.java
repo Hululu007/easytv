@@ -288,9 +288,9 @@ public class IntroSkipPlayback {
      */
     public boolean apply(PlayerManager player, EndingAction onEnding) {
         if (player == null || player.isReleased() || plan == null || plan.isEmpty()) return false;
-        int mode = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_MODE, Setting.INTRO_SKIP_OFF);
-        if (mode == Setting.INTRO_SKIP_OFF) return false;
-        if (mode == Setting.INTRO_SKIP_CONFIRM && hasConfirmation(player)) return true;
+        int mode = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_MODE, IntroSkipKinds.OFF);
+        if (mode == IntroSkipKinds.OFF) return false;
+        if (mode == IntroSkipKinds.CONFIRM && hasConfirmation(player)) return true;
         long position = player.getPosition();
         long duration = player.getDuration();
         if (position < 0) return false;
@@ -323,7 +323,7 @@ public class IntroSkipPlayback {
             if (target <= 0 && !canEnd) continue;
 
             SpiderDebug.log("intro-skip", "hit kind=%s provider=%s from=%d start=%d end=%d openEnded=%s target=%d canEnd=%s duration=%d mode=%d", segment.getKind(), segment.getProvider(), position, start, segment.getEndMs(), segment.isOpenEnded(), target, canEnd, duration, mode);
-            if (mode == Setting.INTRO_SKIP_AUTO) {
+            if (mode == IntroSkipKinds.AUTO) {
                 int expectedGeneration = generation;
                 if (runSkip(player, segment, target, canEnd, onEnding)) {
                     if (expectedGeneration == generation) skipped.add(id);
@@ -331,7 +331,7 @@ public class IntroSkipPlayback {
                 }
                 continue;
             }
-            if (mode == Setting.INTRO_SKIP_CONFIRM && skipConfirmListener != null) {
+            if (mode == IntroSkipKinds.CONFIRM && skipConfirmListener != null) {
                 int current = generation;
                 // 只有确认框真的弹出来了才算已处理；被别的框挡住时留着下个 tick 再问
                 if (isConfirmationPending(segment)) return true;
@@ -421,10 +421,10 @@ public class IntroSkipPlayback {
 
     private boolean isKindEnabled(Segment segment) {
         switch (segment.getKind()) {
-            case RECAP: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, Setting.INTRO_SKIP_KIND_DEFAULT) & Setting.INTRO_SKIP_KIND_RECAP) != 0;
-            case INTRO: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, Setting.INTRO_SKIP_KIND_DEFAULT) & Setting.INTRO_SKIP_KIND_INTRO) != 0;
-            case OUTRO: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, Setting.INTRO_SKIP_KIND_DEFAULT) & Setting.INTRO_SKIP_KIND_OUTRO) != 0;
-            case PREVIEW: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, Setting.INTRO_SKIP_KIND_DEFAULT) & Setting.INTRO_SKIP_KIND_PREVIEW) != 0;
+            case RECAP: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, IntroSkipKinds.KIND_DEFAULT) & IntroSkipKinds.KIND_RECAP) != 0;
+            case INTRO: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, IntroSkipKinds.KIND_DEFAULT) & IntroSkipKinds.KIND_INTRO) != 0;
+            case OUTRO: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, IntroSkipKinds.KIND_DEFAULT) & IntroSkipKinds.KIND_OUTRO) != 0;
+            case PREVIEW: return (SettingSource.current().getInt(SettingKeys.INTRO_SKIP_KINDS, IntroSkipKinds.KIND_DEFAULT) & IntroSkipKinds.KIND_PREVIEW) != 0;
             default: return false;
         }
     }

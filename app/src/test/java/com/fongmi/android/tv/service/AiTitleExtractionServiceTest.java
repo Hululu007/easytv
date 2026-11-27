@@ -2,10 +2,10 @@ package com.fongmi.android.tv.service;
 
 import com.fongmi.android.tv.title.AiTitleExtractionService;
 import com.fongmi.android.tv.bean.AiConfig;
-import com.fongmi.android.tv.title.MediaTitleLearningExample;
-import com.fongmi.android.tv.title.MediaTitleParser;
-import com.fongmi.android.tv.title.MediaTitleRequest;
-import com.fongmi.android.tv.title.MediaTitleResolution;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleParser;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
 
 import org.junit.Test;
 

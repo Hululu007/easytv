@@ -13,7 +13,7 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.utils.DanmakuUrlPolicy;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.title.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
 import com.fongmi.android.tv.title.MediaTitleResolver;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;

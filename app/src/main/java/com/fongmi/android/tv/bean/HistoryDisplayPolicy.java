@@ -1,8 +1,8 @@
 package com.fongmi.android.tv.bean;
 
 import com.fongmi.android.tv.playback.TmdbSeasonProgressStore;
-import com.fongmi.android.tv.title.MediaTitleParser;
-import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.utils.MediaTitleParser;
+import com.fongmi.android.tv.utils.EpisodeSeasonPolicy;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.bean;
 
-import com.fongmi.android.tv.title.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 
 import org.junit.Test;
 

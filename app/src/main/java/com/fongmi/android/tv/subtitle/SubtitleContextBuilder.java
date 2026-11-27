@@ -3,9 +3,9 @@ package com.fongmi.android.tv.subtitle;
 import com.fongmi.android.tv.subtitle.model.ResolvedMediaIdentity;
 import com.fongmi.android.tv.subtitle.model.SubtitleContext;
 import com.fongmi.android.tv.subtitle.model.SubtitleRequest;
-import com.fongmi.android.tv.title.MediaTitleLearningExample;
-import com.fongmi.android.tv.title.MediaTitleRequest;
-import com.fongmi.android.tv.title.MediaTitleResolution;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
 import com.fongmi.android.tv.title.MediaTitleResolver;
 
 import java.net.URI;

@@ -16,7 +16,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
-import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.utils.EpisodeSeasonPolicy;
 import com.fongmi.android.tv.utils.SearchResultFilter;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.Util;

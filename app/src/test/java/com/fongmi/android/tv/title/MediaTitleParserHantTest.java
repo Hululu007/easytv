@@ -1,4 +1,5 @@
 package com.fongmi.android.tv.title;
+import com.fongmi.android.tv.utils.MediaTitleParser;
 
 import com.github.catvod.utils.Trans;
 

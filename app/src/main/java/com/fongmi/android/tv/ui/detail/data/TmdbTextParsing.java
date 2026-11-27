@@ -6,7 +6,7 @@ import androidx.annotation.Nullable;
 
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Trans;
-import com.fongmi.android.tv.title.MediaTitleResolution;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
 import com.fongmi.android.tv.ui.helper.TmdbRecommendationRows;
 
 import com.fongmi.android.tv.bean.TmdbItem;

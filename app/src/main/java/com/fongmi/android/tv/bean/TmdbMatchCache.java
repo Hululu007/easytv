@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.title.MediaTitleParser;
+import com.fongmi.android.tv.utils.MediaTitleParser;
 import com.fongmi.android.tv.utils.TmdbLanguagePolicy;
 import com.github.catvod.utils.Trans;
 

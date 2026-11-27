@@ -5,6 +5,11 @@ import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.utils.TmdbLanguagePolicy;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.utils.MediaTitleParser;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
+import com.fongmi.android.tv.utils.MediaTitleCandidate;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.ArrayList;

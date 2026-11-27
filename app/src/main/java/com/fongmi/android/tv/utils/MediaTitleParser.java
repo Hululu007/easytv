@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.title;
+package com.fongmi.android.tv.utils;
 
 import java.util.ArrayList;
 import java.util.Comparator;

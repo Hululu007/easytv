@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.title;
+package com.fongmi.android.tv.utils;
 
 import java.util.Objects;
 import java.util.Locale;

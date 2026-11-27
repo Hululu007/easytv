@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.ui.helper;
 
-import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.utils.EpisodeSeasonPolicy;
 import android.app.Activity;
 import android.text.TextUtils;
 
@@ -25,11 +25,11 @@ import com.fongmi.android.tv.service.AiRecommendationService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
 import com.fongmi.android.tv.service.TmdbService;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.title.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.title.MediaTitleLearningStore;
-import com.fongmi.android.tv.title.MediaTitleParser;
-import com.fongmi.android.tv.title.MediaTitleRequest;
-import com.fongmi.android.tv.title.MediaTitleResolution;
+import com.fongmi.android.tv.utils.MediaTitleParser;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
 import com.fongmi.android.tv.title.MediaTitleResolver;
 import com.fongmi.android.tv.utils.EpisodeTitleFormatter;
 import com.fongmi.android.tv.utils.ResUtil;

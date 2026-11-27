@@ -1,4 +1,9 @@
 package com.fongmi.android.tv.title;
+import com.fongmi.android.tv.utils.MediaTitleParser;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
+import com.fongmi.android.tv.utils.MediaTitleCandidate;
 
 import org.junit.Test;
 

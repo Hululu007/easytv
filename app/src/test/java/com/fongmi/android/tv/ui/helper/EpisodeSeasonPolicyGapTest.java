@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.ui.helper;
 
-import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.utils.EpisodeSeasonPolicy;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

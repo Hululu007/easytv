@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.title;
+package com.fongmi.android.tv.utils;
 
 import com.google.gson.annotations.SerializedName;
 

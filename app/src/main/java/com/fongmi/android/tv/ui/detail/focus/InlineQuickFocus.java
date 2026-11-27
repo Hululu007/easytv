@@ -14,7 +14,7 @@ import com.github.catvod.crawler.SpiderDebug;
 import java.lang.reflect.Proxy;
 import java.util.function.Consumer;
 import android.app.Dialog;
-import com.fongmi.android.tv.title.EpisodeSeasonPolicy;
+import com.fongmi.android.tv.utils.EpisodeSeasonPolicy;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.ImageView;
 import com.fongmi.android.tv.bean.TmdbItem;

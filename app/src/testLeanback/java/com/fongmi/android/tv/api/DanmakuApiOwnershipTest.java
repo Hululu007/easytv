@@ -129,8 +129,8 @@ public class DanmakuApiOwnershipTest {
         assertTrue(call.isCanceled()); assertTrue(found.isEmpty());
     }
 
-    private static com.fongmi.android.tv.title.MediaTitleRequest titleRequest() {
-        return com.fongmi.android.tv.title.MediaTitleRequest.builder().siteKey("site").vodId("vod")
+    private static com.fongmi.android.tv.utils.MediaTitleRequest titleRequest() {
+        return com.fongmi.android.tv.utils.MediaTitleRequest.builder().siteKey("site").vodId("vod")
                 .rawTitle("Original").episodeName("Episode 1").allowAi(true).build();
     }
 
@@ -201,9 +201,9 @@ public class DanmakuApiOwnershipTest {
     @org.robolectric.annotation.Implements(com.fongmi.android.tv.title.MediaTitleResolver.class)
     public static class TitleStages {
         static int aiQueries;
-        @org.robolectric.annotation.Implementation protected List<String> queryTitles(com.fongmi.android.tv.title.MediaTitleRequest request, int limit) { return new ArrayList<>(Arrays.asList("original1", "original2")); }
-        @org.robolectric.annotation.Implementation protected List<String> queryCleanedTitles(com.fongmi.android.tv.title.MediaTitleRequest request, int limit) { return new ArrayList<>(Collections.singletonList("clean")); }
-        @org.robolectric.annotation.Implementation protected List<String> queryAiFallbackTitles(com.fongmi.android.tv.title.MediaTitleRequest request, int limit) { aiQueries++; return new ArrayList<>(Collections.singletonList("ai")); }
+        @org.robolectric.annotation.Implementation protected List<String> queryTitles(com.fongmi.android.tv.utils.MediaTitleRequest request, int limit) { return new ArrayList<>(Arrays.asList("original1", "original2")); }
+        @org.robolectric.annotation.Implementation protected List<String> queryCleanedTitles(com.fongmi.android.tv.utils.MediaTitleRequest request, int limit) { return new ArrayList<>(Collections.singletonList("clean")); }
+        @org.robolectric.annotation.Implementation protected List<String> queryAiFallbackTitles(com.fongmi.android.tv.utils.MediaTitleRequest request, int limit) { aiQueries++; return new ArrayList<>(Collections.singletonList("ai")); }
     }
 
     private static void drain() { ((ShadowLooper) org.robolectric.shadow.api.Shadow.extract(Looper.getMainLooper())).idle(); }

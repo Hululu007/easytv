@@ -2,6 +2,9 @@ package com.fongmi.android.tv.title;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.AiConfig;
+import com.fongmi.android.tv.utils.MediaTitleLearningExample;
+import com.fongmi.android.tv.utils.MediaTitleRequest;
+import com.fongmi.android.tv.utils.MediaTitleResolution;
 import com.github.catvod.utils.Path;
 
 import java.io.File;

@@ -247,3 +247,75 @@ node 现有依赖:      App 2, core 2, R 5, utils 4, theme 1, databind 1, nodejs
 排在很后面，但 13 条正向边恰恰说明 `bean` 大量使用 `gson`，而 `gson` 是它的适配器。
 
 剩余的 26 对需要同样逐对核查，不能再用「都贵」打发。
+
+---
+
+## 补记五：33 → 32，`bean↔server` —— 三个 bean 类在算一个本可以自己算的地址
+
+逐对核查反向边 ≥3 的 26 对时找到的第二对。
+
+### 现象
+
+`bean` 有 3 个类 import `server`，每处都只用 `Server.get().getAddress(...)`：
+
+```
+bean/CastVideo.java   Server.get().getAddress()
+bean/Core.java        Server.get().getAddress("/tvbus")
+bean/Device.java      Server.get().getAddress()
+```
+
+而 `Server.getAddress(boolean local)` 的实现是：
+
+```java
+public String getAddress(boolean local) {
+    return "http://" + (local ? "127.0.0.1" : Util.getIp()) + ":" + Proxy.getPort();
+}
+```
+
+**`Util` 和 `Proxy` 都来自 catvod 模块，不含 `Server` 自身任何状态。** 这是一个纯计算，
+三处 bean 却为此反向依赖了整个 server 包。
+
+### 处置
+
+在 `bean/Device` 加一个 `public static String localAddress()`（`Device` 本来就在处理网卡/IP，
+语义最贴），三处调用改指向它，删除 3 个 `server` import。
+
+`bean` 已依赖 catvod（3 处），新增的 `Util`/`Proxy` 不引入新的包级环。
+
+### 结果
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `deps.bidirectional_pairs` | 33 | **32** |
+| `totals.java_files` | 2701 | 2701 |
+| `bean → server` import | 3 文件 | **0** |
+
+### 这两对（`bean↔gson` 与 `bean↔server`）的共同模式
+
+都是**「本该算的，变成了依赖」**：
+
+- `gson` 的 adapter 本该和 model 同包；
+- 本地地址本该就地算，而不是问 Server。
+
+它们都与 `EpisodeSeasonPolicy`（挂在 ui/helper）、`CookieBridge`（挂在 web）、
+`TmdbSitePolicy`（挂在 setting）同一类。**这类"位置/职责放错"的环在 33 对里还有多少，
+必须继续逐对核查才能回答。**
+
+### 已核查为「真耦合」的（本轮确认，不再重试）
+
+| 对 | 性质 |
+|---|---|
+| `bean↔history` | `HistoryDisplayPolicy` 自身依赖 playback/title/ui，搬则 1 边换 3 边 |
+| `node↔playback` | 共享隔离协议，含对象同一性校验 |
+| `bean↔event` | `RefreshEvent` 携带 `Vod` 是核心职责，反转破坏事件语义 |
+| `bean↔title` | 两个 cache 真用 `new MediaTitleParser()`（我的 grep 一度误判为死 import） |
+| `bean↔impl` | `Diffable` 可移（1 边减少），但 `Callback` 被 `VodConfig.load` 签名锁定 |
+| `player↔server` | 4 个 `server.proxy` 类被 proxy 内部 6+ 类共用，搬走破坏该子包完整性 |
+| `server↔service` | `ManageService` 是服务宿主 |
+| `plugin↔ui` | `instanceof PlaybackActivity` 判定是设计约束 |
+| `playback↔setting` | `currentKey()` 带 `KEY_CACHE` + 写库副作用 |
+
+剩余待查：`api↔player`、`api↔web`、`service↔ui`、`cache↔player`、`player↔cache`、
+`api↔utils`、`bean↔playback`、`bean↔db`、`bean↔setting`、`api↔setting`、`ui↔web`、
+`api↔bean`、`bean↔utils`、`player↔setting`、`bean↔following`、`server↔setting`、
+`setting↔utils`、`server↔ui`、`player↔ui`、`player↔utils`、`bean↔player`、`bean↔web`。

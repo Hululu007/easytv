@@ -13,7 +13,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Diffable;
-import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.gson.annotations.SerializedName;
@@ -60,6 +59,17 @@ public class Device implements Diffable<Device>, Comparable<Device> {
     // 会随网络变化的 ip（以及 time）仍然每次实时取值。
     private static final Object IDENTITY_LOCK = new Object();
     private static volatile boolean identityReady;
+    /**
+     * 本机局域网地址（http://{ip}:{proxyPort}）。
+     *
+     * <p>原先三处 bean 类都调 {@code Server.get().getAddress()} 拿这个串，于是
+     * bean 反向依赖 server。但该方法的实现只是把 catvod 的网卡 IP 和代理端口拼起来，
+     * 不含 Server 自身任何状态——就地算即可，bean 不必再知道 Server 存在。
+     */
+    public static String localAddress() {
+        return "http://" + com.github.catvod.utils.Util.getIp() + ":" + com.github.catvod.Proxy.getPort();
+    }
+
     private static String identityUuid;
     private static String identityName;
     private static String identitySerial;
@@ -107,7 +117,7 @@ public class Device implements Diffable<Device>, Comparable<Device> {
         device.setWlan(identityWlan);
         device.setUuid(identityUuid);
         device.setName(identityName);
-        device.setIp(Server.get().getAddress());
+        device.setIp(localAddress());
         device.setType(identityType);
         return device;
     }

@@ -114,21 +114,6 @@ public class PlaybackPerformanceSetting {
         applyAuto();
     }
 
-    private static void applyRecommendedProfile(int kernel) {
-        KernelPerformanceSetting.applyPreset(kernel, PROFILE_RECOMMENDED);
-        if (kernel == PlayerSetting.EXO) {
-            putRecommendedFlags();
-            ExoPerformanceSetting.applyRecommended();
-            Prefers.put("render", PlayerSetting.RENDER_SURFACE);
-            Prefers.put("tunnel", false);
-            Prefers.put("exo_4k_compat", true);
-        } else if (kernel == PlayerSetting.MPV) {
-            MpvPerformanceSetting.applyRecommended();
-            put(KEY_MPV_DV7_HANDLING, DV7_HANDLING_P81);
-        } else {
-            IjkPerformanceSetting.applyRecommended();
-        }
-    }
 
     private static void applyAutoProfile(int kernel) {
         KernelPerformanceSetting.applyPreset(kernel, PROFILE_AUTO);
@@ -843,24 +828,6 @@ public class PlaybackPerformanceSetting {
                         values.get(KEY_PROFILE_MERGE_MIGRATED_MASK)));
     }
 
-    private static boolean writeProfileMergeState(
-            PlaybackProfileMergePolicy.State state) {
-        PlaybackProfileMergePolicy.State safe = state == null
-                ? PlaybackProfileMergePolicy.State.legacyRollback() : state;
-        try {
-            SharedPreferences.Editor editor = Prefers.getPrefers().edit();
-            editor.putInt(KEY_PROFILE_MERGE_SCHEMA,
-                    PlaybackProfileMergePolicy.CURRENT_SCHEMA_VERSION);
-            editor.putBoolean(KEY_PROFILE_MERGE_ROLLED_BACK,
-                    safe.rolledBack());
-            editor.putInt(KEY_PROFILE_MERGE_MIGRATED_MASK,
-                    safe.migratedMask());
-            editor.apply();
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
-    }
 
     private static int rawProfile(int kernel) {
         return rawProfileValue(
@@ -895,13 +862,6 @@ public class PlaybackPerformanceSetting {
         }
     }
 
-    private static PlaybackProfileMergePolicy.Slot mergeSlot(int kernel) {
-        return switch (PlayerSetting.sanitizePlayer(kernel)) {
-            case PlayerSetting.MPV -> PlaybackProfileMergePolicy.Slot.MPV;
-            case PlayerSetting.IJK -> PlaybackProfileMergePolicy.Slot.IJK;
-            default -> PlaybackProfileMergePolicy.Slot.EXO;
-        };
-    }
 
     private static void applyKernelSpecificPreset(int kernel, int profile) {
         if (kernel == PlayerSetting.EXO) {

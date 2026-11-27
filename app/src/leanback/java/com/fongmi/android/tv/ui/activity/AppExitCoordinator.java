@@ -6,7 +6,7 @@ import android.content.Context;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.DLNARendererService;
-import com.fongmi.android.tv.service.ManageService;
+import com.fongmi.android.tv.server.ManageService;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.ui.audio.AudioMiniPlayer;
 import com.github.catvod.crawler.SpiderDebug;

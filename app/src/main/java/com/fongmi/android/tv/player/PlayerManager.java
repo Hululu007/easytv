@@ -74,7 +74,7 @@ import com.fongmi.android.tv.player.ijk.IjkRealtimeRecoveryPolicy;
 import com.fongmi.android.tv.player.ijk.IjkRuntimeProfileController;
 import com.fongmi.android.tv.player.ijk.IjkRuntimeProfilePolicy;
 import com.fongmi.android.tv.player.ijk.IjkRuntimeProfiles;
-import com.fongmi.android.tv.player.danmaku.DanmakuUrlPolicy;
+import com.fongmi.android.tv.utils.DanmakuUrlPolicy;
 import com.fongmi.android.tv.player.danmaku.LiveDanmakuBatcher;
 import com.fongmi.android.tv.player.danmaku.LiveDanmakuBuffer;
 import com.fongmi.android.tv.player.danmaku.LiveDanmakuMessage;

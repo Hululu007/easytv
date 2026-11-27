@@ -17,7 +17,7 @@ import androidx.fragment.app.FragmentActivity;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogManagePageBatteryBinding;
 import com.fongmi.android.tv.databinding.DialogManagePageBinding;
-import com.fongmi.android.tv.service.ManageService;
+import com.fongmi.android.tv.server.ManageService;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.ResUtil;

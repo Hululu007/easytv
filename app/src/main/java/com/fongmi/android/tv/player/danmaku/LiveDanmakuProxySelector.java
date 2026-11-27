@@ -1,4 +1,5 @@
 package com.fongmi.android.tv.player.danmaku;
+import com.fongmi.android.tv.utils.DanmakuUrlPolicy;
 
 import java.io.IOException;
 import java.net.Proxy;

@@ -548,34 +548,7 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
 
 
 
-    private void drawCurvedLight(Canvas canvas, int w, int h, float progress, int coreColor, int edgeColor) {
-        float startX = w * (-0.26f + progress * 1.42f);
-        float y = h * (0.18f + 0.42f * (float) Math.sin(progress * Math.PI * 2.0));
-        float thickness = Math.max(h * 0.045f, w * 0.055f);
-        path.reset();
-        path.moveTo(startX - w * 0.24f, y);
-        path.cubicTo(startX + w * 0.04f, y - h * 0.18f, startX + w * 0.34f, y + h * 0.22f, startX + w * 0.74f, y + h * 0.02f);
-        path.lineTo(startX + w * 0.74f, y + thickness);
-        path.cubicTo(startX + w * 0.34f, y + h * 0.22f + thickness, startX + w * 0.04f, y - h * 0.18f + thickness, startX - w * 0.24f, y + thickness);
-        path.close();
-        paint.setShader(new LinearGradient(startX - w * 0.24f, y, startX + w * 0.74f, y + thickness, new int[]{Color.TRANSPARENT, edgeColor, coreColor, edgeColor, Color.TRANSPARENT}, new float[]{0f, 0.24f, 0.5f, 0.76f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawPath(path, paint);
-        paint.setShader(null);
-    }
 
-    private void drawFlowLight(Canvas canvas, int w, int h, float progress, int color, int edgeColor) {
-        float center = -w * 0.45f + progress * w * 1.9f;
-        float width = Math.max(w * 0.075f, h * 0.045f);
-        path.reset();
-        path.moveTo(center - width, -h * 0.04f);
-        path.lineTo(center + width * 0.18f, -h * 0.04f);
-        path.lineTo(center + width * 1.05f, h * 1.04f);
-        path.lineTo(center - width * 0.14f, h * 1.04f);
-        path.close();
-        paint.setShader(new LinearGradient(center - width, 0, center + width, h, new int[]{Color.TRANSPARENT, edgeColor, color, edgeColor, Color.TRANSPARENT}, new float[]{0f, 0.26f, 0.5f, 0.74f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawPath(path, paint);
-        paint.setShader(null);
-    }
 
     private void drawRibbon(Canvas canvas, int w, int h, float startY, float endY, int color, int edgeColor) {
         path.reset();

@@ -53,7 +53,9 @@ public class TvAppExitSourceTest {
         String server = read("main", "java", "com", "fongmi", "android", "tv", "server", "Server.java");
 
         assertTrue(server.contains("Nano expected = nano;"));
-        assertTrue(server.contains("if (manage || service != null || nano != expected) return;"));
+        // service 句柄已迁到 PlaybackService（server -><- service 曾是一对双向包依赖），
+        // 断言改为等价的 current() 读取，判据不变：只有一个「没有播放服务」的服务器才能被停。
+        assertTrue(server.contains("if (manage || PlaybackService.current() != null || nano != expected) return;"));
     }
 
     @Test
@@ -79,8 +81,9 @@ public class TvAppExitSourceTest {
         assertTrue(app.contains("DanmakuSearchListFocusFixer.start()"));
         assertTrue(fixer.contains("HANDLER.removeCallbacks(PULSE)"));
         assertTrue(fixer.contains("if (!started) return;"));
-        assertTrue(server.contains("if (service == expected) service = null;"));
-        assertTrue(playback.contains("Server.get().clearService(this)"));
+        // 同上：注销实现从 Server 挪到 PlaybackService.unpublish，语义仍是"只清掉自己那一份"。
+        assertTrue(playback.contains("public static void unpublish(PlaybackService expected) {\n        if (current == expected) current = null;"));
+        assertTrue(playback.contains("unpublish(this);"));
         assertTrue(syncer.contains("public static void syncDue(boolean startup) {\n        if (!started) return;"));
     }
 

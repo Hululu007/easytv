@@ -1363,10 +1363,6 @@ public class GitCloudDialog extends BaseAlertDialog {
 
 
 
-    private void putInitialUri(Intent intent, String documentId) {
-        if (intent == null || TextUtils.isEmpty(documentId) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
-        intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", documentId));
-    }
 
     private void handleDownloadFileUri(Uri uri) {
         GitFile file = pendingDownloadFile;

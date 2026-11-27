@@ -1269,19 +1269,6 @@ public class TmdbHeaderView {
      * 异步请求 OMDB 并渲染多来源评分。匹配不到数据时保持隐藏。
      */
 
-    private void renderSourceRatingChips(com.google.android.material.textview.MaterialTextView label, View scroll, ViewGroup container, java.util.List<String[]> chips) {
-        container.removeAllViews();
-        if (chips == null || chips.isEmpty()) {
-            label.setVisibility(View.GONE);
-            scroll.setVisibility(View.GONE);
-            return;
-        }
-        for (String[] chip : chips) {
-            container.addView(createSourceRatingChip(chip[0], chip[1], chip[2]));
-        }
-        label.setVisibility(View.VISIBLE);
-        scroll.setVisibility(View.VISIBLE);
-    }
 
     private String omdbRatingCacheKey(String imdbId, String omdbApiKey) {
         return imdbId + "|" + omdbApiKey;

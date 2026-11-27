@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.service;
+package com.fongmi.android.tv.server;
 
 import android.app.Activity;
 import android.app.Notification;
@@ -23,7 +23,6 @@ import androidx.core.content.ContextCompat;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.utils.Notify;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Util;

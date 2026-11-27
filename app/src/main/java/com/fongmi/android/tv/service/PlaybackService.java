@@ -41,7 +41,6 @@ import com.fongmi.android.tv.player.engine.PlaySpec;
 import com.fongmi.android.tv.player.lyrics.DesktopLyricsWindow;
 import com.fongmi.android.tv.player.lyrics.LyricsLine;
 import com.fongmi.android.tv.player.lyrics.LyricsResult;
-import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.ui.audio.AudioHistory;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.crawler.SpiderDebug;
@@ -58,6 +57,28 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 public class PlaybackService extends MediaLibraryService implements MediaLibrarySession.Callback, PlayerManager.Callback {
+
+    /**
+     * The single live PlaybackService handle.
+     *
+     * <p>This used to live on {@code Server}, which meant the service had to import the
+     * server package purely to publish itself — a holder inversion that kept
+     * {@code service <-> server} a package cycle. The registry belongs to the thing being
+     * registered. {@code Server.getService()} still works; it delegates here.
+     */
+    private static volatile PlaybackService current;
+
+    public static PlaybackService current() {
+        return current;
+    }
+
+    public static void publish(PlaybackService service) {
+        current = service;
+    }
+
+    public static void unpublish(PlaybackService expected) {
+        if (current == expected) current = null;
+    }
 
     public static final String LOCAL_BIND_ACTION = BuildConfig.APPLICATION_ID.concat(".LOCAL_BIND");
 
@@ -121,7 +142,7 @@ private AudioHistory.Record audioHistoryRecord;
     public static void holdOriginLease(com.fongmi.android.tv.playback.origin.OriginSessionClient client,
                                        com.fongmi.android.tv.bean.History history) {
         holdOriginLease(client);
-        PlaybackService service = Server.get().getService();
+        PlaybackService service = current;
         if (service != null) {
             if (!service.originKeepAlive) service.originPreviousKeepAlive = service.keepAlive;
             service.originKeepAlive = true;
@@ -141,7 +162,7 @@ private AudioHistory.Record audioHistoryRecord;
 
     public static void releaseOriginLease() {
         com.fongmi.android.tv.playback.origin.OriginSessionClient client = com.fongmi.android.tv.playback.origin.OriginLease.clear();
-        PlaybackService service = Server.get().getService();
+        PlaybackService service = current;
         if (service != null) { App.removeCallbacks(service.originProgressTicker); service.originHistory = null; service.originPlaybackKey = null; if (service.originKeepAlive) { service.originKeepAlive = false; service.keepAlive = service.originPreviousKeepAlive; } }
         if (client != null) try {
             client.close();
@@ -160,13 +181,13 @@ private AudioHistory.Record audioHistoryRecord;
     }
 
     public static boolean canContinueInBackground() {
-        PlaybackService service = Server.get().getService();
+        PlaybackService service = current;
         PlayerManager manager = service == null ? null : service.player;
         return PlaybackExitPolicy.canContinueInBackground(running, manager != null && !manager.isReleased(), manager != null && !manager.isEmpty());
     }
 
     public static void shutdown(Context context) {
-        PlaybackService service = Server.get().getService();
+        PlaybackService service = current;
         if (service != null) service.shutdown();
         context.stopService(new Intent(context, PlaybackService.class));
     }
@@ -221,7 +242,7 @@ private AudioHistory.Record audioHistoryRecord;
         if (SpiderDebug.isEnabled()) SpiderDebug.log("playback-flow", "service session ready cost=%dms", System.currentTimeMillis() - start);
         session.setSessionActivity(buildDefaultIntent());
         EventBus.getDefault().register(this);
-        Server.get().setService(this);
+        publish(this);
         setupNotification();
         // Direct SessionToken controllers bypass MediaSessionService binding, so register the session for media notifications.
         addSession(session);
@@ -324,7 +345,7 @@ private AudioHistory.Record audioHistoryRecord;
         // total limit converges here. Nothing else marks "playback ended" for both engines.
         CacheScheduler.get().onPlaybackEnded();
         removeForeground();
-        Server.get().clearService(this);
+        unpublish(this);
         EventBus.getDefault().unregister(this);
         super.onDestroy();
         if (SpiderDebug.isEnabled()) SpiderDebug.log("playback-lifecycle", "service destroy after running=%s", running);

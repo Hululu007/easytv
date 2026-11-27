@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.danmaku;
+package com.fongmi.android.tv.utils;
 
 import java.net.URI;
 import java.net.URISyntaxException;

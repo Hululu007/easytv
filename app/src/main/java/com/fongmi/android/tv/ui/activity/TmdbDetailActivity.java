@@ -7871,8 +7871,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void rememberInlineControlFocus() {
-        View focus = getCurrentFocus();
-        if (focus != null && InlineQuickFocus.isInside((ViewGroup) inlineControlsView(), focus)) inlineControlFocus = focus;
+        inlineControlFocus = InlineQuickFocus.rememberFocus(inlineControlsView(), getCurrentFocus(), inlineControlFocus);
     }
 
     private boolean isInlineControlsVisible() {

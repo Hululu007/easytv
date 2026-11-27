@@ -262,4 +262,27 @@ public class InlineQuickFocusTest {
         assertFalse("菜单键不属于接管集合", InlineQuickFocus.isFullscreenHiddenPlaybackKey(
                 new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MENU), true, true, false));
     }
+
+    /**
+     * 控制条焦点记忆——Host 接口第一刀的验收。
+     *
+     * <p>原实现是 Activity 里的两行，读 {@code getCurrentFocus()} 与 {@code inlineControlsView()}。
+     * 抽成参数后，这里可以覆盖它的三个分支：容器缺失、焦点在容器内、焦点在容器外。
+     */
+    @Test
+    public void rememberFocusKeepsPreviousOutsideTheControlBar() {
+        FragmentActivity activity = Robolectric.buildActivity(FragmentActivity.class).setup().get();
+        FrameLayout container = new FrameLayout(activity);
+        View inside = new View(activity);
+        View outside = new View(activity);
+        View previous = new View(activity);
+        container.addView(inside);
+
+        assertNull("没有容器时不该记住任何焦点", InlineQuickFocus.rememberFocus(null, inside, null));
+        assertTrue("焦点在控制条内时应当记住它",
+                inside == InlineQuickFocus.rememberFocus(container, inside, previous));
+        assertTrue("焦点在控制条外时应当保留上一次的值",
+                previous == InlineQuickFocus.rememberFocus(container, outside, previous));
+        assertNull("无焦点时不该记住任何东西", InlineQuickFocus.rememberFocus(container, null, null));
+    }
 }

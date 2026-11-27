@@ -427,6 +427,24 @@ public final class InlineQuickFocus {
                 || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event);
     }
 
+    /**
+     * 控制条失焦前记住当前焦点视图；不在控制条内或没有焦点时返回 {@code previous}。
+     *
+     * <p><b>这是 Host 接口的第一刀（§4.6.2 纪律 4）。</b>原实现
+     * {@code TmdbDetailActivity.rememberInlineControlFocus()} 读两个 Activity 状态：
+     * {@code getCurrentFocus()} 与 {@code inlineControlsView()}。抽成参数后，Activity 只负责
+     * 「取哪个容器」（它知道手机用 detailControlHost、电视用 playerControls），
+     * 判断与写入归本类。方法从 Activity 移出后，锁定该类的文本断言不受影响（它零测试引用）。
+     *
+     * @param container 控制条根视图，null 表示当前没有控制条
+     * @param current   当前焦点视图，null 表示无焦点
+     * @param previous  上一次记住的焦点，作为不满足条件时的回落值
+     */
+    public static View rememberFocus(View container, View current, View previous) {
+        if (container == null || current == null) return previous;
+        return isInside(container, current) ? current : previous;
+    }
+
     public static int linearEpisodeNumber(int sourceNumber, int index) {
         return EpisodeSeasonPolicy.linearEpisodeNumber(sourceNumber, index);
     }

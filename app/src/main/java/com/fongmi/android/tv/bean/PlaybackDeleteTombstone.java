@@ -8,7 +8,7 @@ import androidx.room.ColumnInfo;
 
 /**
  * A durable marker for a playback record that was deleted.  The marker is
- * intentionally kept separately from History so an old remote upsert cannot
+ * intentionally kept separate from the history rows so an old remote upsert cannot
  * recreate a record after it has been removed locally.
  */
 @Entity(indices = {@Index(value = "deletedAt")})

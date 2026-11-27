@@ -266,7 +266,7 @@ public class PlayerManager implements ParseCallback {
     private long pendingSwitchPositionMs = C.TIME_UNSET;
     private long pendingInitialStartPositionMs = C.TIME_UNSET;
     /**
-     * 宿主从 History 里恢复出来的外挂字幕，等本次起播前注入。
+     * 宿主从观影记录里恢复出来的外挂字幕，等本次起播前注入。
      *
      * <p>不让宿主直接改 spec：spec 在 {@code parse()} 路径里是 PlayerManager 自己
      * 构造的，宿主拿不到。取用一次即清，避免换集时复用上一集的字幕。
@@ -1339,7 +1339,7 @@ public class PlayerManager implements ParseCallback {
         spec.setSub(sub);
         // 这里是本地文件、在线搜索、AI 翻译、局域网推送四条路径的唯一收口，
         // 一处上报就够，不需要在各 UI 入口分别接线。集地址由宿主从自己的
-        // History 里取，PlayerManager 不掺和历史记录的事。
+        // 记录里取，PlayerManager 不掺和观看历史的事。
         callback.onSubtitleSelected(sub);
         boolean automaticOutput = MpvPerformanceSetting.getOutputMode() == MpvPerformanceSetting.OUTPUT_AUTO;
         if (MpvAutoOutputPolicy.shouldLeaveSurfaceDirectForSubtitle(automaticOutput, isMpvSurfaceDirect(), true, false)) {
@@ -8841,8 +8841,8 @@ public void resetTrack(int type) {
         }
 
         /**
-         * 用户选中了一个外挂字幕。宿主负责写进自己的 History——PlayerManager
-         * 不持有 History 引用，也不该持有。
+         * 用户选中了一个外挂字幕。宿主负责写进自己的观看记录——PlayerManager
+         * 不持有那类引用，也不该持有。
          */
         default void onSubtitleSelected(Sub sub) {
         }

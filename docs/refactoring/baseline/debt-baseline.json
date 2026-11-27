@@ -310,10 +310,11 @@
     "setting_static_files": 111,
     "app_get_files": 1,
     "player_manager_files": 48,
-    "bean_history_files": 56,
+    "bean_history_files": 50,
     "eventbus_files": 17,
     "androidx_namespace_files": 48,
-    "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。"
+    "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",
+    "bean_history_note": "2026-11-28 T4-54：56 -> 50。这 6 个文件里 History 只出现在注释/文档中，没有任何代码引用；把措辞改成「观影记录」等中文表述即可，指标与代码语义都不受影响。剩余 50 个是真实代码引用，需要改调用面（事件载荷、DAO、Writer 等），属另一条路线。"
   },
   "tests": {
     "_note": "既有失败不是回归；source_text_locks 只减不增（plan §6.9 特殊规则）。",

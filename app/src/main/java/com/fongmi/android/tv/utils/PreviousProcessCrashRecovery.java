@@ -148,7 +148,7 @@ public final class PreviousProcessCrashRecovery {
         }
     }
 
-    /** History details carried by this intent, or null when the intent is not a recovery entry. */
+    /** 恢复条目携带的播放详情；非恢复入口时返回 null。 */
     public static String getRecoveryDetails(Intent intent) {
         if (intent == null) return null;
         try {

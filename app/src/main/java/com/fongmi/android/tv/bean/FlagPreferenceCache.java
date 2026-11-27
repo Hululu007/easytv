@@ -17,13 +17,13 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 线路选择偏好缓存
  *
- * 线路选择原本只作为播放的副产物写进 History.vodFlag，而写库要过
- * saveInlineHistory 的播放态门槛和 History.canSave() 的 position>0 门槛。
+ * 线路选择原本只作为播放的副产物写进观影记录，而写库要过
+ * saveInlineHistory 的播放态门槛和记录自身的 position>0 门槛。
  * 详情页里「切了线路但没起播」或「从播放器返回详情页后再切线路」都不满足，
  * 进程被杀后重进就退回 flags.get(0)。
  *
  * 这里把线路选择独立存成用户偏好：切一下就落盘，不依赖播放进度，
- * 也不进 History 表（避免 position=0 的空记录污染「最近观看」列表）。
+ * 也不进记录表（避免 position=0 的空记录污染「最近观看」列表）。
  *
  * 缓存策略与 EpisodePositionCache 一致：内存优先 + JSON 落盘 + 过期清理。
  */

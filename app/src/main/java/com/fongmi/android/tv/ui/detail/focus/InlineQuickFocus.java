@@ -537,4 +537,30 @@ public final class InlineQuickFocus {
         container.setNestedScrollingEnabled(false);
     }
 
+    /** 梗概是否溢出（超过 5 行，或最后一行带省略号）。 */
+    public static boolean isOverflowing(TextView overview) {
+        if (overview == null) return false;
+        if (overview.getLineCount() > 5) return true;
+        android.text.Layout layout = overview.getLayout();
+        return layout != null && layout.getLineCount() >= 5
+                && layout.getEllipsisCount(layout.getLineCount() - 1) > 0;
+    }
+
+    /** 评分 chip 的 tag：平台名 + 该平台配色。 */
+    public record RatingChipTag(String platform, int color) {
+    }
+
+    /** 在评分容器里按平台名找已有的 chip（tag 可能是 {@link RatingChipTag} 或裸平台名）。 */
+    public static TextView findRatingChip(ViewGroup container, String platform) {
+        if (container == null) return null;
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if (!(child instanceof TextView text)) continue;
+            Object tag = child.getTag();
+            if (tag instanceof RatingChipTag chip && platform.equals(chip.platform())) return text;
+            if (platform.equals(tag)) return text;
+        }
+        return null;
+    }
+
 }

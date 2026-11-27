@@ -4742,15 +4742,15 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void addRatingChip(String key, String platform, String value, int color) {
         if (TextUtils.isEmpty(platform) || TextUtils.isEmpty(value)) return;
         if (!(binding.ratingsContainer.getTag() instanceof String) || !key.equals(binding.ratingsContainer.getTag())) return;
-        TextView existing = findRatingChip(platform);
+        TextView existing = InlineQuickFocus.findRatingChip(binding.ratingsContainer, platform);
         if (existing != null) {
-            existing.setTag(new RatingChipTag(platform, color));
+            existing.setTag(new InlineQuickFocus.RatingChipTag(platform, color));
             existing.setText(platform + "  " + value);
             styleDetailRatingChip(existing, color);
             return;
         }
         TextView chip = new TextView(this);
-        chip.setTag(new RatingChipTag(platform, color));
+        chip.setTag(new InlineQuickFocus.RatingChipTag(platform, color));
         chip.setText(platform + "  " + value);
         chip.setTextSize(12f);
         chip.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -4770,7 +4770,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (binding == null || binding.ratingsContainer == null) return;
         for (int i = 0; i < binding.ratingsContainer.getChildCount(); i++) {
             View child = binding.ratingsContainer.getChildAt(i);
-            if (child instanceof TextView text && child.getTag() instanceof RatingChipTag tag) styleDetailRatingChip(text, tag.color());
+            if (child instanceof TextView text && child.getTag() instanceof InlineQuickFocus.RatingChipTag tag) styleDetailRatingChip(text, tag.color());
         }
     }
 
@@ -4796,16 +4796,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return color;
     }
 
-    private TextView findRatingChip(String platform) {
-        for (int i = 0; i < binding.ratingsContainer.getChildCount(); i++) {
-            View child = binding.ratingsContainer.getChildAt(i);
-            if (!(child instanceof TextView text)) continue;
-            Object tag = child.getTag();
-            if (tag instanceof RatingChipTag chip && platform.equals(chip.platform())) return text;
-            if (platform.equals(tag)) return text;
-        }
-        return null;
-    }
+
 
     private void fetchDoubanRating(String key) {
         if (isTmdbSourceOnly()) return;
@@ -4913,7 +4904,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
         applyOverviewState();
         binding.overview.post(() -> {
-            if (isOverviewOverflowing()) {
+            if (InlineQuickFocus.isOverflowing(binding.overview)) {
                 binding.overviewToggle.setVisibility(View.VISIBLE);
                 applyOverviewState();
             } else {
@@ -4959,11 +4950,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.overviewToggle.setText(overviewExpanded ? R.string.detail_collapse : R.string.detail_expand);
     }
 
-    private boolean isOverviewOverflowing() {
-        if (binding.overview.getLineCount() > 5) return true;
-        android.text.Layout layout = binding.overview.getLayout();
-        return layout != null && layout.getLineCount() >= 5 && layout.getEllipsisCount(layout.getLineCount() - 1) > 0;
-    }
+
 
     private void bindSource() {
         boolean hasFlags = vod != null && vod.getFlags() != null && !vod.getFlags().isEmpty();
@@ -13200,8 +13187,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     /** 消歧候选的 lite 详情（只用于打分）；赢家再取完整详情渲染。 */
-    private record RatingChipTag(String platform, int color) {
-    }
+
 
     private record ThemeColors(int background, int panel, int control, int chip, int chipActive, int line, int lineStrong, int primary, int secondary, int muted, int body, int accent, int play, int backdropShade) {
 

@@ -243,3 +243,80 @@ compile Mobile + Leanback  BUILD SUCCESSFUL
 仍走「一步一编译」的序列。下一组建议取 `overview` / `metaContainer` / `ratingsContainer`
 三个容器相关的只读工具（`isOverviewOverflowing`、`styleMetaChips`、`findRatingChip`），
 它们都只有 1 个视图依赖。
+
+---
+
+## 路径 A 第二批：13,267 → 13,253
+
+同一序列，两个方法，另有一个推迟。
+
+| 方法 | 结果 |
+|---|---|
+| `isOverviewOverflowing` | → `InlineQuickFocus.isOverflowing(overview)`，-4 行 |
+| `findRatingChip` + `RatingChipTag` | → `InlineQuickFocus.findRatingChip(container, platform)` + 内嵌 record，-10 行 |
+| `styleMetaChips` | **推迟**，见下 |
+
+### `styleMetaChips` 为什么没做
+
+它需要 `ThemeColors`——而 `ThemeColors` 是 `TmdbDetailActivity` 里的 **private record，
+有 46 处引用**，含三个静态工厂（`dark()` / `light()` / `cinema(boolean)`）。
+搬它等于搬一个 60 行的调色板类型 + 改 46 处引用，超出「一个只读视图工具」的颗粒度。
+
+按任务要求「不要为了凑数而搬」，本批只做前两个，`styleMetaChips` 留到单独一批
+（需要先把 `ThemeColors` 提取到 `ui/helper` 或 `detail/theme`）。
+
+### `RatingChipTag` 一并搬出
+
+`findRatingChip` 的 `instanceof RatingChipTag` 判定依赖这个 record。它只有 5 处引用、
+是纯值对象（`platform` + `color`），所以跟着搬到 `InlineQuickFocus` 成为内嵌 record。
+Activity 侧 4 处引用改为 `InlineQuickFocus.RatingChipTag`。
+
+### 源码文本断言变红，按 §2.9.4 category B 同批处置
+
+`TmdbDetailActivityLayoutTest.theme` →
+`detailRatingChipsKeepReadableBrandColorsAfterThemeTint` 变红。它断言的是：
+
+```java
+source.indexOf("new RatingChipTag(platform, color)", add) > add
+```
+
+即在 `addRatingChip` 方法体内必须出现**完整类名**的构造。我把类名改成
+`new InlineQuickFocus.RatingChipTag(...)` 后字符串不再匹配。
+
+**断言的意图是对的**（chip 必须保留源色，否则异步评分与主题刷新无法重绘），
+错的是它绑定了类的归属位置。按 category B 改为验证行为：
+
+```java
+source.indexOf("new InlineQuickFocus.RatingChipTag(platform, color)", add) > add
+```
+
+**这不是放宽**：类的归属会随 slice 迁移变化，而「平台名 + 源色写进 tag」这个契约不会。
+测试仍是 8 个用例、断言条数不变，只是把"类名"这个易变细节更新到当前位置。
+
+同批验证：`theme` 由 FAIL 转 pass，`episode` / `focus` 仍是基线内既有失败（已登记）。
+
+### 指标
+
+| 项 | 前 | 后 |
+|---|---:|---:|
+| `TmdbDetailActivity` | 13,267 | **13,253** |
+| `InlineQuickFocus` | 540 | 566 |
+| `totals.java_files` | 2701 | **2701**（净增 0） |
+| `totals.java_lines` | 577,072 | 577,084 |
+
+### 验证
+
+```
+guard.sh rc=0 | --self-test rc=0
+test-gate.sh --variant both rc=0
+    mobile 6,253/21/3 | leanback 5,699/21/3（与基线逐条相同）
+compile Mobile + Leanback  BUILD SUCCESSFUL
+残留检查：0
+```
+
+### 下一步（恰好一个）
+
+`styleMetaChips` 需要先处理 `ThemeColors`。先测：把 `ThemeColors` 从 private record 提升为
+`ui/helper/DetailThemeColors` 需要改多少处引用（已知 46 处，但需确认其中多少在
+`TmdbDetailActivity` 内、多少在测试里）。如果全部在 Activity 内，则是一次纯机械的
+改名 + 移动，可以和新文件数约束一起解决（`java_files` 零余量）。

@@ -1641,8 +1641,10 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("theme refresh must restyle existing rating chips after tintTextTree recolors text",
                 source.indexOf("tintTextTree(binding.getRoot(), colors);", theme) > theme
                         && source.indexOf("styleDetailRatingChips();", theme) > source.indexOf("tintTextTree(binding.getRoot(), colors);", theme));
+        // RatingChipTag 已移入 InlineQuickFocus（阶段 3 路径 A），断言改为验证"仍把平台名+源色写进 tag"，
+        // 而不是绑定它的完整类名——类归属会随 slice 迁移变化，行为契约不会。
         assertTrue("rating chips must keep their source color so async ratings and theme refreshes can restyle them",
-                source.indexOf("new RatingChipTag(platform, color)", add) > add
+                source.indexOf("new InlineQuickFocus.RatingChipTag(platform, color)", add) > add
                         && source.indexOf("styleDetailRatingChip(chip, color);", add) > add);
         assertTrue("dark detail rating chips need a dark glass surface instead of translucent theme chips over bright artwork",
                 source.indexOf("background.setColor(lightTheme ? ratingChipBackground(colors) : 0x6610141A);", style) > style

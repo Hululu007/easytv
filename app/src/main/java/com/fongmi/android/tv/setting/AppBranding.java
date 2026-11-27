@@ -19,7 +19,6 @@ import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.github.catvod.utils.Prefers;
 
@@ -30,6 +29,12 @@ public final class AppBranding {
     public static final int ICON_HISTORY = 1;
 
     private static final String ICON_KEY = "app_branding_icon";
+    /**
+     * HomeActivity is flavour-scoped (leanback/ and mobile/ each ship one), but the class
+     * name is identical and the manifest already hard-codes it. Using the name as data keeps
+     * setting/ from importing the ui layer - see bean.Style/ViewType for the same pattern.
+     */
+    private static final String HOME_ACTIVITY = "com.fongmi.android.tv.ui.activity.HomeActivity";
     private static final String ALIAS_SUFFIX_CURRENT = "Current";
     private static final String ALIAS_SUFFIX_HISTORY = "History";
     private static final int LOGO_RENDER_SIZE = 192;
@@ -137,7 +142,7 @@ public final class AppBranding {
 
     public static void applyLauncherIcon(@NonNull Context context) {
         boolean history = getIconMode(context) == ICON_HISTORY;
-        String homeActivity = HomeActivity.class.getName();
+        String homeActivity = HOME_ACTIVITY;
         setComponentEnabled(context, launcherAliasClassName(homeActivity, ICON_CURRENT), !history);
         setComponentEnabled(context, launcherAliasClassName(homeActivity, ICON_HISTORY), history);
     }
@@ -149,7 +154,7 @@ public final class AppBranding {
 
     @NonNull
     public static Intent launcherIntent(@NonNull Context context) {
-        String alias = launcherAliasClassName(HomeActivity.class.getName(), getIconMode(context));
+        String alias = launcherAliasClassName(HOME_ACTIVITY, getIconMode(context));
         return new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(new ComponentName(context.getPackageName(), alias));

@@ -13,7 +13,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.ActivityWebThemeDetailBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
-import com.fongmi.android.tv.setting.TmdbSitePolicy;
+import com.fongmi.android.tv.api.TmdbSitePolicy;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.helper.TmdbUIAdapter;
 import com.fongmi.android.tv.web.HomeWebController;

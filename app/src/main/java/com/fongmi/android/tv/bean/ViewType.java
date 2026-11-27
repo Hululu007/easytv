@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.base;
+package com.fongmi.android.tv.bean;
 
 public class ViewType {
 

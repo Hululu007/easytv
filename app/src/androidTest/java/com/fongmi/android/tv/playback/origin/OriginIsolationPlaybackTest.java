@@ -36,7 +36,7 @@ import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.node.NodeRuntime;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.TmdbSitePolicy;
+import com.fongmi.android.tv.api.TmdbSitePolicy;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.TmdbDetailActivity;

@@ -19,7 +19,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.history.HistorySourceResolver;
 import com.fongmi.android.tv.playback.HistoryResumePayload;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.TmdbSitePolicy;
+import com.fongmi.android.tv.api.TmdbSitePolicy;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.dialog.LightDialog;
 import com.fongmi.android.tv.ui.novel.NovelRouter;

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.TmdbConfig;
-import com.fongmi.android.tv.setting.TmdbSitePolicy;
+import com.fongmi.android.tv.api.TmdbSitePolicy;
 
 import org.junit.Test;
 

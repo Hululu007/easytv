@@ -93,7 +93,7 @@
   },
   "flavor": {
     "_note": "80 -> 0 by batch 4.6. dup_files entries are repo-relative to the java root.",
-    "dup_files_max": 63,
+    "dup_files_max": 62,
     "dup_lines_max": 55400,
     "dup_files": [
       "com/fongmi/android/tv/ui/activity/FileActivity.java",
@@ -125,7 +125,6 @@
       "com/fongmi/android/tv/ui/base/BaseActivity.java",
       "com/fongmi/android/tv/ui/base/BaseFragment.java",
       "com/fongmi/android/tv/ui/base/BaseVodHolder.java",
-      "com/fongmi/android/tv/ui/base/ViewType.java",
       "com/fongmi/android/tv/ui/custom/CustomScroller.java",
       "com/fongmi/android/tv/ui/custom/CustomTextListener.java",
       "com/fongmi/android/tv/ui/custom/CustomViewPager.java",
@@ -214,20 +213,12 @@
   ],
   "deps": {
     "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-    "bidirectional_pairs_max": 46,
+    "bidirectional_pairs_max": 40,
     "ui_to_player_files_max": 36,
     "bidirectional_pairs": [
       [
-        "bean",
-        "ui"
-      ],
-      [
         "player",
         "setting"
-      ],
-      [
-        "setting",
-        "ui"
       ],
       [
         "player",
@@ -372,10 +363,6 @@
       [
         "bean",
         "title"
-      ],
-      [
-        "setting",
-        "web"
       ],
       [
         "history",

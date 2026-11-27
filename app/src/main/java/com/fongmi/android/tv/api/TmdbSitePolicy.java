@@ -1,8 +1,9 @@
-package com.fongmi.android.tv.setting;
+package com.fongmi.android.tv.api;
 
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.TmdbConfig;
+import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.web.WebHomeInlineVodStore;
 
 /** Resolves the real site identity behind synthetic playback routes before applying TMDB rules. */

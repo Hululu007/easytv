@@ -6,7 +6,6 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import com.fongmi.android.tv.ui.base.ViewType;
 import com.google.gson.annotations.SerializedName;
 
 public class Style implements Parcelable {

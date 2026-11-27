@@ -3,7 +3,8 @@ package com.fongmi.android.tv.server.process;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.bean.drive.DriveCheckRequest;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
@@ -28,7 +29,7 @@ public class DriveCheck implements Process {
     public Response doResponse(IHTTPSession session, String url, Map<String, String> files) {
         if (session.getMethod() == NanoHTTPD.Method.OPTIONS) return cors(json(Response.Status.NO_CONTENT, ""), session);
         if (session.getMethod() != NanoHTTPD.Method.POST) return cors(error(Response.Status.METHOD_NOT_ALLOWED, 405, "只支持 POST"), session);
-        if (!Setting.isDriveCheck()) return cors(error(Response.Status.FORBIDDEN, 403, "网盘检测未开启"), session);
+        if (!SettingSource.current().getBoolean(SettingKeys.DRIVE_CHECK, true)) return cors(error(Response.Status.FORBIDDEN, 403, "网盘检测未开启"), session);
         try {
             String body = files.get("postData");
             if (TextUtils.isEmpty(body)) body = session.getParms().get("body");

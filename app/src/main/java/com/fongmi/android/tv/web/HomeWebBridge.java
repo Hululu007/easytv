@@ -7,7 +7,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.db.AppDatabase;
@@ -467,7 +468,7 @@ public class HomeWebBridge {
     }
 
     private String checkLinks(JsonObject payload) {
-        if (!Setting.isDriveCheck()) throw new IllegalStateException("网盘检测未开启");
+        if (!SettingSource.current().getBoolean(SettingKeys.DRIVE_CHECK, true)) throw new IllegalStateException("网盘检测未开启");
         DriveCheckRequest request = App.gson().fromJson(payload, DriveCheckRequest.class);
         if (request == null || request.getItems().isEmpty()) throw new IllegalArgumentException("items不能为空");
         SpiderDebug.log("webhome", "pan.check count=%s", request.getItems().size());
@@ -539,7 +540,7 @@ public class HomeWebBridge {
         JsonObject object = new JsonObject();
         object.addProperty("id", VodConfig.getCid());
         object.addProperty("desc", VodConfig.getDesc());
-        object.addProperty("driveCheck", Setting.isDriveCheck());
+        object.addProperty("driveCheck", SettingSource.current().getBoolean(SettingKeys.DRIVE_CHECK, true));
         object.addProperty("globalTheme", controller.isGlobalTheme());
         if (!controller.isGlobalTheme()) object.addProperty("url", VodConfig.getUrl());
         return object.toString();

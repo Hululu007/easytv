@@ -7,7 +7,8 @@ import com.fongmi.android.tv.api.config.AdBlockStatsStore;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
 import com.fongmi.android.tv.api.config.HlsRuleConfig;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.HlsManifestCleaner;
 import com.fongmi.android.tv.utils.HlsAdblockPipeline;
 import com.fongmi.android.tv.utils.HlsAdblockNotice;
@@ -93,11 +94,11 @@ public class M3u8 implements Process {
             if (!looksLikePlaylist(text)) return Nano.error(Response.Status.BAD_REQUEST, "Invalid playlist");
             List<HlsManifestCleaner.Rule> rules = List.of();
             boolean legacyFallback = false;
-            if (Setting.isAdblock()) {
+            if (SettingSource.current().getBoolean(SettingKeys.ADBLOCK_ENABLED, true)) {
                 rules = hlsRules();
                 legacyFallback = HlsRuleConfig.isLegacyFallbackEnabled();
             }
-            HlsAdblockPipeline.Outcome clean = Setting.isAdblock()
+            HlsAdblockPipeline.Outcome clean = SettingSource.current().getBoolean(SettingKeys.ADBLOCK_ENABLED, true)
                     ? HlsAdblockPipeline.apply(upstream.request().url().toString(), text, rules, legacyFallback)
                     : new HlsAdblockPipeline.Outcome(text, false, false, 0, 0);
             recordAndNotify(upstream.request().url(), clean);

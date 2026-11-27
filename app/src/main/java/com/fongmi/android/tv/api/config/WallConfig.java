@@ -9,7 +9,8 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.Callback;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.Download;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -91,8 +92,8 @@ public class WallConfig extends BaseConfig {
         int type = wallType(file);
         setSnapshot(file);
         if (!preserveSelection) {
-            Setting.putWall(0);
-            Setting.putWallType(type);
+            SettingSource.current().put(SettingKeys.WALL, 0);
+            SettingSource.current().put(SettingKeys.WALL_TYPE, type);
         }
     }
 

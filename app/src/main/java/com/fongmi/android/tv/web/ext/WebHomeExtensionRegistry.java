@@ -6,7 +6,8 @@ import android.text.TextUtils;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
@@ -89,7 +90,7 @@ public class WebHomeExtensionRegistry {
             return;
         }
         String siteKey = site.getKey();
-        if (!Setting.isWebHomeExtension()) {
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_EXTENSION, true)) {
             ready.remove(siteKey);
             if (callback != null) App.post(callback);
             return;
@@ -125,7 +126,7 @@ public class WebHomeExtensionRegistry {
     }
 
     public List<WebHomeExtension> get(String siteKey) {
-        if (!Setting.isWebHomeExtension()) return Collections.emptyList();
+        if (!SettingSource.current().getBoolean(SettingKeys.WEB_HOME_EXTENSION, true)) return Collections.emptyList();
         List<WebHomeExtension> items = ready.get(siteKey);
         return items == null ? Collections.emptyList() : items;
     }
@@ -165,7 +166,7 @@ public class WebHomeExtensionRegistry {
         items.sort(Comparator.comparing(Item::sortKey));
         synchronized (lock) {
             return new Snapshot(
-                    Setting.isWebHomeExtension(),
+                    SettingSource.current().getBoolean(SettingKeys.WEB_HOME_EXTENSION, true),
                     lastSiteKey,
                     lastSourceCount,
                     installed.size(),

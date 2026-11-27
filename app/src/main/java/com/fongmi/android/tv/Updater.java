@@ -17,6 +17,8 @@ import com.fongmi.android.tv.bean.Update;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.ui.dialog.UpdateDialog;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.FileUtil;
@@ -110,7 +112,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
     public Updater force() {
         force = true;
         Notify.show(R.string.update_check);
-        Setting.putUpdate(true);
+        SettingSource.current().put(SettingKeys.UPDATE, true);
         return this;
     }
 
@@ -122,7 +124,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
             restoreDialog(activity);
             return;
         }
-        if (!Setting.getUpdate()) return;
+        if (!SettingSource.current().getBoolean(SettingKeys.UPDATE, true)) return;
         Task.execute(() -> doInBackground(activity, forceCheck));
     }
 
@@ -449,7 +451,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
     private List<UpdateTarget> getRoutes(Update update) {
         try {
             GithubProxy.Config github = GithubProxy.config();
-            String endpoint = update.oci == null ? "" : OciMirror.resolve(Setting.getUpdateOciMirror(), Setting.getUpdateOciMirrorUrl(), update.oci);
+            String endpoint = update.oci == null ? "" : OciMirror.resolve(Setting.getUpdateOciMirror(), SettingSource.current().getString(SettingKeys.UPDATE_OCI_MIRROR_URL, ""), update.oci);
             return UpdateRoutePlanner.plan(Setting.getUpdateSource(), update.githubUrl, update.oci, github, endpoint);
         } catch (Exception e) {
             return List.of();
@@ -485,7 +487,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
             dismiss();
             return;
         }
-        Setting.putUpdate(false);
+        SettingSource.current().put(SettingKeys.UPDATE, false);
         if (transfer != null) transfer.cancel();
         transfer = null;
         dismiss();

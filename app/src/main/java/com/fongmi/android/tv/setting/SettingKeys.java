@@ -49,6 +49,18 @@ public final class SettingKeys {
     public static final String KEYWORD = "keyword";
     public static final String TMDB_CONFIG = "tmdb_config";
 
+    public static final String DRIVE_CHECK = "drive_check";
+    public static final String SHELL_PROXY = "shell_proxy";
+    public static final String SITE_HEALTH_SORT = "site_health_sort";
+    public static final String WEB_HOME_EXTENSION = "web_home_extension";
+    public static final String UPDATE = "update";
+    public static final String ADBLOCK_ENABLED = "adblock";
+    public static final String AI_TITLE_EXTRACTION = "ai_title_extraction";
+    public static final String DOH = "doh";
+    public static final String UPDATE_OCI_MIRROR_URL = "update_oci_mirror_url";
+    public static final String WALL = "wall";
+    public static final String WALL_TYPE = "wall_type";
+
     // ---------------------------------------------------------------- web 包
 
     /** WebHome 全屏（隐藏系统 chrome）。默认 true。 */

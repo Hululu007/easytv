@@ -16,8 +16,10 @@ public class WallRestorePreferenceTest {
         assertTrue(config.contains("initPreservingSelection()"));
         assertTrue(config.contains("preserveSelection"));
         assertTrue(config.contains("if (!preserveSelection) {"));
-        assertTrue(config.contains("Setting.putWall(0);"));
-        assertTrue(config.contains("Setting.putWallType(type);"));
+        // 这两次写入在 T4-43 改为经 SettingSource（键名与值逐字不变），
+        // 断言跟着换形态，判据不变：恢复备份时必须把已选壁纸重置为内置第 0 张。
+        assertTrue(config.contains("SettingSource.current().put(SettingKeys.WALL, 0);"));
+        assertTrue(config.contains("SettingSource.current().put(SettingKeys.WALL_TYPE, type);"));
 
         String backup = read(root, "utils/AppBackup.java");
         assertTrue(backup.contains("WallConfig.get().initPreservingSelection().load();"));

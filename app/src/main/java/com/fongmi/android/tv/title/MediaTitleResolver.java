@@ -53,7 +53,7 @@ public final class MediaTitleResolver {
         if (!skipReason.isEmpty()) {
             if (resolution.getDegradationReason().isEmpty()) resolution.setDegradationReason(skipReason);
             SpiderDebug.log("ai-title", "skip title-extraction reason=%s raw=%s canonical=%s allowAi=%s enabled=%s ready=%s",
-                    skipReason, safe.getRawTitle(), resolution.getCanonicalTitle(), safe.isAllowAi(), Setting.isAiTitleExtraction(), Setting.isAiConfigReady());
+                    skipReason, safe.getRawTitle(), resolution.getCanonicalTitle(), safe.isAllowAi(), SettingSource.current().getBoolean(SettingKeys.AI_TITLE_EXTRACTION, false), Setting.isAiConfigReady());
             return resolution;
         }
 
@@ -164,7 +164,7 @@ public final class MediaTitleResolver {
 
     private String aiSkipReason(MediaTitleRequest request, MediaTitleResolution resolution, boolean forceAi) {
         if (!request.isAllowAi()) return "request-disabled";
-        if (!Setting.isAiTitleExtraction()) return "setting-disabled";
+        if (!SettingSource.current().getBoolean(SettingKeys.AI_TITLE_EXTRACTION, false)) return "setting-disabled";
         if (!Setting.isAiConfigReady()) return "config-not-ready";
         if (resolution.getCanonicalTitle().isEmpty()) return "empty-title";
         if (!forceAi && resolution.getConfidence() >= AI_THRESHOLD) return "rule-confidence";

@@ -4,7 +4,8 @@ import android.net.Uri;
 import android.text.TextUtils;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
-
+import com.fongmi.android.tv.utils.CookieBridge;
+import com.fongmi.android.tv.utils.HeaderPolicy;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;

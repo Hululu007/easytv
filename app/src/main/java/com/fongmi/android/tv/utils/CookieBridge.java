@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.web;
+package com.fongmi.android.tv.utils;
 
 import android.text.TextUtils;
 import android.webkit.CookieManager;

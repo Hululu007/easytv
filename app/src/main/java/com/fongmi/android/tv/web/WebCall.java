@@ -1,8 +1,9 @@
 package com.fongmi.android.tv.web;
 
 import android.text.TextUtils;
-
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.utils.CookieBridge;
+import com.fongmi.android.tv.utils.HeaderPolicy;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Json;

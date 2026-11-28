@@ -3613,7 +3613,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         invalidateAutoDanmaku();
         mPendingPlayerResult = null;
         VodConfig.get().setParse(item);
-        notifyItemChanged(mBinding.control.parse, mParseAdapter);
+        notifyItemRangeChangedAll(mBinding.control.parse, mParseAdapter);
     }
 
     private void setEpisodeAdapter(List<Episode> items) {
@@ -10100,7 +10100,7 @@ private void checkOrientation() {
         else noPadding(mBinding.control.getRoot());
     }
 
-    private void notifyItemChanged(RecyclerView view, RecyclerView.Adapter<?> adapter) {
+    private void notifyItemRangeChangedAll(RecyclerView view, RecyclerView.Adapter<?> adapter) {
         view.post(() -> adapter.notifyItemRangeChanged(0, adapter.getItemCount()));
     }
 

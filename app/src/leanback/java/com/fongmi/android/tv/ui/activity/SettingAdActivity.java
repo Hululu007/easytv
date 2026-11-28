@@ -16,7 +16,7 @@ import com.fongmi.android.tv.api.config.UserAdRuleStore;
 import com.fongmi.android.tv.databinding.ActivitySettingAdBinding;
 import com.fongmi.android.tv.player.IntroSkipKinds;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.base.tv.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.tv.AdBlockStatsDialogTv;
 import com.fongmi.android.tv.ui.dialog.tv.AdRuleManageDialogTv;
 import com.github.catvod.crawler.SpiderDebug;

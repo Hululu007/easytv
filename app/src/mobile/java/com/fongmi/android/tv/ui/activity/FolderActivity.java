@@ -14,7 +14,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.ActivityFolderBinding;
-import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.base.phone.BaseActivity;
 import com.fongmi.android.tv.ui.fragment.FolderFragment;
 
 public class FolderActivity extends BaseActivity {

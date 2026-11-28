@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -9,20 +9,20 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Group;
-import com.fongmi.android.tv.databinding.AdapterGroupBinding;
+import com.fongmi.android.tv.databinding.AdapterGroupPhoneBinding;
 import com.fongmi.android.tv.setting.LiveSetting;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> {
+public class GroupAdapterPhone extends RecyclerView.Adapter<GroupAdapterPhone.ViewHolder> {
 
     private static final Object PAYLOAD_SELECTED = new Object();
 
     private final OnClickListener listener;
     private final List<Group> mItems;
 
-    public GroupAdapter(OnClickListener listener) {
+    public GroupAdapterPhone(OnClickListener listener) {
         this.listener = listener;
         this.mItems = new ArrayList<>();
     }
@@ -87,7 +87,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterGroupBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterGroupPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -116,9 +116,9 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterGroupBinding binding;
+        private final AdapterGroupPhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterGroupBinding binding) {
+        ViewHolder(@NonNull AdapterGroupPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -7,18 +7,18 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Group;
-import com.fongmi.android.tv.databinding.AdapterGroupBinding;
+import com.fongmi.android.tv.databinding.AdapterGroupTvBinding;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> {
+public class GroupAdapterTv extends RecyclerView.Adapter<GroupAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Group> mItems;
 
-    public GroupAdapter(OnClickListener listener) {
+    public GroupAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
     }
@@ -59,7 +59,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterGroupBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterGroupTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -75,9 +75,9 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterGroupBinding binding;
+        private final AdapterGroupTvBinding binding;
 
-        ViewHolder(@NonNull AdapterGroupBinding binding) {
+        ViewHolder(@NonNull AdapterGroupTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

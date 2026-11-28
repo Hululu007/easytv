@@ -85,14 +85,14 @@
 
             <include
                 android:id="@+id/appearance"
-                layout="@layout/view_danmaku_appearance"
+                layout="@layout/view_danmaku_appearance_phone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="visible" />
 
             <include
                 android:id="@+id/timing"
-                layout="@layout/view_danmaku_timing"
+                layout="@layout/view_danmaku_timing_phone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone" />

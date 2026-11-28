@@ -23,7 +23,8 @@ import androidx.fragment.app.FragmentManager;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogDanmakuSettingBinding;
+import com.fongmi.android.tv.databinding.DialogDanmakuSettingPhoneBinding;
+import com.fongmi.android.tv.databinding.DialogDanmakuSettingTvBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
@@ -57,13 +58,20 @@ public final class DanmakuSettingDialog {
         else new BottomSheet(player, restoreParent).show(manager, null);
     }
 
-    private static DialogDanmakuSettingBinding inflate(LayoutInflater inflater, ViewGroup container) {
-        return DialogDanmakuSettingBinding.inflate(inflater, container, false);
+    /**
+     * 单包化（4.6-c6）：TV 与触屏的 dialog_danmaku_setting 只有样式差异、id 集合相同，
+     * 拆成两份布局后由运行期形态选择。两份的嵌套 include 各自指向 *_tv / *_phone 子布局，
+     * 因此两个 binding 的 appearance/timing 字段类型不同——Panel 只接收 ViewBinding，
+     * 由调用方把需要的子 binding 传进去。
+     */
+    private static ViewBinding inflate(LayoutInflater inflater, ViewGroup container) {
+        if (DeviceModePolicy.current().isTv()) return DialogDanmakuSettingTvBinding.inflate(inflater, container, false);
+        return DialogDanmakuSettingPhoneBinding.inflate(inflater, container, false);
     }
 
     public static final class BottomSheet extends BaseBottomSheetDialog {
 
-        private DialogDanmakuSettingBinding binding;
+        private ViewBinding binding;
         private final PlayerManager player;
         private final boolean restoreParent;
 
@@ -153,7 +161,7 @@ public final class DanmakuSettingDialog {
 
     public static final class SideSheet extends AppCompatDialogFragment {
 
-        private DialogDanmakuSettingBinding binding;
+        private ViewBinding binding;
         private final PlayerManager player;
         private final boolean restoreParent;
 

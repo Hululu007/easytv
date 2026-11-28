@@ -13,13 +13,13 @@ import com.fongmi.android.tv.databinding.DialogRecommendationFeedbackBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.service.RecommendationFeedbackStore;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.adapter.RecommendationFeedbackAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.RecommendationFeedbackAdapterPhone;
 import com.fongmi.android.tv.utils.Notify;
 
-public class RecommendationFeedbackDialog implements RecommendationFeedbackAdapter.OnClickListener {
+public class RecommendationFeedbackDialog implements RecommendationFeedbackAdapterPhone.OnClickListener {
 
     private final DialogRecommendationFeedbackBinding binding;
-    private final RecommendationFeedbackAdapter adapter;
+    private final RecommendationFeedbackAdapterPhone adapter;
     private final AlertDialog dialog;
     private Runnable onChanged;
 
@@ -29,7 +29,7 @@ public class RecommendationFeedbackDialog implements RecommendationFeedbackAdapt
 
     private RecommendationFeedbackDialog(FragmentActivity activity) {
         binding = DialogRecommendationFeedbackBinding.inflate(LayoutInflater.from(activity));
-        adapter = new RecommendationFeedbackAdapter(this);
+        adapter = new RecommendationFeedbackAdapterPhone(this);
         binding.recycler.setLayoutManager(new LinearLayoutManager(activity));
         binding.recycler.setAdapter(adapter);
         binding.recycler.setItemAnimator(null);

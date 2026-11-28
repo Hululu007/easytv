@@ -1,22 +1,24 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.content.Context;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.AdapterRecommendationFeedbackBinding;
+import com.fongmi.android.tv.databinding.AdapterRecommendationFeedbackTvBinding;
 import com.fongmi.android.tv.service.RecommendationFeedbackStore;
+import com.fongmi.android.tv.ui.custom.CustomRecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class RecommendationFeedbackAdapter extends RecyclerView.Adapter<RecommendationFeedbackAdapter.ViewHolder> {
+public class RecommendationFeedbackAdapterTv extends RecyclerView.Adapter<RecommendationFeedbackAdapterTv.ViewHolder> {
 
     public interface OnClickListener {
         void onItemClick(RecommendationFeedbackStore.Entry item);
@@ -25,7 +27,7 @@ public class RecommendationFeedbackAdapter extends RecyclerView.Adapter<Recommen
     private final List<RecommendationFeedbackStore.Entry> items = new ArrayList<>();
     private final OnClickListener listener;
 
-    public RecommendationFeedbackAdapter(OnClickListener listener) {
+    public RecommendationFeedbackAdapterTv(OnClickListener listener) {
         this.listener = listener;
         reload();
     }
@@ -37,6 +39,24 @@ public class RecommendationFeedbackAdapter extends RecyclerView.Adapter<Recommen
         return getItemCount();
     }
 
+    public int indexOf(RecommendationFeedbackStore.Entry item) {
+        return items.indexOf(item);
+    }
+
+    public void focusFirst(CustomRecyclerView recycler) {
+        focus(recycler, 0);
+    }
+
+    public void focus(CustomRecyclerView recycler, int position) {
+        if (items.isEmpty()) return;
+        int safePosition = Math.max(0, Math.min(position, items.size() - 1));
+        recycler.scrollToPosition(safePosition);
+        recycler.postDelayed(() -> {
+            RecyclerView.ViewHolder holder = recycler.findViewHolderForAdapterPosition(safePosition);
+            if (holder != null) holder.itemView.requestFocus();
+        }, 60);
+    }
+
     @Override
     public int getItemCount() {
         return items.size();
@@ -45,7 +65,7 @@ public class RecommendationFeedbackAdapter extends RecyclerView.Adapter<Recommen
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterRecommendationFeedbackBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterRecommendationFeedbackTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -54,6 +74,7 @@ public class RecommendationFeedbackAdapter extends RecyclerView.Adapter<Recommen
         Context context = holder.itemView.getContext();
         holder.binding.title.setText(item.getTitle());
         holder.binding.meta.setText(meta(context, item));
+        holder.binding.getRoot().setNextFocusDownId(position == getItemCount() - 1 ? R.id.clearAll : View.NO_ID);
         holder.binding.getRoot().setOnClickListener(view -> listener.onItemClick(item));
     }
 
@@ -84,9 +105,9 @@ public class RecommendationFeedbackAdapter extends RecyclerView.Adapter<Recommen
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterRecommendationFeedbackBinding binding;
+        private final AdapterRecommendationFeedbackTvBinding binding;
 
-        public ViewHolder(@NonNull AdapterRecommendationFeedbackBinding binding) {
+        public ViewHolder(@NonNull AdapterRecommendationFeedbackTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

@@ -13,15 +13,15 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogRecommendationFeedbackBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.service.RecommendationFeedbackStore;
-import com.fongmi.android.tv.ui.adapter.RecommendationFeedbackAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.RecommendationFeedbackAdapterTv;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.Notify;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class RecommendationFeedbackDialog extends BaseAlertDialog implements RecommendationFeedbackAdapter.OnClickListener {
+public class RecommendationFeedbackDialog extends BaseAlertDialog implements RecommendationFeedbackAdapterTv.OnClickListener {
 
     private DialogRecommendationFeedbackBinding binding;
-    private RecommendationFeedbackAdapter adapter;
+    private RecommendationFeedbackAdapterTv adapter;
     private Runnable onChanged;
 
     public static RecommendationFeedbackDialog create() {
@@ -58,7 +58,7 @@ public class RecommendationFeedbackDialog extends BaseAlertDialog implements Rec
 
     @Override
     protected void initView() {
-        adapter = new RecommendationFeedbackAdapter(this);
+        adapter = new RecommendationFeedbackAdapterTv(this);
         binding.recycler.setAdapter(adapter);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);

@@ -3,7 +3,7 @@ package com.fongmi.android.tv.playback;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.bean.Config;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.fongmi.android.tv.utils.Task;
@@ -109,7 +109,7 @@ public final class PlaybackIdentityResolver {
 
     private static boolean hasLocalData(int cid) {
         try {
-            List<History> histories = AppDatabaseHolder.history(cid);
+            List<? extends HistoryView> histories = AppDatabaseHolder.history(cid);
             return histories != null && !histories.isEmpty();
         } catch (Throwable ignored) {
             return false;
@@ -241,7 +241,7 @@ public final class PlaybackIdentityResolver {
     }
 
     private static final class AppDatabaseHolder {
-        static List<History> history(int cid) {
+        static List<? extends HistoryView> history(int cid) {
             return com.fongmi.android.tv.db.AppDatabase.get().getHistoryDao().findAll(cid);
         }
     }

@@ -3,7 +3,7 @@ package com.fongmi.android.tv.following;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.utils.Task;
 
@@ -39,7 +39,7 @@ public final class FollowingPlaybackBridge {
         });
     }
 
-    public static boolean isEligible(History history) {
+    public static boolean isEligible(HistoryView history) {
         if (history == null) return false;
         String mediaType = FollowingIdentity.normalizeMediaType(history.getMediaType());
         if ("movie".equals(mediaType)) return false;
@@ -47,13 +47,13 @@ public final class FollowingPlaybackBridge {
         return !TextUtils.isEmpty(siteKey(history)) && !TextUtils.isEmpty(vodId(history));
     }
 
-    public static int trackedSeason(History history, int fallbackSeason) {
+    public static int trackedSeason(HistoryView history, int fallbackSeason) {
         if (history == null) return Math.max(0, fallbackSeason);
         int season = history.getTmdbEpisodeNumber() > 0 ? history.getTmdbSeasonNumber() : fallbackSeason;
         return Math.max(0, season);
     }
 
-    public static String identityKey(History history, int fallbackSeason) {
+    public static String identityKey(HistoryView history, int fallbackSeason) {
         if (history == null) return "";
         int season = trackedSeason(history, fallbackSeason);
         if (history.getTmdbId() > 0) {
@@ -64,7 +64,7 @@ public final class FollowingPlaybackBridge {
         return FollowingIdentity.identityKey(history.getCid(), siteKey(history), vodId(history), season);
     }
 
-    public static Following build(History history, int fallbackSeason) {
+    public static Following build(HistoryView history, int fallbackSeason) {
         if (history == null) return null;
         String identityKey = identityKey(history, fallbackSeason);
         if (TextUtils.isEmpty(identityKey)) return null;
@@ -100,7 +100,7 @@ public final class FollowingPlaybackBridge {
         return item;
     }
 
-    public static FollowingSource source(Following item, History history) {
+    public static FollowingSource source(Following item, HistoryView history) {
         if (item == null || history == null) return null;
         FollowingSource source = new FollowingSource();
         source.followingKey = item.identityKey;
@@ -220,7 +220,7 @@ public final class FollowingPlaybackBridge {
         return value == null ? "" : value;
     }
 
-    private static String siteKey(History history) {
+    private static String siteKey(HistoryView history) {
         try {
             return safe(history.getSiteKey());
         } catch (Throwable ignored) {
@@ -228,7 +228,7 @@ public final class FollowingPlaybackBridge {
         }
     }
 
-    private static String vodId(History history) {
+    private static String vodId(HistoryView history) {
         try {
             return safe(history.getVodId());
         } catch (Throwable ignored) {

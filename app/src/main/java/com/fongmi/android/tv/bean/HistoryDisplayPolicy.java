@@ -12,38 +12,6 @@ import java.util.Map;
 
 public final class HistoryDisplayPolicy {
 
-    /**
-     * 消费方只读视图：实体收窄成数据契约，供只把它当容器的调用方依赖。
-     * `identity()` 逐字返回实体的 `@PrimaryKey`，两者恒等由契约测试锁死。
-     */
-    public interface View {
-
-        String identity();
-
-        String getVodName();
-
-        String getMediaType();
-
-        int getTmdbId();
-
-        int getCid();
-
-        String getSiteKey();
-
-        String getVodId();
-
-        long getPosition();
-
-        long getDuration();
-
-        int getPlayer();
-
-        String getYear();
-
-        Flag getFlag();
-    }
-
-
     private static final MediaTitleParser TITLE_PARSER = new MediaTitleParser();
 
     private HistoryDisplayPolicy() {

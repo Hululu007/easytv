@@ -28,7 +28,7 @@ import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.bean.Episode;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.Result;
@@ -1217,7 +1217,7 @@ public class AudioActivity extends PlaybackActivity {
         if (resumeApplied) return;
         resumeApplied = true;
         if (!canUseVodRecord()) return;
-        History history = AudioHistory.find(getSiteKey(), getVodIdFromPlaybackKey());
+        HistoryView history = AudioHistory.find(getSiteKey(), getVodIdFromPlaybackKey());
         if (history == null) return;
         Episode episode = getCurrentEpisode();
         String remarks = episode == null ? getSubtitleText() : episode.getDisplayName();

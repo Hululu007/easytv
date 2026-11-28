@@ -6,7 +6,7 @@ import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Vod;
 
@@ -26,7 +26,7 @@ public class AudioPlaybackResolver {
     }
 
     private static Flag selectFlag(String key, String id, Vod vod, String mark) {
-        History history = AudioHistory.find(key, id);
+        HistoryView history = AudioHistory.find(key, id);
         String targetFlag = history == null ? "" : history.getVodFlag();
         if (!TextUtils.isEmpty(targetFlag)) {
             for (Flag flag : vod.getFlags()) if (targetFlag.equals(flag.getFlag())) return flag;
@@ -38,7 +38,7 @@ public class AudioPlaybackResolver {
     }
 
     private static Episode selectEpisode(String key, String id, Flag flag, String mark) {
-        History history = AudioHistory.find(key, id);
+        HistoryView history = AudioHistory.find(key, id);
         Episode episode = history == null ? null : flag.find(history.getVodRemarks(), false);
         if (episode != null) return episode;
         if (!TextUtils.isEmpty(mark)) episode = flag.find(mark, false);

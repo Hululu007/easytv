@@ -3,7 +3,7 @@ package com.fongmi.android.tv.web;
 import com.fongmi.android.tv.bean.Filter;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Style;
@@ -80,34 +80,34 @@ public final class WebHomeVodContract {
         return root;
     }
 
-    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, History history,
+    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, HistoryView history,
             boolean canFavorite, boolean canPlay) {
         return detail(site, vod, session, favorite, history, canFavorite, canPlay, false,
                 WebThemeDetailMetadata.EMPTY);
     }
 
-    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, History history,
+    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, HistoryView history,
             boolean canFavorite, boolean canPlay, boolean canSearchRecommendations,
             WebThemeDetailMetadata metadata) {
         return detail(site, vod, session, favorite, history, true, true, canFavorite, canPlay,
                 canSearchRecommendations, metadata, null, Set.of());
     }
 
-    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, History history,
+    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, HistoryView history,
             boolean canFavorite, boolean canPlay, boolean canSearchRecommendations,
             WebThemeDetailMetadata metadata, WebThemeDetailActionSession actionSession, Set<String> permissions) {
         return detail(site, vod, session, favorite, history, true, true, canFavorite, canPlay,
                 canSearchRecommendations, metadata, actionSession, permissions);
     }
 
-    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, History history,
+    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, HistoryView history,
             boolean canReadFavorite, boolean canReadHistory, boolean canFavorite, boolean canPlay,
             boolean canSearchRecommendations, WebThemeDetailMetadata metadata) {
         return detail(site, vod, session, favorite, history, canReadFavorite, canReadHistory, canFavorite, canPlay,
                 canSearchRecommendations, metadata, null, Set.of());
     }
 
-    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, History history,
+    public static JsonObject detail(Site site, Vod vod, WebThemePlaySession session, boolean favorite, HistoryView history,
             boolean canReadFavorite, boolean canReadHistory, boolean canFavorite, boolean canPlay,
             boolean canSearchRecommendations, WebThemeDetailMetadata metadata,
             WebThemeDetailActionSession actionSession, Set<String> permissions) {
@@ -115,7 +115,7 @@ public final class WebHomeVodContract {
         WebThemePlaySession safeSession = session == null ? new WebThemePlaySession() : session;
         WebThemeDetailMetadata safeMetadata = metadata == null ? WebThemeDetailMetadata.EMPTY : metadata;
         Set<String> safePermissions = permissions == null ? Set.of() : permissions;
-        History visibleHistory = canReadHistory ? history : null;
+        HistoryView visibleHistory = canReadHistory ? history : null;
         MappingBudget budget = new MappingBudget();
         safeSession.begin(site == null ? "" : site.getKey(), safeVod.getId());
 

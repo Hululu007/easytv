@@ -6,7 +6,7 @@ import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
@@ -30,10 +30,10 @@ public final class OriginHistoryResolver {
     private OriginHistoryResolver() { }
     public static Failure failure(String reason, String message) { return new Failure(reason, message); }
 
-    public static Resolved resolve(History history) throws Failure {
+    public static Resolved resolve(HistoryView history) throws Failure {
         return resolve(history, history.getPlayer());
     }
-    public static Resolved resolve(History history, int playerType) throws Failure {
+    public static Resolved resolve(HistoryView history, int playerType) throws Failure {
         Site site = VodConfig.get().getSite(history.getSiteKey());
         if (site.isEmpty()) throw failure(OriginSessionContract.SITE_MISSING, history.getSiteKey());
         if (site.getType() == 3 && site.spider() instanceof com.github.catvod.crawler.SpiderNull)
@@ -121,7 +121,7 @@ public final class OriginHistoryResolver {
         }
     }
 
-    private static Episode unique(List<Episode> episodes, History history, boolean exactUrl) throws Failure {
+    private static Episode unique(List<Episode> episodes, HistoryView history, boolean exactUrl) throws Failure {
         Episode match = null;
         for (Episode episode : episodes) {
             boolean matches = exactUrl ? !history.getEpisodeUrl().isEmpty() && history.getEpisodeUrl().equals(episode.getUrl())

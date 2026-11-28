@@ -45,7 +45,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Entity
-public class History implements Diffable<History>, HistoryDisplayPolicy.View {
+public class History implements Diffable<History>, HistoryView {
 
 
     private static final long HISTORY_REFRESH_DEBOUNCE = 500;

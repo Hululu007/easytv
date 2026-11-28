@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+
+import androidx.appcompat.widget.AppCompatImageView;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,7 +10,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.fongmi.android.tv.databinding.AdapterThemeBinding;
+import android.view.View;
+import com.fongmi.android.tv.databinding.AdapterThemeTvBinding;
+import com.fongmi.android.tv.databinding.AdapterThemePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.setting.Setting;
 import com.github.bassaer.library.MDColor;
 
@@ -42,16 +47,16 @@ public class ThemeAdapter extends RecyclerView.Adapter<ThemeAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterThemeBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         int color = mItems[position];
-        holder.binding.circle.setBackground(getCircle(color));
-        holder.binding.getRoot().setOnClickListener(v -> listener.onItemClick(color));
-        holder.binding.check.setVisibility(selected == color ? View.VISIBLE : View.INVISIBLE);
-        holder.binding.close.setVisibility(selected != color && color == -1 ? View.VISIBLE : View.GONE);
+        holder.circle.setBackground(getCircle(color));
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(color));
+        holder.check.setVisibility(selected == color ? View.VISIBLE : View.INVISIBLE);
+        holder.close.setVisibility(selected != color && color == -1 ? View.VISIBLE : View.GONE);
     }
 
     private GradientDrawable getCircle(int color) {
@@ -65,11 +70,22 @@ public class ThemeAdapter extends RecyclerView.Adapter<ThemeAdapter.ViewHolder> 
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterThemeBinding binding;
+        private final AppCompatImageView check; private final View circle; private final AppCompatImageView close;
 
-        ViewHolder(@NonNull AdapterThemeBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, AppCompatImageView check, View circle, AppCompatImageView close) {
+        super(root);
+        this.check = check;
+        this.circle = circle;
+        this.close = close;
+    }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterThemeTvBinding b = AdapterThemeTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.check, b.circle, b.close);
         }
+        AdapterThemePhoneBinding b = AdapterThemePhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.check, b.circle, b.close);
     }
 }

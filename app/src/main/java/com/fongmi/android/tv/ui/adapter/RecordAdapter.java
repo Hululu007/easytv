@@ -8,7 +8,10 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.databinding.AdapterSearchRecordBinding;
+import com.google.android.material.textview.MaterialTextView;
+import com.fongmi.android.tv.databinding.AdapterSearchRecordTvBinding;
+import com.fongmi.android.tv.databinding.AdapterSearchRecordPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.reflect.TypeToken;
 
@@ -68,24 +71,24 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterSearchRecordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         String text = mItems.get(position);
-        holder.binding.text.setText(text);
-        holder.binding.text.setOnClickListener(v -> listener.onItemClick(text));
+        holder.text.setText(text);
+        holder.text.setOnClickListener(v -> listener.onItemClick(text));
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnLongClickListener {
 
-        private final AdapterSearchRecordBinding binding;
+        private final MaterialTextView text;
 
-        ViewHolder(@NonNull AdapterSearchRecordBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, MaterialTextView text) {
+            super(root);
             itemView.setOnLongClickListener(this);
+            this.text = text;
         }
 
         @Override
@@ -96,5 +99,14 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
             Prefers.put(KEY, App.gson().toJson(mItems));
             return true;
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterSearchRecordTvBinding b = AdapterSearchRecordTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.text);
+        }
+        AdapterSearchRecordPhoneBinding b = AdapterSearchRecordPhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.text);
     }
 }

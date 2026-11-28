@@ -1,33 +1,41 @@
 {
-  "schema_version": 1,
-  "stage": 2,
-  "_readme": [
-    "门禁的『显式豁免』通道。只有在这里登记过的条目，guard.sh 才允许越过 pinned/工作基线。",
-    "两种 kind：",
-    "  increment  给『计数类』指标一个增量上限。字段：metric / increment / batch / reason / expires_stage",
-    "  new_item   给『集合类』指标放行一个具名条目。字段：metric / items / batch / reason / expires_stage",
-    "硬规则：",
-    "  1. 五类字段缺一即红；reason 为空即红；increment 必须为正整数。",
-    "  2. expires_stage 是失效阶段号，到达后 guard.sh 直接判红——豁免必须被清掉，不能变成永久基线。",
-    "  3. 本条目不抬高 pinned 基线，也不改 debt-baseline.json；下一批仍要在这条增量之内运行。",
-    "  4. 禁止用它把『基线改成现实』。只允许一次性、具名、可解释的漂移；说不清理由的增长应当被修掉。"
-  ],
-  "entries": [
-    {
-      "kind": "increment",
-      "metric": "totals.java_files",
-      "increment": 12,
-      "batch": "3.3",
-      "reason": "文件数是防蔓延指标，不是设计约束。阶段 3 提取接口/记录类型会给每个契约新增 1 个文件，而这类文件恰恰是消除耦合的产物。零容差曾把 HistoryView 逼成嵌套在 HistoryDisplayPolicy 里的 View，属于用指标反向扭曲设计。允许 +12，条件是每个新增文件必须是 interface/enum/record 或其后缀，不得是带行为的 class。",
-      "expires_stage": 4
-    },
-    {
-      "kind": "increment",
-      "metric": "totals.java_lines",
-      "increment": 250,
-      "batch": "4.6-c1",
-      "reason": "单包化的运行期形态谓词本身就是净新增代码：RuntimeDeviceModePolicy 是 ADR-0003 三维判定的唯一权威实现，替换掉的是两份 flavor 常量类而不是等价行数；同批还带 12 例谓词契约测试（含朝向不参与判定的反例）。实测净增 249 行。这批刻意零切换（默认仍走 flavor），删旧代码要等 c4/c6，所以做不到同批抵账。到期条件：c6 删掉 mode 维度时连同 FlavorDeviceModePolicy 与两份 flavor 源集一并消失，本条目必须被删除。",
-      "expires_stage": 5
-    }
-  ]
+ "schema_version": 1,
+ "stage": 2,
+ "_readme": [
+  "门禁的『显式豁免』通道。只有在这里登记过的条目，guard.sh 才允许越过 pinned/工作基线。",
+  "两种 kind：",
+  "  increment  给『计数类』指标一个增量上限。字段：metric / increment / batch / reason / expires_stage",
+  "  new_item   给『集合类』指标放行一个具名条目。字段：metric / items / batch / reason / expires_stage",
+  "硬规则：",
+  "  1. 五类字段缺一即红；reason 为空即红；increment 必须为正整数。",
+  "  2. expires_stage 是失效阶段号，到达后 guard.sh 直接判红——豁免必须被清掉，不能变成永久基线。",
+  "  3. 本条目不抬高 pinned 基线，也不改 debt-baseline.json；下一批仍要在这条增量之内运行。",
+  "  4. 禁止用它把『基线改成现实』。只允许一次性、具名、可解释的漂移；说不清理由的增长应当被修掉。"
+ ],
+ "entries": [
+  {
+   "kind": "increment",
+   "metric": "totals.java_files",
+   "increment": 12,
+   "batch": "3.3",
+   "reason": "文件数是防蔓延指标，不是设计约束。阶段 3 提取接口/记录类型会给每个契约新增 1 个文件，而这类文件恰恰是消除耦合的产物。零容差曾把 HistoryView 逼成嵌套在 HistoryDisplayPolicy 里的 View，属于用指标反向扭曲设计。允许 +12，条件是每个新增文件必须是 interface/enum/record 或其后缀，不得是带行为的 class。",
+   "expires_stage": 4
+  },
+  {
+   "kind": "increment",
+   "metric": "totals.java_lines",
+   "increment": 250,
+   "batch": "4.6-c1",
+   "reason": "单包化的运行期形态谓词本身就是净新增代码：RuntimeDeviceModePolicy 是 ADR-0003 三维判定的唯一权威实现，替换掉的是两份 flavor 常量类而不是等价行数；同批还带 12 例谓词契约测试（含朝向不参与判定的反例）。实测净增 249 行。这批刻意零切换（默认仍走 flavor），删旧代码要等 c4/c6，所以做不到同批抵账。到期条件：c6 删掉 mode 维度时连同 FlavorDeviceModePolicy 与两份 flavor 源集一并消失，本条目必须被删除。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "totals.java_lines",
+   "increment": 1200,
+   "batch": "4.6-c6-dispatch",
+   "reason": "分派层（ADR-0020）是删 mode 维度的唯一已被证明可行的路径，但它的形状本身就比原来多代码：每个被改造的类要把 binding 字段换成若干具体控件字段、在 inflate/getBinding 里加一个 isTv() 二选一、并给 Dialog+Panel 这种成对单元加访问器。实测 14 个类/5 个单元净增约 240 行，其余约 37 对按同样密度外推需要 1000-1300 行。这批代码不是可删除的重复，而是把「两份同名类各自被编进各自 APK」换成「一份类按形态运行期选择」的必要代价——只有当两组源集合并成一个 main 时，这个代价才会被 dup_files 归零的收益抵消。到期条件：mode 维度删除、两侧源集合并完成后，本条目必须连同 FlavorDeviceModePolicy 一起删除，届时 java_lines 会因删除 119+106 个 flavour 文件而大幅下降。",
+   "expires_stage": 5
+  }
+ ]
 }

@@ -3119,4 +3119,19 @@
     <string name="plugin_manager_perm_episode_data">Episode data (plugin.data.episode)</string>
     <string name="plugin_panel_title">Plugin panel</string>
     <string name="crash_action_failed">Action failed. Please try again.</string>
+    <string name="app_history">History</string>
+
+    <string name="app_keep">Keep</string>
+    <string name="control_other">Other</string>
+    <string name="device_scan">Please scan WebHTV QRCode to bind</string>
+    <string name="menu_delete">Delete</string>
+    <string name="menu_push_apk">Push APK</string>
+    <string name="menu_push_play">Push playback</string>
+    <string name="menu_reset">Reset</string>
+    <string name="menu_sync">Sync</string>
+    <string name="nav_vod">Vod</string>
+    <string name="push_clip">Push clipboard content</string>
+    <string name="nav_live">Live</string>
+    <string name="menu_search">Search</string>
+    <string name="menu_site">Site</string>
 </resources>

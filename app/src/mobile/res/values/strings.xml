@@ -1,23 +1,11 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_keep">Keep</string>
-    <string name="app_history">History</string>
-
     <!-- Nav -->
-    <string name="nav_vod">Vod</string>
-    <string name="nav_live">Live</string>
     <string name="nav_setting">Setting</string>
 
     <!-- Menu -->
-    <string name="menu_sync">Sync</string>
-    <string name="menu_delete">Delete</string>
-    <string name="menu_search">Search</string>
-    <string name="menu_site">Site</string>
-    <string name="menu_reset">Reset</string>
     <string name="menu_more">More</string>
-    <string name="menu_push_apk">Push APK</string>
-    <string name="menu_push_play">Push playback</string>
     <string name="apk_push_preparing">Preparing APK...</string>
     <string name="apk_push_select_device">Push APK · Select receiving device</string>
     <string name="apk_push_ready">Push APK · %1$s · %2$s</string>
@@ -62,8 +50,6 @@
     <!-- Device -->
     <string name="device_select">Select devices</string>
     <string name="device_offline">Device is offline</string>
-    <string name="device_scan">Please scan QR Code to bind</string>
-
     <!-- Control -->
     <string name="control_speed">Speed</string>
     <string name="control_scale">Scale</string>
@@ -72,7 +58,6 @@
     <string name="control_episode_column_double">Double</string>
     <string name="control_compact_episode_title">Compact title</string>
     <string name="control_track">Track</string>
-    <string name="control_other">Other</string>
     <string name="live_control_play">Sources</string>
     <string name="live_control_config">Subscription</string>
     <string name="live_control_source">Live source</string>

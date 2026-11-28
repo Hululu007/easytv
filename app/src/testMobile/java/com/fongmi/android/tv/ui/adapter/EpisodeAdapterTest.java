@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
+
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.TmdbEpisode;
 
@@ -28,11 +30,11 @@ public class EpisodeAdapterTest {
         TmdbEpisode tmdbEpisode = new TmdbEpisode(1, "楚云嫁入齐府成...", "2026-06-20", "", "", 0, 47);
         episode.setTmdbEpisode(tmdbEpisode);
 
-        String title = EpisodeAdapter.getCardTitle(episode);
+        String title = EpisodeAdapterPhone.getCardTitle(episode);
 
         assertEquals("1. 楚云嫁入齐府成...", title);
-        assertEquals("[5.32G]", EpisodeAdapter.getCardFileSize(episode, title, true));
-        assertEquals("", EpisodeAdapter.getCardFileSize(episode, title, false));
+        assertEquals("[5.32G]", EpisodeAdapterPhone.getCardFileSize(episode, title, true));
+        assertEquals("", EpisodeAdapterPhone.getCardFileSize(episode, title, false));
     }
 
     @Test
@@ -42,9 +44,9 @@ public class EpisodeAdapterTest {
                 "[44.01GB] ",
                 "https://example.test/movie");
 
-        assertEquals("[44.01GB]", EpisodeAdapter.getNativeFileSize(episode, true));
-        assertEquals("[我不是药神 2018 Dying to survive][原盘国语简体字幕花絮].iso", EpisodeAdapter.getNativeDisplayTitle(episode, true));
-        assertEquals("[44.01GB] [我不是药神 2018 Dying to survive][原盘国语简体字幕花絮][44.01G].iso", EpisodeAdapter.getNativeDisplayTitle(episode, false));
+        assertEquals("[44.01GB]", EpisodeAdapterPhone.getNativeFileSize(episode, true));
+        assertEquals("[我不是药神 2018 Dying to survive][原盘国语简体字幕花絮].iso", EpisodeAdapterPhone.getNativeDisplayTitle(episode, true));
+        assertEquals("[44.01GB] [我不是药神 2018 Dying to survive][原盘国语简体字幕花絮][44.01G].iso", EpisodeAdapterPhone.getNativeDisplayTitle(episode, false));
     }
 
     @Test
@@ -56,20 +58,20 @@ public class EpisodeAdapterTest {
 
         assertTrue("mobile grid native fallback must expose a stable file-size badge",
                 gridLayout.contains("android:id=\"@+id/nativeFileSize\"")
-                        && gridHolder.contains("applyNativeLayout(EpisodeAdapter.getNativeFileSize(item));")
+                        && gridHolder.contains("applyNativeLayout(EpisodeAdapterPhone.getNativeFileSize(item));")
                         && gridHolder.contains("bindNativeFileSize(fileSize, stacked);")
-                        && gridHolder.contains("EpisodeAdapter.getNativeDisplayTitle(item)"));        assertTrue("mobile horizontal native fallback must expose a stable file-size badge",
+                        && gridHolder.contains("EpisodeAdapterPhone.getNativeDisplayTitle(item)"));        assertTrue("mobile horizontal native fallback must expose a stable file-size badge",
                 horiLayout.contains("android:id=\"@+id/nativeFileSize\"")
-                        && horiHolder.contains("bindNativeFileSize(EpisodeAdapter.getNativeFileSize(item));")
-                        && horiHolder.contains("EpisodeAdapter.getNativeDisplayTitle(item)"));
+                        && horiHolder.contains("bindNativeFileSize(EpisodeAdapterPhone.getNativeFileSize(item));")
+                        && horiHolder.contains("EpisodeAdapterPhone.getNativeDisplayTitle(item)"));
         assertTrue("mobile grid TMDB cards must expose a fileSize badge",
                 gridLayout.contains("android:id=\"@+id/fileSize\"")
                         && gridHolder.contains("binding.cardTitle.setText(cardTitle);")
-                        && gridHolder.contains("bindFileSize(EpisodeAdapter.getCardFileSize(item, cardTitle), showMeta);"));
+                        && gridHolder.contains("bindFileSize(EpisodeAdapterPhone.getCardFileSize(item, cardTitle), showMeta);"));
         assertTrue("mobile horizontal TMDB cards must expose a fileSize badge",
                 horiLayout.contains("android:id=\"@+id/fileSize\"")
                         && horiHolder.contains("binding.cardTitle.setText(cardTitle);")
-                        && horiHolder.contains("bindFileSize(EpisodeAdapter.getCardFileSize(item, cardTitle));"));
+                        && horiHolder.contains("bindFileSize(EpisodeAdapterPhone.getCardFileSize(item, cardTitle));"));
     }
 
     @Test
@@ -89,7 +91,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void leanbackEpisodeCardsAndNativeFallbackBindFileSizeBadges() throws Exception {
-        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
         String layout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
         String nativeLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode.xml")));
 
@@ -114,7 +116,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void leanbackEpisodeGridKeepsOneUniformViewTypePerMode() throws Exception {
-        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
 
         assertTrue("TV episode view type must depend only on the card mode, never on per-episode TMDB data;"
                         + " EpisodeListDialog sizes rows from a single mode-wide height, so mixing card and text"
@@ -157,7 +159,7 @@ public class EpisodeAdapterTest {
     @Test
     public void mobileOriginalEnhancedFallbackShowsTwoLineNativeTitlesWithoutChangingDirectMode() throws Exception {
         String gridLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
         String gridHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeGridHolder.java")));
         String activity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         Element text = findById(parseLayout(gridLayout), "@+id/text");
@@ -190,9 +192,9 @@ public class EpisodeAdapterTest {
                         && gridHolder.contains("gridManager.getSpanCount()"));
         assertTrue("the estimate must be re-checked once layout settles so a span change cannot leave a squeezed title",
                 gridHolder.contains("if (boundItem == null) return;")
-                        && gridHolder.contains("applyNativeLayout(EpisodeAdapter.getNativeFileSize(boundItem));"));
+                        && gridHolder.contains("applyNativeLayout(EpisodeAdapterPhone.getNativeFileSize(boundItem));"));
         assertTrue("the deferred re-check must restore the marquee, because applyNativeLayout resets ellipsize",
-                gridHolder.contains("applyNativeLayout(EpisodeAdapter.getNativeFileSize(boundItem));")
+                gridHolder.contains("applyNativeLayout(EpisodeAdapterPhone.getNativeFileSize(boundItem));")
                         && gridHolder.contains("setNativeActive(binding.text.hasFocus() || binding.text.isActivated());"));
         assertTrue("the deferred re-check must read the currently bound item, never a captured file size, or a recycled holder shows the previous episode's badge",
                 !gridHolder.contains("binding.text.post(() -> applyNativeLayout(fileSize));")
@@ -209,7 +211,7 @@ public class EpisodeAdapterTest {
                         && gridHolder.contains("binding.text.setMinHeight(stacked ? ResUtil.dp2px(76)"));
         assertTrue("the fallback must keep click and long-press behavior on the native button",
                 gridHolder.contains("binding.text.setOnClickListener(v -> listener.onItemClick(item));")
-                        && gridHolder.contains("EpisodeAdapter.bindNativeTitlePopup(binding.text, item);"));
+                        && gridHolder.contains("EpisodeAdapterPhone.bindNativeTitlePopup(binding.text, item);"));
     }
 
     @Test
@@ -244,7 +246,7 @@ public class EpisodeAdapterTest {
     public void tvPlaybackEpisodeNamesAndLabelsMarqueeWhenActive() throws Exception {
         String leanbackTextLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode.xml")));
         String leanbackCardLayout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
-        String leanbackAdapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String leanbackAdapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
         assertMarquee("TV episode text", leanbackTextLayout, "@+id/text");
         assertMarquee("TV episode name", leanbackCardLayout, "@+id/cardTitle");
         assertConstrainedMarquee("TV episode date", leanbackCardLayout, "@+id/dateBadge");
@@ -275,7 +277,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackCompactsEpisodeTitlesOffMainThread() throws Exception {
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
         String activity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         int spanStart = activity.indexOf("private int getEpisodeSpan(List<Episode> items, boolean useTmdbCard)");
         int spanEnd = activity.indexOf("private List<Episode> getEpisodeDisplayItems", spanStart);
@@ -294,7 +296,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackCoalescesIdenticalTitleRequests() throws Exception {
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
         int requestStart = adapter.indexOf("private void requestTitleCompaction");
         int finishStart = adapter.indexOf("private void finishTitleCompaction", requestStart);
         String request = adapter.substring(requestStart, finishStart);
@@ -306,7 +308,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackRefreshesTmdbMetadataWithoutRecompactingTitles() throws Exception {
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
+        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
         int refresh = adapter.indexOf("public void refreshMetadata(List<Episode> items)");
         int next = adapter.indexOf("private void requestTitleCompaction", refresh);
         String body = refresh >= 0 && next > refresh ? adapter.substring(refresh, next) : "";

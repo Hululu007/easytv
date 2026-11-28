@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import com.fongmi.android.tv.ui.adapter.phone.FlagAdapterPhone;
+
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Episode;
@@ -20,7 +22,7 @@ public class FlagAdapterTest {
 
     @Test
     public void getActivated_emptyItems_returnsEmptyFlag() {
-        FlagAdapter adapter = new FlagAdapter(item -> {
+        FlagAdapterPhone adapter = new FlagAdapterPhone(item -> {
         });
 
         Flag activated = adapter.getActivated();
@@ -31,7 +33,7 @@ public class FlagAdapterTest {
 
     @Test
     public void setSelected_emptyItems_doesNothing() {
-        FlagAdapter adapter = new FlagAdapter(item -> {
+        FlagAdapterPhone adapter = new FlagAdapterPhone(item -> {
         });
 
         adapter.setSelected(new Flag("missing"));
@@ -43,7 +45,7 @@ public class FlagAdapterTest {
     public void setSelected_duplicateNames_selectsExactFlagOnly() {
         Flag first = new Flag("duplicate");
         Flag second = new Flag("duplicate");
-        FlagAdapter adapter = new FlagAdapter(item -> {
+        FlagAdapterPhone adapter = new FlagAdapterPhone(item -> {
         });
         adapter.getItems().addAll(Arrays.asList(first, second));
 
@@ -68,7 +70,7 @@ public class FlagAdapterTest {
         otherEpisode.setSelected(true);
         otherFlag.getEpisodes().add(otherEpisode);
 
-        FlagAdapter adapter = new FlagAdapter(item -> {
+        FlagAdapterPhone adapter = new FlagAdapterPhone(item -> {
         });
         adapter.getItems().addAll(Arrays.asList(selectedFlag, otherFlag));
         adapter.setSelected(selectedFlag);
@@ -86,7 +88,7 @@ public class FlagAdapterTest {
         Episode episode = episode("1", "a-1");
         selectedFlag.getEpisodes().add(episode);
 
-        FlagAdapter adapter = new FlagAdapter(item -> {
+        FlagAdapterPhone adapter = new FlagAdapterPhone(item -> {
         });
         adapter.getItems().add(selectedFlag);
         adapter.setSelected(selectedFlag);
@@ -121,7 +123,7 @@ public class FlagAdapterTest {
 
         adapter.toggle(episode);
 
-        assertEquals("FlagAdapter.toggle(Episode) must not notify while the flag RecyclerView may be laying out", 0, notifications.get());
+        assertEquals("FlagAdapterPhone.toggle(Episode) must not notify while the flag RecyclerView may be laying out", 0, notifications.get());
     }
 
     private Episode episode(String name, String url) {

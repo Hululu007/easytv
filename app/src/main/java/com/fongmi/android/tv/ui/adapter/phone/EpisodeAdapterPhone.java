@@ -271,7 +271,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
         return getNativeDisplayTitle(item, Setting.isTmdbEpisodeFileSize());
     }
 
-    static String getNativeDisplayTitle(Episode item, boolean separateFileSize) {
+    public static String getNativeDisplayTitle(Episode item, boolean separateFileSize) {
         String title = getNativeTitle(item);
         if (!separateFileSize) return title;
         return EpisodeTitleFormatter.removeFileSizes(title);
@@ -281,7 +281,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
         return getNativeFileSize(item, Setting.isTmdbEpisodeFileSize());
     }
 
-    static String getNativeFileSize(Episode item, boolean includeFileSize) {
+    public static String getNativeFileSize(Episode item, boolean includeFileSize) {
         if (item == null || !includeFileSize) return "";
         return EpisodeTitleFormatter.extractFileSize(item.getRawDisplayName());
     }
@@ -309,7 +309,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
         return getCardFileSize(item, title, Setting.isTmdbEpisodeFileSize());
     }
 
-    static String getCardFileSize(Episode item, String title, boolean includeFileSize) {
+    public static String getCardFileSize(Episode item, String title, boolean includeFileSize) {
         if (item == null || !includeFileSize) return "";
         String fileSize = EpisodeTitleFormatter.extractFileSize(item.getRawDisplayName());
         if (TextUtils.isEmpty(fileSize) || EpisodeTitleFormatter.containsFileSize(title)) return "";

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -9,14 +9,14 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterQuickBinding;
+import com.fongmi.android.tv.databinding.AdapterQuickTvBinding;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> {
+public class QuickAdapterTv extends RecyclerView.Adapter<QuickAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Vod> mItems;
@@ -25,7 +25,7 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
     private int nextFocusDown;
     private String currentSiteKey = "";
 
-    public QuickAdapter(OnClickListener listener) {
+    public QuickAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
         int space = ResUtil.dp2px(24) + ResUtil.dp2px(32);
@@ -89,7 +89,7 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ViewHolder holder = new ViewHolder(AdapterQuickBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        ViewHolder holder = new ViewHolder(AdapterQuickTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         holder.binding.getRoot().getLayoutParams().width = width;
         return holder;
     }
@@ -113,9 +113,9 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterQuickBinding binding;
+        private final AdapterQuickTvBinding binding;
 
-        ViewHolder(@NonNull AdapterQuickBinding binding) {
+        ViewHolder(@NonNull AdapterQuickTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

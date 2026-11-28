@@ -23,7 +23,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.DialogQuickSearchBinding;
-import com.fongmi.android.tv.ui.adapter.QuickAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.QuickAdapterPhone;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -31,14 +31,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.util.ArrayList;
 import java.util.List;
 
-public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAdapter.OnClickListener {
+public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAdapterPhone.OnClickListener {
 
     private final List<Vod> pending;
     private DialogQuickSearchBinding binding;
-    private QuickAdapter.OnClickListener listener;
+    private QuickAdapterPhone.OnClickListener listener;
     private OnSearchListener searchListener;
     private OnDismissListener dismissListener;
-    private QuickAdapter adapter;
+    private QuickAdapterPhone adapter;
     private String keyword;
     private String title;
 
@@ -68,7 +68,7 @@ public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAda
         return this;
     }
 
-    public QuickSearchDialog listener(QuickAdapter.OnClickListener listener) {
+    public QuickSearchDialog listener(QuickAdapterPhone.OnClickListener listener) {
         this.listener = listener;
         return this;
     }
@@ -141,7 +141,7 @@ public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAda
             return true;
         });
         binding.recycler.setHasFixedSize(true);
-        binding.recycler.setAdapter(adapter = new QuickAdapter(this));
+        binding.recycler.setAdapter(adapter = new QuickAdapterPhone(this));
         if (!pending.isEmpty()) adapter.addAll(pending);
         binding.empty.setVisibility(View.GONE);
     }

@@ -147,7 +147,7 @@ import com.fongmi.android.tv.ui.adapter.EpisodeGroupAdapter;
 import com.fongmi.android.tv.ui.adapter.phone.FlagAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.phone.ParseAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.QualityAdapter;
-import com.fongmi.android.tv.ui.adapter.QuickAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.QuickAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.TmdbRecommendationAdapter;
 import com.fongmi.android.tv.ui.audio.AudioPlaybackResolver;
 import com.fongmi.android.tv.bean.ViewType;
@@ -269,7 +269,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialog.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapter.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapter.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
+public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialog.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapter.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -429,7 +429,7 @@ private int mAudioBackgroundRandomNonce;
     private EpisodeGroupAdapter mEpisodeGroupAdapter;
     private SpaceItemDecoration mEpisodeDecoration;
     private QualityAdapter mQualityAdapter;
-    private QuickAdapter mQuickAdapter;
+    private QuickAdapterPhone mQuickAdapter;
     private QuickSearchDialog mQuickSearchDialog;
     private String mQuickSearchKeyword;
     private ParseAdapterPhone mParseAdapter;
@@ -2027,7 +2027,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.flag.setItemAnimator(null);
         mBinding.flag.addItemDecoration(new SpaceItemDecoration(8));
         mBinding.flag.setAdapter(mFlagAdapter = new FlagAdapterPhone(this));
-        mBinding.quick.setAdapter(mQuickAdapter = new QuickAdapter(this));
+        mBinding.quick.setAdapter(mQuickAdapter = new QuickAdapterPhone(this));
         if (mBinding.tmdbPersonalTmdbRecommendations != null) {
             mBinding.tmdbPersonalTmdbRecommendations.setHasFixedSize(true);
             mBinding.tmdbPersonalTmdbRecommendations.setItemAnimator(null);

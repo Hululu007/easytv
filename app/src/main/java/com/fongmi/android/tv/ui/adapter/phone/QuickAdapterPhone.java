@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -8,19 +8,19 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterQuickBinding;
+import com.fongmi.android.tv.databinding.AdapterQuickPhoneBinding;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> {
+public class QuickAdapterPhone extends RecyclerView.Adapter<QuickAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private final List<Vod> mItems;
 
-    public QuickAdapter(OnClickListener listener) {
+    public QuickAdapterPhone(OnClickListener listener) {
         this.listener = listener;
         this.mItems = new ArrayList<>();
     }
@@ -74,7 +74,7 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterQuickBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterQuickPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -96,9 +96,9 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterQuickBinding binding;
+        private final AdapterQuickPhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterQuickBinding binding) {
+        ViewHolder(@NonNull AdapterQuickPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

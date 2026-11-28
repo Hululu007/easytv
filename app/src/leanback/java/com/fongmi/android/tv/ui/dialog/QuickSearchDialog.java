@@ -19,7 +19,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.DialogQuickSearchBinding;
-import com.fongmi.android.tv.ui.adapter.QuickAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.QuickAdapterTv;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -27,15 +27,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 
-public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapter.OnClickListener {
+public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapterTv.OnClickListener {
 
     private static final int RENDER_BATCH_SIZE = 8;
 
     private final List<Vod> pending;
     private DialogQuickSearchBinding binding;
-    private QuickAdapter.OnClickListener listener;
+    private QuickAdapterTv.OnClickListener listener;
     private DialogInterface.OnDismissListener dismissListener;
-    private QuickAdapter adapter;
+    private QuickAdapterTv adapter;
     private boolean firstItemFocused;
     private boolean draining;
     private int panelWidth;
@@ -52,7 +52,7 @@ public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapter.O
         return new QuickSearchDialog();
     }
 
-    public QuickSearchDialog listener(QuickAdapter.OnClickListener listener) {
+    public QuickSearchDialog listener(QuickAdapterTv.OnClickListener listener) {
         this.listener = listener;
         return this;
     }
@@ -107,7 +107,7 @@ public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapter.O
         binding.recycler.setHasFixedSize(true);
         binding.recycler.setItemAnimator(null);
         binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 8));
-        binding.recycler.setAdapter(adapter = new QuickAdapter(this));
+        binding.recycler.setAdapter(adapter = new QuickAdapterTv(this));
         adapter.setCurrentSiteKey(currentSiteKey);
         adapter.setWidth(panelWidth - ResUtil.dp2px(32));
         adapter.setNextFocus(0, 0);

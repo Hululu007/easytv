@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -12,12 +12,12 @@ import com.fongmi.android.tv.databinding.AdapterParseBinding;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ParseAdapter extends RecyclerView.Adapter<ParseAdapter.ViewHolder> {
+public class ParseAdapterTv extends RecyclerView.Adapter<ParseAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Parse> mItems;
 
-    public ParseAdapter(OnClickListener listener) {
+    public ParseAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
     }

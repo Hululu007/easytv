@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -15,13 +15,13 @@ import com.fongmi.android.tv.bean.ViewType;
 
 import java.util.List;
 
-public class ParseAdapter extends RecyclerView.Adapter<ParseAdapter.ViewHolder> {
+public class ParseAdapterPhone extends RecyclerView.Adapter<ParseAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private List<Parse> mItems;
     private final int viewType;
 
-    public ParseAdapter(OnClickListener listener, int viewType) {
+    public ParseAdapterPhone(OnClickListener listener, int viewType) {
         this.mItems = VodConfig.get().getParses();
         this.listener = listener;
         this.viewType = viewType;

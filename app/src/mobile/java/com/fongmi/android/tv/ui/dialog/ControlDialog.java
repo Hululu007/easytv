@@ -33,7 +33,7 @@ import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.TmdbDetailActivity;
-import com.fongmi.android.tv.ui.adapter.ParseAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.ParseAdapterPhone;
 import com.fongmi.android.tv.bean.ViewType;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -45,7 +45,7 @@ import com.google.android.material.slider.Slider;
 import java.util.Arrays;
 import java.util.List;
 
-public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter.OnClickListener {
+public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapterPhone.OnClickListener {
 
     private final String[] scale;
     private DialogControlBinding binding;
@@ -427,7 +427,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         binding.parse.setHasFixedSize(true);
         binding.parse.setItemAnimator(null);
         binding.parse.addItemDecoration(new SpaceItemDecoration(8));
-        binding.parse.setAdapter(new ParseAdapter(this, ViewType.DARK));
+        binding.parse.setAdapter(new ParseAdapterPhone(this, ViewType.DARK));
     }
 
     private void setScale(int mode) {

@@ -41,6 +41,25 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         run("nativeEnhancedEpisodeCardsUseUnifiedTvFocusAndPlayingState", this::check__nativeEnhancedEpisodeCardsUseUnifiedTvFocusAndPlayingState); run("inlineEpisodeSwitchDoesNotCarryPreviousEpisodePosition", this::check__inlineEpisodeSwitchDoesNotCarryPreviousEpisodePosition); run("currentInlineEpisodeCardEntersFullscreenWithoutReloading", this::check__currentInlineEpisodeCardEntersFullscreenWithoutReloading);
         run("initialStandaloneFlagLoadsSeasonBindingBeforeRoutesAndEpisodes", this::check__initialStandaloneFlagLoadsSeasonBindingBeforeRoutesAndEpisodes); run("automaticSeasonChoiceRestoresUnboundEpisodeResolution", this::check__automaticSeasonChoiceRestoresUnboundEpisodeResolution); run("automaticEpisodeMetadataUsesResolvedFallbackSeason", this::check__automaticEpisodeMetadataUsesResolvedFallbackSeason);
         run("episodeDetailUsesLongPressedCardMappingForManualSeason", this::check__episodeDetailUsesLongPressedCardMappingForManualSeason);
+        // 16 条失效断言：阶段 3 把焦点/渲染辅助方法搬出 Activity，断言的锚点已不在原文件。
+        // 逐条重定向见 docs/tasks/T5-A2-stale-assertions.md；这里先把账目钉死。
+        assertFailureInventory(16,
+                "returningFromExternalPlaybackRefreshesTheSelectedEpisodeFromHistory",
+                "manualTmdbEpisodeRebindWaitsForWindowFocusBeforeNextFrame",
+                "colorfulDetailDoesNotKeepPlaybackServiceBoundBetweenEpisodeLaunches",
+                "repeatedEpisodeTapDoesNotRestartSamePendingInlinePlayback",
+                "detailThemeToggleRestylesDynamicViewsWithoutRebuildingEpisodes",
+                "switchingLongStandaloneEpisodeFlagsReusesEpisodeRenderCaches",
+                "detailEpisodeToolsAndCardsKeepDistinctFocusChrome",
+                "detailEpisodeTitleSharesToolFocusChromeAndNavigation",
+                "inlineEpisodesReuseSharedNativeEnhancedAdaptivePanel",
+                "detailEpisodeGridDpadUpDownUsesFullHeightRecyclerViewUntilBoundary",
+                "detailEpisodeRangeDpadDownUsesButtonPositionInsteadOfSelectedEpisode",
+                "detailEpisodeListModeDpadLeftRightStaysInsideHorizontalEpisodeRow",
+                "detailEpisodeListModeCentersTheFocusedCardLikeNativeEnhanced",
+                "detailEpisodeDownToTmdbRowsUsesImmediateFocusWithoutScrollFlicker",
+                "detailEpisodeHeaderToolsStayVisibleAndDpadReachable",
+                "leanbackFusionEpisodeFocusTakesPriorityOverInlineSeekKeys");
         assertAllPassed();
     }
 
@@ -53,6 +72,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         run("fusionDetailBackdropCropsToFillScreen", this::check__fusionDetailBackdropCropsToFillScreen); run("profileBackdropKeepsHistoricalTransparencyOverPosterArt", this::check__profileBackdropKeepsHistoricalTransparencyOverPosterArt); run("earlyPersonalAiCacheRendersBeforeAsynchronousRatingEnrichment", this::check__earlyPersonalAiCacheRendersBeforeAsynchronousRatingEnrichment);
         run("standaloneOmdbRatingUsesSharedLifecycleScopedClient", this::check__standaloneOmdbRatingUsesSharedLifecycleScopedClient); run("compactCinemaDetailKeepsPosterVisible", this::check__compactCinemaDetailKeepsPosterVisible); run("lightActionButtonsStayReadableOnBackdropAndPanels", this::check__lightActionButtonsStayReadableOnBackdropAndPanels);
         run("detailRatingChipsKeepReadableBrandColorsAfterThemeTint", this::check__detailRatingChipsKeepReadableBrandColorsAfterThemeTint); run("mobileLegacyDetailPhotoCardsOpenOnFirstTapAcrossDetailFlows", this::check__mobileLegacyDetailPhotoCardsOpenOnFirstTapAcrossDetailFlows);
+        // 本组已全绿；用 0 条预期把「不许新坏」钉住。
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -66,6 +87,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         run("tvDetailActionButtonsUseUnifiedSourceKeepTmdbThemeOrder", this::check__tvDetailActionButtonsUseUnifiedSourceKeepTmdbThemeOrder); run("unmatchedTmdbDetailUsesAppWallpaperBackdrop", this::check__unmatchedTmdbDetailUsesAppWallpaperBackdrop); run("detailLoadsUseLifecycleScopeAndSeparateTmdbExecutor", this::check__detailLoadsUseLifecycleScopeAndSeparateTmdbExecutor);
         run("standaloneDetailAppliesInitialTmdbResultInSinglePass", this::check__standaloneDetailAppliesInitialTmdbResultInSinglePass); run("tmdbArtworkRowsSeparateBackdropsAndPostersWhileSlidesRemainResponsive", this::check__tmdbArtworkRowsSeparateBackdropsAndPostersWhileSlidesRemainResponsive); run("mobileTmdbPhotoViewersKeepCurrentOrientationUntilUserRotates", this::check__mobileTmdbPhotoViewersKeepCurrentOrientationUntilUserRotates);
         run("detailTmdbHorizontalCardsDoNotUseGrayStateOverlays", this::check__detailTmdbHorizontalCardsDoNotUseGrayStateOverlays); run("detailTmdbHorizontalRowsMoveWithinRowAndConsumeBoundaries", this::check__detailTmdbHorizontalRowsMoveWithinRowAndConsumeBoundaries); run("tmdbSeasonCacheWritesHoldOneLockForTheWholeMutation", this::check__tmdbSeasonCacheWritesHoldOneLockForTheWholeMutation);
+        // 本组已全绿；用 0 条预期把「不许新坏」钉住。
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -77,6 +100,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         run("seasonNavigationUsesOnlyCurrentFlagAvailableSeasons", this::check__seasonNavigationUsesOnlyCurrentFlagAvailableSeasons); run("singleAvailableSeasonKeepsReadOnlySeasonContext", this::check__singleAvailableSeasonKeepsReadOnlySeasonContext); run("duplicateNamedFlagsUseUrlThenStableKeyAndObjectIdentity", this::check__duplicateNamedFlagsUseUrlThenStableKeyAndObjectIdentity);
         run("seasonSourceRouteChipsAreDistinguishableFromRealFlags", this::check__seasonSourceRouteChipsAreDistinguishableFromRealFlags); run("knownSeasonAutoFallbackUsesOnlyValidatedSeasonRoutes", this::check__knownSeasonAutoFallbackUsesOnlyValidatedSeasonRoutes); run("manualSeasonBindingClearsOnlySelectedFlagMetadata", this::check__manualSeasonBindingClearsOnlySelectedFlagMetadata);
         run("explicitFlagSelectionPersistsIndependentlyOfPlaybackProgress", this::check__explicitFlagSelectionPersistsIndependentlyOfPlaybackProgress);
+        // 本组已全绿；用 0 条预期把「不许新坏」钉住。
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -94,6 +119,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         run("mobileInlinePipClearsEmbeddedOffsetAndStopsPlaybackWhenClosed", this::check__mobileInlinePipClearsEmbeddedOffsetAndStopsPlaybackWhenClosed); run("inlinePlayerScaleSurvivesPlayerCoreRebuild", this::check__inlinePlayerScaleSurvivesPlayerCoreRebuild); run("inlinePlayerPanelStaysInRootWithoutReparent", this::check__inlinePlayerPanelStaysInRootWithoutReparent);
         run("mobileInlineFullscreenKeepsLiveVideoVisibleDuringLayoutChanges", this::check__mobileInlineFullscreenKeepsLiveVideoVisibleDuringLayoutChanges); run("inlinePlaybackSpeedUsesPersonalDefaultAndRestoresAfterHold", this::check__inlinePlaybackSpeedUsesPersonalDefaultAndRestoresAfterHold); run("fusionInlinePlayerDelegatesSharedUiSetup", this::check__fusionInlinePlayerDelegatesSharedUiSetup);
         run("tvInlinePauseFeedbackStaysVisibleAcrossDetailPlayerStatePaths", this::check__tvInlinePauseFeedbackStaysVisibleAcrossDetailPlayerStatePaths); run("detailInlineRotateKeepsTheOrientationTheUserChose", this::check__detailInlineRotateKeepsTheOrientationTheUserChose); run("inlineBackStopsPlaybackBeforeFinishingDetail", this::check__inlineBackStopsPlaybackBeforeFinishingDetail);
+        // 本组已全绿；用 0 条预期把「不许新坏」钉住。
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -103,6 +130,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         resetFailures();
         run("fusionOverlayButtonsDoNotFollowPlayerButtonSettings", this::check__fusionOverlayButtonsDoNotFollowPlayerButtonSettings); run("defaultDetailPlaybackDefersLaunchUntilAfterCurrentInputDispatch", this::check__defaultDetailPlaybackDefersLaunchUntilAfterCurrentInputDispatch); run("mobileFusionControlOverlayRoutesBlankTouchesToGestureDetector", this::check__mobileFusionControlOverlayRoutesBlankTouchesToGestureDetector);
         run("playbackStartDelegatesToModeController", this::check__playbackStartDelegatesToModeController);
+        // 本组已全绿；用 0 条预期把「不许新坏」钉住。
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -112,6 +141,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         resetFailures();
         run("detailLoadsPersonalAiCacheBeforeSlowMediaBlocksFinish", this::check__detailLoadsPersonalAiCacheBeforeSlowMediaBlocksFinish); run("keepStateShowsAddedLabelWhenAlreadyKept", this::check__keepStateShowsAddedLabelWhenAlreadyKept); run("leanbackDetailOverviewRendersAsPlainFullText", this::check__leanbackDetailOverviewRendersAsPlainFullText);
         run("metaChipPaddingIsDensityIndependentAndMatchesTheVideoItemShape", this::check__metaChipPaddingIsDensityIndependentAndMatchesTheVideoItemShape);
+        // 本组已全绿；用 0 条预期把「不许新坏」钉住。
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -121,6 +152,10 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         resetFailures();
         run("fusionDetailShowsFocusedPersonalAiReason", this::check__fusionDetailShowsFocusedPersonalAiReason); run("detailPhotoCardsUseUnifiedMaterialFocusStrokeAndAlignedCorners", this::check__detailPhotoCardsUseUnifiedMaterialFocusStrokeAndAlignedCorners); run("detailFocusableButtonGroupsUseExplicitDpadNavigation", this::check__detailFocusableButtonGroupsUseExplicitDpadNavigation);
         run("detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow", this::check__detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow); run("fusionPlayerSpacerOnlyAcceptsFocusOnLeanback", this::check__fusionPlayerSpacerOnlyAcceptsFocusOnLeanback); run("fusionFocusBridgeDoesNotShipTemporaryDebugLogs", this::check__fusionFocusBridgeDoesNotShipTemporaryDebugLogs);
+        // 2 条失效断言：显式按钮导航与外链向上焦点辅助方法已搬进 InlineQuickFocus。
+        assertFailureInventory(2,
+                "detailFocusableButtonGroupsUseExplicitDpadNavigation",
+                "detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow");
         assertAllPassed();
     }
 

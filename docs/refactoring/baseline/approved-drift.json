@@ -89,6 +89,22 @@
    "batch": "4.6-c6-episodelistdialog",
    "reason": "EpisodeListDialog（TV 676 行 / 手机 390 行）与 ArrayAdapter、EpisodeGroupAdapter 从 flavour 源集迁入 app/src/main/.../ui/dialog 与 .../ui/adapter，使 com.fongmi.android.tv.ui.dialog 包的 Java 行数增加 1,066（GetText 读数 107,733→108,799，含 ArrayAdapter 的 129 行在 ui.adapter 包）。没有新增任何代码，是搬迁带来的口径位移——迁移前这些行计在 flavour 源集，不在被统计的树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 1400,
+   "batch": "4.6-c6-flavour-pooling-1",
+   "reason": "19 个 flavour 独占类（14 个 leanback：BootReceiver/CastAction/CustomKeyDown*/CustomSelector/DLNARenderingControlImpl/PartUtil/RenderState/UpdateDialogLayout/ZhuToPin 等；5 个 mobile：CustomFabBehavior/CustomKeyDown/EpisodeGridLayoutPolicy/FixedNestedScrollView/FragmentStateManager）从 flavour 源集迁入 app/src/main，使 com.fongmi.android.tv.ui.custom 与 .utils 等包的 Java 行数增加 1,305。没有新增任何代码，是搬迁带来的口径位移——迁移前这些行计在 flavour 源集，不在被统计的树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_direct_classes",
+   "increment": 1,
+   "batch": "4.6-c6-flavour-pooling-1",
+   "reason": "同上批 19 个类的池化使 com.fongmi.android.tv.ui.custom 的直接类数从 90 增至 91（CustomLiveListView 等落入该包）。属于搬迁位移，不是新抽象。到期条件同前。",
+   "expires_stage": 5
   }
  ]
 }

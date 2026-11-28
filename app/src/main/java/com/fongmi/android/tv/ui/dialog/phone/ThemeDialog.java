@@ -362,7 +362,7 @@ public final class ThemeDialog extends DialogFragment implements ThemePreviewVie
     private void configureWindow(Dialog dialog) {
         Window window = dialog.getWindow();
         if (window == null) return;
-        int margin = ResUtil.dp2px(ThemeDialogLayout.marginDp(Util.isLeanback()));
+        int margin = ResUtil.dp2px(ThemeDialogLayout.marginDp(false));
         View decorView = window.getDecorView();
         int screenWidth = ResUtil.getScreenWidth(requireContext());
         int screenHeight = ResUtil.getScreenHeight(requireContext());

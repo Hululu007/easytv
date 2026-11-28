@@ -2,6 +2,8 @@ package com.fongmi.android.tv.device;
 
 import android.content.Context;
 
+import com.fongmi.android.tv.BuildConfig;
+
 /**
  * 设备形态策略：把「当前是 TV 还是触屏」以及由此派生的交互范式收敛到一个抽象后面。
  *
@@ -43,9 +45,21 @@ public interface DeviceModePolicy {
         return Holder.POLICY;
     }
 
-    /** 延迟初始化持有者：类加载时只做一次实例化，接口静态方法则不触碰任何 Android 类。 */
+    /**
+     * 延迟初始化持有者：类加载时只做一次实例化，接口静态方法则不触碰任何 Android 类。
+     *
+     * <p>双 flavor 期间默认用 flavor 常量（与旧 {@code Util.isLeanback()} 逐字节等价）；
+     * 只有 {@code -PdeviceMode=runtime} 时才换成运行期判定，用于提前验证谓词本身——
+     * 此时运行期判定可能与「被安装的包」不一致，所以不能做默认。
+     * 4.6-c6 删掉 mode 维度后固定走 runtime，本分支随之删除。
+     */
     final class Holder {
-        private static final DeviceModePolicy POLICY = new FlavorDeviceModePolicy();
+        private static final DeviceModePolicy POLICY = create();
+
+        private static DeviceModePolicy create() {
+            return "runtime".equals(BuildConfig.DEVICE_MODE_SOURCE)
+                    ? new RuntimeDeviceModePolicy() : new FlavorDeviceModePolicy();
+        }
 
         private Holder() {
         }

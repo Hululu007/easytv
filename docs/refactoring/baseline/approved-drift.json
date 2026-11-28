@@ -20,6 +20,14 @@
       "batch": "3.3",
       "reason": "文件数是防蔓延指标，不是设计约束。阶段 3 提取接口/记录类型会给每个契约新增 1 个文件，而这类文件恰恰是消除耦合的产物。零容差曾把 HistoryView 逼成嵌套在 HistoryDisplayPolicy 里的 View，属于用指标反向扭曲设计。允许 +12，条件是每个新增文件必须是 interface/enum/record 或其后缀，不得是带行为的 class。",
       "expires_stage": 4
+    },
+    {
+      "kind": "increment",
+      "metric": "totals.java_lines",
+      "increment": 250,
+      "batch": "4.6-c1",
+      "reason": "单包化的运行期形态谓词本身就是净新增代码：RuntimeDeviceModePolicy 是 ADR-0003 三维判定的唯一权威实现，替换掉的是两份 flavor 常量类而不是等价行数；同批还带 12 例谓词契约测试（含朝向不参与判定的反例）。实测净增 249 行。这批刻意零切换（默认仍走 flavor），删旧代码要等 c4/c6，所以做不到同批抵账。到期条件：c6 删掉 mode 维度时连同 FlavorDeviceModePolicy 与两份 flavor 源集一并消失，本条目必须被删除。",
+      "expires_stage": 5
     }
   ]
 }

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -22,9 +22,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
+import com.fongmi.android.tv.databinding.DialogEpisodeListTvBinding;
 import com.fongmi.android.tv.ui.adapter.ArrayAdapter;
 import com.fongmi.android.tv.ui.adapter.tv.EpisodeAdapterTv;
 import com.fongmi.android.tv.ui.adapter.tv.FlagAdapterTv;
@@ -39,7 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.OnClickListener, ArrayAdapter.OnClickListener, EpisodeAdapterTv.OnClickListener {
+public class EpisodeListDialogTv extends BaseAlertDialog implements FlagAdapterTv.OnClickListener, ArrayAdapter.OnClickListener, EpisodeAdapterTv.OnClickListener {
 
     private static final int TEXT_EPISODE_ROW_HEIGHT_DP = 40;
 
@@ -47,7 +48,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
     private final List<Integer> segmentEnds;
     private final List<Episode> allEpisodes;
 
-    private DialogEpisodeListBinding binding;
+    private DialogEpisodeListTvBinding binding;
     private EpisodeAdapterTv episodeAdapter;
     private ArrayAdapter arrayAdapter;
     private ArrayAdapter seasonAdapter;
@@ -63,50 +64,50 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
     private int selectedSeason = Integer.MIN_VALUE;
     private int selectedSegment;
 
-    public EpisodeListDialog() {
+    public EpisodeListDialogTv() {
         segmentStarts = new ArrayList<>();
         segmentEnds = new ArrayList<>();
         allEpisodes = new ArrayList<>();
     }
 
-    public static EpisodeListDialog create() {
-        return new EpisodeListDialog();
+    public static EpisodeListDialogTv create() {
+        return new EpisodeListDialogTv();
     }
 
-    public EpisodeListDialog flags(List<Flag> flags) {
+    public EpisodeListDialogTv flags(List<Flag> flags) {
         this.flags = flags;
         return this;
     }
 
-    public EpisodeListDialog tmdbCard(boolean tmdbCard) {
+    public EpisodeListDialogTv tmdbCard(boolean tmdbCard) {
         this.tmdbCard = tmdbCard;
         return this;
     }
 
-    public EpisodeListDialog fallbackStill(String fallbackStillUrl) {
+    public EpisodeListDialogTv fallbackStill(String fallbackStillUrl) {
         this.fallbackStillUrl = fallbackStillUrl;
         return this;
     }
 
-    public EpisodeListDialog seasons(List<Integer> seasons, Map<Integer, Integer> seasonCounts) {
+    public EpisodeListDialogTv seasons(List<Integer> seasons, Map<Integer, Integer> seasonCounts) {
         this.tmdbSeasons = seasons == null ? List.of() : seasons;
         this.tmdbSeasonCounts = seasonCounts == null ? Map.of() : seasonCounts;
         return this;
     }
 
-    public EpisodeListDialog dismissListener(DialogInterface.OnDismissListener dismissListener) {
+    public EpisodeListDialogTv dismissListener(DialogInterface.OnDismissListener dismissListener) {
         this.dismissListener = dismissListener;
         return this;
     }
 
     public void show(FragmentActivity activity) {
-        for (Fragment fragment : activity.getSupportFragmentManager().getFragments()) if (fragment instanceof EpisodeListDialog) return;
+        for (Fragment fragment : activity.getSupportFragmentManager().getFragments()) if (fragment instanceof EpisodeListDialogTv) return;
         show(activity.getSupportFragmentManager(), null);
     }
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogEpisodeListBinding.inflate(getLayoutInflater());
+        return binding = DialogEpisodeListTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

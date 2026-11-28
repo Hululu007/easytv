@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
 import android.app.Dialog;
 import android.graphics.Color;
@@ -25,7 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
+import com.fongmi.android.tv.databinding.DialogEpisodeListPhoneBinding;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.EpisodeGroupAdapter;
@@ -42,9 +42,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, EpisodeAdapterPhone.OnClickListener {
+public class EpisodeListDialogPhone extends AppCompatDialogFragment implements FlagAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, EpisodeAdapterPhone.OnClickListener {
 
-    private DialogEpisodeListBinding binding;
+    private DialogEpisodeListPhoneBinding binding;
     private EpisodeGroupAdapter groupAdapter;
     private EpisodeGroupAdapter seasonAdapter;
     private EpisodeAdapterPhone episodeAdapter;
@@ -60,38 +60,38 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
     private List<EpisodeSeasonSegments.Segment> seasonSegments = List.of();
     private int selectedSeason = Integer.MIN_VALUE;
 
-    public static EpisodeListDialog create() {
-        return new EpisodeListDialog();
+    public static EpisodeListDialogPhone create() {
+        return new EpisodeListDialogPhone();
     }
 
-    public EpisodeListDialog flags(List<Flag> flags) {
+    public EpisodeListDialogPhone flags(List<Flag> flags) {
         this.flags = flags;
         return this;
     }
 
-    public EpisodeListDialog reverse(boolean reverse) {
+    public EpisodeListDialogPhone reverse(boolean reverse) {
         this.reverse = reverse;
         return this;
     }
 
-    public EpisodeListDialog tmdbCard(boolean tmdbCard) {
+    public EpisodeListDialogPhone tmdbCard(boolean tmdbCard) {
         this.tmdbCard = tmdbCard;
         return this;
     }
 
-    public EpisodeListDialog fallbackStill(String fallbackStillUrl) {
+    public EpisodeListDialogPhone fallbackStill(String fallbackStillUrl) {
         this.fallbackStillUrl = fallbackStillUrl;
         return this;
     }
 
-    public EpisodeListDialog seasons(List<Integer> seasons, Map<Integer, Integer> seasonCounts) {
+    public EpisodeListDialogPhone seasons(List<Integer> seasons, Map<Integer, Integer> seasonCounts) {
         this.tmdbSeasons = seasons == null ? List.of() : seasons;
         this.tmdbSeasonCounts = seasonCounts == null ? Map.of() : seasonCounts;
         return this;
     }
 
     public void show(FragmentActivity activity) {
-        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof EpisodeListDialog) return;
+        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof EpisodeListDialogPhone) return;
         show(activity.getSupportFragmentManager(), null);
     }
 
@@ -113,7 +113,7 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = DialogEpisodeListBinding.inflate(inflater, container, false);
+        binding = DialogEpisodeListPhoneBinding.inflate(inflater, container, false);
         FrameLayout overlay = new FrameLayout(requireContext());
         overlay.setBackgroundColor(Color.TRANSPARENT);
         overlay.setOnClickListener(view -> dismiss());

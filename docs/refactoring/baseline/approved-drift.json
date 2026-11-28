@@ -81,6 +81,14 @@
    "batch": "4.6-c6-searchadapter",
    "reason": "SearchAdapterTv 使用 App（leanback 副本原本在 flavour 源集，不计入 app_get_files 的统计范围）。迁移到 app/src/main/.../ui/adapter/tv 后，同一处 App 引用落入被统计的树内，读数 1→2。没有新增任何 App.get() 调用，是搬迁带来的口径位移，与 ADR-0015 对 bean_history_files 记录的情形相同。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 1300,
+   "batch": "4.6-c6-episodelistdialog",
+   "reason": "EpisodeListDialog（TV 676 行 / 手机 390 行）与 ArrayAdapter、EpisodeGroupAdapter 从 flavour 源集迁入 app/src/main/.../ui/dialog 与 .../ui/adapter，使 com.fongmi.android.tv.ui.dialog 包的 Java 行数增加 1,066（GetText 读数 107,733→108,799，含 ArrayAdapter 的 129 行在 ui.adapter 包）。没有新增任何代码，是搬迁带来的口径位移——迁移前这些行计在 flavour 源集，不在被统计的树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

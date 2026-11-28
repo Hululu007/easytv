@@ -137,9 +137,18 @@ public class TvSearchSurfaceContractTest {
         return source.replaceAll("(?s)<!--.*?-->", " ").replaceAll("\\s+", " ");
     }
 
+    /**
+     * 读源码/资源文本。4.6-b 把一批原本只在 {@code leanback} 的 drawable/layout 并入了
+     * {@code main}，所以带 {@code leanback} 的旧路径要能回退到 {@code main}；否则断言会
+     * 以 {@code NoSuchFileException} 失败，看上去像资源丢了，其实只是换了源集。
+     */
     private static String read(String path) throws Exception {
         Path direct = Path.of(path);
         if (Files.exists(direct)) return Files.readString(direct, StandardCharsets.UTF_8);
-        return Files.readString(Path.of("..").resolve(path), StandardCharsets.UTF_8);
+        Path moduleRelative = Path.of("..").resolve(path);
+        if (Files.exists(moduleRelative)) return Files.readString(moduleRelative, StandardCharsets.UTF_8);
+        String relocated = path.replace("/leanback/res/", "/main/res/");
+        if (!relocated.equals(path)) return read(relocated);
+        throw new java.io.FileNotFoundException(path + "（含 main 回退后仍不存在）");
     }
 }

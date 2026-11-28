@@ -3,4 +3,6 @@
     <item name="tmdb_episode_still_request_key" type="id" />
     <item name="update_fullscreen_inset" type="id" />
     <item name="loadHost" type="id" />
+    <item name="keywordField" type="id" />
+    <item name="stillCard" type="id" />
 </resources>

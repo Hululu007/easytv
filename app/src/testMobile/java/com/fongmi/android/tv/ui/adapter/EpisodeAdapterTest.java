@@ -90,7 +90,7 @@ public class EpisodeAdapterTest {
     @Test
     public void leanbackEpisodeCardsAndNativeFallbackBindFileSizeBadges() throws Exception {
         String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
-        String layout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode_card.xml")));
+        String layout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
         String nativeLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode.xml")));
 
         assertTrue("TV native fallback must expose a stable file-size badge",
@@ -243,7 +243,7 @@ public class EpisodeAdapterTest {
     @Test
     public void tvPlaybackEpisodeNamesAndLabelsMarqueeWhenActive() throws Exception {
         String leanbackTextLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode.xml")));
-        String leanbackCardLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode_card.xml")));
+        String leanbackCardLayout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
         String leanbackAdapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java")));
         assertMarquee("TV episode text", leanbackTextLayout, "@+id/text");
         assertMarquee("TV episode name", leanbackCardLayout, "@+id/cardTitle");
@@ -426,5 +426,16 @@ public class EpisodeAdapterTest {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "main", "res");
+    }
+
+    /** 资源可能已并入 main（4.6-b）；先找 main，再回退到原 flavour 源集。 */
+    private static Path findResPath(String flavourSet, String type, String file) {
+        for (String set : new String[]{"main", flavourSet}) {
+            for (String root : new String[]{"src", "app/src"}) {
+                Path candidate = Path.of(root, set, "res", type, file);
+                if (Files.exists(candidate)) return candidate;
+            }
+        }
+        return Path.of("app", "src", flavourSet, "res", type, file);
     }
 }

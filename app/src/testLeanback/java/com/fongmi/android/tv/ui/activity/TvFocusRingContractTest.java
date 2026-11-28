@@ -709,8 +709,9 @@ public class TvFocusRingContractTest {
         // 宿主是固定深色玻璃的两处对话框（复用同一批芯片布局）必须在子树内把两项重绑回玻璃可读色，
         // 否则浅色表（FOCUS = 深蓝 #0B57D0）的芯片环画在固定玻璃上只有 1.83:1。
         String overlay = "ThemeOverlay.WebHTV.GlassFocusRings";
-        String leanbackStyles = read("app/src/leanback/res/values/styles.xml");
-        assertTrue("leanback styles.xml 必须定义玻璃宿主覆盖层 " + overlay, leanbackStyles.contains("<style name=\"" + overlay + "\""));
+        // 4.6-b：覆盖层已并入 main。
+        String leanbackStyles = read("app/src/main/res/values/styles.xml");
+        assertTrue("styles.xml 必须定义玻璃宿主覆盖层 " + overlay, leanbackStyles.contains("<style name=\"" + overlay + "\""));
         int overlayStart = leanbackStyles.indexOf("<style name=\"" + overlay + "\"");
         String overlayBody = leanbackStyles.substring(overlayStart, leanbackStyles.indexOf("</style>", overlayStart));
         assertTrue(overlay + " 必须把 tvFocusRing 重绑到 tv_player_focus_ring",
@@ -1496,9 +1497,14 @@ public class TvFocusRingContractTest {
         return source.replaceAll("(?s)<!--.*?-->", " ").replaceAll("\\s+", " ");
     }
 
+    /** 4.6-b 把部分 leanback 资源并入 main：leanback 路径读不到时回退到 main。 */
     private static String read(String path) throws Exception {
         Path direct = Path.of(path);
         if (Files.exists(direct)) return Files.readString(direct, StandardCharsets.UTF_8);
-        return Files.readString(Path.of("..").resolve(path), StandardCharsets.UTF_8);
+        Path moduleRelative = Path.of("..").resolve(path);
+        if (Files.exists(moduleRelative)) return Files.readString(moduleRelative, StandardCharsets.UTF_8);
+        String relocated = path.replace("/leanback/res/", "/main/res/");
+        if (!relocated.equals(path)) return read(relocated);
+        throw new java.io.FileNotFoundException(path + "（含 main 回退后仍不存在）");
     }
 }

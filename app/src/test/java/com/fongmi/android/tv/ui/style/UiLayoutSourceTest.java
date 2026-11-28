@@ -27,13 +27,13 @@ public class UiLayoutSourceTest {
     public void landscapeCardsKeepTheSixteenByNineRatio() throws Exception {
         assertRatio("src/main/res/layout/adapter_tmdb_recommendation_landscape.xml", 276, 156, 16.0 / 9.0);
         assertRatio("src/main/res/layout/adapter_tmdb_video.xml", 276, 156, 16.0 / 9.0);
-        assertRatio("src/leanback/res/layout/adapter_episode_card.xml", 280, 160, 7.0 / 4.0);
+        assertRatio("src/main/res/layout/adapter_episode_card.xml", 280, 160, 7.0 / 4.0);
     }
 
     @Test
     public void tvCardsUseTheSharedCardGapTokenAndRoundedFamily() throws Exception {
         String card = withoutComments(
-                Files.readString(Path.of("src/leanback/res/layout/adapter_episode_card.xml"), StandardCharsets.UTF_8));
+                Files.readString(Path.of("src/main/res/layout/adapter_episode_card.xml"), StandardCharsets.UTF_8));
         assertTrue("TV episode cards must keep the shared rounded family",
                 card.contains("app:cardCornerRadius=\"@dimen/webhtv_card_radius_default\""));
         assertFalse("TV episode card colours must be token-only", card.matches("(?s).*#[0-9A-Fa-f]{6,8}.*"));
@@ -59,7 +59,7 @@ public class UiLayoutSourceTest {
         for (String file : new String[]{
                 "src/main/res/layout/adapter_tmdb_recommendation.xml",
                 "src/main/res/layout/adapter_tmdb_recommendation_landscape.xml",
-                "src/leanback/res/layout/adapter_episode_card.xml"
+                "src/main/res/layout/adapter_episode_card.xml"
         }) {
             String source = Files.readString(Path.of(file), StandardCharsets.UTF_8);
             assertTrue(file + " must keep a scrim behind poster text",

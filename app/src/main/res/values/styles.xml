@@ -151,4 +151,19 @@
 
     <style name="Widget.WebHTV.LightDialogSliderLabel" parent="Widget.WebHTV.SliderLabel" />
 
+
+    <!--
+        glass 子树专用的焦点环覆盖层：把 tvFocusRing/tvCurrentRing 重绑到视频层派生色。
+
+        为什么它必须在 main 而不是 leanback：{@code ThemeBinder.isAppSurfaceFocusRing} 需要
+        用 getIdentifier("...","drawable") 解析同一批 selector，且 T4-59 之后 5 个源码断言测试
+        已移入共享 test 源集，两侧都要能引用本 style。移入 main 后 mobile 也能解析到它，
+        但 mobile 没有任何布局用 ?attr/tvFocusRing 渲染玻璃子树，故对 mobile 无行为影响。
+
+        parent="" 是刻意的：ContextThemeWrapper 叠加在既有主题之上，只覆盖这两项。
+    -->
+<style name="ThemeOverlay.WebHTV.GlassFocusRings" parent="">
+        <item name="tvFocusRing">@color/tv_player_focus_ring</item>
+        <item name="tvCurrentRing">@color/tv_player_current_ring</item>
+    </style>
 </resources>

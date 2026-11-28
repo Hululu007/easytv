@@ -47,10 +47,7 @@
         parent="" 是刻意留的：ContextThemeWrapper 会把本 style 叠加在既有主题之上，
         只覆盖这两项，其余属性仍从 Theme.Base / Theme.WebHTV 继承。
     -->
-    <style name="ThemeOverlay.WebHTV.GlassFocusRings" parent="">
-        <item name="tvFocusRing">@color/tv_player_focus_ring</item>
-        <item name="tvCurrentRing">@color/tv_player_current_ring</item>
-    </style>
+    
 
     <style name="Theme.Splash" parent="Theme.Base">
         <item name="android:windowBackground">@drawable/startup_window_background</item>

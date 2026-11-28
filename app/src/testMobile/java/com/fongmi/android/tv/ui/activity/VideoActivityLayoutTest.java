@@ -1637,7 +1637,7 @@ public class VideoActivityLayoutTest {
 
         Path arrayAdapterPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "ArrayAdapter.java"));
         String arrayAdapter = new String(Files.readAllBytes(arrayAdapterPath), StandardCharsets.UTF_8);
-        Path segmentSelectorPath = findLeanbackResPath().resolve(Path.of("drawable", "selector_video_item.xml"));
+        Path segmentSelectorPath = findResPath("leanback", "drawable", "selector_video_item.xml");
         String segmentSelector = new String(Files.readAllBytes(segmentSelectorPath), StandardCharsets.UTF_8);
         assertTrue("original detail modes must keep the active episode range highlighted after focus moves to an episode", source.contains("selectEpisodeSegmentPosition(position);")
                 && source.contains("private void selectEpisodeSegmentPosition(int position)")
@@ -4183,5 +4183,16 @@ public class VideoActivityLayoutTest {
         assertTrue("the episode button text must be centered inside the button",
                 xml.indexOf("android:gravity=\"center\"", text) > text
                         && xml.indexOf("android:gravity=\"center\"", text) < card);
+    }
+
+    /** 资源可能已并入 main（4.6-b）；先找 main，再回退到原 flavour 源集。 */
+    private static Path findResPath(String flavourSet, String type, String file) {
+        for (String set : new String[]{"main", flavourSet}) {
+            for (String root : new String[]{"src", "app/src"}) {
+                Path candidate = Path.of(root, set, "res", type, file);
+                if (Files.exists(candidate)) return candidate;
+            }
+        }
+        return Path.of("app", "src", flavourSet, "res", type, file);
     }
 }

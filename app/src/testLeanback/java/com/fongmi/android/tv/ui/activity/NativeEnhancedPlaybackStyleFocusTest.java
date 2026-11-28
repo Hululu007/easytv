@@ -22,7 +22,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class NativeEnhancedPlaybackStyleFocusTest {
 
-    private static final String CHIP_SELECTOR = "app/src/leanback/res/drawable/selector_video_item.xml";
+    private static final String CHIP_SELECTOR = "app/src/main/res/drawable/selector_video_item.xml";
     private static final String EPISODE_CARD_SELECTOR = "app/src/main/res/drawable/selector_episode_card.xml";
     private static final String CAST_FOCUS_SELECTOR = "app/src/main/res/drawable/selector_tmdb_cast_focus.xml";
     private static final String COLORS = "app/src/main/res/values/colors.xml";
@@ -94,7 +94,7 @@ public class NativeEnhancedPlaybackStyleFocusTest {
         // 复用同一份芯片布局的固定深色玻璃对话框（dialog_episode_list / dialog_quick_search）：
         // 浅色表 FOCUS 深蓝 #0B57D0 画在固定玻璃 #303463 上仅 1.83:1，所以这两处在子树内
         // 用 GlassFocusRings 覆盖层把两项重绑回玻璃可读的视频层派生色。
-        String glassOverlay = values(read("app/src/leanback/res/values/styles.xml"));
+        String glassOverlay = values(read("app/src/main/res/values/styles.xml"));
         assertTrue("玻璃宿主必须把 tvFocusRing 重绑到视频层派生色",
                 glassOverlay.contains("<item name=\"tvFocusRing\">@color/tv_player_focus_ring</item>"));
 

@@ -92,7 +92,7 @@
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
-  "dup_files_max": 43,
+  "dup_files_max": 40,
   "dup_lines_max": 55400,
   "dup_files": [
    "com/fongmi/android/tv/ui/activity/FileActivity.java",
@@ -134,10 +134,7 @@
    "com/fongmi/android/tv/ui/dialog/UpdateDialog.java",
    "com/fongmi/android/tv/ui/fragment/CollectFragment.java",
    "com/fongmi/android/tv/ui/fragment/FolderFragment.java",
-   "com/fongmi/android/tv/ui/fragment/TypeFragment.java",
-   "com/fongmi/android/tv/ui/holder/VodListHolder.java",
-   "com/fongmi/android/tv/ui/holder/VodOvalHolder.java",
-   "com/fongmi/android/tv/ui/holder/VodRectHolder.java"
+   "com/fongmi/android/tv/ui/fragment/TypeFragment.java"
   ],
   "_dup_lines_note": "dup_lines is the two-sided line total of the 63 remaining same-path files. It can rise by a line or two when an identical one-line edit (e.g. adding the DeviceModePolicy import) lands in both copies of a still-split file. It may not rise otherwise, and it drops to 0 when 4.6 removes the flavor dimension."
  },

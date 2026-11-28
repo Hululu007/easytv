@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterSearchBinding;
-import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
+import com.fongmi.android.tv.databinding.AdapterVodRectPhoneBinding;
 import com.fongmi.android.tv.utils.ImgUtil;
 
 public class SearchAdapter extends BaseDiffAdapter<Vod, RecyclerView.ViewHolder> {
@@ -45,7 +45,7 @@ public class SearchAdapter extends BaseDiffAdapter<Vod, RecyclerView.ViewHolder>
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return viewType == VIEW_TYPE_GRID ? new GridHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false)) : new ListHolder(AdapterSearchBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return viewType == VIEW_TYPE_GRID ? new GridHolder(AdapterVodRectPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false)) : new ListHolder(AdapterSearchBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -106,9 +106,9 @@ public class SearchAdapter extends BaseDiffAdapter<Vod, RecyclerView.ViewHolder>
 
     public class GridHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterVodRectBinding binding;
+        private final AdapterVodRectPhoneBinding binding;
 
-        GridHolder(@NonNull AdapterVodRectBinding binding) {
+        GridHolder(@NonNull AdapterVodRectPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
             binding.remark.setSelected(true);

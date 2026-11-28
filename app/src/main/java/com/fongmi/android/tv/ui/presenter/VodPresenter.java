@@ -9,14 +9,14 @@ import androidx.leanback.widget.Presenter;
 import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterVodListBinding;
+import com.fongmi.android.tv.databinding.AdapterVodListTvBinding;
 import com.fongmi.android.tv.databinding.AdapterVodOvalTvBinding;
-import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
+import com.fongmi.android.tv.databinding.AdapterVodRectTvBinding;
 import com.fongmi.android.tv.ui.base.BaseVodHolderTv;
 import com.fongmi.android.tv.bean.ViewType;
-import com.fongmi.android.tv.ui.holder.VodListHolder;
-import com.fongmi.android.tv.ui.holder.VodOvalHolder;
-import com.fongmi.android.tv.ui.holder.VodRectHolder;
+import com.fongmi.android.tv.ui.holder.tv.VodListHolderTv;
+import com.fongmi.android.tv.ui.holder.tv.VodOvalHolderTv;
+import com.fongmi.android.tv.ui.holder.tv.VodRectHolderTv;
 
 public class VodPresenter extends Presenter {
 
@@ -51,9 +51,9 @@ public class VodPresenter extends Presenter {
     @Override
     public Presenter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent) {
         return switch (style.getViewType()) {
-            case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
-            case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
-            default -> new VodRectHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
+            case ViewType.LIST -> new VodListHolderTv(AdapterVodListTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
+            case ViewType.OVAL -> new VodOvalHolderTv(AdapterVodOvalTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
+            default -> new VodRectHolderTv(AdapterVodRectTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
         };
     }
 

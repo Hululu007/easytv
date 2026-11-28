@@ -7,14 +7,14 @@ import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterVodListBinding;
+import com.fongmi.android.tv.databinding.AdapterVodListPhoneBinding;
 import com.fongmi.android.tv.databinding.AdapterVodOvalPhoneBinding;
-import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
+import com.fongmi.android.tv.databinding.AdapterVodRectPhoneBinding;
 import com.fongmi.android.tv.ui.base.BaseVodHolderPhone;
 import com.fongmi.android.tv.bean.ViewType;
-import com.fongmi.android.tv.ui.holder.VodListHolder;
-import com.fongmi.android.tv.ui.holder.VodOvalHolder;
-import com.fongmi.android.tv.ui.holder.VodRectHolder;
+import com.fongmi.android.tv.ui.holder.phone.VodListHolderPhone;
+import com.fongmi.android.tv.ui.holder.phone.VodOvalHolderPhone;
+import com.fongmi.android.tv.ui.holder.phone.VodRectHolderPhone;
 
 public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolderPhone> {
 
@@ -58,9 +58,9 @@ public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolderPhone> {
     @Override
     public BaseVodHolderPhone onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return switch (viewType) {
-            case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
-            case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
-            default -> new VodRectHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
+            case ViewType.LIST -> new VodListHolderPhone(AdapterVodListPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
+            case ViewType.OVAL -> new VodOvalHolderPhone(AdapterVodOvalPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
+            default -> new VodRectHolderPhone(AdapterVodRectPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
         };
     }
 }

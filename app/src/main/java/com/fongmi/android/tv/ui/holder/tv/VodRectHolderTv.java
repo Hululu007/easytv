@@ -1,26 +1,26 @@
-package com.fongmi.android.tv.ui.holder;
+package com.fongmi.android.tv.ui.holder.tv;
 
 import androidx.annotation.NonNull;
 
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
+import com.fongmi.android.tv.databinding.AdapterVodRectTvBinding;
 import com.fongmi.android.tv.ui.base.BaseVodHolderTv;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
 import com.fongmi.android.tv.utils.ImgUtil;
 
-public class VodRectHolder extends BaseVodHolderTv {
+public class VodRectHolderTv extends BaseVodHolderTv {
 
     private final VodPresenter.OnClickListener listener;
-    private final AdapterVodRectBinding binding;
+    private final AdapterVodRectTvBinding binding;
 
-    public VodRectHolder(@NonNull AdapterVodRectBinding binding, VodPresenter.OnClickListener listener) {
+    public VodRectHolderTv(@NonNull AdapterVodRectTvBinding binding, VodPresenter.OnClickListener listener) {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;
     }
 
-    public VodRectHolder size(int[] size) {
+    public VodRectHolderTv size(int[] size) {
         binding.image.getLayoutParams().height = size[1];
         binding.getRoot().getLayoutParams().width = size[0];
         return this;

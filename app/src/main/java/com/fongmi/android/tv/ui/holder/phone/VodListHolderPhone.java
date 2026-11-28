@@ -1,35 +1,33 @@
-package com.fongmi.android.tv.ui.holder;
+package com.fongmi.android.tv.ui.holder.phone;
 
 import androidx.annotation.NonNull;
 
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterVodOvalTvBinding;
-import com.fongmi.android.tv.ui.base.BaseVodHolderTv;
-import com.fongmi.android.tv.ui.presenter.VodPresenter;
+import com.fongmi.android.tv.databinding.AdapterVodListPhoneBinding;
+import com.fongmi.android.tv.ui.adapter.VodAdapter;
+import com.fongmi.android.tv.ui.base.BaseVodHolderPhone;
 import com.fongmi.android.tv.utils.ImgUtil;
 
-public class VodOvalHolder extends BaseVodHolderTv {
+public class VodListHolderPhone extends BaseVodHolderPhone {
 
-    private final VodPresenter.OnClickListener listener;
-    private final AdapterVodOvalTvBinding binding;
+    private final VodAdapter.OnClickListener listener;
+    private final AdapterVodListPhoneBinding binding;
 
-    public VodOvalHolder(@NonNull AdapterVodOvalTvBinding binding, VodPresenter.OnClickListener listener) {
+    public VodListHolderPhone(@NonNull AdapterVodListPhoneBinding binding, VodAdapter.OnClickListener listener) {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;
-    }
-
-    public VodOvalHolder size(int[] size) {
-        binding.image.getLayoutParams().width = size[0];
-        binding.image.getLayoutParams().height = size[1];
-        return this;
+        binding.name.setSelected(true);
+        binding.remark.setSelected(true);
     }
 
     @Override
     public void initView(Vod item) {
         binding.name.setText(item.getName());
+        binding.remark.setText(item.getRemarks());
         binding.name.setVisibility(item.getNameVisible());
+        binding.remark.setVisibility(item.getRemarkVisible());
         binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
         binding.getRoot().setOnLongClickListener(v -> listener.onLongClick(item));
         ImgUtil.load(item.getName(), item.getPic(), binding.image);

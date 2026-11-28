@@ -1,25 +1,23 @@
-package com.fongmi.android.tv.ui.holder;
+package com.fongmi.android.tv.ui.holder.tv;
 
 import androidx.annotation.NonNull;
 
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterVodListBinding;
-import com.fongmi.android.tv.ui.adapter.VodAdapter;
-import com.fongmi.android.tv.ui.base.BaseVodHolderPhone;
+import com.fongmi.android.tv.databinding.AdapterVodListTvBinding;
+import com.fongmi.android.tv.ui.base.BaseVodHolderTv;
+import com.fongmi.android.tv.ui.presenter.VodPresenter;
 import com.fongmi.android.tv.utils.ImgUtil;
 
-public class VodListHolder extends BaseVodHolderPhone {
+public class VodListHolderTv extends BaseVodHolderTv {
 
-    private final VodAdapter.OnClickListener listener;
-    private final AdapterVodListBinding binding;
+    private final VodPresenter.OnClickListener listener;
+    private final AdapterVodListTvBinding binding;
 
-    public VodListHolder(@NonNull AdapterVodListBinding binding, VodAdapter.OnClickListener listener) {
+    public VodListHolderTv(@NonNull AdapterVodListTvBinding binding, VodPresenter.OnClickListener listener) {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;
-        binding.name.setSelected(true);
-        binding.remark.setSelected(true);
     }
 
     @Override
@@ -30,7 +28,7 @@ public class VodListHolder extends BaseVodHolderPhone {
         binding.remark.setVisibility(item.getRemarkVisible());
         binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
         binding.getRoot().setOnLongClickListener(v -> listener.onLongClick(item));
-        ImgUtil.load(item.getName(), item.getPic(), binding.image);
+        ImgUtil.load(item.getName(), item.getPic(), binding.image, true);
     }
 
     @Override

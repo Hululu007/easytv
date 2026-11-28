@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -6,7 +6,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.fongmi.android.tv.databinding.AdapterRestoreBinding;
+import com.fongmi.android.tv.databinding.AdapterRestorePhoneBinding;
 import com.fongmi.android.tv.utils.AppBackup;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Formatters;
@@ -17,12 +17,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RestoreAdapter extends RecyclerView.Adapter<RestoreAdapter.ViewHolder> {
+public class RestoreAdapterPhone extends RecyclerView.Adapter<RestoreAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private final List<File> mItems;
 
-    public RestoreAdapter(OnClickListener listener) {
+    public RestoreAdapterPhone(OnClickListener listener) {
         this.mItems = new ArrayList<>();
         this.listener = listener;
         this.reload();
@@ -64,7 +64,7 @@ public class RestoreAdapter extends RecyclerView.Adapter<RestoreAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterRestoreBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterRestorePhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -78,9 +78,9 @@ public class RestoreAdapter extends RecyclerView.Adapter<RestoreAdapter.ViewHold
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterRestoreBinding binding;
+        private final AdapterRestorePhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterRestoreBinding binding) {
+        ViewHolder(@NonNull AdapterRestorePhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

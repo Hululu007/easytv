@@ -12,16 +12,16 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogRestoreBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Callback;
-import com.fongmi.android.tv.ui.adapter.RestoreAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.RestoreAdapterTv;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
 
-public class RestoreDialog extends BaseAlertDialog implements RestoreAdapter.OnClickListener {
+public class RestoreDialog extends BaseAlertDialog implements RestoreAdapterTv.OnClickListener {
 
     private DialogRestoreBinding binding;
-    private RestoreAdapter adapter;
+    private RestoreAdapterTv adapter;
     private Callback callback;
 
     public static RestoreDialog create() {
@@ -58,7 +58,7 @@ public class RestoreDialog extends BaseAlertDialog implements RestoreAdapter.OnC
 
     @Override
     protected void initView() {
-        adapter = new RestoreAdapter(this);
+        adapter = new RestoreAdapterTv(this);
         binding.recycler.setAdapter(adapter);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);

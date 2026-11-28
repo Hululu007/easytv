@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.dialog;
 
+
+import com.fongmi.android.tv.ui.dialog.tv.AdRuleEditDialogTv;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -204,7 +206,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
     }
 
     private void onAddManual() {
-        AdRuleEditDialog.create(null).show(requireActivity(), this::onRuleEdited);
+        AdRuleEditDialogTv.create(null).show(requireActivity(), this::onRuleEdited);
     }
 
     private void onStats() {
@@ -355,7 +357,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
 
     private void showUserRuleDetail(UserAdRule item) {
         Runnable edit = UserAdRule.SOURCE_MANUAL.equals(item.getSource())
-                ? () -> AdRuleEditDialog.create(item).show(requireActivity(), this::onRuleEdited)
+                ? () -> AdRuleEditDialogTv.create(item).show(requireActivity(), this::onRuleEdited)
                 : null;
         showRuleDetail(item.getName(), item.getSummary(), item.getHosts(), item.getRegex(), List.of(), item.getExclude(), edit);
     }

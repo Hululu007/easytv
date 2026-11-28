@@ -3135,4 +3135,6 @@
     <string name="menu_search">Search</string>
     <string name="menu_site">Site</string>
     <string name="home_history">History</string>
+    <string name="push_info">Scan QR Code or enter the URL in browser\n<xliff:g name="name">%s</xliff:g></string>
+
 </resources>

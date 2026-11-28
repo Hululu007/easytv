@@ -92,7 +92,7 @@
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
-  "dup_files_max": 50,
+  "dup_files_max": 48,
   "dup_lines_max": 55400,
   "dup_files": [
    "com/fongmi/android/tv/ui/activity/FileActivity.java",
@@ -121,12 +121,10 @@
    "com/fongmi/android/tv/ui/dialog/AdBlockStatsDialog.java",
    "com/fongmi/android/tv/ui/dialog/AdRuleEditDialog.java",
    "com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java",
-   "com/fongmi/android/tv/ui/dialog/ConfigDialog.java",
    "com/fongmi/android/tv/ui/dialog/ControlDialog.java",
    "com/fongmi/android/tv/ui/dialog/DanmakuApiDialog.java",
    "com/fongmi/android/tv/ui/dialog/EpisodeDetailDialog.java",
    "com/fongmi/android/tv/ui/dialog/EpisodeListDialog.java",
-   "com/fongmi/android/tv/ui/dialog/HistoryDialog.java",
    "com/fongmi/android/tv/ui/dialog/LiveDialog.java",
    "com/fongmi/android/tv/ui/dialog/PassDialog.java",
    "com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java",
@@ -298,7 +296,7 @@
   "app_get_files": 1,
   "player_manager_files": 48,
   "bean_history_files": 44,
-  "eventbus_files": 17,
+  "eventbus_files": 18,
   "androidx_namespace_files": 48,
   "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",
   "bean_history_note": "2026-11-28 T4-59：50 -> 42。`HistoryView` 顶层化（12 成员最小集 + 9 个只读扩展），8 个只读消费者从 `History` 收窄到 `HistoryView`。42 是「收窄接口」路线的事实终点，不是中途值——剩余 40 个是真实代码依赖（写入方/静态查询/构造/返回实体/实体行为），2 个只剩 SQL 表名与 launcher alias 文本。扩契约到全部 57 个只读 getter 反而只剩 8 个可收窄，证明阻塞不是「缺方法」。详见 ADR-0015。"
@@ -533,6 +531,7 @@
   "rule": "本文件只允许下调或删除条目；上调属于改基线，必须走 approved-drift 并到期清除"
  },
  "_history": [
-  "2026-11-28 4.6-c4c: bean_history_files 42 -> 44. HistoryAdapter (Tv/Phone twins) moved from app/src/leanback|mobile to app/src/main, and metrics.sh only counts main+flavour java for this offender, so the same two real dependencies now land inside the counted tree. No new History dependency was added; the count moved with the file. ADR-0015's '42 is the endpoint' note applies to the pre-4.6-c file layout; c6 will remove the flavour source sets and this number should be re-read then."
+  "2026-11-28 4.6-c4c: bean_history_files 42 -> 44. HistoryAdapter (Tv/Phone twins) moved from app/src/leanback|mobile to app/src/main, and metrics.sh only counts main+flavour java for this offender, so the same two real dependencies now land inside the counted tree. No new History dependency was added; the count moved with the file. ADR-0015's '42 is the endpoint' note applies to the pre-4.6-c file layout; c6 will remove the flavour source sets and this number should be re-read then.",
+  "2026-11-28 4.6-c6 ConfigDialog: eventbus_files 17 -> 18. The two ConfigDialog copies moved from app/src/{leanback,mobile} into app/src/main/.../dialog/{tv,phone}, and metrics.sh only counts main plus flavour trees for this offender, so the same EventBus imports now land inside the counted tree. No new EventBus dependency was added; the count moved with the file. Same measurement-shift situation ADR-0015 describes for bean_history_files."
  ]
 }

@@ -30,8 +30,6 @@
     <string name="collect_result">Search results for <xliff:g name="name">%s</xliff:g></string>
 
     <!-- Push -->
-    <string name="push_info">Scan QR Code or enter the URL in browser\n<xliff:g name="name">%s</xliff:g></string>
-
     <string name="device_select">Select devices</string>
     <string name="device_offline">Device is offline</string>
     <string name="timer_5">5 minutes</string>

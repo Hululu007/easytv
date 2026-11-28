@@ -36,6 +36,14 @@
    "batch": "4.6-c6-dispatch",
    "reason": "分派层（ADR-0020）是删 mode 维度的唯一已被证明可行的路径，但它的形状本身就比原来多代码：每个被改造的类要把 binding 字段换成若干具体控件字段、在 inflate/getBinding 里加一个 isTv() 二选一、并给 Dialog+Panel 这种成对单元加访问器。实测 14 个类/5 个单元净增约 240 行，其余约 37 对按同样密度外推需要 1000-1300 行。这批代码不是可删除的重复，而是把「两份同名类各自被编进各自 APK」换成「一份类按形态运行期选择」的必要代价——只有当两组源集合并成一个 main 时，这个代价才会被 dup_files 归零的收益抵消。到期条件：mode 维度删除、两侧源集合并完成后，本条目必须连同 FlavorDeviceModePolicy 一起删除，届时 java_lines 会因删除 119+106 个 flavour 文件而大幅下降。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.eventbus_files",
+   "increment": 2,
+   "batch": "4.6-c6-configdialog",
+   "reason": "ConfigDialog 的两份副本从 app/src/{leanback,mobile} 迁入 app/src/main/.../dialog/{tv,phone}。metrics.sh 的 eventbus_files 只统计 main 与 flavour 源集，因此同一批 EventBus import 在搬迁后落入被统计的树内，读数 17→18。没有新增任何 EventBus 依赖，是搬迁带来的口径位移；ADR-0015 对 bean_history_files 记录过同一现象。到期条件：c6 删掉 mode 维度、两侧 flavour Java 全部迁入 main 后，本条目连同 eventbus_files 的新基线一起清除（届时该数字需要整体重读，而不是继续多次抬高）。",
+   "expires_stage": 5
   }
  ]
 }

@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
@@ -23,7 +25,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.databinding.DialogConfigBinding;
+import com.fongmi.android.tv.databinding.DialogConfigPhoneBinding;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.playback.PlaybackIdentityResolver;
@@ -39,7 +41,7 @@ import java.util.List;
 
 public class ConfigDialog extends BaseAlertDialog {
 
-    private DialogConfigBinding binding;
+    private DialogConfigPhoneBinding binding;
     private Config config;
     private boolean append = true;
     private boolean edit;
@@ -88,7 +90,7 @@ public class ConfigDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogConfigBinding.inflate(getLayoutInflater());
+        return binding = DialogConfigPhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override

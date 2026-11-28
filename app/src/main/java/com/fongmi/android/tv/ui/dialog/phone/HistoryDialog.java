@@ -1,5 +1,9 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.phone.ConfigDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;

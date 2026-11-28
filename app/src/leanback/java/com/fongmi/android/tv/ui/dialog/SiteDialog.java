@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.dialog;
 
+
+import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.Rect;

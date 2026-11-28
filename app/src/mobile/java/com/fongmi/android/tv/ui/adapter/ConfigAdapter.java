@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+
+import com.google.android.material.button.MaterialButton;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,7 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.setting.InterfaceOrderStore;
-import com.fongmi.android.tv.databinding.AdapterConfigBinding;
+import com.fongmi.android.tv.databinding.AdapterConfigTvBinding;
+import com.fongmi.android.tv.databinding.AdapterConfigPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 import java.util.List;
 
@@ -98,34 +102,47 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterConfigBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Config item = mItems.get(position);
         boolean current = isCurrent(item);
-        holder.binding.text.setText(item.getDesc());
-        holder.binding.text.setEnabled(!current);
-        holder.binding.text.setFocusable(!current);
-        holder.binding.text.setOnClickListener(v -> {
+        holder.text.setText(item.getDesc());
+        holder.text.setEnabled(!current);
+        holder.text.setFocusable(!current);
+        holder.text.setOnClickListener(v -> {
             if (!current) listener.onTextClick(item);
         });
-        holder.binding.text.setOnLongClickListener(v -> !current && listener.onTextLongClick(holder));
-        holder.binding.edit.setVisibility(readOnly ? View.GONE : View.VISIBLE);
-        holder.binding.edit.setOnClickListener(v -> listener.onEditClick(item));
-        holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);
-        holder.binding.delete.setAlpha(current ? 0.38f : 1f);
-        holder.binding.delete.setOnClickListener(v -> listener.onDeleteClick(item));
+        holder.text.setOnLongClickListener(v -> !current && listener.onTextLongClick(holder));
+        holder.edit.setVisibility(readOnly ? View.GONE : View.VISIBLE);
+        holder.edit.setOnClickListener(v -> listener.onEditClick(item));
+        holder.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);
+        holder.delete.setAlpha(current ? 0.38f : 1f);
+        holder.delete.setOnClickListener(v -> listener.onDeleteClick(item));
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterConfigBinding binding;
+        private final androidx.appcompat.widget.AppCompatImageView delete;
+        private final androidx.appcompat.widget.AppCompatImageView edit;
+        private final com.google.android.material.button.MaterialButton text;
 
-        public ViewHolder(@NonNull AdapterConfigBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, androidx.appcompat.widget.AppCompatImageView delete, androidx.appcompat.widget.AppCompatImageView edit, com.google.android.material.button.MaterialButton text) {
+            super(root);
+            this.delete = delete;
+            this.edit = edit;
+            this.text = text;
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterConfigTvBinding b = AdapterConfigTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.delete, b.edit, b.text);
+        }
+        AdapterConfigPhoneBinding b = AdapterConfigPhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.delete, b.edit, b.text);
     }
 }

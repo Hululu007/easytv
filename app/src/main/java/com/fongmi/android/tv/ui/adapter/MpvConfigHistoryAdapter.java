@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+
+import com.google.android.material.button.MaterialButton;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -7,7 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.AdapterConfigBinding;
+import com.fongmi.android.tv.databinding.AdapterConfigTvBinding;
+import com.fongmi.android.tv.databinding.AdapterConfigPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,15 +48,15 @@ public class MpvConfigHistoryAdapter extends RecyclerView.Adapter<MpvConfigHisto
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterConfigBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.binding.text.setText(items.get(position));
-        holder.binding.text.setOnClickListener(view -> dispatchTextClick(holder));
-        holder.binding.delete.setContentDescription(holder.itemView.getContext().getString(R.string.setting_delete));
-        holder.binding.delete.setOnClickListener(view -> dispatchDeleteClick(holder));
+        holder.text.setText(items.get(position));
+        holder.text.setOnClickListener(view -> dispatchTextClick(holder));
+        holder.delete.setContentDescription(holder.itemView.getContext().getString(R.string.setting_delete));
+        holder.delete.setOnClickListener(view -> dispatchDeleteClick(holder));
     }
 
     private void dispatchTextClick(ViewHolder holder) {
@@ -67,11 +71,22 @@ public class MpvConfigHistoryAdapter extends RecyclerView.Adapter<MpvConfigHisto
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterConfigBinding binding;
+        private final androidx.appcompat.widget.AppCompatImageView delete;
+        private final com.google.android.material.button.MaterialButton text;
 
-        public ViewHolder(@NonNull AdapterConfigBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, androidx.appcompat.widget.AppCompatImageView delete, com.google.android.material.button.MaterialButton text) {
+            super(root);
+            this.delete = delete;
+            this.text = text;
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterConfigTvBinding b = AdapterConfigTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.delete, b.text);
+        }
+        AdapterConfigPhoneBinding b = AdapterConfigPhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.delete, b.text);
     }
 }

@@ -92,7 +92,7 @@
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
-  "dup_files_max": 26,
+  "dup_files_max": 25,
   "dup_lines_max": 55400,
   "dup_files": [
    "com/fongmi/android/tv/ui/activity/FileActivity.java",
@@ -110,7 +110,6 @@
    "com/fongmi/android/tv/ui/dialog/DanmakuApiDialog.java",
    "com/fongmi/android/tv/ui/dialog/EpisodeListDialog.java",
    "com/fongmi/android/tv/ui/dialog/LiveDialog.java",
-   "com/fongmi/android/tv/ui/dialog/PassDialog.java",
    "com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java",
    "com/fongmi/android/tv/ui/dialog/QuickSearchDialog.java",
    "com/fongmi/android/tv/ui/dialog/RecommendationFeedbackDialog.java",

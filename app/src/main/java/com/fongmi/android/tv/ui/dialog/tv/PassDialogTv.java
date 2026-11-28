@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,26 +15,26 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.databinding.DialogPassBinding;
+import com.fongmi.android.tv.databinding.DialogPassTvBinding;
 import com.fongmi.android.tv.impl.PassListener;
 import com.fongmi.android.tv.utils.ResUtil;
 
-public class PassDialog extends BaseBottomSheetDialog {
+public class PassDialogTv extends BaseBottomSheetDialog {
 
-    private DialogPassBinding binding;
+    private DialogPassTvBinding binding;
 
-    public static PassDialog create() {
-        return new PassDialog();
+    public static PassDialogTv create() {
+        return new PassDialogTv();
     }
 
     public void show(FragmentActivity activity) {
-        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof PassDialog) return;
+        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof PassDialogTv) return;
         show(activity.getSupportFragmentManager(), null);
     }
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogPassBinding.inflate(inflater, container, false);
+        return binding = DialogPassTvBinding.inflate(inflater, container, false);
     }
 
     @Override

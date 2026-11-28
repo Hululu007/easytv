@@ -32,7 +32,7 @@ import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
 import com.fongmi.android.tv.ui.dialog.DohDialog;
 import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.tv.LiveDialogTv;
-import com.fongmi.android.tv.ui.dialog.RestoreDialog;
+import com.fongmi.android.tv.ui.dialog.tv.RestoreDialogTv;
 import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
 import com.fongmi.android.tv.ui.dialog.tv.SiteDialogTv;
 import com.fongmi.android.tv.utils.AppVersion;
@@ -382,7 +382,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
                 Notify.show(R.string.backup_permission_denied);
                 return;
             }
-            RestoreDialog.create().callback(new Callback() {
+            RestoreDialogTv.create().callback(new Callback() {
                 @Override
                 public void success() {
                     Notify.show(R.string.restore_success);

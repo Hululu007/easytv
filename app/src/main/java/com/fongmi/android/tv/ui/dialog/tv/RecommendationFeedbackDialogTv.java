@@ -1,5 +1,8 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.LightDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.View;
@@ -10,7 +13,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogRecommendationFeedbackBinding;
+import com.fongmi.android.tv.databinding.DialogRecommendationFeedbackTvBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.service.RecommendationFeedbackStore;
 import com.fongmi.android.tv.ui.adapter.tv.RecommendationFeedbackAdapterTv;
@@ -18,17 +21,17 @@ import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.Notify;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class RecommendationFeedbackDialog extends BaseAlertDialog implements RecommendationFeedbackAdapterTv.OnClickListener {
+public class RecommendationFeedbackDialogTv extends BaseAlertDialog implements RecommendationFeedbackAdapterTv.OnClickListener {
 
-    private DialogRecommendationFeedbackBinding binding;
+    private DialogRecommendationFeedbackTvBinding binding;
     private RecommendationFeedbackAdapterTv adapter;
     private Runnable onChanged;
 
-    public static RecommendationFeedbackDialog create() {
-        return new RecommendationFeedbackDialog();
+    public static RecommendationFeedbackDialogTv create() {
+        return new RecommendationFeedbackDialogTv();
     }
 
-    public RecommendationFeedbackDialog onChanged(Runnable onChanged) {
+    public RecommendationFeedbackDialogTv onChanged(Runnable onChanged) {
         this.onChanged = onChanged;
         return this;
     }
@@ -48,7 +51,7 @@ public class RecommendationFeedbackDialog extends BaseAlertDialog implements Rec
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogRecommendationFeedbackBinding.inflate(getLayoutInflater());
+        return binding = DialogRecommendationFeedbackTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

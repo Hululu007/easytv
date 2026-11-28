@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,26 +9,26 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogRecommendationFeedbackBinding;
+import com.fongmi.android.tv.databinding.DialogRecommendationFeedbackPhoneBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.service.RecommendationFeedbackStore;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.phone.RecommendationFeedbackAdapterPhone;
 import com.fongmi.android.tv.utils.Notify;
 
-public class RecommendationFeedbackDialog implements RecommendationFeedbackAdapterPhone.OnClickListener {
+public class RecommendationFeedbackDialogPhone implements RecommendationFeedbackAdapterPhone.OnClickListener {
 
-    private final DialogRecommendationFeedbackBinding binding;
+    private final DialogRecommendationFeedbackPhoneBinding binding;
     private final RecommendationFeedbackAdapterPhone adapter;
     private final AlertDialog dialog;
     private Runnable onChanged;
 
-    public static RecommendationFeedbackDialog create(FragmentActivity activity) {
-        return new RecommendationFeedbackDialog(activity);
+    public static RecommendationFeedbackDialogPhone create(FragmentActivity activity) {
+        return new RecommendationFeedbackDialogPhone(activity);
     }
 
-    private RecommendationFeedbackDialog(FragmentActivity activity) {
-        binding = DialogRecommendationFeedbackBinding.inflate(LayoutInflater.from(activity));
+    private RecommendationFeedbackDialogPhone(FragmentActivity activity) {
+        binding = DialogRecommendationFeedbackPhoneBinding.inflate(LayoutInflater.from(activity));
         adapter = new RecommendationFeedbackAdapterPhone(this);
         binding.recycler.setLayoutManager(new LinearLayoutManager(activity));
         binding.recycler.setAdapter(adapter);
@@ -46,7 +46,7 @@ public class RecommendationFeedbackDialog implements RecommendationFeedbackAdapt
         });
     }
 
-    public RecommendationFeedbackDialog onChanged(Runnable onChanged) {
+    public RecommendationFeedbackDialogPhone onChanged(Runnable onChanged) {
         this.onChanged = onChanged;
         return this;
     }

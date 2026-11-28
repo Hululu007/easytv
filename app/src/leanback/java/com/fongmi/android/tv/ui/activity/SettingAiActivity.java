@@ -17,7 +17,7 @@ import com.fongmi.android.tv.subtitle.RealtimeSubtitleController;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.AiConfigDialog;
-import com.fongmi.android.tv.ui.dialog.RecommendationFeedbackDialog;
+import com.fongmi.android.tv.ui.dialog.tv.RecommendationFeedbackDialogTv;
 import com.fongmi.android.tv.ui.dialog.SubtitleSettingsDialog;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -98,7 +98,7 @@ public class SettingAiActivity extends BaseActivity {
     }
 
     private void manageRecommendationFeedback(View view) {
-        RecommendationFeedbackDialog.create().onChanged(this::setText).show(this);
+        RecommendationFeedbackDialogTv.create().onChanged(this::setText).show(this);
     }
 
     private void onRealtimeModel(View view) {

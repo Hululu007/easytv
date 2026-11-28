@@ -1,5 +1,8 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
+import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,7 +13,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.databinding.DialogRestoreBinding;
+import com.fongmi.android.tv.databinding.DialogRestorePhoneBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.ui.adapter.phone.RestoreAdapterPhone;
@@ -18,25 +21,25 @@ import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 
 import java.io.File;
 
-public class RestoreDialog extends BaseBottomSheetDialog implements RestoreAdapterPhone.OnClickListener {
+public class RestoreDialogPhone extends BaseBottomSheetDialog implements RestoreAdapterPhone.OnClickListener {
 
-    private DialogRestoreBinding binding;
+    private DialogRestorePhoneBinding binding;
     private RestoreAdapterPhone adapter;
     private Callback callback;
 
-    public static RestoreDialog create() {
-        return new RestoreDialog();
+    public static RestoreDialogPhone create() {
+        return new RestoreDialogPhone();
     }
 
     public void show(FragmentActivity activity, Callback callback) {
-        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof RestoreDialog) return;
+        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof RestoreDialogPhone) return;
         show(activity.getSupportFragmentManager(), null);
         this.callback = callback;
     }
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogRestoreBinding.inflate(inflater, container, false);
+        return binding = DialogRestorePhoneBinding.inflate(inflater, container, false);
     }
 
     @Override

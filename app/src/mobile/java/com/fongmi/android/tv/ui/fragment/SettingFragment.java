@@ -34,7 +34,7 @@ import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
 import com.fongmi.android.tv.ui.dialog.ChoiceDialog;
 import com.fongmi.android.tv.ui.dialog.phone.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.phone.LiveDialogPhone;
-import com.fongmi.android.tv.ui.dialog.RestoreDialog;
+import com.fongmi.android.tv.ui.dialog.phone.RestoreDialogPhone;
 import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
 import com.fongmi.android.tv.ui.dialog.phone.SiteDialogPhone;
 import com.fongmi.android.tv.utils.AppVersion;
@@ -391,7 +391,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
                 Notify.show(R.string.backup_permission_denied);
                 return;
             }
-            RestoreDialog.create().show(requireActivity(), new Callback() {
+            RestoreDialogPhone.create().show(requireActivity(), new Callback() {
                 @Override
                 public void success() {
                     Notify.show(R.string.restore_success);

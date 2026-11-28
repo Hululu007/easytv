@@ -1,5 +1,9 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.LightDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 
@@ -9,7 +13,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogRestoreBinding;
+import com.fongmi.android.tv.databinding.DialogRestoreTvBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.ui.adapter.tv.RestoreAdapterTv;
@@ -18,17 +22,17 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
 
-public class RestoreDialog extends BaseAlertDialog implements RestoreAdapterTv.OnClickListener {
+public class RestoreDialogTv extends BaseAlertDialog implements RestoreAdapterTv.OnClickListener {
 
-    private DialogRestoreBinding binding;
+    private DialogRestoreTvBinding binding;
     private RestoreAdapterTv adapter;
     private Callback callback;
 
-    public static RestoreDialog create() {
-        return new RestoreDialog();
+    public static RestoreDialogTv create() {
+        return new RestoreDialogTv();
     }
 
-    public RestoreDialog callback(Callback callback) {
+    public RestoreDialogTv callback(Callback callback) {
         this.callback = callback;
         return this;
     }
@@ -48,7 +52,7 @@ public class RestoreDialog extends BaseAlertDialog implements RestoreAdapterTv.O
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogRestoreBinding.inflate(getLayoutInflater());
+        return binding = DialogRestoreTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

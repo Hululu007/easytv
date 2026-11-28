@@ -20,7 +20,9 @@ import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
-import com.fongmi.android.tv.databinding.DialogHistoryBinding;
+import com.fongmi.android.tv.databinding.DialogHistoryTvBinding;
+import com.fongmi.android.tv.databinding.DialogHistoryPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.ConfigAdapter;
@@ -31,7 +33,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnClickListener {
 
-    private DialogHistoryBinding binding;
+    private ViewBinding binding;
+    private com.fongmi.android.tv.ui.custom.CustomRecyclerView recycler;
+    private com.google.android.material.button.MaterialButton add;
     private ConfigListener listener;
     private ConfigAdapter adapter;
     private ItemTouchHelper sortTouchHelper;
@@ -89,7 +93,12 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogHistoryBinding.inflate(getLayoutInflater());
+        if (DeviceModePolicy.current().isTv()) {
+            DialogHistoryTvBinding tv = DialogHistoryTvBinding.inflate(getLayoutInflater());
+            recycler = tv.recycler; add = tv.add; return binding = tv;
+        }
+        DialogHistoryPhoneBinding phone = DialogHistoryPhoneBinding.inflate(getLayoutInflater());
+        recycler = phone.recycler; add = phone.add; return binding = phone;
     }
 
     @Override
@@ -100,13 +109,13 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
     @Override
     protected void initView() {
         adapter = new ConfigAdapter(this);
-        binding.recycler.setItemAnimator(null);
-        binding.recycler.setHasFixedSize(false);
-        if (isFull()) binding.recycler.setMaxHeight(ResUtil.dp2px(264));
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 8));
-        binding.recycler.setAdapter(adapter.readOnly(readOnly).protectCurrent(manage).addAll(type, getConfig()));
-        binding.add.setVisibility(manage ? View.VISIBLE : View.GONE);
-        binding.add.setOnClickListener(v -> onAdd());
+        this.recycler.setItemAnimator(null);
+        this.recycler.setHasFixedSize(false);
+        if (isFull()) this.recycler.setMaxHeight(ResUtil.dp2px(264));
+        this.recycler.addItemDecoration(new SpaceItemDecoration(1, 8));
+        this.recycler.setAdapter(adapter.readOnly(readOnly).protectCurrent(manage).addAll(type, getConfig()));
+        this.add.setVisibility(manage ? View.VISIBLE : View.GONE);
+        this.add.setOnClickListener(v -> onAdd());
         if (type == 0 && !readOnly) attachSortHelper();
     }
 
@@ -128,7 +137,7 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
             }
             @Override public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) { }
         });
-        sortTouchHelper.attachToRecyclerView(binding.recycler);
+        sortTouchHelper.attachToRecyclerView(this.recycler);
     }
 
     private Config getConfig() {

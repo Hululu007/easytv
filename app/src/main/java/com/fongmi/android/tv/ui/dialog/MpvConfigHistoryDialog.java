@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.dialog;
 
+
+import androidx.recyclerview.widget.RecyclerView;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.Gravity;
@@ -10,7 +12,10 @@ import androidx.fragment.app.FragmentManager;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogHistoryBinding;
+import com.fongmi.android.tv.databinding.DialogHistoryTvBinding;
+import com.fongmi.android.tv.databinding.DialogHistoryPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.google.android.material.button.MaterialButton;
 import com.fongmi.android.tv.player.mpv.MpvConfigStore;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.MpvConfigHistoryAdapter;
@@ -21,7 +26,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MpvConfigHistoryDialog extends BaseAlertDialog implements MpvConfigHistoryAdapter.OnClickListener {
 
-    private DialogHistoryBinding binding;
+    private ViewBinding binding;
+    private com.fongmi.android.tv.ui.custom.CustomRecyclerView recycler;
     private MpvConfigHistoryAdapter adapter;
     private Listener listener;
     private String target;
@@ -42,7 +48,12 @@ public class MpvConfigHistoryDialog extends BaseAlertDialog implements MpvConfig
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogHistoryBinding.inflate(getLayoutInflater());
+        if (DeviceModePolicy.current().isTv()) {
+            DialogHistoryTvBinding tv = DialogHistoryTvBinding.inflate(getLayoutInflater());
+            recycler = tv.recycler; return binding = tv;
+        }
+        DialogHistoryPhoneBinding phone = DialogHistoryPhoneBinding.inflate(getLayoutInflater());
+        recycler = phone.recycler; return binding = phone;
     }
 
     @Override
@@ -54,10 +65,10 @@ public class MpvConfigHistoryDialog extends BaseAlertDialog implements MpvConfig
     @Override
     protected void initView() {
         adapter = new MpvConfigHistoryAdapter(MpvConfigStore.historyLabels(target), this);
-        binding.recycler.setItemAnimator(null);
-        binding.recycler.setHasFixedSize(false);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, DeviceModePolicy.current().isTv() ? 16 : 8));
-        binding.recycler.setAdapter(adapter);
+        this.recycler.setItemAnimator(null);
+        this.recycler.setHasFixedSize(false);
+        this.recycler.addItemDecoration(new SpaceItemDecoration(1, DeviceModePolicy.current().isTv() ? 16 : 8));
+        this.recycler.setAdapter(adapter);
     }
 
     @Override

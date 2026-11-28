@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -9,18 +9,18 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Cache;
 import com.fongmi.android.tv.bean.Class;
-import com.fongmi.android.tv.databinding.AdapterTypeBinding;
+import com.fongmi.android.tv.databinding.AdapterTypeTvBinding;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
+public class TypeAdapterTv extends RecyclerView.Adapter<TypeAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Class> mItems;
 
-    public TypeAdapter(OnClickListener listener) {
+    public TypeAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
     }
@@ -47,7 +47,7 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterTypeBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterTypeTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -79,9 +79,9 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterTypeBinding binding;
+        private final AdapterTypeTvBinding binding;
 
-        ViewHolder(@NonNull AdapterTypeBinding binding) {
+        ViewHolder(@NonNull AdapterTypeTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

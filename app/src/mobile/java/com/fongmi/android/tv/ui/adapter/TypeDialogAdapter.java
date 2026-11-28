@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+
+import com.fongmi.android.tv.ui.adapter.phone.TypeAdapterPhone;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -13,10 +15,10 @@ import java.util.List;
 
 public class TypeDialogAdapter extends RecyclerView.Adapter<TypeDialogAdapter.ViewHolder> {
 
-    private final TypeAdapter.OnClickListener listener;
+    private final TypeAdapterPhone.OnClickListener listener;
     private final List<Class> mItems;
 
-    public TypeDialogAdapter(TypeAdapter.OnClickListener listener, List<Class> items) {
+    public TypeDialogAdapter(TypeAdapterPhone.OnClickListener listener, List<Class> items) {
         this.listener = listener;
         this.mItems = items;
     }

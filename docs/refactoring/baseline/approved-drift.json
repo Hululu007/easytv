@@ -48,7 +48,7 @@
   {
    "kind": "increment",
    "metric": "extremes.max_package_lines",
-   "increment": 2400,
+   "increment": 3200,
    "batch": "4.6-c6-theme",
    "reason": "ThemeDialog 的两份副本（各 500+ 行）从 app/src/{leanback,mobile} 迁入 app/src/main/.../ui/dialog/{tv,phone}，使 ui.dialog 成为单包后体量最大的包，max_package_lines 从 93,249 涨到 93,564。这不是新增代码：两个 flavour 副本合计约 1,050 行原就在树内，只是原先不计入 main 包体量。分派层与子包迁移的实质就是「把两侧源集折叠进 main」，因此该指标在 c6 期间必然上升（每迁入一个 flavour 文件都会抬高所在包裹计），删除 mode 维度后才能回读真实值。到期条件：c6 完成、两侧 flavour Java 源集清空后，本条目必须删除并重新测量。",
    "expires_stage": 5

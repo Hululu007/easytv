@@ -48,7 +48,7 @@ import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.ui.activity.FolderActivity;
 import com.fongmi.android.tv.ui.activity.HistoryResumeCoordinator;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
-import com.fongmi.android.tv.ui.adapter.CollectAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.CollectAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.SearchAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScrollerPhone;
@@ -64,7 +64,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapter.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerPhone.Callback {
+public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapterPhone.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerPhone.Callback {
 
     private static final int MENU_GROUP_ALL = 1;
     private static final int MENU_GROUP_OFFSET = 100;
@@ -76,7 +76,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
     private static final int SOURCE_ROW_HEIGHT_DP = 56;
 
     private FragmentCollectBinding mBinding;
-    private CollectAdapter mCollectAdapter;
+    private CollectAdapterPhone mCollectAdapter;
     private SearchAdapter mSearchAdapter;
     private CustomScrollerPhone mScroller;
     private SiteViewModel mViewModel;
@@ -221,7 +221,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
     private void setRecyclerView() {
         mBinding.collect.setItemAnimator(null);
         mBinding.collect.setHasFixedSize(true);
-        mBinding.collect.setAdapter(mCollectAdapter = new CollectAdapter(this, isSearchLandscape()));
+        mBinding.collect.setAdapter(mCollectAdapter = new CollectAdapterPhone(this, isSearchLandscape()));
         mBinding.recycler.setHasFixedSize(true);
         mBinding.recycler.addOnScrollListener(mScroller);
         mBinding.recycler.setAdapter(mSearchAdapter = new SearchAdapter(this));

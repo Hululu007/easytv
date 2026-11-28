@@ -42,7 +42,7 @@ import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.setting.SiteHealthStore;
-import com.fongmi.android.tv.ui.adapter.CollectAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.CollectAdapterTv;
 import com.fongmi.android.tv.ui.adapter.SearchAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.CustomScrollerTv;
@@ -63,7 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class CollectActivity extends BaseActivity implements CollectAdapter.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerTv.Callback {
+public class CollectActivity extends BaseActivity implements CollectAdapterTv.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerTv.Callback {
 
     private static final float SEARCH_CARD_RATIO = 0.72f;
     private static final int SEARCH_LIST_ROW_HEIGHT_DP = 116;
@@ -74,7 +74,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
     private static final int GROUP_POPUP_PADDING_DP = 8;
 
     private ActivityCollectBinding mBinding;
-    private CollectAdapter mCollectAdapter;
+    private CollectAdapterTv mCollectAdapter;
     private SearchAdapter mSearchAdapter;
     private CustomScrollerTv mScroller;
     private Runnable mSearchFocusRequest;
@@ -235,7 +235,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
     private void setRecyclerView() {
         int count = getCount();
         mScroller = new CustomScrollerTv(this);
-        mCollectAdapter = new CollectAdapter(this);
+        mCollectAdapter = new CollectAdapterTv(this);
         mBinding.collect.setHasFixedSize(true);
         mBinding.collect.setItemAnimator(null);
         mBinding.collect.setVerticalSpacing(ResUtil.dp2px(12));

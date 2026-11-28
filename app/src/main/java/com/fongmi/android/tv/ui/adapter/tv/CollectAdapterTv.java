@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -11,20 +11,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterTypeBinding;
+import com.fongmi.android.tv.databinding.AdapterTypeTvBinding;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CollectAdapter extends RecyclerView.Adapter<CollectAdapter.ViewHolder> {
+public class CollectAdapterTv extends RecyclerView.Adapter<CollectAdapterTv.ViewHolder> {
 
     private final OnClickListener listener;
     private final List<Collect> mItems;
     private int progressCurrent;
     private int progressTotal;
 
-    public CollectAdapter(OnClickListener listener) {
+    public CollectAdapterTv(OnClickListener listener) {
         this.listener = listener;
         mItems = new ArrayList<>();
     }
@@ -138,7 +138,7 @@ public class CollectAdapter extends RecyclerView.Adapter<CollectAdapter.ViewHold
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         boolean isHorizontal = parent instanceof androidx.leanback.widget.HorizontalGridView;
-        return new ViewHolder(AdapterTypeBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), isHorizontal);
+        return new ViewHolder(AdapterTypeTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), isHorizontal);
     }
 
     @Override
@@ -174,10 +174,10 @@ public class CollectAdapter extends RecyclerView.Adapter<CollectAdapter.ViewHold
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterTypeBinding binding;
+        private final AdapterTypeTvBinding binding;
         private final boolean isHorizontal;
 
-        ViewHolder(@NonNull AdapterTypeBinding binding, boolean isHorizontal) {
+        ViewHolder(@NonNull AdapterTypeTvBinding binding, boolean isHorizontal) {
             super(binding.getRoot());
             this.binding = binding;
             this.isHorizontal = isHorizontal;

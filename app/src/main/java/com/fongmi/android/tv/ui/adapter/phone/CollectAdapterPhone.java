@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
+
+import com.fongmi.android.tv.ui.adapter.BaseDiffAdapter;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -8,22 +10,22 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterCollectBinding;
+import com.fongmi.android.tv.databinding.AdapterCollectPhoneBinding;
 
 import java.util.List;
 
-public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.ViewHolder> {
+public class CollectAdapterPhone extends BaseDiffAdapter<Collect, CollectAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private boolean horizontal;
     private int progressCurrent;
     private int progressTotal;
 
-    public CollectAdapter(OnClickListener listener) {
+    public CollectAdapterPhone(OnClickListener listener) {
         this(listener, false);
     }
 
-    public CollectAdapter(OnClickListener listener, boolean horizontal) {
+    public CollectAdapterPhone(OnClickListener listener, boolean horizontal) {
         this.listener = listener;
         this.horizontal = horizontal;
     }
@@ -67,7 +69,7 @@ public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.View
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ViewHolder holder = new ViewHolder(AdapterCollectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        ViewHolder holder = new ViewHolder(AdapterCollectPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         setItemWidth(holder);
         return holder;
     }
@@ -96,9 +98,9 @@ public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.View
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterCollectBinding binding;
+        private final AdapterCollectPhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterCollectBinding binding) {
+        ViewHolder(@NonNull AdapterCollectPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

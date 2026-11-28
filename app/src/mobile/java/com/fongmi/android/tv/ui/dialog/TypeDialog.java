@@ -16,7 +16,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.databinding.DialogTypeBinding;
-import com.fongmi.android.tv.ui.adapter.TypeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.TypeAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.TypeDialogAdapter;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -26,10 +26,10 @@ import com.google.android.flexbox.FlexboxLayoutManager;
 
 import java.util.List;
 
-public class TypeDialog extends BaseBottomSheetDialog implements TypeAdapter.OnClickListener {
+public class TypeDialog extends BaseBottomSheetDialog implements TypeAdapterPhone.OnClickListener {
 
     private DialogTypeBinding binding;
-    private TypeAdapter.OnClickListener listener;
+    private TypeAdapterPhone.OnClickListener listener;
     private List<Class> items;
 
     public static TypeDialog create() {
@@ -43,7 +43,7 @@ public class TypeDialog extends BaseBottomSheetDialog implements TypeAdapter.OnC
 
     public void show(Fragment fragment) {
         for (Fragment child : fragment.getChildFragmentManager().getFragments()) if (child instanceof TypeDialog) return;
-        this.listener = (TypeAdapter.OnClickListener) fragment;
+        this.listener = (TypeAdapterPhone.OnClickListener) fragment;
         show(fragment.getChildFragmentManager(), null);
     }
 

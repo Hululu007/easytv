@@ -23,7 +23,7 @@ import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.ActivityVodBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
-import com.fongmi.android.tv.ui.adapter.TypeAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.TypeAdapterTv;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.fragment.FolderFragment;
 import com.fongmi.android.tv.utils.KeyUtil;
@@ -34,10 +34,10 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.Optional;
 
-public class VodActivity extends BaseActivity implements TypeAdapter.OnClickListener, FolderFragment.FilterHost, FolderFragment.CategoryEdgeHost {
+public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickListener, FolderFragment.FilterHost, FolderFragment.CategoryEdgeHost {
 
     private ActivityVodBinding mBinding;
-    private TypeAdapter mAdapter;
+    private TypeAdapterTv mAdapter;
     private View mOldView;
     private boolean mPendingCategoryFocus;
     private int focusGeneration;
@@ -155,7 +155,7 @@ public class VodActivity extends BaseActivity implements TypeAdapter.OnClickList
         mBinding.recycler.requestFocus();
         mBinding.recycler.setHorizontalSpacing(ResUtil.dp2px(16));
         mBinding.recycler.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
-        mBinding.recycler.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.recycler.setAdapter(mAdapter = new TypeAdapterTv(this));
     }
 
     private void setTypes() {

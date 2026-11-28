@@ -45,7 +45,7 @@ import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.ui.activity.KeepActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
-import com.fongmi.android.tv.ui.adapter.TypeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.TypeAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.ApkPushDialog;
 import com.fongmi.android.tv.ui.dialog.ApkPushMethodDialog;
@@ -74,14 +74,14 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
 
-public class VodFragment extends BaseFragment implements ConfigListener, SiteListener, FilterListener, TypeAdapter.OnClickListener, HomeWebController.Listener {
+public class VodFragment extends BaseFragment implements ConfigListener, SiteListener, FilterListener, TypeAdapterPhone.OnClickListener, HomeWebController.Listener {
 
     private final ActivityResultLauncher<String[]> apkLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onApkSelected);
 
     private FragmentVodBinding mBinding;
     private SiteViewModel mViewModel;
     private HomeWebController mWeb;
-    private TypeAdapter mAdapter;
+    private TypeAdapterPhone mAdapter;
     private Result mResult;
     private String mChromeMode = WebHomeChrome.NORMAL;
     private int mHomeWebTopMargin;
@@ -168,7 +168,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     private void setRecyclerView() {
         mBinding.type.setHasFixedSize(true);
         mBinding.type.setItemAnimator(null);
-        mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.type.setAdapter(mAdapter = new TypeAdapterPhone(this));
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
     }
 

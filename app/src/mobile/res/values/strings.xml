@@ -37,8 +37,6 @@
     <string name="push_play_failed_reason">Playback push failed: %1$s</string>
 
     <!-- Vod -->
-    <string name="vod_home">Home</string>
-
     <!-- Detail -->
     <string name="detail_flag">Flag</string>
     <string name="detail_episode">Episode</string>

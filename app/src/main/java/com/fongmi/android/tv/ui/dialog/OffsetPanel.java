@@ -6,7 +6,9 @@ import android.widget.TextView;
 
 import androidx.media3.common.C;
 
-import com.fongmi.android.tv.databinding.DialogOffsetBinding;
+import com.fongmi.android.tv.databinding.DialogOffsetPhoneBinding;
+import com.fongmi.android.tv.databinding.DialogOffsetTvBinding;
+import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.google.android.material.slider.Slider;
 
@@ -17,34 +19,49 @@ final class OffsetPanel {
 
     private static final long OFFSET_STEP_MS = 100;
 
-    private final DialogOffsetBinding binding;
+    private final ViewBinding binding;
+    private final androidx.appcompat.widget.LinearLayoutCompat audioSection;
+    private final com.google.android.material.slider.Slider audioSlider;
+    private final com.google.android.material.textview.MaterialTextView audioValue;
+    private final com.google.android.material.textview.MaterialTextView textValue;
+    private final com.google.android.material.slider.Slider textSlider;
+    private final androidx.appcompat.widget.LinearLayoutCompat textSection;
+    private final com.google.android.material.button.MaterialButton reset;
     private final PlayerManager player;
     private final int type;
 
-    OffsetPanel(DialogOffsetBinding binding, PlayerManager player, int type) {
+    OffsetPanel(ViewBinding binding, PlayerManager player, int type) {
         this.binding = binding;
         this.player = player;
+        if (binding instanceof DialogOffsetTvBinding tv) {
+            audioSection = tv.audioSection; audioSlider = tv.audioSlider; audioValue = tv.audioValue;
+            textValue = tv.textValue; textSlider = tv.textSlider; textSection = tv.textSection; reset = tv.reset;
+        } else {
+            DialogOffsetPhoneBinding phone = (DialogOffsetPhoneBinding) binding;
+            audioSection = phone.audioSection; audioSlider = phone.audioSlider; audioValue = phone.audioValue;
+            textValue = phone.textValue; textSlider = phone.textSlider; textSection = phone.textSection; reset = phone.reset;
+        }
         this.type = type;
     }
 
     void bind() {
-        setupOffset(binding.audioSlider, binding.audioValue, player.getAudioOffsetMs(), player::setAudioOffsetMs);
-        setupOffset(binding.textSlider, binding.textValue, player.getTextOffsetMs(), player::setTextOffsetMs);
-        binding.reset.setOnClickListener(this::onReset);
+        setupOffset(audioSlider, audioValue, player.getAudioOffsetMs(), player::setAudioOffsetMs);
+        setupOffset(textSlider, textValue, player.getTextOffsetMs(), player::setTextOffsetMs);
+        reset.setOnClickListener(this::onReset);
         getSection().setVisibility(View.VISIBLE);
         getSlider().requestFocus();
     }
 
     private ViewGroup getSection() {
-        return type == C.TRACK_TYPE_AUDIO ? binding.audioSection : binding.textSection;
+        return type == C.TRACK_TYPE_AUDIO ? audioSection : textSection;
     }
 
     private Slider getSlider() {
-        return type == C.TRACK_TYPE_AUDIO ? binding.audioSlider : binding.textSlider;
+        return type == C.TRACK_TYPE_AUDIO ? audioSlider : textSlider;
     }
 
     private TextView getLabel() {
-        return type == C.TRACK_TYPE_AUDIO ? binding.audioValue : binding.textValue;
+        return type == C.TRACK_TYPE_AUDIO ? audioValue : textValue;
     }
 
     private void onReset(View view) {

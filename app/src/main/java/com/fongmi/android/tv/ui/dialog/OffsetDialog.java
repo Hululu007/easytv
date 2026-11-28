@@ -10,7 +10,8 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.databinding.DialogOffsetBinding;
+import com.fongmi.android.tv.databinding.DialogOffsetPhoneBinding;
+import com.fongmi.android.tv.databinding.DialogOffsetTvBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.device.DeviceModePolicy;
@@ -41,13 +42,15 @@ public final class OffsetDialog {
         else new BottomSheet(player, type).show(manager, null);
     }
 
-    private static DialogOffsetBinding inflate(LayoutInflater inflater, ViewGroup container) {
-        return DialogOffsetBinding.inflate(inflater, container, false);
+    /** 单包化（4.6-c6）：两份布局 id 集合相同，由运行期形态在选择点决定用哪份。 */
+    private static ViewBinding inflate(LayoutInflater inflater, ViewGroup container) {
+        if (DeviceModePolicy.current().isTv()) return DialogOffsetTvBinding.inflate(inflater, container, false);
+        return DialogOffsetPhoneBinding.inflate(inflater, container, false);
     }
 
     public static final class BottomSheet extends BaseBottomSheetDialog {
 
-        private DialogOffsetBinding binding;
+        private ViewBinding binding;
         private final PlayerManager player;
         private final int type;
 
@@ -79,7 +82,7 @@ public final class OffsetDialog {
 
     public static final class SideSheet extends BaseSideSheetDialog {
 
-        private DialogOffsetBinding binding;
+        private ViewBinding binding;
         private final PlayerManager player;
         private final int type;
 

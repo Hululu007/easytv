@@ -1,5 +1,9 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
+import com.fongmi.android.tv.ui.dialog.ThemeDialogLayout;
+import com.fongmi.android.tv.ui.dialog.ThemeImportDialog;
 import android.app.Dialog;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;

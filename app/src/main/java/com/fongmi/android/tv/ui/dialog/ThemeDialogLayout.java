@@ -29,13 +29,13 @@ import android.graphics.drawable.InsetDrawable;
  * ({@code SiteHealthReportDialog}), whose footer cancel button was clipped for exactly the
  * same reason. The arithmetic lives here so the two dialogs cannot drift apart.
  */
-final class ThemeDialogLayout {
+public final class ThemeDialogLayout {
 
     /** Matches the ad-block statistics dialog's mobile gutter. */
-    static final int MOBILE_MARGIN_DP = 16;
+    public static final int MOBILE_MARGIN_DP = 16;
 
     /** Matches the ad-block statistics dialog's television gutter. */
-    static final int LEANBACK_MARGIN_DP = 24;
+    public static final int LEANBACK_MARGIN_DP = 24;
 
     private ThemeDialogLayout() {
     }
@@ -46,15 +46,15 @@ final class ThemeDialogLayout {
      * @param width  usable width, already excluding the status/navigation bars and cutouts
      * @param height usable height, already excluding the status/navigation bars and cutouts
      */
-    record Area(int width, int height) {
+    public record Area(int width, int height) {
     }
 
     /**
      * The four system-bar insets that have to be kept clear, in pixels.
      */
-    record Insets(int left, int top, int right, int bottom) {
+    public record Insets(int left, int top, int right, int bottom) {
 
-        static Insets none() {
+        public static Insets none() {
             return new Insets(0, 0, 0, 0);
         }
 
@@ -68,7 +68,7 @@ final class ThemeDialogLayout {
          * all-zero report must stay indistinguishable from "unknown" and leave the host-content
          * fallback in charge.</p>
          */
-        boolean isEmpty() {
+        public boolean isEmpty() {
             return left <= 0 && top <= 0 && right <= 0 && bottom <= 0;
         }
 
@@ -80,14 +80,14 @@ final class ThemeDialogLayout {
          * dialog window cannot report its own insets. A zero-sized content view means
          * "unknown" and reports no insets.
          */
-        static Insets ofContent(int screenWidth, int screenHeight, int contentWidth, int contentHeight) {
+        public static Insets ofContent(int screenWidth, int screenHeight, int contentWidth, int contentHeight) {
             if (contentWidth <= 0 || contentHeight <= 0) return none();
             return new Insets(0, 0, Math.max(0, screenWidth - contentWidth),
                     Math.max(0, screenHeight - contentHeight));
         }
 
         /** Never negative, never wider or taller than the display itself. */
-        Insets clamped(int screenWidth, int screenHeight) {
+        public Insets clamped(int screenWidth, int screenHeight) {
             int l = Math.max(0, left);
             int t = Math.max(0, top);
             int r = Math.max(0, Math.min(right, Math.max(0, screenWidth - l)));
@@ -97,7 +97,7 @@ final class ThemeDialogLayout {
     }
 
     /** Screen edge gutter in dp for the running flavour. */
-    static int marginDp(boolean leanback) {
+    public static int marginDp(boolean leanback) {
         return leanback ? LEANBACK_MARGIN_DP : MOBILE_MARGIN_DP;
     }
 
@@ -110,7 +110,7 @@ final class ThemeDialogLayout {
      * Sizing from the raw display made the window 1864px tall instead, which is what put
      * the footer's save button under that bar.
      */
-    static Area safeArea(int screenWidth, int screenHeight, Insets insets) {
+    public static Area safeArea(int screenWidth, int screenHeight, Insets insets) {
         int screenW = Math.max(1, screenWidth);
         int screenH = Math.max(1, screenHeight);
         Insets bars = (insets == null ? Insets.none() : insets).clamped(screenW, screenH);
@@ -121,17 +121,17 @@ final class ThemeDialogLayout {
     }
 
     /** The whole display; used only when the system bars would leave no usable area. */
-    static Area fullScreen(int screenWidth, int screenHeight) {
+    public static Area fullScreen(int screenWidth, int screenHeight) {
         return new Area(Math.max(1, screenWidth), Math.max(1, screenHeight));
     }
 
     /** Window width that keeps {@code margin} on both sides, never below one pixel. */
-    static int width(int screenWidth, int margin) {
+    public static int width(int screenWidth, int margin) {
         return Math.max(1, Math.max(1, screenWidth) - Math.max(0, margin) * 2);
     }
 
     /** Window height that keeps {@code margin} above and below, never below one pixel. */
-    static int height(int screenHeight, int margin) {
+    public static int height(int screenHeight, int margin) {
         return Math.max(1, Math.max(1, screenHeight) - Math.max(0, margin) * 2);
     }
 
@@ -152,7 +152,7 @@ final class ThemeDialogLayout {
      *
      * @return the inset-free panel, or {@code null} when the window carries no background.
      */
-    static Drawable panelBackground(Drawable windowBackground) {
+    public static Drawable panelBackground(Drawable windowBackground) {
         Drawable panel = windowBackground;
         while (panel instanceof InsetDrawable inset) {
             panel = inset.getDrawable();

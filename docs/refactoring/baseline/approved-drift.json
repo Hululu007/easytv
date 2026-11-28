@@ -73,6 +73,14 @@
      "utils"
     ]
    ]
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.app_get_files",
+   "increment": 2,
+   "batch": "4.6-c6-searchadapter",
+   "reason": "SearchAdapterTv 使用 App（leanback 副本原本在 flavour 源集，不计入 app_get_files 的统计范围）。迁移到 app/src/main/.../ui/adapter/tv 后，同一处 App 引用落入被统计的树内，读数 1→2。没有新增任何 App.get() 调用，是搬迁带来的口径位移，与 ADR-0015 对 bean_history_files 记录的情形相同。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

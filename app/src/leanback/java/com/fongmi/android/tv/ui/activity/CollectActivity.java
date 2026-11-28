@@ -43,7 +43,7 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.ui.adapter.tv.CollectAdapterTv;
-import com.fongmi.android.tv.ui.adapter.SearchAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.SearchAdapterTv;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.CustomScrollerTv;
 import com.fongmi.android.tv.ui.dialog.SliderNumberDialog;
@@ -63,7 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class CollectActivity extends BaseActivity implements CollectAdapterTv.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerTv.Callback {
+public class CollectActivity extends BaseActivity implements CollectAdapterTv.OnClickListener, SearchAdapterTv.OnClickListener, CustomScrollerTv.Callback {
 
     private static final float SEARCH_CARD_RATIO = 0.72f;
     private static final int SEARCH_LIST_ROW_HEIGHT_DP = 116;
@@ -75,7 +75,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapterTv.On
 
     private ActivityCollectBinding mBinding;
     private CollectAdapterTv mCollectAdapter;
-    private SearchAdapter mSearchAdapter;
+    private SearchAdapterTv mSearchAdapter;
     private CustomScrollerTv mScroller;
     private Runnable mSearchFocusRequest;
     private int mSearchFocusGeneration;
@@ -297,7 +297,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapterTv.On
                 }
             }
         });
-        mBinding.recycler.setAdapter(mSearchAdapter = new SearchAdapter(this, getItemWidth(count), getItemHeight(count), isListMode(count)));
+        mBinding.recycler.setAdapter(mSearchAdapter = new SearchAdapterTv(this, getItemWidth(count), getItemHeight(count), isListMode(count)));
     }
 
     private boolean canLoadImage() {
@@ -672,7 +672,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapterTv.On
         if (layoutManager != null) {
             layoutManager.setSpanCount(count);
         }
-        mSearchAdapter = new SearchAdapter(this, getItemWidth(count), getItemHeight(count), isListMode(count));
+        mSearchAdapter = new SearchAdapterTv(this, getItemWidth(count), getItemHeight(count), isListMode(count));
         mBinding.recycler.setAdapter(mSearchAdapter);
         mBinding.recycler.setItemViewCacheSize(count * 3);
 

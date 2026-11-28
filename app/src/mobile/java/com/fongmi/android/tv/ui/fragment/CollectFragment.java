@@ -49,7 +49,7 @@ import com.fongmi.android.tv.ui.activity.FolderActivity;
 import com.fongmi.android.tv.ui.activity.HistoryResumeCoordinator;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.phone.CollectAdapterPhone;
-import com.fongmi.android.tv.ui.adapter.SearchAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.SearchAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScrollerPhone;
 import com.fongmi.android.tv.ui.dialog.SliderNumberDialog;
@@ -64,7 +64,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapterPhone.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerPhone.Callback {
+public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapterPhone.OnClickListener, SearchAdapterPhone.OnClickListener, CustomScrollerPhone.Callback {
 
     private static final int MENU_GROUP_ALL = 1;
     private static final int MENU_GROUP_OFFSET = 100;
@@ -77,7 +77,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
 
     private FragmentCollectBinding mBinding;
     private CollectAdapterPhone mCollectAdapter;
-    private SearchAdapter mSearchAdapter;
+    private SearchAdapterPhone mSearchAdapter;
     private CustomScrollerPhone mScroller;
     private SiteViewModel mViewModel;
     private List<Site> mSites;
@@ -224,7 +224,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         mBinding.collect.setAdapter(mCollectAdapter = new CollectAdapterPhone(this, isSearchLandscape()));
         mBinding.recycler.setHasFixedSize(true);
         mBinding.recycler.addOnScrollListener(mScroller);
-        mBinding.recycler.setAdapter(mSearchAdapter = new SearchAdapter(this));
+        mBinding.recycler.setAdapter(mSearchAdapter = new SearchAdapterPhone(this));
         setResultLayout(false);
         mBinding.recycler.post(() -> setResultLayout(false));
     }

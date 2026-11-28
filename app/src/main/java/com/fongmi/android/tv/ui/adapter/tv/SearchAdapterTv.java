@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -12,15 +12,15 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterSearchBinding;
-import com.fongmi.android.tv.databinding.AdapterSearchListBinding;
+import com.fongmi.android.tv.databinding.AdapterSearchTvBinding;
+import com.fongmi.android.tv.databinding.AdapterSearchListTvBinding;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class SearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+public class SearchAdapterTv extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final float LIST_POSTER_RATIO = 0.72f;
 
@@ -31,7 +31,7 @@ public class SearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private final int height;
     private final int width;
 
-    public SearchAdapter(OnClickListener listener, int width, int height, boolean list) {
+    public SearchAdapterTv(OnClickListener listener, int width, int height, boolean list) {
         this.listener = listener;
         this.items = new ArrayList<>();
         this.source = new ArrayList<>();
@@ -128,7 +128,7 @@ public class SearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (list) return createListHolder(parent);
-        GridHolder holder = new GridHolder(AdapterSearchBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        GridHolder holder = new GridHolder(AdapterSearchTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         holder.binding.getRoot().getLayoutParams().width = width;
         holder.binding.getRoot().getLayoutParams().height = height + ResUtil.dp2px(34);
         holder.binding.image.getLayoutParams().height = height;
@@ -136,7 +136,7 @@ public class SearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     }
 
     private ListHolder createListHolder(@NonNull ViewGroup parent) {
-        ListHolder holder = new ListHolder(AdapterSearchListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        ListHolder holder = new ListHolder(AdapterSearchListTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         holder.binding.getRoot().getLayoutParams().width = width;
         holder.binding.getRoot().getLayoutParams().height = height;
         holder.binding.image.getLayoutParams().width = getImageWidth();
@@ -168,9 +168,9 @@ public class SearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
     public class ListHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterSearchListBinding binding;
+        private final AdapterSearchListTvBinding binding;
 
-        ListHolder(@NonNull AdapterSearchListBinding binding) {
+        ListHolder(@NonNull AdapterSearchListTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
             binding.getRoot().setOnFocusChangeListener((v, hasFocus) -> setMarquee(hasFocus));
@@ -197,9 +197,9 @@ public class SearchAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
     public class GridHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterSearchBinding binding;
+        private final AdapterSearchTvBinding binding;
 
-        GridHolder(@NonNull AdapterSearchBinding binding) {
+        GridHolder(@NonNull AdapterSearchTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
             binding.name.setSingleLine(true);

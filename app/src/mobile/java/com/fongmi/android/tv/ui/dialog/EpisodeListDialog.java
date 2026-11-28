@@ -29,7 +29,7 @@ import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
 import com.fongmi.android.tv.ui.adapter.EpisodeGroupAdapter;
-import com.fongmi.android.tv.ui.adapter.FlagAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.FlagAdapterPhone;
 import com.fongmi.android.tv.bean.ViewType;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.ui.helper.EpisodeRangePolicy;
@@ -42,14 +42,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAdapter.OnClickListener, EpisodeGroupAdapter.OnClickListener, EpisodeAdapter.OnClickListener {
+public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, EpisodeAdapter.OnClickListener {
 
     private DialogEpisodeListBinding binding;
     private EpisodeGroupAdapter groupAdapter;
     private EpisodeGroupAdapter seasonAdapter;
     private EpisodeAdapter episodeAdapter;
     private SpaceItemDecoration episodeDecoration;
-    private FlagAdapter flagAdapter;
+    private FlagAdapterPhone flagAdapter;
     private List<Flag> flags;
     private int episodeSpanCount = 4;
     private boolean reverse;
@@ -157,7 +157,7 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
     private void setRecyclerView() {
         binding.flag.setHasFixedSize(true);
         binding.flag.setItemAnimator(null);
-        binding.flag.setAdapter(flagAdapter = new FlagAdapter(this));
+        binding.flag.setAdapter(flagAdapter = new FlagAdapterPhone(this));
         binding.season.setHasFixedSize(true);
         binding.season.setItemAnimator(null);
         // 复用分组按钮的 adapter/布局，季度按钮与选集分组按钮样式自然一致
@@ -334,7 +334,7 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
 
     @Override
     public void onItemClick(Flag item) {
-        ((FlagAdapter.OnClickListener) requireActivity()).onItemClick(item);
+        ((FlagAdapterPhone.OnClickListener) requireActivity()).onItemClick(item);
         flagAdapter.notifyItemRangeChanged(0, flagAdapter.getItemCount());
         setGroups(item);
     }

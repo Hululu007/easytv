@@ -27,7 +27,7 @@ import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
 import com.fongmi.android.tv.ui.adapter.ArrayAdapter;
 import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
-import com.fongmi.android.tv.ui.adapter.FlagAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.FlagAdapterTv;
 import com.fongmi.android.tv.ui.helper.EpisodeRangePolicy;
 import com.fongmi.android.tv.ui.helper.EpisodeSeasonSegments;
 import com.fongmi.android.tv.ui.helper.TmdbEpisodeGridPolicy;
@@ -39,7 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapter.OnClickListener, ArrayAdapter.OnClickListener, EpisodeAdapter.OnClickListener {
+public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.OnClickListener, ArrayAdapter.OnClickListener, EpisodeAdapter.OnClickListener {
 
     private static final int TEXT_EPISODE_ROW_HEIGHT_DP = 40;
 
@@ -51,7 +51,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapter.On
     private EpisodeAdapter episodeAdapter;
     private ArrayAdapter arrayAdapter;
     private ArrayAdapter seasonAdapter;
-    private FlagAdapter flagAdapter;
+    private FlagAdapterTv flagAdapter;
     private DialogInterface.OnDismissListener dismissListener;
     private List<Flag> flags;
     private int panelWidth;
@@ -132,7 +132,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapter.On
         int spacing = ResUtil.dp2px(8);
         binding.flag.setHorizontalSpacing(spacing);
         binding.flag.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
-        binding.flag.setAdapter(flagAdapter = new FlagAdapter(this));
+        binding.flag.setAdapter(flagAdapter = new FlagAdapterTv(this));
         flagAdapter.setOnKeyListener((view, keyCode, event) -> onFlagKey(event));
         binding.array.setHorizontalSpacing(spacing);
         binding.array.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -580,7 +580,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapter.On
 
     @Override
     public void onItemClick(Flag item) {
-        ((FlagAdapter.OnClickListener) requireActivity()).onItemClick(item);
+        ((FlagAdapterTv.OnClickListener) requireActivity()).onItemClick(item);
         flagAdapter.notifyItemRangeChanged(0, flagAdapter.getItemCount());
         setEpisodes(item);
     }

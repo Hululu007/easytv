@@ -7,17 +7,17 @@ import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.ui.adapter.FlagAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.FlagAdapterTv;
 
 public final class FlagSelectionListener extends OnChildViewHolderSelectedListener implements Runnable {
 
     private final HorizontalGridView view;
-    private final FlagAdapter adapter;
-    private final FlagAdapter.OnClickListener listener;
+    private final FlagAdapterTv adapter;
+    private final FlagAdapterTv.OnClickListener listener;
     private Flag pendingItem;
     private Flag dispatchedItem;
 
-    public FlagSelectionListener(HorizontalGridView view, FlagAdapter adapter, FlagAdapter.OnClickListener listener) {
+    public FlagSelectionListener(HorizontalGridView view, FlagAdapterTv adapter, FlagAdapterTv.OnClickListener listener) {
         this.view = view;
         this.adapter = adapter;
         this.listener = listener;

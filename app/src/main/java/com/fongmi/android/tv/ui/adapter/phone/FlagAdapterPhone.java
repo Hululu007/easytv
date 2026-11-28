@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.View;
 import android.view.LayoutInflater;
@@ -17,14 +17,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class FlagAdapter extends RecyclerView.Adapter<FlagAdapter.ViewHolder> {
+public class FlagAdapterPhone extends RecyclerView.Adapter<FlagAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private final List<Flag> mItems;
     private boolean tmdbStyle;
     private boolean tmdbLight = true;
 
-    public FlagAdapter(OnClickListener listener) {
+    public FlagAdapterPhone(OnClickListener listener) {
         this.listener = listener;
         this.mItems = new ArrayList<>();
     }
@@ -113,7 +113,7 @@ public class FlagAdapter extends RecyclerView.Adapter<FlagAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        int layout = viewType == 1 ? R.layout.adapter_flag_tmdb : R.layout.adapter_flag;
+        int layout = viewType == 1 ? R.layout.adapter_flag_tmdb_phone : R.layout.adapter_flag_phone;
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 

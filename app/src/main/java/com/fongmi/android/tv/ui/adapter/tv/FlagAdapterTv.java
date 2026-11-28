@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,20 +10,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.databinding.AdapterFlagBinding;
+import com.fongmi.android.tv.databinding.AdapterFlagTvBinding;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class FlagAdapter extends RecyclerView.Adapter<FlagAdapter.ViewHolder> {
+public class FlagAdapterTv extends RecyclerView.Adapter<FlagAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Flag> mItems;
     private View.OnKeyListener keyListener;
     private int nextFocusDown;
 
-    public FlagAdapter(OnClickListener listener) {
+    public FlagAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
         nextFocusDown = R.id.episode;
@@ -114,7 +114,7 @@ public class FlagAdapter extends RecyclerView.Adapter<FlagAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterFlagBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterFlagTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -138,9 +138,9 @@ public class FlagAdapter extends RecyclerView.Adapter<FlagAdapter.ViewHolder> {
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterFlagBinding binding;
+        private final AdapterFlagTvBinding binding;
 
-        ViewHolder(@NonNull AdapterFlagBinding binding) {
+        ViewHolder(@NonNull AdapterFlagTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

@@ -46,7 +46,7 @@ import com.fongmi.android.tv.ui.adapter.RecordAdapter;
 import com.fongmi.android.tv.ui.adapter.WordAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
-import com.fongmi.android.tv.ui.dialog.SiteDialog;
+import com.fongmi.android.tv.ui.dialog.phone.SiteDialogPhone;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.SearchSuggest;
@@ -319,7 +319,7 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
 
     private void onSite() {
         Util.hideKeyboard(mBinding.keyword);
-        mBinding.keyword.post(() -> SiteDialog.create().search().show(this));
+        mBinding.keyword.post(() -> SiteDialogPhone.create().search().show(this));
     }
 
     private void onScope() {

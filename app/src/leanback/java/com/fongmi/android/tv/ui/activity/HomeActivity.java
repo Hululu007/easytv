@@ -72,7 +72,7 @@ import com.fongmi.android.tv.ui.dialog.CustomCspDialog;
 import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.ExitConfirmDialog;
 import com.fongmi.android.tv.ui.dialog.HomeMenuDialog;
-import com.fongmi.android.tv.ui.dialog.SiteDialog;
+import com.fongmi.android.tv.ui.dialog.tv.SiteDialogTv;
 import com.fongmi.android.tv.ui.fragment.FolderFragment;
 import com.fongmi.android.tv.ui.presenter.FuncPresenter;
 import com.fongmi.android.tv.ui.presenter.HeaderPresenter;
@@ -1338,7 +1338,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
     public void showDialog() {
         long start = System.currentTimeMillis();
         SpiderDebug.log("site-dialog", "open requested cost=%sms", System.currentTimeMillis() - App.time());
-        SiteDialog.create().show(this);
+        SiteDialogTv.create().show(this);
         SpiderDebug.log("site-dialog", "show returned delay=%sms", System.currentTimeMillis() - start);
     }
 
@@ -1354,7 +1354,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
     @Override
     public void onHomeMenuItem(int index) {
         switch (index) {
-            case 1 -> SiteDialog.create().action().show(this);
+            case 1 -> SiteDialogTv.create().action().show(this);
             case 2 -> HistoryDialog.create().vod().show(this);
             case 3 -> LiveActivity.start(this);
             case 4 -> HistoryActivity.start(this);

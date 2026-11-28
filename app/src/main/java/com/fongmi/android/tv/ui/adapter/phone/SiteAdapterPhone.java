@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.content.res.ColorStateList;
 import android.text.TextUtils;
@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.AdapterSiteBinding;
+import com.fongmi.android.tv.databinding.AdapterSitePhoneBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
+public class SiteAdapterPhone extends RecyclerView.Adapter<SiteAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private final SiteDialogThemePhone theme;
@@ -37,7 +37,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     private boolean block;
     private int column = 1;
 
-    public SiteAdapter(OnClickListener listener, SiteDialogThemePhone theme) {
+    public SiteAdapterPhone(OnClickListener listener, SiteDialogThemePhone theme) {
         this.listener = listener;
         this.theme = theme;
         this.mAllItems = new ArrayList<>();
@@ -62,17 +62,17 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         boolean onChangeLongClick(Site item);
     }
 
-    public SiteAdapter search(boolean search) {
+    public SiteAdapterPhone search(boolean search) {
         this.search = search;
         return this;
     }
 
-    public SiteAdapter change(boolean change) {
+    public SiteAdapterPhone change(boolean change) {
         this.change = change;
         return this;
     }
 
-    public SiteAdapter block(boolean block) {
+    public SiteAdapterPhone block(boolean block) {
         if (this.block == block) return this;
         this.block = block;
         reload();
@@ -156,7 +156,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        AdapterSiteBinding binding = AdapterSiteBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        AdapterSitePhoneBinding binding = AdapterSitePhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         theme.apply(binding.text);
         theme.tint(binding.search);
         theme.tint(binding.change);
@@ -203,9 +203,9 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterSiteBinding binding;
+        private final AdapterSitePhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterSiteBinding binding) {
+        ViewHolder(@NonNull AdapterSitePhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

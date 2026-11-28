@@ -1,6 +1,9 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.CacheManagementDialog;
 import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
 import android.app.Dialog;
 import android.graphics.Color;
@@ -31,12 +34,12 @@ import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.DialogSiteBinding;
+import com.fongmi.android.tv.databinding.DialogSiteTvBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.theme.ThemeController;
-import com.fongmi.android.tv.ui.adapter.SiteAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.SiteAdapterTv;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.ui.helper.SiteDialogThemeTv;
 import com.fongmi.android.tv.ui.helper.TouchOptimizationHelper;
@@ -49,7 +52,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickListener {
+public class SiteDialogTv extends BaseAlertDialog implements SiteAdapterTv.OnClickListener {
 
     private static final int GRID_COUNT = 3;
     private static final String TAG = "site_dialog";
@@ -75,11 +78,11 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private static String selectedGroup = "";
 
     private RecyclerView.ItemDecoration decoration;
-    private DialogSiteBinding binding;
+    private DialogSiteTvBinding binding;
     private FragmentActivity activity;
     private Dialog directDialog;
     private SiteListener listener;
-    private SiteAdapter adapter;
+    private SiteAdapterTv adapter;
     private List<String> groups;
     private List<String> originalGroups;
     private String reorderingGroup = "";
@@ -91,16 +94,16 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private boolean listLoaded;
     private int type;
 
-    public static SiteDialog create() {
-        return new SiteDialog();
+    public static SiteDialogTv create() {
+        return new SiteDialogTv();
     }
 
-    public SiteDialog search() {
+    public SiteDialogTv search() {
         type = 1;
         return this;
     }
 
-    public SiteDialog action() {
+    public SiteDialogTv action() {
         action = true;
         return this;
     }
@@ -120,7 +123,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogSiteBinding.inflate(getLayoutInflater());
+        return binding = DialogSiteTvBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -146,7 +149,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private void showDirect(FragmentActivity activity) {
         long start = System.currentTimeMillis();
         log("inflate start");
-        binding = DialogSiteBinding.inflate(activity.getLayoutInflater());
+        binding = DialogSiteTvBinding.inflate(activity.getLayoutInflater());
         log("inflate end cost=%sms", cost(start));
         long dialogStart = System.currentTimeMillis();
         directDialog = new Dialog(activity);
@@ -212,7 +215,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         if (binding == null || listLoaded) return;
         listLoaded = true;
         long start = System.currentTimeMillis();
-        adapter = new SiteAdapter(this);
+        adapter = new SiteAdapterTv(this);
         adapter.setDisplayLimit(INITIAL_BATCH);
         groups = getGroups();
         normalizeSelectedGroup();
@@ -455,7 +458,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     }
 
     private void focusFirstSite() {
-        DialogSiteBinding current = binding;
+        DialogSiteTvBinding current = binding;
         if (current == null) {
             groupSwitching = false;
             return;
@@ -653,7 +656,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     private void moveGroup(String group, int direction) {
         if (!SiteGroupOrderStore.move(groups, group, direction)) return;
-        DialogSiteBinding current = binding;
+        DialogSiteTvBinding current = binding;
         if (current == null) return;
         current.groupList.post(() -> {
             if (binding == current) setGroupView();
@@ -772,7 +775,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     }
 
     private void centerGroup(View view) {
-        DialogSiteBinding current = binding;
+        DialogSiteTvBinding current = binding;
         if (current == null) return;
         current.groupScroll.post(() -> {
             if (binding != current) return;

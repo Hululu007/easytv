@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.AdapterSiteBinding;
+import com.fongmi.android.tv.databinding.AdapterSiteTvBinding;
 import com.fongmi.android.tv.databinding.AdapterSiteSwitchBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
+public class SiteAdapterTv extends RecyclerView.Adapter<SiteAdapterTv.ViewHolder> {
 
     private static final int TYPE_SWITCH = 0;
     private static final int TYPE_ACTION = 1;
@@ -35,7 +35,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     private int displayLimit = Integer.MAX_VALUE;
     private int type;
 
-    public SiteAdapter(OnClickListener listener) {
+    public SiteAdapterTv(OnClickListener listener) {
         this.adapterStart = System.currentTimeMillis();
         this.listener = listener;
         this.allItems = new ArrayList<>();
@@ -134,7 +134,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        return viewType == TYPE_ACTION ? new ViewHolder(AdapterSiteBinding.inflate(inflater, parent, false)) : new ViewHolder(AdapterSiteSwitchBinding.inflate(inflater, parent, false));
+        return viewType == TYPE_ACTION ? new ViewHolder(AdapterSiteTvBinding.inflate(inflater, parent, false)) : new ViewHolder(AdapterSiteSwitchBinding.inflate(inflater, parent, false));
     }
 
     @Override
@@ -191,11 +191,11 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterSiteBinding actionBinding;
+        private final AdapterSiteTvBinding actionBinding;
         private final AdapterSiteSwitchBinding switchBinding;
         private Site item;
 
-        ViewHolder(@NonNull AdapterSiteBinding binding) {
+        ViewHolder(@NonNull AdapterSiteTvBinding binding) {
             super(binding.getRoot());
             this.actionBinding = binding;
             this.switchBinding = null;

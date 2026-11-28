@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.text.Editable;
@@ -23,12 +25,12 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.DialogSiteBinding;
+import com.fongmi.android.tv.databinding.DialogSitePhoneBinding;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
 import com.fongmi.android.tv.setting.SiteGroupOrderStore;
-import com.fongmi.android.tv.ui.adapter.SiteAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.SiteAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.SiteGroupAdapter;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -39,11 +41,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
 
-public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickListener {
+public class SiteDialogPhone extends BaseAlertDialog implements SiteAdapterPhone.OnClickListener {
 
-    private DialogSiteBinding binding;
+    private DialogSitePhoneBinding binding;
     private SiteListener listener;
-    private SiteAdapter adapter;
+    private SiteAdapterPhone adapter;
     private SiteGroupAdapter groupAdapter;
     private ItemTouchHelper sortTouchHelper;
     private SpaceItemDecoration itemDecoration;
@@ -55,16 +57,16 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private boolean groupOrderChanged;
     private int columnCount = 1;
 
-    public static SiteDialog create() {
-        return new SiteDialog();
+    public static SiteDialogPhone create() {
+        return new SiteDialogPhone();
     }
 
-    public SiteDialog search() {
+    public SiteDialogPhone search() {
         search = true;
         return this;
     }
 
-    public SiteDialog change() {
+    public SiteDialogPhone change() {
         change = true;
         return this;
     }
@@ -76,7 +78,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogSiteBinding.inflate(getLayoutInflater());
+        return binding = DialogSitePhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -93,7 +95,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         TextViewCompat.setCompoundDrawableTintList(binding.keyword, theme.accent());
         theme.tint(binding.block);
         theme.tint(binding.search);
-        adapter = new SiteAdapter(this, theme);
+        adapter = new SiteAdapterPhone(this, theme);
         groupAdapter = new SiteGroupAdapter(this::onGroupClick, theme);
         groups = getGroups();
         binding.recycler.setAdapter(adapter);
@@ -289,7 +291,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     }
 
     @Override
-    public boolean onTextLongClick(SiteAdapter.ViewHolder holder) {
+    public boolean onTextLongClick(SiteAdapterPhone.ViewHolder holder) {
         if (sortTouchHelper == null || holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
         Util.hideKeyboard(binding.keyword);
         sortTouchHelper.startDrag(holder);

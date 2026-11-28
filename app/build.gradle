@@ -263,15 +263,16 @@ dependencies {
     // 并入主配置后两侧一致且无行为影响。zxing-android-embedded 原先在 leanback 与
     // mobile 各声明一次，此处去重为单条。
     //
-    // 例外：androidautosize 暂不并入。其 AAR 内置 InitProvider，会在所有变体启动时
-    // 通过 ActivityLifecycleCallbacks 对每个 Activity 全局套用密度缩放；且 init() 在
-    // 缺少 design_width_in_dp 时默认按 360dp(竖屏)/1080dp(横屏) 兜底，而该 meta-data
-    // 只配置在 leanback 清单里。并入会让手机端横屏 UI 整体缩小。待阶段 4.1（单包化）
-    // 用 tools:node="remove" 移除 provider + 运行期按设备形态手动初始化后再并入。
+    // androidautosize 已于 4.6-c2 并入 implementation：三步前置已完成——
+    //   ① main 清单 tools:node="remove" 摘掉 me.jessyan.autosize.InitProvider；
+    //   ② design_width_in_dp / design_height_in_dp 已从 leanback 清单迁到 main 清单；
+    //   ③ App.onCreate 仅在 DeviceModePolicy.current().isTv() 为真时调 AutoSize.checkAndInit()。
+    // 缺任一步都会在运行期出错而非构建期：①漏了手机会被全局缩放，②漏了 AutoSizeCompat
+    // 抛 IllegalArgumentException。验收证据见 docs/tasks/T6-4.6-c2-autosize.md。
     implementation libs.leanback
     implementation libs.biometric
     implementation libs.zxing.android.embedded
-    leanbackImplementation libs.androidautosize
+    implementation libs.androidautosize
     testImplementation libs.junit
     testImplementation libs.work.testing
     annotationProcessor libs.room.compiler

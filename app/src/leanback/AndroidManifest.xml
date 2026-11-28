@@ -24,13 +24,10 @@
 
     <application android:banner="@mipmap/ic_banner">
 
-        <meta-data
-            android:name="design_width_in_dp"
-            android:value="960" />
-
-        <meta-data
-            android:name="design_height_in_dp"
-            android:value="540" />
+        <!-- design_width_in_dp / design_height_in_dp 已迁到 app/src/main/AndroidManifest.xml
+             （批次 4.6-c2）：autosize 的初始化改为运行期按 DeviceModePolicy.isTv() 守卫，
+             两个设计尺寸必须对 TV 与触屏两侧同时可见，否则 AutoSizeCompat 抛
+             IllegalArgumentException。不要在这里补回来——重复定义会触发清单合并冲突。 -->
 
         <activity
             android:name=".ui.activity.ScanActivity"

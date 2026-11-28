@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.core.os.HandlerCompat;
 
 import com.fongmi.android.tv.bean.Device;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.server.proxy.MultiThreadProxy;
 import com.fongmi.android.tv.cache.CacheScheduler;
@@ -47,6 +48,7 @@ import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.Init;
 import com.google.gson.Gson;
+import me.jessyan.autosize.AutoSize;
 
 import java.io.File;
 
@@ -222,6 +224,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
         if (lightweightProcess) return;
         PlaybackMemoryMonitor.process().initialize(this);
         PlaybackSystemConditionMonitor.process().initialize(this);
+        // 单包化（4.6-c2）：autosize 的 InitProvider 已在 main 清单里 tools:node="remove" 掉，
+        // 这里接替它的初始化。checkAndInit 与 InitProvider.onCreate 逐字节等价
+        // （setLog(true) -> init(app) -> setUseDeviceSize(false)），且自带"只 init 一次"保护。
+        // 必须按 isTv() 守卫：手机端没有设计尺寸语义，全局密度缩放会让整机 UI 缩小。
+        if (DeviceModePolicy.current().isTv()) AutoSize.checkAndInit(this);
         Setting.applyLanguage();
         ThemeController.applyNightModeToApp();
         AppBranding.applyLauncherIcon(this);

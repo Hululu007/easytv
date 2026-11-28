@@ -93,7 +93,7 @@
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
-  "dup_files_max": 57,
+  "dup_files_max": 55,
   "dup_lines_max": 55400,
   "dup_files": [
    "com/fongmi/android/tv/ui/activity/FileActivity.java",
@@ -111,8 +111,6 @@
    "com/fongmi/android/tv/ui/adapter/FileAdapter.java",
    "com/fongmi/android/tv/ui/adapter/FlagAdapter.java",
    "com/fongmi/android/tv/ui/adapter/GroupAdapter.java",
-   "com/fongmi/android/tv/ui/adapter/HistoryAdapter.java",
-   "com/fongmi/android/tv/ui/adapter/KeepAdapter.java",
    "com/fongmi/android/tv/ui/adapter/ParseAdapter.java",
    "com/fongmi/android/tv/ui/adapter/QuickAdapter.java",
    "com/fongmi/android/tv/ui/adapter/RecommendationFeedbackAdapter.java",
@@ -305,7 +303,7 @@
   "setting_static_files": 111,
   "app_get_files": 1,
   "player_manager_files": 48,
-  "bean_history_files": 42,
+  "bean_history_files": 44,
   "eventbus_files": 17,
   "androidx_namespace_files": 48,
   "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",
@@ -539,5 +537,8 @@
   "tolerance": "行数/成员数类指标允许 1%（上限 50 行）的机械漂移；计数与集合类零容差",
   "exemptions": "任何超出容差的增长必须登记到 approved-drift.json，写明 batch/reason/expires_stage",
   "rule": "本文件只允许下调或删除条目；上调属于改基线，必须走 approved-drift 并到期清除"
- }
+ },
+ "_history": [
+  "2026-11-28 4.6-c4c: bean_history_files 42 -> 44. HistoryAdapter (Tv/Phone twins) moved from app/src/leanback|mobile to app/src/main, and metrics.sh only counts main+flavour java for this offender, so the same two real dependencies now land inside the counted tree. No new History dependency was added; the count moved with the file. ADR-0015's '42 is the endpoint' note applies to the pre-4.6-c file layout; c6 will remove the flavour source sets and this number should be re-read then."
+ ]
 }

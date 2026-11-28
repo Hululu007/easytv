@@ -17,7 +17,7 @@ import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.adapter.HistoryAdapter;
+import com.fongmi.android.tv.ui.adapter.HistoryAdapterTv;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.FocusRestorer;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -26,10 +26,10 @@ import com.fongmi.android.tv.ui.dialog.ViewingReportRangeDialog;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnClickListener {
+public class HistoryActivity extends BaseActivity implements HistoryAdapterTv.OnClickListener {
 
     private ActivityHistoryBinding mBinding;
-    private HistoryAdapter mAdapter;
+    private HistoryAdapterTv mAdapter;
     private final FocusRestorer mFocusRestorer = new FocusRestorer();
 
     public static void start(Activity activity) {
@@ -93,7 +93,7 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
    private void setRecyclerView() {
         mBinding.recycler.setHasFixedSize(true);
         mBinding.recycler.setItemAnimator(null);
-        mBinding.recycler.setAdapter(mAdapter = new HistoryAdapter(this));
+        mBinding.recycler.setAdapter(mAdapter = new HistoryAdapterTv(this));
         // 列表数量变化后统一驱动状态机（BaseDiffAdapter 的钩子）：注册一次，之后无论从哪条
         // 路径改动列表（单条删除、删除全部、刷新）状态都会跟着列表走，宿主不可能再忘。
         mAdapter.setOnCountChanged(count -> mBinding.progressLayout.showContent(true, count));

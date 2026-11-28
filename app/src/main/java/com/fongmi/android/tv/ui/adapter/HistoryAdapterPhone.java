@@ -13,7 +13,7 @@ import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.List;
 
-public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.ViewHolder> {
+public class HistoryAdapterPhone extends BaseDiffAdapter<History, HistoryAdapterPhone.ViewHolder> {
 
     private static final Object PAYLOAD_MARQUEE = new Object();
     private final OnClickListener listener;
@@ -23,7 +23,7 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
     private boolean animate;
     private boolean delete;
 
-    public HistoryAdapter(OnClickListener listener) {
+    public HistoryAdapterPhone(OnClickListener listener) {
         this.listener = listener;
         this.animate = true;
     }

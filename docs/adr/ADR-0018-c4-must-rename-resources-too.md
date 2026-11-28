@@ -109,6 +109,45 @@ adapter_channel.xml (mobile)    <androidx.appcompat.widget.LinearLayoutCompat   
 ——四条同时成立的只有 **27 对**（含已完成的 3 对）。其余 34 对都必须先做 layout 改名，
 其中还包括 `VideoActivity`（13,246 / 11,948 行）这类巨型文件。
 
+## 追加实测二：27 对里还要再过三道资源闸，真实可做约 4–6 对
+
+第二片试图一次搬 5 个 Adapter（`CollectAdapter` / `ConfigAdapter` / `GroupAdapter` /
+`ParseAdapter` / `SearchAdapter`），**5 个里 3 个撞资源闸，逐个回滚**。新增三类：
+
+### 8. 引用了只在一侧存在的 layout
+
+`ParseAdapter` 的两份都引用 `AdapterParseDarkBinding` / `AdapterParseLightBinding`，
+而 `adapter_parse_dark.xml` / `adapter_parse_light.xml` **只在 mobile**。
+搬进 `main` 后 leanback 变体找不到这两个 binding 类。
+→ 判据必须从「两侧同名 layout 的 id/根类型」扩展到「**被引用的每个 layout 是否在两侧都存在**」。
+
+### 9. 引用了只在一侧存在的颜色/样式资源
+
+`GroupAdapter` 的 mobile 副本用 `R.color.selector_live_text`，该色值只在 mobile。
+初稿的探针只统计了 `R.layout` / `Binding`，漏了 `R.color` / `R.drawable` / `R.dimen` / `R.string`。
+
+### 10. 引用了只在一侧存在的 layout（`adapter_collect.xml`）
+
+`CollectAdapter` 的 leanback 副本用 `AdapterCollectBinding`，而 `adapter_collect.xml`
+**只在 mobile**。与第 8 条同源，但方向上相反（这次缺的是 leanback 侧）。
+
+### 11. 修正后的判据与真实余量
+
+一个 dup 对能安全「改名共存」的完整条件：
+
+1. `main` 零引用；
+2. 无 XML 以全限定类名引用；
+3. 两侧副本都不 import 只存在于某侧 flavour 的类；
+4. 两侧副本引用的**全部** `R.*` 资源（layout / color / drawable / dimen / string / style）
+   与 binding 类，在**两侧 flavour 资源并集**里都存在；
+5. 所有同名 layout 的 id 集合**与**根 view 类型一致。
+
+按 1–5 全查，27 对里只剩 **4–6 对**能直接搬。其余都必须先做第 c4-b 步的资源改名
+（把一侧独有资源也搬进 `main`，或把 layout 拆成 `*_tv`/`*_phone`）。
+
+**这不是失败信号，是规模的正确读数**：c4 的主体工作从来不是「61 个类改名」，
+而是先把 79 个同名 layout 与两侧独占资源收敛到 `main`，让两侧类可以在同一个源集里编译。
+
 ### 分批（每批都以「双变体 assemble 通过」为退出条件）
 
 | 批 | 内容 | 前置 |

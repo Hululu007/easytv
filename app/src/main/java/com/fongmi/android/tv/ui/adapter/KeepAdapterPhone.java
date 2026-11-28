@@ -13,7 +13,7 @@ import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.List;
 
-public class KeepAdapter extends BaseDiffAdapter<Keep, KeepAdapter.ViewHolder> {
+public class KeepAdapterPhone extends BaseDiffAdapter<Keep, KeepAdapterPhone.ViewHolder> {
 
     private static final Object PAYLOAD_MARQUEE = new Object();
     private final OnClickListener listener;
@@ -22,7 +22,7 @@ public class KeepAdapter extends BaseDiffAdapter<Keep, KeepAdapter.ViewHolder> {
     private int marqueeLast = RecyclerView.NO_POSITION;
     private boolean delete;
 
-    public KeepAdapter(OnClickListener listener) {
+    public KeepAdapterPhone(OnClickListener listener) {
         this.listener = listener;
     }
 

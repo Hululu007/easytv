@@ -23,7 +23,7 @@ import com.fongmi.android.tv.databinding.ActivityKeepBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.adapter.KeepAdapter;
+import com.fongmi.android.tv.ui.adapter.KeepAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.SyncDialog;
 import com.fongmi.android.tv.utils.Notify;
@@ -31,10 +31,10 @@ import com.fongmi.android.tv.utils.Notify;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickListener {
+public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnClickListener {
 
     private ActivityKeepBinding mBinding;
-    private KeepAdapter mAdapter;
+    private KeepAdapterPhone mAdapter;
 
     public static void start(Activity activity) {
         activity.startActivity(new Intent(activity, KeepActivity.class));
@@ -82,7 +82,7 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
     private void setRecyclerView() {
         mBinding.recycler.setHasFixedSize(true);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
-        mBinding.recycler.setAdapter(mAdapter = new KeepAdapter(this));
+        mBinding.recycler.setAdapter(mAdapter = new KeepAdapterPhone(this));
         // 列表数量变化后统一驱动状态机（BaseDiffAdapter 的钩子）：注册一次，之后无论从哪条
         // 路径改动列表（单条删除、删除全部、刷新）状态都会跟着列表走，宿主不可能再忘。
         mAdapter.setOnCountChanged(count -> mBinding.progressLayout.showContent(true, count));

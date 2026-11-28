@@ -92,8 +92,8 @@
     "app/src/main/java/tv/danmaku/ijk/media/player/IjkMediaPlayer.java": 1031
   },
   "flavor": {
-    "_note": "80 -> 0 by batch 4.6. dup_files entries are repo-relative to the java root.",
-    "dup_files_max": 62,
+    "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
+    "dup_files_max": 61,
     "dup_lines_max": 55400,
     "dup_files": [
       "com/fongmi/android/tv/ui/activity/FileActivity.java",
@@ -120,7 +120,6 @@
       "com/fongmi/android/tv/ui/adapter/RestoreAdapter.java",
       "com/fongmi/android/tv/ui/adapter/SearchAdapter.java",
       "com/fongmi/android/tv/ui/adapter/SiteAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/ThemeAdapter.java",
       "com/fongmi/android/tv/ui/adapter/TypeAdapter.java",
       "com/fongmi/android/tv/ui/base/BaseActivity.java",
       "com/fongmi/android/tv/ui/base/BaseFragment.java",

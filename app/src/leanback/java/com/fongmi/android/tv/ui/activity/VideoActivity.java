@@ -76,7 +76,7 @@ import com.fongmi.android.tv.bean.TmdbVideo;
 import com.fongmi.android.tv.bean.Track;
 import com.fongmi.android.tv.bean.UserAdRule;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.ActivityVideoBinding;
+import com.fongmi.android.tv.databinding.ActivityVideoTvBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
@@ -390,7 +390,7 @@ private boolean runtimeSourceOnly;
     private static final String EXTRA_SEARCH_KEYWORD = "search_keyword";
     private static final java.util.concurrent.ConcurrentHashMap<String, AudioPlaybackResolver.Resolved> IMMERSIVE_AUDIO_LAUNCHES = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private ActivityVideoBinding mBinding;
+    private ActivityVideoTvBinding mBinding;
     private ViewGroup.LayoutParams mFrameParams;
     private Observer<Result> mObserveDetail;
     private Observer<Result> mObservePlayer;
@@ -1632,7 +1632,7 @@ private boolean runtimeSourceOnly;
     @Override
     protected ViewBinding getBinding() {
         long start = System.currentTimeMillis();
-        mBinding = ActivityVideoBinding.inflate(getLayoutInflater());
+        mBinding = ActivityVideoTvBinding.inflate(getLayoutInflater());
         SpiderDebug.log("video-flow", "inflate cost=%dms sinceLaunch=%dms", System.currentTimeMillis() - start, getLaunchCost(start));
         return mBinding;
     }
@@ -1765,7 +1765,7 @@ private boolean runtimeSourceOnly;
             public boolean isFullscreen() {
                 return VideoActivity.this.isFullscreen();
             }
-        }, VodPlayerChrome.fromVideo(mBinding, mBinding.widget.clock, 14f), this);
+        }, VodPlayerChrome.fromVideo(mBinding.osd, mBinding.widget.clock, 14f), this);
         mClock = mPlayerUi.clock();
         mOsd = mPlayerUi.osd();
         mPiP = mPlayerUi.pip();

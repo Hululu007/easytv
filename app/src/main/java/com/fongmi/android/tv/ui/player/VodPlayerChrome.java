@@ -4,7 +4,7 @@ import android.view.View;
 import android.widget.TextView;
 
 import com.fongmi.android.tv.databinding.ActivityTmdbDetailBinding;
-import com.fongmi.android.tv.databinding.ActivityVideoBinding;
+import com.fongmi.android.tv.databinding.ViewPlayerOsdBinding;
 import com.fongmi.android.tv.ui.custom.MiniProgressView;
 
 public final class VodPlayerChrome {
@@ -292,15 +292,15 @@ public final class VodPlayerChrome {
                 binding.playerCodecCapability);
     }
 
-    public static VodPlayerChrome fromVideo(ActivityVideoBinding binding, TextView clockView, float osdMiniSp) {
+    public static VodPlayerChrome fromVideo(ViewPlayerOsdBinding osd, TextView clockView, float osdMiniSp) {
         return new VodPlayerChrome(
-                binding.osd.getRoot(),
-                binding.osd.osdTopLeft,
-                binding.osd.osdTopRight,
-                binding.osd.osdBottomLeft,
-                binding.osd.osdBottomRight,
-                binding.osd.osdDiagnostics,
-                binding.osd.osdMiniProgress,
+                osd.getRoot(),
+                osd.osdTopLeft,
+                osd.osdTopRight,
+                osd.osdBottomLeft,
+                osd.osdBottomRight,
+                osd.osdDiagnostics,
+                osd.osdMiniProgress,
                 null,
                 clockView,
                 osdMiniSp);

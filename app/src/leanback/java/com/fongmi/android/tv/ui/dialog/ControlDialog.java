@@ -25,7 +25,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Parse;
-import com.fongmi.android.tv.databinding.ActivityVideoBinding;
+import com.fongmi.android.tv.databinding.ActivityVideoTvBinding;
 import com.fongmi.android.tv.databinding.DialogControlBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.lut.LutPreset;
@@ -48,7 +48,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
 
     private final String[] scale;
     private DialogControlBinding binding;
-    private ActivityVideoBinding parent;
+    private ActivityVideoTvBinding parent;
     private List<TextView> speeds;
     private List<TextView> displays;
     private PlayerManager player;
@@ -64,7 +64,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         return new ControlDialog();
     }
 
-    public ControlDialog parent(ActivityVideoBinding parent) {
+    public ControlDialog parent(ActivityVideoTvBinding parent) {
         this.parent = parent;
         return this;
     }

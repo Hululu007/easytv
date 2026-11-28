@@ -25,7 +25,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Parse;
-import com.fongmi.android.tv.databinding.ActivityVideoBinding;
+import com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogControlBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.lut.LutPreset;
@@ -67,7 +67,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         return new ControlDialog();
     }
 
-    public ControlDialog parent(ActivityVideoBinding parent) {
+    public ControlDialog parent(ActivityVideoPhoneBinding parent) {
         this.controls = new Controls(
                 parent.getRoot(),
                 parent.video,
@@ -119,7 +119,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         this.parse = activity.inlineControlDialogUseParse();
         this.listener = new Listener() {
             @Override
-            public ActivityVideoBinding getControlBinding() {
+            public ActivityVideoPhoneBinding getControlBinding() {
                 return null;
             }
 
@@ -509,7 +509,7 @@ if (binding == null || controls == null || player == null) return;
         FragmentActivity activity = getActivity();
         if (activity instanceof Listener listener) {
             if (controls == null) {
-                ActivityVideoBinding host = listener.getControlBinding();
+                ActivityVideoPhoneBinding host = listener.getControlBinding();
                 if (host != null) parent(host);
             }
             if (player == null) player = listener.getControlPlayer();
@@ -692,7 +692,7 @@ if (binding == null || controls == null || player == null) return;
     public interface Listener {
 
         @Nullable
-        ActivityVideoBinding getControlBinding();
+        ActivityVideoPhoneBinding getControlBinding();
 
         @Nullable
         PlayerManager getControlPlayer();

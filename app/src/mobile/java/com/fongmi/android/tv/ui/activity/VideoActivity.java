@@ -91,7 +91,7 @@ import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbSourcePayload;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.ActivityVideoBinding;
+import com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.CastEvent;
 import com.fongmi.android.tv.event.ConfigEvent;
@@ -419,7 +419,7 @@ private int mAudioBackgroundRandomNonce;
 
     private static final String SIZE_TAG = "MPV_SIZE";
 
-    private ActivityVideoBinding mBinding;
+    private ActivityVideoPhoneBinding mBinding;
     private ViewGroup.LayoutParams mFrameParams;
     private int mFrameHeight;
     private Observer<Result> mObserveDetail;
@@ -1656,7 +1656,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityVideoBinding.inflate(getLayoutInflater());
+        return mBinding = ActivityVideoPhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -1804,7 +1804,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                 return VideoActivity.this.isFullscreen();
             }
 
-        }, VodPlayerChrome.fromVideo(mBinding, null, 12f), this);
+        }, VodPlayerChrome.fromVideo(mBinding.osd, null, 12f), this);
         mClock = mPlayerUi.clock();
         mOsd = mPlayerUi.osd();
         mPiP = mPlayerUi.pip();
@@ -5289,7 +5289,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     @Override
-    public ActivityVideoBinding getControlBinding() {
+    public ActivityVideoPhoneBinding getControlBinding() {
         return mBinding;
     }
 

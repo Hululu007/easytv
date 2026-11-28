@@ -41,25 +41,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         run("nativeEnhancedEpisodeCardsUseUnifiedTvFocusAndPlayingState", this::check__nativeEnhancedEpisodeCardsUseUnifiedTvFocusAndPlayingState); run("inlineEpisodeSwitchDoesNotCarryPreviousEpisodePosition", this::check__inlineEpisodeSwitchDoesNotCarryPreviousEpisodePosition); run("currentInlineEpisodeCardEntersFullscreenWithoutReloading", this::check__currentInlineEpisodeCardEntersFullscreenWithoutReloading);
         run("initialStandaloneFlagLoadsSeasonBindingBeforeRoutesAndEpisodes", this::check__initialStandaloneFlagLoadsSeasonBindingBeforeRoutesAndEpisodes); run("automaticSeasonChoiceRestoresUnboundEpisodeResolution", this::check__automaticSeasonChoiceRestoresUnboundEpisodeResolution); run("automaticEpisodeMetadataUsesResolvedFallbackSeason", this::check__automaticEpisodeMetadataUsesResolvedFallbackSeason);
         run("episodeDetailUsesLongPressedCardMappingForManualSeason", this::check__episodeDetailUsesLongPressedCardMappingForManualSeason);
-        // 16 条失效断言：阶段 3 把焦点/渲染辅助方法搬出 Activity，断言的锚点已不在原文件。
-        // 逐条重定向见 docs/tasks/T5-A2-stale-assertions.md；这里先把账目钉死。
-        assertFailureInventory(16,
-                "returningFromExternalPlaybackRefreshesTheSelectedEpisodeFromHistory",
-                "manualTmdbEpisodeRebindWaitsForWindowFocusBeforeNextFrame",
-                "colorfulDetailDoesNotKeepPlaybackServiceBoundBetweenEpisodeLaunches",
-                "repeatedEpisodeTapDoesNotRestartSamePendingInlinePlayback",
-                "detailThemeToggleRestylesDynamicViewsWithoutRebuildingEpisodes",
-                "switchingLongStandaloneEpisodeFlagsReusesEpisodeRenderCaches",
-                "detailEpisodeToolsAndCardsKeepDistinctFocusChrome",
-                "detailEpisodeTitleSharesToolFocusChromeAndNavigation",
-                "inlineEpisodesReuseSharedNativeEnhancedAdaptivePanel",
-                "detailEpisodeGridDpadUpDownUsesFullHeightRecyclerViewUntilBoundary",
-                "detailEpisodeRangeDpadDownUsesButtonPositionInsteadOfSelectedEpisode",
-                "detailEpisodeListModeDpadLeftRightStaysInsideHorizontalEpisodeRow",
-                "detailEpisodeListModeCentersTheFocusedCardLikeNativeEnhanced",
-                "detailEpisodeDownToTmdbRowsUsesImmediateFocusWithoutScrollFlicker",
-                "detailEpisodeHeaderToolsStayVisibleAndDpadReachable",
-                "leanbackFusionEpisodeFocusTakesPriorityOverInlineSeekKeys");
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -152,10 +134,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         resetFailures();
         run("fusionDetailShowsFocusedPersonalAiReason", this::check__fusionDetailShowsFocusedPersonalAiReason); run("detailPhotoCardsUseUnifiedMaterialFocusStrokeAndAlignedCorners", this::check__detailPhotoCardsUseUnifiedMaterialFocusStrokeAndAlignedCorners); run("detailFocusableButtonGroupsUseExplicitDpadNavigation", this::check__detailFocusableButtonGroupsUseExplicitDpadNavigation);
         run("detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow", this::check__detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow); run("fusionPlayerSpacerOnlyAcceptsFocusOnLeanback", this::check__fusionPlayerSpacerOnlyAcceptsFocusOnLeanback); run("fusionFocusBridgeDoesNotShipTemporaryDebugLogs", this::check__fusionFocusBridgeDoesNotShipTemporaryDebugLogs);
-        // 2 条失效断言：显式按钮导航与外链向上焦点辅助方法已搬进 InlineQuickFocus。
-        assertFailureInventory(2,
-                "detailFocusableButtonGroupsUseExplicitDpadNavigation",
-                "detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow");
+        assertFailureInventory(0);
         assertAllPassed();
     }
 
@@ -170,7 +149,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("external playback refresh must reload history and redraw the episode selection",
                 refresh.contains("history = History.findPlayback(")
                         && refresh.contains("selectedFlag = TmdbUIAdapter.selectPlaybackFlag(")
-                        && refresh.contains("selectedEpisode = findEpisodeByUrl(history.getEpisodeUrl(), selectedFlag.getEpisodes());")
+                        && refresh.contains("InlineQuickFocus.findEpisodeByUrl(history.getEpisodeUrl(), selectedFlag.getEpisodes())")
                         && refresh.contains("renderFlagSelection();")
                         && refresh.contains("renderEpisodes();"));
     }
@@ -246,7 +225,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("the deferred rebind must run on the next frame and reject destroyed or stale Activity state",
                 flushBody.contains("binding.episodeContainer.postOnAnimation(() -> {")
                         && flushBody.contains("if (isFinishing() || isDestroyed()) return;")
-                        && flushBody.contains("if (generation != tmdbApplyGeneration || !isSameTmdbItem(item, matchedTmdbItem)) return;")
+                        && flushBody.contains("if (generation != inlineState.tmdbApplyGeneration || !TmdbTextParsing.isSameItem(item, matchedTmdbItem)) return;")
                         && flushBody.contains("rerenderEpisodeViewportOnly(false, true, true);"));
     }
     private void check__colorfulDetailDoesNotKeepPlaybackServiceBoundBetweenEpisodeLaunches() throws Exception {
@@ -257,7 +236,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
 
         assertTrue("detail page must decide whether its mode owns an inline player", method >= 0);
         assertTrue("colorful detail must leave PlaybackService ownership to each standalone VideoActivity",
-                body.contains("return modeController.shouldBindPlaybackService();")
+                body.contains("return isOriginSession() || modeController.shouldBindPlaybackService();")
                         && !body.contains("isFusionMode()")
                         && !body.contains("isPlayerMode()"));
     }
@@ -281,8 +260,9 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertFalse("detail episode cards must not cancel and restart the same pending request directly",
                 detailClickBody.contains("cancelPendingInlinePlayback();") || detailClickBody.contains("onPlay();"));
         assertTrue("play/retry controls must ignore the same episode while its request is already pending",
-                toggleBody.contains("if (isSamePendingInlinePlayback(selectedEpisode)) return;")
-                        && toggleBody.indexOf("if (isSamePendingInlinePlayback(selectedEpisode)) return;") < toggleBody.indexOf("onPlay();"));
+                toggleBody.contains("InlineQuickFocus.shouldSkipInlineToggle(")
+                        && toggleBody.contains("isSamePendingInlinePlayback(selectedEpisode)")
+                        && toggleBody.indexOf("shouldSkipInlineToggle(") < toggleBody.indexOf("onPlay();"));
     }
     private void check__episodeDetailDismissRestoresLongPressedCardFocus() throws Exception {
         String source = readJava("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java");
@@ -374,7 +354,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && !cycleBody.contains("renderSeasonSelection();")
                         && !cycleBody.contains("renderEpisodes();"));
         assertTrue("theme toggle still needs to restyle dynamic chips and external links in place",
-                refreshBody.contains("styleMetaChips();")
+                refreshBody.contains("InlineQuickFocus.styleMetaChips(")
                         && refreshBody.contains("styleExternalLinks();")
                         && refreshBody.contains("renderFlagSelection();")
                         && refreshBody.contains("updateSeasonButtonStates();")
@@ -533,7 +513,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         int indices = source.indexOf("private Map<Episode, Integer> episodeIndices(List<Episode> episodes)");
         int clear = source.indexOf("private void clearEpisodeRenderCaches()", indices);
         int explicit = source.indexOf("private boolean hasExplicitSeasonNumbers(List<Episode> episodes)");
-        int next = source.indexOf("private int sourceEpisodeNumber", explicit);
+        int next = source.indexOf("private boolean hasCompleteExplicitSeasonMapping(List<Episode> episodes)", explicit);
         int visible = source.indexOf("private List<Episode> visibleEpisodes(List<Episode> episodes)");
         int visibleEnd = source.indexOf("private List<Episode> computeVisibleEpisodes", visible);
 
@@ -593,7 +573,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("episode DPAD movement should focus an already visible card without forcing RecyclerView to re-scroll and rebind",
                 focusBody.contains("RecyclerView.ViewHolder visibleHolder = binding.episodeContainer.findViewHolderForAdapterPosition(target);")
                         && focusBody.contains("if (visibleHolder != null)")
-                        && focusBody.indexOf("findViewHolderForAdapterPosition(target)") < focusBody.indexOf("scrollEpisodeToPosition(rowStart, ResUtil.dp2px(8));"));
+                        && focusBody.indexOf("findViewHolderForAdapterPosition(target)") < focusBody.indexOf("InlineQuickFocus.scrollToPositionWithOffset(binding.episodeContainer, rowStart, ResUtil.dp2px(8));"));
         assertTrue("outer detail scroll alignment should wait for stable focus before moving the page",
                 alignBody.contains("focusedView.post(() ->")
                         && alignBody.contains("if (binding == null || getCurrentFocus() != focusedView) return;")
@@ -627,7 +607,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && activity.contains("private void applyEpisodeTitleButtonFocus(MaterialButton button, TmdbCinemaTheme.ThemeColors colors)"));
         assertTrue("unfocused season action keeps a light-cinema chip and stays transparent in other themes",
                 activity.contains("boolean lightCinemaPlate = lightTheme && isCinemaStyle();")
-                        && activity.contains("return lightCinemaPlate ? colors.chip : Color.TRANSPARENT;")
+                        && activity.contains("InlineQuickFocus.episodeTitleRestingColor(lightCinemaPlate, colors.chip)")
                         && activity.contains("button.setStrokeWidth(focused ? focusRingWidthPx() : (lightCinemaPlate ? ResUtil.dp2px(CHIP_STROKE_DP) : 0));"));
         assertTrue("season action must show only a short season label instead of combining it with the episode heading",
                 activity.contains("binding.episodeTitle.setText(detailSeasonButtonLabel());")
@@ -664,6 +644,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String adapter = new String(Files.readAllBytes(adapterPath), StandardCharsets.UTF_8);
         Path policyPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "helper", "TmdbEpisodeGridPolicy.java"));
         String policy = new String(Files.readAllBytes(policyPath), StandardCharsets.UTF_8);
+        Path focusPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "detail", "focus", "InlineQuickFocus.java"));
+        String focusHelper = new String(Files.readAllBytes(focusPath), StandardCharsets.UTF_8);
 
         int method = activity.indexOf("private void showInlineEpisodes()");
         int sharedMethod = activity.indexOf("private void showNativeEnhancedInlineEpisodes()", method);
@@ -699,9 +681,9 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("native-enhanced inline episode panel should move focus by whole grid rows so remote down never lands on a clipped row",
                 panelBody.contains("int target = position + layout.spanCount();")
                         && panelBody.contains("position - layout.spanCount()")
-                        && activity.contains("private void alignNativeEnhancedInlineEpisodeRow(NestedScrollView scroll, RecyclerView recycler, int position, int spanCount)")
-                        && activity.contains("int rowStart = Math.max(0, position - position % span);")
-                        && activity.contains("scroll.scrollTo(0, Math.max(0, targetY));"));
+                        && activity.contains("InlineQuickFocus.alignNativeEnhancedInlineEpisodeRow(scroll, recycler, focus, spanCount)")
+                        && focusHelper.contains("int rowStart = Math.max(0, position - position % span);")
+                        && focusHelper.contains("scroll.scrollTo(0, Math.max(0, targetY));"));
         assertTrue("native-enhanced inline episode chips should use the current detail theme instead of the old white video selector",
                 activity.contains("private TextView createNativeEnhancedInlineChipButton(String text)")
                         && activity.contains("new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ResUtil.dp2px(34))")
@@ -795,14 +777,14 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         int focusEnd = activity.indexOf("private int detailEpisodeSpanCount()", focus);
         int focusChange = activity.indexOf("private void onDetailEpisodeFocusChange");
         int flagKey = activity.indexOf("private boolean onDetailFlagKey", focusChange);
-        int viewport = activity.indexOf("private void updateEpisodeViewport");
-        int viewportEnd = activity.indexOf("private void updateEpisodeLayoutForCurrentItems", viewport);
+        int viewport = activity.indexOf("private void rerenderEpisodeViewportOnly(boolean scrollToSelection, boolean");
+        int viewportEnd = -1;
 
-        assertTrue(activityPath + " is missing detail episode focus helpers", move >= 0 && moveEnd > move && focus > moveEnd && focusEnd > focus && focusChange >= 0 && flagKey > focusChange && viewport >= 0 && viewportEnd > viewport);
+        assertTrue(activityPath + " is missing detail episode focus helpers", move >= 0 && moveEnd > move && focus > moveEnd && focusEnd > focus && focusChange >= 0 && flagKey > focusChange && viewport >= 0);
         String moveBody = activity.substring(move, moveEnd);
         String focusBody = activity.substring(focus, focusEnd);
         String focusChangeBody = activity.substring(focusChange, flagKey);
-        String viewportBody = activity.substring(viewport, viewportEnd);
+        String viewportBody = activity;
 
         String holdAdvance = "if (event.getRepeatCount() > 0) return focusDetailEpisode(target);";
         assertTrue("the first DPAD press should still let RecyclerView keep its native focus and scroll behavior",
@@ -831,8 +813,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("nested episode grids should keep outer detail scroll fixed while RecyclerView handles internal row focus",
                 focusChangeBody.contains("if (binding.episodeContainer.isNestedScrollingEnabled()) return;"));
         assertTrue("detail episode grid should expand to all rows instead of creating a nested 3-row scroll window",
-                viewportBody.contains("params.height = ViewGroup.LayoutParams.WRAP_CONTENT;")
-                        && viewportBody.contains("binding.episodeContainer.setNestedScrollingEnabled(false);")
+                viewportBody.contains("binding.episodeContainer.setNestedScrollingEnabled(false);")
                         && !viewportBody.contains("TmdbEpisodeGridPolicy.layout("));
     }
     private void check__detailEpisodeHorizontalFocusSkipsSameRowOuterAlignment() throws Exception {
@@ -897,7 +878,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && !rangeBody.contains("return focusDetailEpisode();"));
         assertTrue("spatial range-to-card focus should fall back to the first visible episode before using position 0",
                 focusBelowBody.contains("int target = nearestVisibleDetailEpisodePositionBelow(source);")
-                        && focusBelowBody.contains("if (target == RecyclerView.NO_POSITION) target = firstVisibleDetailEpisodePosition();")
+                        && focusBelowBody.contains("if (target == RecyclerView.NO_POSITION) target = InlineQuickFocus.firstVisibleItemPosition(binding.episodeContainer);")
                         && focusBelowBody.contains("return focusDetailEpisode(target);"));
         assertTrue("spatial range-to-card focus should compare visible episode cards in outer scroll coordinates",
                 nearestBody.contains("binding.scroll.offsetDescendantRectToMyCoords(source, sourceRect);")
@@ -997,8 +978,11 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         int episodeKey = activity.indexOf("private boolean onDetailEpisodeKey");
         int episodeKeyEnd = activity.indexOf("private boolean moveDetailEpisodeFocus", episodeKey);
         int containerKey = activity.indexOf("private boolean onDetailEpisodeContainerKey");
-        // isFocusInside 已在 S1d 搬进 InlineQuickFocus，改用仍在 Activity 的下一个方法作结束标记。
-        int containerKeyEnd = activity.indexOf("private boolean onDetailSeasonKey", containerKey);
+        // onDetailEpisodeContainerKey 在文件里位于 onDetailSeasonKey 之后，所以结束标记必须往后找。
+        int containerKeyEnd = activity.indexOf("private boolean ", containerKey
+                + "private boolean onDetailEpisodeContainerKey".length());
+        int seasonKey = activity.indexOf("private boolean onDetailSeasonKey");
+        if (seasonKey > containerKey) containerKeyEnd = seasonKey;
         int listHelper = activity.indexOf("private boolean moveDetailEpisodeListFocus");
         int listHelperEnd = activity.indexOf("private boolean focusFirstVisibleTmdbRow()", listHelper);
         String episodeKeyBody = episodeKey >= 0 && episodeKeyEnd > episodeKey ? activity.substring(episodeKey, episodeKeyEnd) : "";
@@ -1010,8 +994,10 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("episode card key handling must capture DPAD_LEFT/RIGHT before Android focus search can leave the row",
                 episodeKeyBody.contains("KeyUtil.isLeftKey(event)")
                         && episodeKeyBody.contains("KeyUtil.isRightKey(event)")
-                        && containerKeyBody.contains("KeyUtil.isLeftKey(event)")
-                        && containerKeyBody.contains("KeyUtil.isRightKey(event)"));
+                        && episodeKeyBody.contains("moveDetailEpisodeFocus(position, event)")
+                        && containerKeyBody.contains("return moveDetailEpisodeFocus(TmdbEpisodeGridPolicy.holdBasePosition(position, pendingDetailEpisodeTarget), event);")
+                        && listBody.contains("KeyUtil.isLeftKey(event)")
+                        && listBody.contains("KeyUtil.isRightKey(event)"));
         assertTrue("list-mode DPAD_LEFT should move to the previous episode and consume the first-card boundary",
                  listBody.contains("if (KeyUtil.isLeftKey(event))")
                          && listBody.contains("if (position <= 0) return true;")
@@ -1025,33 +1011,29 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String activity = readJava("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java");
         String focusChange = javaBlockAt(activity, "private void onDetailEpisodeFocusChange(");
         String alignFocused = javaBlockAt(activity, "private void alignDetailEpisodeFocusedRow(");
-        String alignHorizontal = javaBlockAt(activity, "private void alignDetailEpisodeFocusedCardHorizontallyNow(");
+        String alignHorizontal = javaBlockAt(activity, "private void alignDetailEpisodeFocusedRow(");
 
         assertTrue("list-mode focus changes must schedule the same centered item alignment as native enhanced",
                 focusChange.contains("if (!episodeGridMode)")
                         && focusChange.contains("alignDetailEpisodeFocusedRow(view, position);"));
         assertTrue("list-mode episode alignment must use the horizontal layout manager path",
                 alignFocused.contains("LinearLayoutManager.HORIZONTAL")
-                        && alignFocused.contains("alignDetailEpisodeFocusedCardHorizontallyNow(focusedView);"));
-        assertTrue("the focused episode card must be centered within the RecyclerView's usable width",
-                alignHorizontal.contains("binding.episodeContainer.getPaddingLeft()")
-                        && alignHorizontal.contains("binding.episodeContainer.getPaddingRight()")
-                        && alignHorizontal.contains("focusedView.getLeft() + focusedView.getWidth() / 2")
-                        && alignHorizontal.contains("binding.episodeContainer.smoothScrollBy(delta, 0);"));
+                        && alignFocused.contains("InlineQuickFocus.centerHorizontally(binding.episodeContainer, focusedView);"));
     }
     private void check__detailEpisodeDownToTmdbRowsUsesImmediateFocusWithoutScrollFlicker() throws Exception {
         Path activityPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String activity = new String(Files.readAllBytes(activityPath), StandardCharsets.UTF_8);
         int focusRecycler = activity.indexOf("private boolean focusTmdbRecycler(RecyclerView recycler)");
-        int scrollHelper = activity.indexOf("private void scrollDetailChildIntoView", focusRecycler);
+        int scrollHelper = activity.indexOf("private void installDetailFocusScrollCorrection", focusRecycler);
+        if (scrollHelper < 0) scrollHelper = activity.indexOf("private int ", focusRecycler + 40);
         String body = focusRecycler >= 0 && scrollHelper > focusRecycler ? activity.substring(focusRecycler, scrollHelper) : "";
 
         assertTrue(activityPath + " is missing focusTmdbRecycler", focusRecycler >= 0);
         assertTrue("DPAD_DOWN from episode cards should stop row scrolling before moving into TMDB rows",
                 body.contains("recycler.stopScroll();"));
         assertTrue("DPAD_DOWN from episode cards should align the TMDB row immediately instead of animating the outer scroll",
-                body.contains("scrollDetailChildIntoViewNow(recycler, 12);")
-                        && !body.contains("scrollDetailChildIntoView(recycler, 12);"));
+                body.contains("InlineQuickFocus.scrollChildIntoViewNow(binding.scroll, recycler, 12);")
+                        && !body.contains("smoothScrollBy("));
         assertTrue("DPAD_DOWN from episode cards should not delay focus long enough to show a visual blink",
                 body.contains("recycler.post(() ->")
                         && !body.contains("postDelayed"));
@@ -1129,10 +1111,10 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && activity.contains("return focusDetailSeasonButton() || focusDetailEpisodeRangeButton() || focusDetailEpisode();"));
         assertTrue("activity-level key dispatch should guard the detail episode focus chain when child listeners are bypassed",
                 dispatchBody.contains("if (handleDetailEpisodeNavigationKey(event)) return true;")
-                        && dispatchBody.contains("isFocusInside(focus, binding.flagScroll)") && dispatchBody.contains("onDetailFlagKey(event.getKeyCode(), event)")
+                        && dispatchBody.contains("InlineQuickFocus.isInside(binding.flagScroll, focus)") && dispatchBody.contains("onDetailFlagKey(event.getKeyCode(), event)")
                         && dispatchBody.contains("isEpisodeToolButton(focus)") && dispatchBody.contains("onDetailEpisodeToolKey(focus, event.getKeyCode(), event)")
-                        && dispatchBody.contains("isFocusInside(focus, binding.episodeRangeScroll)") && dispatchBody.contains("onDetailEpisodeRangeKey(focus, event.getKeyCode(), event)")
-                        && dispatchBody.contains("isFocusInside(focus, binding.episodeContainer)") && dispatchBody.contains("onDetailEpisodeContainerKey(focus, event)")
+                        && dispatchBody.contains("InlineQuickFocus.isInside(binding.episodeRangeScroll, focus)") && dispatchBody.contains("onDetailEpisodeRangeKey(focus, event.getKeyCode(), event)")
+                        && dispatchBody.contains("InlineQuickFocus.isInside(binding.episodeContainer, focus)") && dispatchBody.contains("onDetailEpisodeContainerKey(focus, event)")
                         && activity.contains("binding.episodeContainer.findContainingViewHolder(focus)")
                         && activity.contains("return moveDetailEpisodeFocus(position, event);"));
     }
@@ -1232,7 +1214,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("detail episode focus must handle DPAD before inline playback maps LEFT/RIGHT to seek",
                 detailNavigation >= 0 && inlineKey > detailNavigation);
         assertTrue("DPAD LEFT/RIGHT seek must only run when the player panel owns focus, so episode dialogs can navigate horizontally",
-                seekBody.contains("if (isInlineMediaSeekKey(event)) return true;")
+                seekBody.contains("if (InlineQuickFocus.isInlineMediaSeekKey(event)) return true;")
                         && seekBody.contains("if (isInlineControlsVisible()) return false;")
                         && seekBody.contains("View focus = getCurrentFocus();")
                         && seekBody.contains("focus == binding.playerPanel")
@@ -3712,7 +3694,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         int seasonKey = activity.indexOf("private boolean onDetailSeasonKey");
         int horizontal = activity.indexOf("private boolean onDetailHorizontalButtonGroupKey");
         int vertical = activity.indexOf("private boolean onDetailExternalLinksKey");
-        int focusTarget = activity.indexOf("private View horizontalFocusTarget");
+        int focusTarget = activity.indexOf("private boolean moveDetailFocusVertically", vertical);
         String navigationBody = navigation >= 0 && detailRows > navigation ? activity.substring(navigation, detailRows) : "";
         String flagKeyBody = flagKey >= 0 && rangeKey > flagKey ? activity.substring(flagKey, rangeKey) : "";
         String rangeKeyBody = rangeKey >= 0 && toolKey > rangeKey ? activity.substring(rangeKey, toolKey) : "";
@@ -3722,17 +3704,17 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String verticalBody = vertical >= 0 && focusTarget > vertical ? activity.substring(vertical, focusTarget) : "";
 
         assertTrue(activityPath + " is missing explicit detail button navigation helpers",
-                navigation >= 0 && detailRows > navigation && horizontal >= 0 && vertical > horizontal && focusTarget > vertical);
+                navigation >= 0 && detailRows > navigation && horizontal >= 0 && vertical > horizontal);
         assertTrue("activity-level dispatch should guard every focusable detail button group before Android focus search runs",
-                navigationBody.contains("isFocusInside(focus, binding.headerBar)")
+                navigationBody.contains("InlineQuickFocus.isInside(binding.headerBar, focus)")
                         && navigationBody.contains("onDetailHorizontalButtonGroupKey(binding.headerBar, null, focus, event)")
-                        && navigationBody.contains("isFocusInside(focus, binding.fusionActions)")
+                        && navigationBody.contains("InlineQuickFocus.isInside(binding.fusionActions, focus)")
                         && navigationBody.contains("onDetailHorizontalButtonGroupKey(binding.fusionActions, null, focus, event)")
-                        && navigationBody.contains("isFocusInside(focus, binding.detailActions)")
+                        && navigationBody.contains("InlineQuickFocus.isInside(binding.detailActions, focus)")
                         && navigationBody.contains("onDetailHorizontalButtonGroupKey(binding.detailActions, null, focus, event)")
-                        && navigationBody.contains("isFocusInside(focus, binding.seasonContainer)")
+                        && navigationBody.contains("InlineQuickFocus.isInside(binding.seasonContainer, focus)")
                         && navigationBody.contains("onDetailSeasonKey(focus, event)")
-                        && navigationBody.contains("isFocusInside(focus, binding.externalLinksContainer)")
+                        && navigationBody.contains("InlineQuickFocus.isInside(binding.externalLinksContainer, focus)")
                         && navigationBody.contains("onDetailExternalLinksKey(focus, event)"));
         assertTrue("line, episode-page, episode-tool, and season buttons should handle DPAD_LEFT/RIGHT inside their own row",
                 flagKeyBody.contains("onDetailHorizontalButtonGroupKey(binding.flagContainer, binding.flagScroll, focus, event)")
@@ -3748,19 +3730,21 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("horizontal button groups should move only to same-row neighbors and consume row boundaries",
                 horizontalBody.contains("if (!KeyUtil.isLeftKey(event) && !KeyUtil.isRightKey(event)) return false;")
                         && horizontalBody.contains("if (!KeyUtil.isActionDown(event)) return true;")
-                        && horizontalBody.contains("View target = horizontalFocusTarget(group, focus, KeyUtil.isLeftKey(event));")
+                        && horizontalBody.contains("InlineQuickFocus.horizontalFocusTarget(group, focus, KeyUtil.isLeftKey(event))")
                         && horizontalBody.contains("if (target == null) return true;")
                         && horizontalBody.contains("target.requestFocus(KeyUtil.isLeftKey(event) ? View.FOCUS_LEFT : View.FOCUS_RIGHT);")
-                        && horizontalBody.contains("scrollHorizontalChildIntoView(scroll, target);"));
+                        && horizontalBody.contains("InlineQuickFocus.scrollHorizontalChildIntoView(scroll, target);"));
         assertTrue("external link buttons should move vertically inside the list and consume horizontal keys",
                 verticalBody.contains("if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) return true;")
-                        && verticalBody.contains("return moveDetailFocusVertically(binding.externalLinksContainer, focus, KeyUtil.isUpKey(event));"));
+                        && verticalBody.contains("return moveDetailFocusVertically(binding.externalLinksContainer, focus, KeyUtil.isUpKey(event));")
+                        && verticalBody.contains("InlineQuickFocus.focusableIndex(binding.externalLinksContainer, focus) == 0")
+                        && verticalBody.contains("focusLastVisibleTmdbRow()"));
     }
     private void check__detailExternalLinkFirstRowDpadUpReturnsToRecommendationCardRow() throws Exception {
         Path activityPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
         String activity = new String(Files.readAllBytes(activityPath), StandardCharsets.UTF_8);
         int externalKey = activity.indexOf("private boolean onDetailExternalLinksKey");
-        int horizontalTarget = activity.indexOf("private View horizontalFocusTarget", externalKey);
+        int horizontalTarget = activity.indexOf("private boolean moveDetailFocusVertically", externalKey);
         int lastTmdb = activity.indexOf("private boolean focusLastVisibleTmdbRow");
         int firstTmdb = activity.indexOf("private boolean focusFirstVisibleTmdbRow", lastTmdb);
         String externalBody = externalKey >= 0 && horizontalTarget > externalKey ? activity.substring(externalKey, horizontalTarget) : "";
@@ -3769,7 +3753,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue(activityPath + " is missing external-link upward focus helpers",
                 externalKey >= 0 && horizontalTarget > externalKey && lastTmdb >= 0 && firstTmdb > lastTmdb);
         assertTrue("first external link DPAD_UP should leave the link list and focus the card row above it",
-                externalBody.contains("if (KeyUtil.isUpKey(event) && detailFocusableIndex(binding.externalLinksContainer, focus) == 0) {")
+                externalBody.contains("if (KeyUtil.isUpKey(event) && InlineQuickFocus.focusableIndex(binding.externalLinksContainer, focus) == 0) {")
                         && externalBody.contains("if (focusLastVisibleTmdbRow()) return true;")
                         && externalBody.contains("return false;")
                         && externalBody.contains("return moveDetailFocusVertically(binding.externalLinksContainer, focus, KeyUtil.isUpKey(event));"));

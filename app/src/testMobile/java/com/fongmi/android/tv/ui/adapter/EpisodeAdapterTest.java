@@ -51,10 +51,10 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobileEpisodeCardsAndNativeFallbackBindFileSizeBadges() throws Exception {
-        String gridHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeGridHolder.java")));
-        String horiHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeHoriHolder.java")));
-        String gridLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
-        String horiLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_hori.xml")));
+        String gridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
+        String horiHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeHoriHolder.java")));
+        String gridLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
+        String horiLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_hori.xml")));
 
         assertTrue("mobile grid native fallback must expose a stable file-size badge",
                 gridLayout.contains("android:id=\"@+id/nativeFileSize\"")
@@ -76,8 +76,8 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobileNativeEpisodeGridPreservesUpstreamTextWidth() throws Exception {
-        String gridLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
-        String gridHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeGridHolder.java")));
+        String gridLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
+        String gridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
         Element root = parseLayout(gridLayout);
 
         assertTrue("native episode rows must not inherit the TMDB card margin",
@@ -91,9 +91,9 @@ public class EpisodeAdapterTest {
 
     @Test
     public void leanbackEpisodeCardsAndNativeFallbackBindFileSizeBadges() throws Exception {
-        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
         String layout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
-        String nativeLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode.xml")));
+        String nativeLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode.xml")));
 
         assertTrue("TV native fallback must expose a stable file-size badge",
                 nativeLayout.contains("android:id=\"@+id/nativeFileSize\"")
@@ -116,7 +116,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void leanbackEpisodeGridKeepsOneUniformViewTypePerMode() throws Exception {
-        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
 
         assertTrue("TV episode view type must depend only on the card mode, never on per-episode TMDB data;"
                         + " EpisodeListDialog sizes rows from a single mode-wide height, so mixing card and text"
@@ -158,10 +158,10 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobileOriginalEnhancedFallbackShowsTwoLineNativeTitlesWithoutChangingDirectMode() throws Exception {
-        String gridLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
-        String gridHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeGridHolder.java")));
-        String activity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String gridLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
+        String gridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
+        String activity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         Element text = findById(parseLayout(gridLayout), "@+id/text");
 
         assertEquals("40dp", androidAttribute(text, "layout_height"));
@@ -216,10 +216,10 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackEpisodeNamesAndLabelsMarqueeWhenActive() throws Exception {
-        String mobileGridLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
-        String mobileHoriLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_episode_hori.xml")));
-        String mobileGridHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeGridHolder.java")));
-        String mobileHoriHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeHoriHolder.java")));
+        String mobileGridLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
+        String mobileHoriLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_hori.xml")));
+        String mobileGridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
+        String mobileHoriHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeHoriHolder.java")));
         assertMarquee("mobile grid episode name", mobileGridLayout, "@+id/cardTitle");
         assertConstrainedMarquee("mobile grid episode meta", mobileGridLayout, "@+id/meta");
         assertConstrainedMarquee("mobile grid episode file size", mobileGridLayout, "@+id/fileSize");
@@ -244,9 +244,9 @@ public class EpisodeAdapterTest {
 
     @Test
     public void tvPlaybackEpisodeNamesAndLabelsMarqueeWhenActive() throws Exception {
-        String leanbackTextLayout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_episode.xml")));
+        String leanbackTextLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode.xml")));
         String leanbackCardLayout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
-        String leanbackAdapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
+        String leanbackAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
         assertMarquee("TV episode text", leanbackTextLayout, "@+id/text");
         assertMarquee("TV episode name", leanbackCardLayout, "@+id/cardTitle");
         assertConstrainedMarquee("TV episode date", leanbackCardLayout, "@+id/dateBadge");
@@ -260,9 +260,9 @@ public class EpisodeAdapterTest {
 
     @Test
     public void detailAndPlaybackSourceLabelsMarqueeWhenActive() throws Exception {
-        assertConstrainedMarquee("mobile source label", read(findMobileResPath().resolve(Path.of("layout", "adapter_flag.xml"))), "@+id/text");
-        assertConstrainedMarquee("mobile TMDB source label", read(findMobileResPath().resolve(Path.of("layout", "adapter_flag_tmdb.xml"))), "@+id/text");
-        assertConstrainedMarquee("TV source label", read(findLeanbackResPath().resolve(Path.of("layout", "adapter_flag.xml"))), "@+id/text");
+        assertConstrainedMarquee("mobile source label", read(findMainResPath().resolve(Path.of("layout", "adapter_flag_phone.xml"))), "@+id/text");
+        assertConstrainedMarquee("mobile TMDB source label", read(findMainResPath().resolve(Path.of("layout", "adapter_flag_tmdb_phone.xml"))), "@+id/text");
+        assertConstrainedMarquee("TV source label", read(findMainResPath().resolve(Path.of("layout", "adapter_flag_tv.xml"))), "@+id/text");
 
         String detailActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
         assertTrue("programmatic detail labels must be width-constrained marquees",
@@ -277,8 +277,8 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackCompactsEpisodeTitlesOffMainThread() throws Exception {
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
-        String activity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
+        String activity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         int spanStart = activity.indexOf("private int getEpisodeSpan(List<Episode> items, boolean useTmdbCard)");
         int spanEnd = activity.indexOf("private List<Episode> getEpisodeDisplayItems", spanStart);
 
@@ -296,7 +296,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackCoalescesIdenticalTitleRequests() throws Exception {
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
         int requestStart = adapter.indexOf("private void requestTitleCompaction");
         int finishStart = adapter.indexOf("private void finishTitleCompaction", requestStart);
         String request = adapter.substring(requestStart, finishStart);
@@ -308,7 +308,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void mobilePlaybackRefreshesTmdbMetadataWithoutRecompactingTitles() throws Exception {
-        String adapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapterPhone.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
         int refresh = adapter.indexOf("public void refreshMetadata(List<Episode> items)");
         int next = adapter.indexOf("private void requestTitleCompaction", refresh);
         String body = refresh >= 0 && next > refresh ? adapter.substring(refresh, next) : "";
@@ -327,11 +327,11 @@ public class EpisodeAdapterTest {
     @Test
     public void mobileEpisodeDetailPhotosOpenOnFirstTapAcrossEpisodeModes() throws Exception {
         String photoLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_tmdb_photo.xml")));
-        String stillAdapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeStillAdapter.java")));
-        String detailDialog = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeDetailDialog.java")));
-        String gridHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeGridHolder.java")));
-        String horiHolder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeHoriHolder.java")));
-        String tvAdapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodePhotoAdapter.java")));
+        String stillAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeStillAdapter.java")));
+        String detailDialog = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String gridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
+        String horiHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeHoriHolder.java")));
+        String tvAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodePhotoAdapter.java")));
 
         assertTrue("shared photo cards may remain touch-focusable for TV navigation",
                 photoLayout.contains("android:focusable=\"true\"")

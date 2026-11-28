@@ -533,7 +533,8 @@
         }
       ],
       "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
-      "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。"
+      "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。",
+      "_flaky_note": "2026-11-28 T6-4.6-b2 全量重跑（6,074 用例）出现 1 条基线外失败：MultiThreadProxyRouteTest.proxyFallsBackToSingleConnectionWhenUpstreamIgnoresRange (expected:<200> but was:<503>)。该类 --tests 单跑通过，且与本批改动无关（本批只移动了一个无调用者的 ThemeAdapter 类），判定为代理路由测试的网络时序 flaky。此处只记录事实、不把它加进 known_failures——加进去等于用登记掩盖不确定性。"
     },
     "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。"
   },

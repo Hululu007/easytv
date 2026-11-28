@@ -52,6 +52,27 @@
    "batch": "4.6-c6-theme",
    "reason": "ThemeDialog 的两份副本（各 500+ 行）从 app/src/{leanback,mobile} 迁入 app/src/main/.../ui/dialog/{tv,phone}，使 ui.dialog 成为单包后体量最大的包，max_package_lines 从 93,249 涨到 93,564。这不是新增代码：两个 flavour 副本合计约 1,050 行原就在树内，只是原先不计入 main 包体量。分派层与子包迁移的实质就是「把两侧源集折叠进 main」，因此该指标在 c6 期间必然上升，删除 mode 维度后才能回读真实值。到期条件：c6 完成、两侧 flavour Java 源集清空后，本条目必须删除并重新测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.bidirectional_pairs",
+   "batch": "4.6-c6-customtextlistener",
+   "reason": "这不是新增耦合：setting <-> utils 在 pinned 地板和 docs/refactoring/baseline/deps-baseline.json（52 对完整清单）里都已存在，只是 debt-baseline.json 的 bidirectional_pairs 只保留了 20 条子集，因此 guard.sh 把既有的这一对判成新条目。PiP 从 flavour 源集迁入 main 后才让它进入统计视野（metrics 只扫 main）。到期条件：c6 完成后重新从 deps-baseline.json 生成 debt-baseline.json 的完整 52 对清单，本条目随之删除。修法参考：T4 系列已判定该双向依赖的成因是 utils/Timer 持有 PlaybackService。",
+   "expires_stage": 5,
+   "increment": 1
+  },
+  {
+   "kind": "new_item",
+   "metric": "deps.bidirectional_pairs",
+   "batch": "4.6-c6-customtextlistener",
+   "reason": "这不是新增耦合：setting <-> utils 在 pinned 地板和 docs/refactoring/baseline/deps-baseline.json（52 对完整清单）里都已存在，只是 debt-baseline.json 的 bidirectional_pairs 只保留了 20 条子集，因此 guard.sh 把既有的这一对判成新条目。PiP 从 flavour 源集迁入 main 后才让它进入统计视野（metrics 只扫 main）。到期条件：c6 完成后重新从 deps-baseline.json 生成 debt-baseline.json 的完整 52 对清单，本条目随之删除。修法参考：T4 系列已判定该双向依赖的成因是 utils/Timer 持有 PlaybackService。",
+   "expires_stage": 5,
+   "items": [
+    [
+     "setting",
+     "utils"
+    ]
+   ]
   }
  ]
 }

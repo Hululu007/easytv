@@ -1,16 +1,14 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.AdBlockLogFilterDialog;
+import com.fongmi.android.tv.ui.dialog.DialogSafeArea;
 import android.app.Activity;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Gravity;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.EditText;
 
 import androidx.annotation.NonNull;
@@ -23,14 +21,13 @@ import com.fongmi.android.tv.bean.AdBlockLog;
 import com.fongmi.android.tv.bean.AdBlockLogFilter;
 import com.fongmi.android.tv.bean.AdBlockStats;
 import com.fongmi.android.tv.bean.RuleHitRecord;
-import com.fongmi.android.tv.databinding.AdapterAdBlockLogBinding;
-import com.fongmi.android.tv.databinding.DialogAdBlockStatsBinding;
+import com.fongmi.android.tv.databinding.AdapterAdBlockLogPhoneBinding;
+import com.fongmi.android.tv.databinding.DialogAdBlockStatsPhoneBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.AdBlockTimeFormatter;
 import com.fongmi.android.tv.widget.AdBlockChartView;
 import com.google.android.material.button.MaterialButton;
-import com.fongmi.android.tv.utils.ResUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -46,9 +43,9 @@ import java.util.stream.Collectors;
 /**
  * 广告拦截统计对话框（Leanback）
  */
-public class AdBlockStatsDialog {
+public class AdBlockStatsDialogPhone {
 
-    private final DialogAdBlockStatsBinding binding;
+    private final DialogAdBlockStatsPhoneBinding binding;
     private final AlertDialog dialog;
     private final Activity activity;
     private final EnumMap<AdBlockLogFilter.Column, String> logFilters =
@@ -59,14 +56,14 @@ public class AdBlockStatsDialog {
     private BlockLogAdapter logAdapter;
     private boolean logFiltersBound;
 
-    public static AdBlockStatsDialog create(Activity activity) {
-        return new AdBlockStatsDialog(activity);
+    public static AdBlockStatsDialogPhone create(Activity activity) {
+        return new AdBlockStatsDialogPhone(activity);
     }
 
-    private AdBlockStatsDialog(Activity activity) {
+    private AdBlockStatsDialogPhone(Activity activity) {
         this.activity = activity;
-        this.binding = DialogAdBlockStatsBinding.inflate(LayoutInflater.from(activity));
-        this.dialog = new WebHtvAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_Dialog)
+        this.binding = DialogAdBlockStatsPhoneBinding.inflate(LayoutInflater.from(activity));
+        this.dialog = new WebHtvAlertDialogBuilder(activity)
                 .setView(binding.getRoot())
                 .create();
     }
@@ -75,26 +72,24 @@ public class AdBlockStatsDialog {
         initView();
         loadStats();
         dialog.show();
-        configureWindow();
-        configureTabFocus();
-    }
 
-    private void configureWindow() {
-        Window window = dialog.getWindow();
-        if (window == null) return;
-        int horizontalMargin = ResUtil.dp2px(24);
-        int verticalMargin = ResUtil.dp2px(24);
-        int width = Math.max(1, DialogSafeArea.width(activity, window) - horizontalMargin * 2);
-        int height = Math.max(1, DialogSafeArea.height(activity, window) - verticalMargin * 2);
-        WindowManager.LayoutParams params = window.getAttributes();
-        params.width = width;
-        params.height = height;
-        params.gravity = Gravity.CENTER;
-        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        window.getDecorView().setPadding(0, 0, 0, 0);
-        window.setAttributes(params);
-        window.setLayout(params.width, params.height);
-        binding.getRoot().setMinimumHeight(height);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+            int horizontalMargin = Math.round(16 * metrics.density);
+            int verticalMargin = Math.round(16 * metrics.density);
+            int width = Math.max(1, DialogSafeArea.width(activity, window) - horizontalMargin * 2);
+            int height = Math.max(1, DialogSafeArea.height(activity, window) - verticalMargin * 2);
+            android.view.WindowManager.LayoutParams params = window.getAttributes();
+            params.width = width;
+            params.height = height;
+            params.gravity = android.view.Gravity.CENTER;
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            window.getDecorView().setPadding(0, 0, 0, 0);
+            window.setAttributes(params);
+            window.setLayout(width, height);
+            binding.getRoot().setMinimumHeight(height);
+        }
     }
 
     private void initView() {
@@ -118,30 +113,6 @@ public class AdBlockStatsDialog {
             logFiltersBound = true;
         }
         showPage(binding.statsTabs.getSelectedTabPosition());
-    }
-
-    private void configureTabFocus() {
-        if (binding.statsTabs.getChildCount() == 0) return;
-        View strip = binding.statsTabs.getChildAt(0);
-        if (!(strip instanceof ViewGroup tabStrip)) return;
-        for (int i = 0; i < tabStrip.getChildCount(); i++) {
-            View tabView = tabStrip.getChildAt(i);
-            tabView.setFocusable(true);
-            tabView.setFocusableInTouchMode(true);
-            tabView.setBackgroundResource(R.drawable.selector_mpv_tab_focus);
-            tabView.setOnFocusChangeListener((view, hasFocus) -> {
-                if (!hasFocus) return;
-                int position = tabStrip.indexOfChild(view);
-                com.google.android.material.tabs.TabLayout.Tab tab = binding.statsTabs.getTabAt(position);
-                if (tab != null) tab.select();
-            });
-        }
-        int position = binding.statsTabs.getSelectedTabPosition();
-        if (position < 0 || position >= tabStrip.getChildCount()) position = 0;
-        if (tabStrip.getChildCount() > 0) {
-            View selectedTab = tabStrip.getChildAt(position);
-            selectedTab.post(selectedTab::requestFocus);
-        }
     }
 
     private void bindLogFilters() {
@@ -422,16 +393,6 @@ public class AdBlockStatsDialog {
         }
     }
 
-    private static void restoreItemFocus(RecyclerView recycler, int requestedPosition, int itemCount) {
-        if (recycler == null || itemCount <= 0) return;
-        int target = Math.min(Math.max(0, requestedPosition), itemCount - 1);
-        recycler.scrollToPosition(target);
-        recycler.post(() -> {
-            RecyclerView.ViewHolder targetHolder = recycler.findViewHolderForAdapterPosition(target);
-            if (targetHolder != null) targetHolder.itemView.requestFocus();
-        });
-    }
-
     private enum GroupType { SOURCE, PIPELINE }
 
     private static class GroupedLogAdapter extends RecyclerView.Adapter<GroupedLogAdapter.ViewHolder> {
@@ -463,7 +424,7 @@ public class AdBlockStatsDialog {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item, parent, false));
+            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item_phone, parent, false));
         }
 
         @Override
@@ -476,12 +437,9 @@ public class AdBlockStatsDialog {
                 holder.binding.source.setVisibility(View.GONE);
                 holder.binding.count.setText(String.valueOf(group.getCount()));
                 holder.itemView.setOnClickListener(view -> {
-                    int focusedPosition = holder.getBindingAdapterPosition();
-                    RecyclerView recycler = (RecyclerView) view.getParent();
                     if (!expanded.add(group.getSiteKey())) expanded.remove(group.getSiteKey());
                     rebuild();
                     notifyDataSetChanged();
-                    restoreItemFocus(recycler, focusedPosition, getItemCount());
                 });
             } else {
                 bindLog(holder, (AdBlockLog) visible);
@@ -493,7 +451,7 @@ public class AdBlockStatsDialog {
             holder.binding.source.setText(log.getSourceName() + " · " + log.getPipelineName() + " · " + log.getRuleId());
             holder.binding.source.setVisibility(View.VISIBLE);
             holder.binding.count.setText(String.format(Locale.getDefault(), "%.1fs", log.getSegmentDurationSeconds()));
-            holder.itemView.setOnClickListener(view -> view.requestFocus());
+            holder.itemView.setOnClickListener(null);
         }
 
         @Override
@@ -502,11 +460,11 @@ public class AdBlockStatsDialog {
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding binding;
+            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding binding;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
-                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding.bind(itemView);
+                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding.bind(itemView);
             }
         }
     }
@@ -534,7 +492,7 @@ public class AdBlockStatsDialog {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item, parent, false));
+            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item_phone, parent, false));
         }
 
         @Override
@@ -550,12 +508,9 @@ public class AdBlockStatsDialog {
                 holder.binding.source.setVisibility(View.VISIBLE);
                 holder.binding.count.setText(String.valueOf(group.getHitCount()));
                 holder.itemView.setOnClickListener(view -> {
-                    int focusedPosition = holder.getBindingAdapterPosition();
-                    RecyclerView recycler = (RecyclerView) view.getParent();
                     if (!expanded.add(group.getRuleId())) expanded.remove(group.getRuleId());
                     rebuild();
                     notifyDataSetChanged();
-                    restoreItemFocus(recycler, focusedPosition, getItemCount());
                 });
             } else {
                 AdBlockLog log = (AdBlockLog) visible;
@@ -563,7 +518,7 @@ public class AdBlockStatsDialog {
                 holder.binding.source.setText(log.getSourceName() + " · " + log.getPipelineName());
                 holder.binding.source.setVisibility(View.VISIBLE);
                 holder.binding.count.setText(String.format(Locale.getDefault(), "%.1fs", log.getSegmentDurationSeconds()));
-                holder.itemView.setOnClickListener(view -> view.requestFocus());
+                holder.itemView.setOnClickListener(null);
             }
         }
 
@@ -573,11 +528,11 @@ public class AdBlockStatsDialog {
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding binding;
+            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding binding;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
-                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding.bind(itemView);
+                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding.bind(itemView);
             }
         }
     }
@@ -593,14 +548,11 @@ public class AdBlockStatsDialog {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item, parent, false));
+            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item_phone, parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            holder.itemView.setFocusable(true);
-            holder.itemView.setFocusableInTouchMode(true);
-            holder.itemView.setOnClickListener(view -> view.requestFocus());
             AdBlockLog item = items.get(position);
             holder.binding.name.setText(item.getAdDomain());
             holder.binding.source.setText(item.getSourceName() + " · " + item.getPipelineName() + " · " + item.getRuleId());
@@ -618,11 +570,11 @@ public class AdBlockStatsDialog {
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding binding;
+            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding binding;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
-                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding.bind(itemView);
+                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding.bind(itemView);
             }
         }
     }
@@ -650,7 +602,7 @@ public class AdBlockStatsDialog {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item, parent, false));
+            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item_phone, parent, false));
         }
 
         @Override
@@ -667,11 +619,11 @@ public class AdBlockStatsDialog {
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding binding;
+            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding binding;
 
             public ViewHolder(@NonNull View itemView) {
                 super(itemView);
-                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding.bind(itemView);
+                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding.bind(itemView);
             }
         }
     }
@@ -727,7 +679,7 @@ public class AdBlockStatsDialog {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            AdapterAdBlockLogBinding binding = AdapterAdBlockLogBinding.inflate(
+            AdapterAdBlockLogPhoneBinding binding = AdapterAdBlockLogPhoneBinding.inflate(
                     LayoutInflater.from(parent.getContext()), parent, false);
             return new ViewHolder(binding);
         }
@@ -767,9 +719,9 @@ public class AdBlockStatsDialog {
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            private final AdapterAdBlockLogBinding binding;
+            private final AdapterAdBlockLogPhoneBinding binding;
 
-            ViewHolder(AdapterAdBlockLogBinding binding) {
+            ViewHolder(AdapterAdBlockLogPhoneBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }
@@ -787,7 +739,7 @@ public class AdBlockStatsDialog {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item, parent, false));
+            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_ad_stats_item_phone, parent, false));
         }
 
         @Override
@@ -805,11 +757,11 @@ public class AdBlockStatsDialog {
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding binding;
+            private final com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding binding;
 
             public ViewHolder(@NonNull View itemView) {
                 super(itemView);
-                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemBinding.bind(itemView);
+                binding = com.fongmi.android.tv.databinding.AdapterAdStatsItemPhoneBinding.bind(itemView);
             }
         }
     }

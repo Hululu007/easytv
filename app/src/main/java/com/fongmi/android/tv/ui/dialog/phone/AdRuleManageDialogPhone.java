@@ -1,6 +1,10 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
 
+
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.phone.AdBlockStatsDialogPhone;
 import com.fongmi.android.tv.ui.dialog.phone.AdRuleEditDialogPhone;
 import android.app.Dialog;
 import android.content.Context;
@@ -31,7 +35,7 @@ import com.fongmi.android.tv.bean.ImportedAdRuleCandidate;
 import com.fongmi.android.tv.bean.HlsAdRule;
 import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.UserAdRule;
-import com.fongmi.android.tv.databinding.DialogAdRuleManageBinding;
+import com.fongmi.android.tv.databinding.DialogAdRuleManagePhoneBinding;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.AdRuleAdapterPhone;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -45,9 +49,9 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapterPhone.OnClickListener {
+public class AdRuleManageDialogPhone extends BaseAlertDialog implements AdRuleAdapterPhone.OnClickListener {
 
-    private DialogAdRuleManageBinding binding;
+    private DialogAdRuleManagePhoneBinding binding;
     private AdRuleAdapterPhone adapter;
     private Callback callback;
 
@@ -55,8 +59,8 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
         void onRuleChanged();
     }
 
-    public static AdRuleManageDialog create() {
-        return new AdRuleManageDialog();
+    public static AdRuleManageDialogPhone create() {
+        return new AdRuleManageDialogPhone();
     }
 
     public void show(FragmentActivity activity, Callback callback) {
@@ -71,7 +75,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogAdRuleManageBinding.inflate(getLayoutInflater());
+        return binding = DialogAdRuleManagePhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -139,7 +143,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
     }
 
     private void onStats() {
-        AdBlockStatsDialog.create((FragmentActivity) requireActivity()).show();
+        AdBlockStatsDialogPhone.create((FragmentActivity) requireActivity()).show();
     }
 
     private void onEnableImported() {

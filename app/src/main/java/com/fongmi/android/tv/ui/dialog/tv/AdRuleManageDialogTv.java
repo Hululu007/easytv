@@ -1,6 +1,10 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
 
+
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.tv.AdBlockStatsDialogTv;
 import com.fongmi.android.tv.ui.dialog.tv.AdRuleEditDialogTv;
 import android.app.Dialog;
 import android.content.Context;
@@ -31,7 +35,7 @@ import com.fongmi.android.tv.api.config.UserAdRuleStore;
 import com.fongmi.android.tv.bean.ImportedAdRuleCandidate;
 import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.UserAdRule;
-import com.fongmi.android.tv.databinding.DialogAdRuleManageBinding;
+import com.fongmi.android.tv.databinding.DialogAdRuleManageTvBinding;
 import com.fongmi.android.tv.databinding.DialogAdRuleDetailBinding;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.AdRuleAdapterTv;
@@ -43,9 +47,9 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapterTv.OnClickListener {
+public class AdRuleManageDialogTv extends BaseAlertDialog implements AdRuleAdapterTv.OnClickListener {
 
-    private DialogAdRuleManageBinding binding;
+    private DialogAdRuleManageTvBinding binding;
     private AdRuleAdapterTv adapter;
     private Callback callback;
 
@@ -53,8 +57,8 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
         void onRuleChanged();
     }
 
-    public static AdRuleManageDialog create() {
-        return new AdRuleManageDialog();
+    public static AdRuleManageDialogTv create() {
+        return new AdRuleManageDialogTv();
     }
 
     public void show(FragmentActivity activity, Callback callback) {
@@ -69,7 +73,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogAdRuleManageBinding.inflate(getLayoutInflater());
+        return binding = DialogAdRuleManageTvBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -210,7 +214,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
     }
 
     private void onStats() {
-        AdBlockStatsDialog.create((FragmentActivity) requireActivity()).show();
+        AdBlockStatsDialogTv.create((FragmentActivity) requireActivity()).show();
     }
 
     private void onEnableImported() {

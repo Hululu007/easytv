@@ -34,7 +34,7 @@ import java.util.WeakHashMap;
  * <p>On a television, or in any fullscreen/immersive host, the resolved insets are zero and this
  * class returns exactly the old display-based numbers, so no television geometry changes.
  */
-final class DialogSafeArea {
+public final class DialogSafeArea {
 
     private static final WeakHashMap<View, ThemeDialogLayout.Insets> OBSERVED = new WeakHashMap<>();
 
@@ -42,7 +42,7 @@ final class DialogSafeArea {
     }
 
     /** Normalises one platform inset report into the four edges a dialog must keep clear of. */
-    static ThemeDialogLayout.Insets of(WindowInsetsCompat insets) {
+    public static ThemeDialogLayout.Insets of(WindowInsetsCompat insets) {
         Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
         Insets gestures = insets.getInsets(WindowInsetsCompat.Type.systemGestures());
         // Only the bottom edge takes the gesture area into account: some OEM gesture-navigation
@@ -53,7 +53,7 @@ final class DialogSafeArea {
     }
 
     /** The bar-safe area for a dialog window, or for its host when the window is unknown. */
-    static ThemeDialogLayout.Area area(Activity activity, Window window) {
+    public static ThemeDialogLayout.Area area(Activity activity, Window window) {
         ThemeDialogLayout.Insets insets = window == null ? null : OBSERVED.get(window.getDecorView());
         if (insets == null || insets.isEmpty()) insets = hostInsets(activity);
         int displayWidth = ResUtil.getScreenWidth(activity);
@@ -64,28 +64,28 @@ final class DialogSafeArea {
         return ThemeDialogLayout.safeArea(displayWidth, displayHeight, insets);
     }
 
-    static ThemeDialogLayout.Area area(Activity activity) {
+    public static ThemeDialogLayout.Area area(Activity activity) {
         return area(activity, null);
     }
 
     /** Bar-safe width for the given dialog window (never below one pixel). */
-    static int width(Activity activity, Window window) {
+    public static int width(Activity activity, Window window) {
         return Math.max(1, area(activity, window).width());
     }
 
     /** Bar-safe height for the given dialog window (never below one pixel). */
-    static int height(Activity activity, Window window) {
+    public static int height(Activity activity, Window window) {
         return Math.max(1, area(activity, window).height());
     }
 
     /** Bar-safe width for a context that may not be an Activity; falls back to the display. */
-    static int width(Context context) {
+    public static int width(Context context) {
         Activity activity = activityOf(context);
         return activity == null ? ResUtil.getScreenWidth(context) : width(activity, null);
     }
 
     /** Bar-safe height for a context that may not be an Activity; falls back to the display. */
-    static int height(Context context) {
+    public static int height(Context context) {
         Activity activity = activityOf(context);
         return activity == null ? ResUtil.getScreenHeight(context) : height(activity, null);
     }
@@ -96,7 +96,7 @@ final class DialogSafeArea {
      * of staying clipped. The listener only fires when the reported insets really change, so it
      * cannot loop with the resize that {@code window.setLayout} triggers.
      */
-    static void follow(Activity activity, Window window, Runnable resize) {
+    public static void follow(Activity activity, Window window, Runnable resize) {
         if (activity == null || window == null) return;
         View decorView = window.getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, insets) -> {

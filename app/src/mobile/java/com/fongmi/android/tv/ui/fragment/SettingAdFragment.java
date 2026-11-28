@@ -18,8 +18,8 @@ import com.fongmi.android.tv.databinding.FragmentSettingAdBinding;
 import com.fongmi.android.tv.player.IntroSkipKinds;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseFragment;
-import com.fongmi.android.tv.ui.dialog.AdBlockStatsDialog;
-import com.fongmi.android.tv.ui.dialog.AdRuleManageDialog;
+import com.fongmi.android.tv.ui.dialog.phone.AdBlockStatsDialogPhone;
+import com.fongmi.android.tv.ui.dialog.phone.AdRuleManageDialogPhone;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.crawler.SpiderDebug;
 
@@ -51,8 +51,8 @@ public class SettingAdFragment extends BaseFragment {
     protected void initEvent() {
         mBinding.adblock.setOnClickListener(this::setAdblock);
         mBinding.aiAdDetection.setOnClickListener(this::setAiAdDetection);
-        mBinding.adRuleManage.setOnClickListener(view -> AdRuleManageDialog.create().show(requireActivity(), this::setText));
-        mBinding.adBlockStats.setOnClickListener(view -> AdBlockStatsDialog.create(requireActivity()).show());
+        mBinding.adRuleManage.setOnClickListener(view -> AdRuleManageDialogPhone.create().show(requireActivity(), this::setText));
+        mBinding.adBlockStats.setOnClickListener(view -> AdBlockStatsDialogPhone.create(requireActivity()).show());
         mBinding.autoSkipIntroOutro.setOnClickListener(this::setAutoSkipIntroOutro);
         mBinding.introSkipKinds.setOnClickListener(view -> IntroSkipKinds.show(requireActivity(), this::setText));
     }

@@ -121,6 +121,38 @@
    "batch": "4.6-c6-historyactivity",
    "reason": "SyncDialog 迁入 com.fongmi.android.tv.ui.dialog 使该包直接类数 91->92。属于搬迁位移，不是新抽象。到期条件同前。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 1600,
+   "batch": "4.6-c6-videodeps",
+   "reason": "为解除 VideoActivity 的 flavour 独占依赖，把 26 个只被 VideoActivity 及其下游引用的类从 flavour 源集迁入 app/src/main：BackdropAdapter / ContentDialog / PartAdapter / EpisodeGridDialog / InfoDialog / LutPanelDialog / ReceiveDialog / VideoContentDialog / FilterPresenter / EpisodeFragment，连同它们各自的 layout（adapter_backdrop / dialog_content / adapter_part / dialog_episode_grid / dialog_info / dialog_receive / dialog_video_content / dialog_filter / fragment_episode），以及 adapter_filter 拆成 _tv/_phone 两份。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_direct_classes",
+   "increment": 6,
+   "batch": "4.6-c6-videodeps",
+   "reason": "为解除 VideoActivity 的 flavour 独占依赖，把 26 个只被 VideoActivity 及其下游引用的类从 flavour 源集迁入 app/src/main：BackdropAdapter / ContentDialog / PartAdapter / EpisodeGridDialog / InfoDialog / LutPanelDialog / ReceiveDialog / VideoContentDialog / FilterPresenter / EpisodeFragment，连同它们各自的 layout（adapter_backdrop / dialog_content / adapter_part / dialog_episode_grid / dialog_info / dialog_receive / dialog_video_content / dialog_filter / fragment_episode），以及 adapter_filter 拆成 _tv/_phone 两份。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.player_manager_files",
+   "increment": 1,
+   "batch": "4.6-c6-videodeps",
+   "reason": "为解除 VideoActivity 的 flavour 独占依赖，把 26 个只被 VideoActivity 及其下游引用的类从 flavour 源集迁入 app/src/main：BackdropAdapter / ContentDialog / PartAdapter / EpisodeGridDialog / InfoDialog / LutPanelDialog / ReceiveDialog / VideoContentDialog / FilterPresenter / EpisodeFragment，连同它们各自的 layout（adapter_backdrop / dialog_content / adapter_part / dialog_episode_grid / dialog_info / dialog_receive / dialog_video_content / dialog_filter / fragment_episode），以及 adapter_filter 拆成 _tv/_phone 两份。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.bean_history_files",
+   "increment": 1,
+   "batch": "4.6-c6-videodeps",
+   "reason": "为解除 VideoActivity 的 flavour 独占依赖，把 26 个只被 VideoActivity 及其下游引用的类从 flavour 源集迁入 app/src/main：BackdropAdapter / ContentDialog / PartAdapter / EpisodeGridDialog / InfoDialog / LutPanelDialog / ReceiveDialog / VideoContentDialog / FilterPresenter / EpisodeFragment，连同它们各自的 layout（adapter_backdrop / dialog_content / adapter_part / dialog_episode_grid / dialog_info / dialog_receive / dialog_video_content / dialog_filter / fragment_episode），以及 adapter_filter 拆成 _tv/_phone 两份。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

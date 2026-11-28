@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Filter;
-import com.fongmi.android.tv.databinding.AdapterFilterBinding;
+import com.fongmi.android.tv.databinding.AdapterFilterPhoneBinding;
 import com.fongmi.android.tv.impl.FilterListener;
 
 import java.util.List;
@@ -30,7 +30,7 @@ public class FilterAdapter extends RecyclerView.Adapter<FilterAdapter.ViewHolder
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterFilterBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterFilterPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -43,9 +43,9 @@ public class FilterAdapter extends RecyclerView.Adapter<FilterAdapter.ViewHolder
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterFilterBinding binding;
+        private final AdapterFilterPhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterFilterBinding binding) {
+        ViewHolder(@NonNull AdapterFilterPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

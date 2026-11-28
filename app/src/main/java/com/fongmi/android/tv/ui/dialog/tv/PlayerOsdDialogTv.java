@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
 import android.app.Dialog;
 import android.graphics.Color;
@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -25,7 +26,7 @@ import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.Arrays;
 
-public final class PlayerOsdDialog extends DialogFragment {
+public final class PlayerOsdDialogTv extends DialogFragment {
 
     private DialogPlayerOsdBinding binding;
     private OptionAdapter adapter;
@@ -38,15 +39,15 @@ public final class PlayerOsdDialog extends DialogFragment {
         void onApply(boolean[] checked);
     }
 
-    public static void show(Fragment fragment, String[] items, boolean[] checked, Callback callback) {
-        for (Fragment child : fragment.getChildFragmentManager().getFragments()) {
-            if (child instanceof PlayerOsdDialog) return;
+    public static void show(FragmentActivity activity, String[] items, boolean[] checked, Callback callback) {
+        for (Fragment fragment : activity.getSupportFragmentManager().getFragments()) {
+            if (fragment instanceof PlayerOsdDialogTv) return;
         }
-        PlayerOsdDialog dialog = new PlayerOsdDialog();
+        PlayerOsdDialogTv dialog = new PlayerOsdDialogTv();
         dialog.items = items == null ? new String[0] : Arrays.copyOf(items, items.length);
         dialog.checked = checked == null ? new boolean[0] : Arrays.copyOf(checked, checked.length);
         dialog.callback = callback;
-        dialog.show(fragment.getChildFragmentManager(), PlayerOsdDialog.class.getSimpleName());
+        dialog.show(activity.getSupportFragmentManager(), PlayerOsdDialogTv.class.getSimpleName());
     }
 
     @NonNull
@@ -56,11 +57,15 @@ public final class PlayerOsdDialog extends DialogFragment {
         Dialog dialog = new Dialog(requireContext());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(binding.getRoot());
-        dialog.setCanceledOnTouchOutside(true);
+        dialog.setCanceledOnTouchOutside(false);
         if (items == null) items = new String[0];
         if (checked == null) checked = new boolean[0];
         initView();
         binding.close.setOnClickListener(view -> dismiss());
+        dialog.setOnShowListener(view -> binding.recycler.post(() -> {
+            if (adapter != null) adapter.focus(0);
+            else binding.recycler.requestFocus();
+        }));
         return dialog;
     }
 
@@ -75,7 +80,7 @@ public final class PlayerOsdDialog extends DialogFragment {
         boolean land = ResUtil.isLand(requireContext());
         WindowManager.LayoutParams params = window.getAttributes();
         params.width = (int) (screenWidth * (land ? 0.56f : 0.92f));
-        params.height = (int) (screenHeight * (land ? 0.9f : 0.66f));
+        params.height = (int) (screenHeight * (land ? 0.9f : 0.72f));
         params.dimAmount = 0.58f;
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.getDecorView().setPadding(0, 0, 0, 0);
@@ -120,6 +125,8 @@ public final class PlayerOsdDialog extends DialogFragment {
             PlayerSettingsRowTheme.applySwitch(holder.binding.visible, ThemeController.current());
             holder.binding.root.setOnClickListener(view -> toggle(holder.getBindingAdapterPosition()));
             holder.binding.visible.setOnClickListener(view -> toggle(holder.getBindingAdapterPosition()));
+            holder.binding.visible.setNextFocusLeftId(R.id.visible);
+            holder.binding.visible.setNextFocusRightId(R.id.visible);
         }
 
         @Override
@@ -136,7 +143,30 @@ public final class PlayerOsdDialog extends DialogFragment {
             if (position == RecyclerView.NO_POSITION || position < 0 || position >= getItemCount()) return;
             checked[position] = !checked[position];
             notifyItemChanged(position);
+            focus(position);
             notifyChanged();
+        }
+
+        private void focus(int position) {
+            if (position < 0 || position >= getItemCount()) {
+                binding.recycler.requestFocus();
+                return;
+            }
+            binding.recycler.post(() -> requestFocus(position, true));
+        }
+
+        private void requestFocus(int position, boolean allowScroll) {
+            RecyclerView.ViewHolder viewHolder = binding.recycler.findViewHolderForAdapterPosition(position);
+            if (!(viewHolder instanceof ViewHolder holder)) {
+                if (allowScroll) {
+                    RecyclerView.LayoutManager layoutManager = binding.recycler.getLayoutManager();
+                    if (layoutManager instanceof LinearLayoutManager manager) manager.scrollToPositionWithOffset(position, binding.recycler.getPaddingTop());
+                    else binding.recycler.scrollToPosition(position);
+                    binding.recycler.post(() -> requestFocus(position, false));
+                }
+                return;
+            }
+            if (!holder.binding.visible.requestFocus()) binding.recycler.requestFocus();
         }
 
         private class ViewHolder extends RecyclerView.ViewHolder {

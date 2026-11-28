@@ -56,7 +56,7 @@ import com.fongmi.android.tv.theme.LiveListScrim;
 import com.fongmi.android.tv.theme.PlaybackMenuScrim;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
-import com.fongmi.android.tv.ui.adapter.ChannelAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.ChannelAdapterTv;
 import com.fongmi.android.tv.ui.adapter.tv.EpgDataAdapterTv;
 import com.fongmi.android.tv.ui.adapter.tv.GroupAdapterTv;
 import com.fongmi.android.tv.ui.custom.CustomKeyDownLive;
@@ -68,7 +68,7 @@ import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
 import com.fongmi.android.tv.ui.dialog.tv.LiveDialogTv;
 import com.fongmi.android.tv.ui.dialog.tv.PassDialogTv;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
-import com.fongmi.android.tv.ui.dialog.PlayerOsdDialog;
+import com.fongmi.android.tv.ui.dialog.tv.PlayerOsdDialogTv;
 import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
 import com.fongmi.android.tv.service.Clock;
@@ -87,7 +87,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapterTv.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, TrackDialog.Listener, PassListener, ConfigListener, LiveListener {
+public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnClickListener, ChannelAdapterTv.OnClickListener, EpgDataAdapterTv.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, TrackDialog.Listener, PassListener, ConfigListener, LiveListener {
 
     private static final long PLAYBACK_END_RETRY_DELAY = 500;
     private static final long LIVE_BUFFERING_TIMEOUT = 15000;
@@ -98,7 +98,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
     }
 
     private ActivityLiveBinding mBinding;
-    private ChannelAdapter mChannelAdapter;
+    private ChannelAdapterTv mChannelAdapter;
     private EpgDataAdapterTv mEpgDataAdapter;
     private GroupAdapterTv mGroupAdapter;
     private Observer<Result> mObserveUrl;
@@ -270,7 +270,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
         mBinding.channel.setItemAnimator(null);
         mBinding.epgData.setItemAnimator(null);
         mBinding.group.setAdapter(mGroupAdapter = new GroupAdapterTv(this));
-        mBinding.channel.setAdapter(mChannelAdapter = new ChannelAdapter(this));
+        mBinding.channel.setAdapter(mChannelAdapter = new ChannelAdapterTv(this));
         mBinding.epgData.setAdapter(mEpgDataAdapter = new EpgDataAdapterTv(this));
     }
 
@@ -546,7 +546,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
     }
 
     private void onOsd() {
-        PlayerOsdDialog.show(this, ResUtil.getStringArray(R.array.select_live_player_osd), PlayerSetting.getLiveDisplayChecked(), checked -> {
+        PlayerOsdDialogTv.show(this, ResUtil.getStringArray(R.array.select_live_player_osd), PlayerSetting.getLiveDisplayChecked(), checked -> {
             PlayerSetting.putLiveDisplayChecked(checked);
             if (mOsd != null) {
                 mOsd.setDiagnosticsVisible(PlayerSetting.isOsdDiagnostics());

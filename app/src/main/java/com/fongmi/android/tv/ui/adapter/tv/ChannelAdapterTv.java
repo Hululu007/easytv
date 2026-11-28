@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -8,17 +8,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Channel;
-import com.fongmi.android.tv.databinding.AdapterChannelBinding;
+import com.fongmi.android.tv.databinding.AdapterChannelTvBinding;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHolder> {
+public class ChannelAdapterTv extends RecyclerView.Adapter<ChannelAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Channel> mItems;
 
-    public ChannelAdapter(OnClickListener listener) {
+    public ChannelAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
     }
@@ -58,7 +58,7 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterChannelBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterChannelTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -89,9 +89,9 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterChannelBinding binding;
+        private final AdapterChannelTvBinding binding;
 
-        ViewHolder(@NonNull AdapterChannelBinding binding) {
+        ViewHolder(@NonNull AdapterChannelTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,13 +12,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Channel;
-import com.fongmi.android.tv.databinding.AdapterChannelBinding;
+import com.fongmi.android.tv.databinding.AdapterChannelPhoneBinding;
 import com.fongmi.android.tv.setting.LiveSetting;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHolder> {
+public class ChannelAdapterPhone extends RecyclerView.Adapter<ChannelAdapterPhone.ViewHolder> {
 
     private static final Object PAYLOAD_SELECTED = new Object();
     private static final int WINDOW_SIZE = 64;
@@ -33,7 +33,7 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     private int visibleEnd;
     private boolean windowUpdatePending;
 
-    public ChannelAdapter(OnClickListener listener) {
+    public ChannelAdapterPhone(OnClickListener listener) {
         this.listener = listener;
         this.mItems = new ArrayList<>();
         this.selectedPosition = -1;
@@ -207,12 +207,12 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
 
     @NonNull
     @Override
-    public ChannelAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterChannelBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+    public ChannelAdapterPhone.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        return new ViewHolder(AdapterChannelPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ChannelAdapter.ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ChannelAdapterPhone.ViewHolder holder, int position) {
         Channel item = mItems.get(visibleStart + position);
         item.loadLogo(holder.binding.logo);
         holder.binding.name.setText(item.getShow());
@@ -224,7 +224,7 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ChannelAdapter.ViewHolder holder, int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull ChannelAdapterPhone.ViewHolder holder, int position, @NonNull List<Object> payloads) {
         if (payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
@@ -246,9 +246,9 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterChannelBinding binding;
+        private final AdapterChannelPhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterChannelBinding binding) {
+        ViewHolder(@NonNull AdapterChannelPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

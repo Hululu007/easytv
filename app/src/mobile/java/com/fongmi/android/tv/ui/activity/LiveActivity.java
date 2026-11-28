@@ -77,7 +77,7 @@ import com.fongmi.android.tv.setting.CustomCspSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.LiveListScrim;
 import com.fongmi.android.tv.theme.PlaybackMenuScrim;
-import com.fongmi.android.tv.ui.adapter.ChannelAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.ChannelAdapterPhone;
 import com.fongmi.android.tv.ui.helper.PipExitDecision;
 import com.fongmi.android.tv.ui.adapter.phone.EpgDataAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.phone.GroupAdapterPhone;
@@ -114,7 +114,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapterPhone.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveControlDialog.Listener, LiveEpgDialog.Listener {
+public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapterPhone.OnClickListener, ChannelAdapterPhone.OnClickListener, EpgDataAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveControlDialog.Listener, LiveEpgDialog.Listener {
 
     private static final int LIVE_PIP_WIDTH = 16;
     private static final int LIVE_PIP_HEIGHT = 9;
@@ -123,7 +123,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private static final String ORIENTATION_TAG = "LiveOrientation";
 
     private ActivityLiveBinding mBinding;
-    private ChannelAdapter mChannelAdapter;
+    private ChannelAdapterPhone mChannelAdapter;
     private EpgDataAdapterPhone mEpgDataAdapter;
     private Observer<Result> mObserveUrl;
     private GroupAdapterPhone mGroupAdapter;
@@ -378,7 +378,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.channel.setHasFixedSize(true);
         mBinding.epgData.setHasFixedSize(true);
         mBinding.group.setAdapter(mGroupAdapter = new GroupAdapterPhone(this));
-        mBinding.channel.setAdapter(mChannelAdapter = new ChannelAdapter(this));
+        mBinding.channel.setAdapter(mChannelAdapter = new ChannelAdapterPhone(this));
         mBinding.channel.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {

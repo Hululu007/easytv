@@ -27,7 +27,7 @@ import com.fongmi.android.tv.ui.dialog.ChoiceDialog;
 import com.fongmi.android.tv.ui.dialog.LutDialog;
 import com.fongmi.android.tv.ui.dialog.MpvConfigDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackPerformanceDialog;
-import com.fongmi.android.tv.ui.dialog.PlayerOsdDialog;
+import com.fongmi.android.tv.ui.dialog.tv.PlayerOsdDialogTv;
 import com.fongmi.android.tv.ui.dialog.PlayerButtonConfigDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.tv.SpeedDialog;
@@ -225,7 +225,7 @@ public class SettingPlayerActivity extends BaseActivity implements UaListener, B
     }
 
     private void onOsd(View view) {
-        PlayerOsdDialog.show(this, osd, getOsdChecked(), checked -> {
+        PlayerOsdDialogTv.show(this, osd, getOsdChecked(), checked -> {
             setOsdChecked(checked);
             mBinding.osdText.setText(getOsdText(osd));
         });

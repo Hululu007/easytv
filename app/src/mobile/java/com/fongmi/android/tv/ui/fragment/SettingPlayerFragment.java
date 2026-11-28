@@ -31,7 +31,7 @@ import com.fongmi.android.tv.ui.dialog.MpvConfigDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackPerformanceDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerButtonConfigDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
-import com.fongmi.android.tv.ui.dialog.PlayerOsdDialog;
+import com.fongmi.android.tv.ui.dialog.phone.PlayerOsdDialogPhone;
 import com.fongmi.android.tv.ui.dialog.phone.SpeedDialog;
 import com.fongmi.android.tv.ui.dialog.phone.UaDialogPhone;
 import com.fongmi.android.tv.ui.dialog.VideoAspectModeDialog;
@@ -229,7 +229,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
     }
 
     private void onOsd(View view) {
-        PlayerOsdDialog.show(this, osd, getOsdChecked(), checked -> {
+        PlayerOsdDialogPhone.show(this, osd, getOsdChecked(), checked -> {
             setOsdChecked(checked);
             mBinding.osdText.setText(getOsdText(osd));
         });

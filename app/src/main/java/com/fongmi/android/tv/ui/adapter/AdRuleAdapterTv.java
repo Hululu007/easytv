@@ -1,5 +1,9 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import androidx.appcompat.widget.LinearLayoutCompat;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.textview.MaterialTextView;
+import androidx.appcompat.widget.AppCompatImageView;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,7 +17,9 @@ import com.fongmi.android.tv.api.config.DisabledDefaultRuleStore;
 import com.fongmi.android.tv.api.config.HlsRuleConfig;
 import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.UserAdRule;
-import com.fongmi.android.tv.databinding.AdapterAdRuleBinding;
+import com.fongmi.android.tv.databinding.AdapterAdRuleTvBinding;
+import com.fongmi.android.tv.databinding.AdapterAdRulePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.utils.RuleIdUtil;
 
 import java.util.ArrayList;
@@ -203,44 +209,44 @@ public class AdRuleAdapterTv extends RecyclerView.Adapter<AdRuleAdapterTv.ViewHo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterAdRuleBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         RuleItem item = mItems.get(position);
-        holder.binding.name.setText(item.getName());
-        holder.binding.summary.setText(item.getSummary(holder.itemView.getContext()));
-        holder.binding.toggle.setChecked(item.isEnabled());
-        holder.binding.toggle.setEnabled(true);
-        holder.binding.toggle.setContentDescription(item.getName());
-        holder.binding.delete.setContentDescription(holder.itemView.getContext().getString(R.string.ad_rule_delete_confirm));
+        holder.name.setText(item.getName());
+        holder.summary.setText(item.getSummary(holder.itemView.getContext()));
+        holder.toggle.setChecked(item.isEnabled());
+        holder.toggle.setEnabled(true);
+        holder.toggle.setContentDescription(item.getName());
+        holder.delete.setContentDescription(holder.itemView.getContext().getString(R.string.ad_rule_delete_confirm));
 
         // 用户规则:可点击编辑,可删除
         // 默认规则:点击弹确认框,不显示删除按钮
         if (item.getType() == RuleType.USER_RULE) {
-            holder.binding.text.setOnClickListener(v -> listener.onUserRuleClick(item.getUserRule()));
-            holder.binding.toggle.setOnClickListener(v -> {
-                holder.binding.toggle.setChecked(item.isEnabled());
+            holder.text.setOnClickListener(v -> listener.onUserRuleClick(item.getUserRule()));
+            holder.toggle.setOnClickListener(v -> {
+                holder.toggle.setChecked(item.isEnabled());
                 listener.onUserToggleClick(item.getUserRule(), !item.isEnabled());
             });
-            holder.binding.delete.setVisibility(View.VISIBLE);
-            holder.binding.delete.setOnClickListener(v -> listener.onDeleteClick(item.getUserRule()));
+            holder.delete.setVisibility(View.VISIBLE);
+            holder.delete.setOnClickListener(v -> listener.onDeleteClick(item.getUserRule()));
         } else if (item.getType() == RuleType.DEFAULT_RULE) {
-            holder.binding.text.setOnClickListener(v -> listener.onDefaultRuleClick(item.getDefaultRule(), item.getDefaultRuleId(), item.isEnabled()));
-            holder.binding.toggle.setOnClickListener(v -> {
-                holder.binding.toggle.setChecked(item.isEnabled());
+            holder.text.setOnClickListener(v -> listener.onDefaultRuleClick(item.getDefaultRule(), item.getDefaultRuleId(), item.isEnabled()));
+            holder.toggle.setOnClickListener(v -> {
+                holder.toggle.setChecked(item.isEnabled());
                 listener.onDefaultToggleClick(item.getDefaultRuleId(), !item.isEnabled());
             });
-            holder.binding.delete.setVisibility(View.GONE);
+            holder.delete.setVisibility(View.GONE);
         } else {
-            holder.binding.text.setOnClickListener(v -> listener.onHlsRuleClick(item.getHlsRule()));
-            holder.binding.toggle.setEnabled(item.getHlsRule().valid());
-            holder.binding.toggle.setOnClickListener(v -> {
-                holder.binding.toggle.setChecked(item.isEnabled());
+            holder.text.setOnClickListener(v -> listener.onHlsRuleClick(item.getHlsRule()));
+            holder.toggle.setEnabled(item.getHlsRule().valid());
+            holder.toggle.setOnClickListener(v -> {
+                holder.toggle.setChecked(item.isEnabled());
                 listener.onHlsToggleClick(item.getHlsRule(), !item.isEnabled());
             });
-            holder.binding.delete.setVisibility(View.GONE);
+            holder.delete.setVisibility(View.GONE);
         }
     }
 
@@ -248,10 +254,10 @@ public class AdRuleAdapterTv extends RecyclerView.Adapter<AdRuleAdapterTv.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
         if (!payloads.isEmpty() && payloads.get(payloads.size() - 1) instanceof Boolean enabled) {
             RuleItem item = mItems.get(position);
-            holder.binding.toggle.setChecked(enabled);
-            holder.binding.toggle.setContentDescription(item.getName());
+            holder.toggle.setChecked(enabled);
+            holder.toggle.setContentDescription(item.getName());
             if (item.getType() == RuleType.HLS_RULE) {
-                holder.binding.summary.setText(item.getSummary(holder.itemView.getContext()));
+                holder.summary.setText(item.getSummary(holder.itemView.getContext()));
             }
             return;
         }
@@ -260,11 +266,25 @@ public class AdRuleAdapterTv extends RecyclerView.Adapter<AdRuleAdapterTv.ViewHo
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterAdRuleBinding binding;
+        private final AppCompatImageView delete; private final MaterialTextView name; private final MaterialTextView summary; private final LinearLayoutCompat text; private final MaterialSwitch toggle;
 
-        public ViewHolder(@NonNull AdapterAdRuleBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, AppCompatImageView delete, MaterialTextView name, MaterialTextView summary, LinearLayoutCompat text, MaterialSwitch toggle) {
+            super(root);
+            this.delete = delete;
+            this.name = name;
+            this.summary = summary;
+            this.text = text;
+            this.toggle = toggle;
+
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterAdRuleTvBinding b = AdapterAdRuleTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.delete, b.name, b.summary, b.text, b.toggle);
+        }
+        AdapterAdRulePhoneBinding b = AdapterAdRulePhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.delete, b.name, b.summary, b.text, b.toggle);
     }
 }

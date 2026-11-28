@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.ui.adapter;
 
-
 import androidx.appcompat.widget.AppCompatImageView;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;

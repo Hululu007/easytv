@@ -4,19 +4,25 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
+import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.ActivityFileBinding;
+import com.fongmi.android.tv.databinding.ActivityFilePhoneBinding;
+import com.fongmi.android.tv.databinding.ActivityFileTvBinding;
 import com.fongmi.android.tv.ui.adapter.phone.FileAdapterPhone;
+import com.fongmi.android.tv.ui.adapter.tv.FileAdapterTv;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.custom.ProgressLayout;
 import com.fongmi.android.tv.ui.web.WebReaderActivity;
 import com.fongmi.android.tv.utils.PermissionUtil;
+import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
@@ -24,10 +30,24 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class FileActivity extends BaseActivity implements FileAdapterPhone.OnClickListener {
+/**
+ * 本地文件浏览器。两侧差异：布局（TV 无 Toolbar/标题栏）、列表控件
+ * （TV 是 {@link VerticalGridView}、触屏是 {@code RecyclerView}）、适配器
+ * （{@link FileAdapterPhone} 额外做分页窗口更新与「阅读模式」）与返回语义。
+ *
+ * <p>Activity 是 Manifest 组件，两侧清单都声明同一个 {@code .ui.activity.FileActivity}，
+ * 所以形态差异只能落在运行期的 {@link #isTv()} 分支里。
+ */
+public class FileActivity extends BaseActivity implements FileAdapterTv.OnClickListener, FileAdapterPhone.OnClickListener {
 
-    private ActivityFileBinding mBinding;
-    private FileAdapterPhone mAdapter;
+    private RecyclerView recycler;
+    private ProgressLayout progressLayout;
+    private TextView titleView;
+    private Toolbar toolbarView;
+    /** 两侧适配器的公共父类型。 */
+    private RecyclerView.Adapter<?> mAdapter;
+    private FileAdapterTv mTvAdapter;
+    private FileAdapterPhone mPhoneAdapter;
     private File dir;
     private boolean selectDir;
     private boolean readMode;
@@ -38,13 +58,27 @@ public class FileActivity extends BaseActivity implements FileAdapterPhone.OnCli
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityFileBinding.inflate(getLayoutInflater());
+        ViewBinding binding;
+        if (isTv()) {
+            ActivityFileTvBinding tv = ActivityFileTvBinding.inflate(getLayoutInflater());
+            recycler = tv.recycler;
+            progressLayout = tv.progressLayout;
+            binding = tv;
+        } else {
+            ActivityFilePhoneBinding phone = ActivityFilePhoneBinding.inflate(getLayoutInflater());
+            recycler = phone.recycler;
+            progressLayout = phone.progressLayout;
+            titleView = phone.title;
+            toolbarView = phone.toolbar;
+            binding = phone;
+        }
+        return binding;
     }
 
     @Override
-    public void setSupportActionBar(@Nullable Toolbar toolbar) {
-        super.setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    public void setSupportActionBar(@Nullable Toolbar bar) {
+        super.setSupportActionBar(bar);
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         setTitle("");
     }
 
@@ -52,7 +86,7 @@ public class FileActivity extends BaseActivity implements FileAdapterPhone.OnCli
     protected void initView(Bundle savedInstanceState) {
         selectDir = getIntent().getBooleanExtra("select_dir", false);
         readMode = getIntent().getBooleanExtra("read_mode", false);
-        setSupportActionBar(mBinding.toolbar);
+        if (!isTv()) setSupportActionBar(toolbarView);
         setEmptyContent();
         setRecyclerView();
         checkPermission();
@@ -69,7 +103,7 @@ public class FileActivity extends BaseActivity implements FileAdapterPhone.OnCli
      * {@link #list(File)} 又驱动状态机，所以"扫描后仍为空"会正确地停在空态而不是留白。
      */
     private void setEmptyContent() {
-        mBinding.progressLayout.setEmptyContent(
+        progressLayout.setEmptyContent(
                 R.string.file_empty_title,
                 R.string.file_empty_description,
                 R.string.file_empty_action,
@@ -82,14 +116,22 @@ public class FileActivity extends BaseActivity implements FileAdapterPhone.OnCli
     }
 
     private void setRecyclerView() {
-        mBinding.recycler.setHasFixedSize(true);
-        mBinding.recycler.setAdapter(mAdapter = new FileAdapterPhone(this));
-        mBinding.recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                mAdapter.scheduleWindowUpdate(recyclerView);
-            }
-        });
+        recycler.setHasFixedSize(true);
+        if (isTv()) {
+            VerticalGridView grid = (VerticalGridView) recycler;
+            grid.setVerticalSpacing(ResUtil.dp2px(16));
+            grid.setAdapter(mTvAdapter = new FileAdapterTv(this));
+            mAdapter = mTvAdapter;
+        } else {
+            recycler.setAdapter(mPhoneAdapter = new FileAdapterPhone(this));
+            mAdapter = mPhoneAdapter;
+            recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                    mPhoneAdapter.scheduleWindowUpdate(recyclerView);
+                }
+            });
+        }
     }
 
     private void checkPermission() {
@@ -97,10 +139,15 @@ public class FileActivity extends BaseActivity implements FileAdapterPhone.OnCli
     }
 
     private void update(File dir) {
-        mBinding.recycler.scrollToPosition(0);
-        mAdapter.addAll(this.dir = dir, list(dir), selectDir);
-        mBinding.title.setText(dir.getAbsolutePath());
-        mBinding.progressLayout.showContent(true, mAdapter.getItemCount());
+        if (isTv()) {
+            ((VerticalGridView) recycler).setSelectedPosition(0);
+            mTvAdapter.addAll(this.dir = dir, list(dir), selectDir);
+        } else {
+            recycler.scrollToPosition(0);
+            mPhoneAdapter.addAll(this.dir = dir, list(dir), selectDir);
+            titleView.setText(dir.getAbsolutePath());
+        }
+        progressLayout.showContent(true, mAdapter.getItemCount());
     }
 
     private List<File> list(File dir) {
@@ -113,16 +160,15 @@ public class FileActivity extends BaseActivity implements FileAdapterPhone.OnCli
 
     @Override
     public void onItemClick(File file) {
-        if (file.isDirectory()) {
-            update(file);
-        } else if (readMode && isReadable(file)) {
-            startReader(file);
-        } else {
+        if (file.isDirectory()) update(file);
+        else if (!isTv() && readMode && isReadable(file)) startReader(file);
+        else {
             setResult(RESULT_OK, new Intent().setData(Uri.fromFile(file)));
             finish();
         }
     }
 
+    /** 只有触屏侧开了「阅读模式」；TV 侧永远走回传路径。 */
     private boolean isReadable(File file) {
         String n = file.getName().toLowerCase();
         return n.endsWith(".txt") || n.endsWith(".html") || n.endsWith(".htm")

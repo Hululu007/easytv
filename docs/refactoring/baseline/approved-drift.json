@@ -97,6 +97,14 @@
    "batch": "4.6-c6-flavour-pooling-1",
    "reason": "同上批 19 个类的池化使 com.fongmi.android.tv.ui.custom 的直接类数从 90 增至 91（CustomLiveListView 等落入该包）。属于搬迁位移，不是新抽象。到期条件同前。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 200,
+   "batch": "4.6-c6-fileactivity",
+   "reason": "FileActivity 两份实现（leanback 118 行 / mobile 161 行）合并为 app/src/main/.../ui.activity 下的单个运行期分派类，使 com.fongmi.android.tv.ui.activity 包增加 112 行（净增为负：删了 279 行、写入 1 个 163 行的类，但归并后该类计入 main 统计树，迁移前计在 flavour 源集）。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

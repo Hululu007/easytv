@@ -122,7 +122,6 @@ import com.fongmi.android.tv.following.FollowingPlaybackBridge;
 import com.fongmi.android.tv.following.FollowingScheduler;
 import com.fongmi.android.tv.following.FollowingSettings;
 import com.fongmi.android.tv.following.FollowingSource;
-import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.adapter.ArrayAdapter;
 import com.fongmi.android.tv.ui.adapter.BackdropAdapter;
 import com.fongmi.android.tv.ui.adapter.tv.EpisodeAdapterTv;
@@ -5201,7 +5200,7 @@ private boolean runtimeSourceOnly;
         String keyword = mBinding.name.getText().toString().trim();
         if (TextUtils.isEmpty(keyword)) keyword = getName();
         if (TextUtils.isEmpty(keyword)) return;
-        SearchActivity.start(this, keyword);
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startWithKeyword(this, "com.fongmi.android.tv.ui.activity.SearchActivity", keyword);
     }
 
     private void onShortDisplay() {

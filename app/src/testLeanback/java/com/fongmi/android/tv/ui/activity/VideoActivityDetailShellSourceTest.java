@@ -33,7 +33,7 @@ public class VideoActivityDetailShellSourceTest {
 
     @Test
     public void directPlaybackKeepsSynopsisButtonVisibleByDefault() throws Exception {
-        Path path = Path.of("src", "leanback", "res", "layout", "activity_video.xml");
+        Path path = Path.of("app", "src", "leanback", "main", "res", "layout", "activity_video_tv.xml");
         if (!Files.isRegularFile(path)) path = Path.of("app").resolve(path);
         String xml = Files.readString(path, StandardCharsets.UTF_8);
         int id = xml.indexOf("@+id/content\"");
@@ -114,7 +114,7 @@ public class VideoActivityDetailShellSourceTest {
 
     @Test
     public void synopsisPreviewIsAnchoredBelowTheActorRow() throws Exception {
-        Path path = Path.of("src", "leanback", "res", "layout", "activity_video.xml");
+        Path path = Path.of("app", "src", "leanback", "main", "res", "layout", "activity_video_tv.xml");
         if (!Files.isRegularFile(path)) path = Path.of("app").resolve(path);
         String xml = Files.readString(path, StandardCharsets.UTF_8);
         int id = xml.indexOf("@+id/tmdbOverview\"");

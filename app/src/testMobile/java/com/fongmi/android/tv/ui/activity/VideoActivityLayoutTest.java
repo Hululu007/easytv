@@ -60,8 +60,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void mobileActivityVideoLayoutsExposeEpisodeModeControls() throws Exception {
-        List<Path> layoutFiles = Files.walk(findMobileResPath())
-                .filter(path -> path.getFileName().toString().equals("activity_video.xml"))
+        List<Path> layoutFiles = Files.walk(findMainResPath())
+                .filter(path -> path.getFileName().toString().equals("activity_video_phone.xml"))
                 .filter(path -> path.getParent().getFileName().toString().startsWith("layout"))
                 .collect(Collectors.toList());
 
@@ -76,8 +76,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void mobileActivityVideoLayoutsExposeTmdbMovableContainers() throws Exception {
-        List<Path> layoutFiles = Files.walk(findMobileResPath())
-                .filter(path -> path.getFileName().toString().equals("activity_video.xml"))
+        List<Path> layoutFiles = Files.walk(findMainResPath())
+                .filter(path -> path.getFileName().toString().equals("activity_video_phone.xml"))
                 .filter(path -> path.getParent().getFileName().toString().startsWith("layout"))
                 .collect(Collectors.toList());
 
@@ -120,8 +120,8 @@ public class VideoActivityLayoutTest {
     }
     @Test
     public void mobileActivityVideoLayoutsHaveFusionChromeHost() throws Exception {
-        List<Path> layoutFiles = Files.walk(findMobileResPath())
-                .filter(path -> path.getFileName().toString().equals("activity_video.xml"))
+        List<Path> layoutFiles = Files.walk(findMainResPath())
+                .filter(path -> path.getFileName().toString().equals("activity_video_phone.xml"))
                 .filter(path -> path.getParent().getFileName().toString().startsWith("layout"))
                 .collect(Collectors.toList());
 
@@ -138,7 +138,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void mobilePortraitPlayerTouchesStatusBarWithoutExtraGap() throws Exception {
-        Path layoutFile = findMobileResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutFile = findMainResPath().resolve(Path.of("layout", "activity_video_phone.xml"));
         Element video = findAndroidId(layoutFile.toFile(), "video");
 
         assertTrue(layoutFile + " is missing @+id/video", video != null);
@@ -150,14 +150,14 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void mobileVodControlLayoutExposesFullscreenTopActions() throws Exception {
-        Path controlLayout = findMobileResPath().resolve(Path.of("layout", "view_control_vod.xml"));
+        Path controlLayout = findMainResPath().resolve(Path.of("layout", "view_control_vod_phone.xml"));
         Set<String> ids = collectAndroidIds(controlLayout.toFile());
         for (String requiredId : REQUIRED_FULLSCREEN_CONTROL_IDS) {
             assertTrue(controlLayout + " is missing @+id/" + requiredId, ids.contains(requiredId));
         }
         assertFalse("the fullscreen overlay must not expose a duplicate danmaku toggle",
                 ids.contains("danmaku"));
-        Path actionLayout = findMobileResPath().resolve(Path.of("layout", "view_control_vod_action.xml"));
+        Path actionLayout = findMainResPath().resolve(Path.of("layout", "view_control_vod_action_phone.xml"));
         assertTrue(actionLayout + " must keep the danmaku action-bar button",
                 collectAndroidIds(actionLayout.toFile()).contains("danmaku"));
     }
@@ -168,7 +168,7 @@ public class VideoActivityLayoutTest {
         // 锁定四件事：布局里有 @+id/batteryInfo 竖排容器（含 battery 图标与 batteryTime 文本）、
         // 可见性只由全屏/锁定/播放状态决定、图标档位与时间格式复用沉浸融合同一套工具
         // （BatteryUtil / Formatters.TIME，不另造一份映射）。
-        Path controlLayout = findMobileResPath().resolve(Path.of("layout", "view_control_vod.xml"));
+        Path controlLayout = findMainResPath().resolve(Path.of("layout", "view_control_vod_phone.xml"));
         Set<String> ids = collectAndroidIds(controlLayout.toFile());
         for (String requiredId : List.of("batteryInfo", "battery", "batteryTime")) {
             assertTrue(controlLayout + " is missing @+id/" + requiredId, ids.contains(requiredId));
@@ -255,7 +255,7 @@ public class VideoActivityLayoutTest {
     @Test
     public void mobilePlayerGesturesUseVideoViewBoundsAfterFullscreen() throws Exception {
         List<Path> gestureFiles = Arrays.asList(
-                findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "CustomKeyDown.java")),
+                findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "CustomKeyDown.java")),
                 findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "PlayerGesture.java"))
         );
 
@@ -433,7 +433,7 @@ public class VideoActivityLayoutTest {
     @Test
     public void leanbackImmersiveAudioHighlightReflectsActivePlayback() throws Exception {
         Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
-        Path dialogPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java"));
+        Path dialogPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "ControlDialogTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String dialog = new String(Files.readAllBytes(dialogPath), StandardCharsets.UTF_8);
         String actionBody = methodBody(source, "private void updateImmersiveAudioAction()", "private void toggleImmersiveAudioMode()");
@@ -522,7 +522,7 @@ public class VideoActivityLayoutTest {
     public void leanbackAudioStageRestoreProtectionDoesNotClearActiveSession() throws Exception {
         Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
-        Element audioStage = findAndroidId(findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml")).toFile(), "audioStage");
+        Element audioStage = findAndroidId(findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml")).toFile(), "audioStage");
 
         assertTrue("TV audio stage must opt out of restoring a previously visible overlay",
                 audioStage != null
@@ -806,8 +806,8 @@ public class VideoActivityLayoutTest {
     public void playbackSpeedInitializationUsesPersonalDefaultSpeed() throws Exception {
         String mobile = new String(Files.readAllBytes(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"))), StandardCharsets.UTF_8);
         String leanback = new String(Files.readAllBytes(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"))), StandardCharsets.UTF_8);
-        String mobileControl = new String(Files.readAllBytes(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java"))), StandardCharsets.UTF_8);
-        String leanbackControl = new String(Files.readAllBytes(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java"))), StandardCharsets.UTF_8);
+        String mobileControl = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java"))), StandardCharsets.UTF_8);
+        String leanbackControl = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "ControlDialogTv.java"))), StandardCharsets.UTF_8);
         String playerManager = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "player", "PlayerManager.java"))), StandardCharsets.UTF_8);
         String mobileCheckHistory = methodBody(mobile, "private boolean checkHistory(Vod item)", "private void enrichHistoryMeta(Vod item)");
         String mobileSetSpeed = methodBody(mobile, "private void setSpeed()", "private void checkOrientation()");
@@ -855,7 +855,7 @@ public class VideoActivityLayoutTest {
     @Test
     public void leanbackSpeedBoostReleaseIsGuarded() throws Exception {
         String leanback = new String(Files.readAllBytes(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"))), StandardCharsets.UTF_8);
-        String keyDown = new String(Files.readAllBytes(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "CustomKeyDownVod.java"))), StandardCharsets.UTF_8);
+        String keyDown = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "CustomKeyDownVod.java"))), StandardCharsets.UTF_8);
         String releaseBody = methodBody(keyDown, "public void releaseSpeed()", "public void setFull(boolean full)");
 
         assertTrue("CustomKeyDownVod must expose the guarded speed release state", keyDown.contains("public boolean isChangingSpeed()") && keyDown.contains("public void releaseSpeed()"));
@@ -1075,7 +1075,7 @@ public class VideoActivityLayoutTest {
         // 用户反馈：竖屏短剧铺满屏幕，左右 1/4 竖滑调亮度/音量与中间竖滑切集互相误触。
         // 短剧形态改为「整屏上下滑切集 + 长按后上下滑调亮度/音量」，两个手势类同步。
         List<Path> gestureFiles = Arrays.asList(
-                findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "CustomKeyDown.java")),
+                findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "CustomKeyDown.java")),
                 findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "PlayerGesture.java"))
         );
 
@@ -1635,7 +1635,7 @@ public class VideoActivityLayoutTest {
                 source.contains("addOnGlobalFocusChangeListener")
                         && source.contains("mManualFocusRedirectPending"));
 
-        Path arrayAdapterPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "ArrayAdapter.java"));
+        Path arrayAdapterPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "ArrayAdapter.java"));
         String arrayAdapter = new String(Files.readAllBytes(arrayAdapterPath), StandardCharsets.UTF_8);
         Path segmentSelectorPath = findResPath("leanback", "drawable", "selector_video_item.xml");
         String segmentSelector = new String(Files.readAllBytes(segmentSelectorPath), StandardCharsets.UTF_8);
@@ -2285,7 +2285,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackHorizontalEpisodeRowExposesVerticalFocusFromEveryCard() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int top = source.indexOf("private boolean isTopEdge(int position)");
         int bottom = source.indexOf("private boolean isBottomEdge(int position)");
@@ -2321,7 +2321,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackDetailActionOrderPutsChangeBeforeKeepAndTmdb() throws Exception {
-        String layout = new String(Files.readAllBytes(findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"))), StandardCharsets.UTF_8);
+        String layout = new String(Files.readAllBytes(findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"))), StandardCharsets.UTF_8);
         int search = layout.indexOf("android:id=\"@+id/searchDetail\"");
         int change = layout.indexOf("android:id=\"@+id/change1\"");
         int keep = layout.indexOf("android:id=\"@+id/keep\"");
@@ -2343,14 +2343,17 @@ public class VideoActivityLayoutTest {
         assertTrue("global search must use the current detail title as keyword",
                 body.contains("String keyword = mBinding.name.getText().toString().trim();")
                         && body.contains("if (TextUtils.isEmpty(keyword)) keyword = getName();"));
+        // 94214c3 起 TV 侧不再编译期 import SearchActivity，改用 ActivityLauncher 按类名反射，
+        // 以免 main 绑死某一侧。断言因此改为检查反射调用的目标类名与参数。
         assertTrue("global search must open SearchActivity with the title instead of a blank search page",
-                body.contains("SearchActivity.start(this, keyword);")
+                body.contains("\"com.fongmi.android.tv.ui.activity.SearchActivity\"")
+                        && body.contains("keyword")
                         && !body.contains("SearchActivity.start(this);"));
     }
 
     @Test
     public void leanbackDetailActionRowScrollsHorizontally() throws Exception {
-        Path layoutFile = findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutFile = findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"));
         Element row = findAndroidId(layoutFile.toFile(), "row2");
 
         assertTrue(layoutFile + " is missing @+id/row2", row != null);
@@ -2470,7 +2473,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackVideoPageRevealsAsSingleComposedContentLayer() throws Exception {
-        Path layoutFile = findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutFile = findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"));
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(false);
         Element root = factory.newDocumentBuilder().parse(layoutFile.toFile()).getDocumentElement();
@@ -2507,7 +2510,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackTmdbPlaybackOverviewWrapsWithinRightPane() throws Exception {
-        Path layoutFile = findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutFile = findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"));
         Element overview = findAndroidId(layoutFile.toFile(), "tmdbOverview");
 
         assertTrue(layoutFile + " is missing @+id/tmdbOverview", overview != null);
@@ -2547,7 +2550,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackTmdbEpisodeDialogUsesFullscreenAdaptiveCards() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int init = source.indexOf("protected void initView()");
         int width = source.indexOf("private int getPanelWidth()");
@@ -2583,11 +2586,11 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackPlaybackEpisodeRangeButtonsApplyOnFocusAndHandleClick() throws Exception {
-        Path adapterPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "ArrayAdapter.java"));
+        Path adapterPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "ArrayAdapter.java"));
         String adapter = new String(Files.readAllBytes(adapterPath), StandardCharsets.UTF_8);
         Path activityPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
         String activity = new String(Files.readAllBytes(activityPath), StandardCharsets.UTF_8);
-        Path dialogPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path dialogPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String dialog = new String(Files.readAllBytes(dialogPath), StandardCharsets.UTF_8);
 
         int bind = adapter.indexOf("public void onBindViewHolder");
@@ -2662,7 +2665,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackPlaybackEpisodeDialogFocusesCurrentEpisodeOnOpen() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int selected = source.indexOf("private void scrollToSelectedEpisode()");
         int selectedEnd = source.indexOf("private void scrollToSegment(int episodePosition)", selected);
@@ -2718,7 +2721,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackTmdbEpisodeCardsAvoidFocusJankHotspots() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int bind = source.indexOf("private void bindCardView(@NonNull ViewHolder holder, Episode item, int position)");
         int next = source.indexOf("private void applyCardSize(AdapterEpisodeCardBinding binding)", bind);
@@ -2734,7 +2737,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackLightweightEpisodeSelectorsKeepTitlesReadable() throws Exception {
-        Path adapterPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeAdapter.java"));
+        Path adapterPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java"));
         String adapter = new String(Files.readAllBytes(adapterPath), StandardCharsets.UTF_8);
         int width = adapter.indexOf("private int getWidth()");
         int column = adapter.indexOf("public static int getColumn(List<Episode> items, int maxWidth)");
@@ -2760,7 +2763,7 @@ public class VideoActivityLayoutTest {
                         && adapter.indexOf("textView.setMaxLines(1);", text) > text
                         && adapter.indexOf("TextUtils.TruncateAt.MARQUEE", text) > text);
 
-        Path dialogPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path dialogPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String dialog = new String(Files.readAllBytes(dialogPath), StandardCharsets.UTF_8);
         int textColumn = dialog.indexOf("private int getTextColumn(List<Episode> episodes)");
         int setEpisodes = dialog.indexOf("private void setEpisodes(Flag flag)");
@@ -2770,7 +2773,7 @@ public class VideoActivityLayoutTest {
         assertTrue("playback lightweight selector must set the Leanback grid column width, not only child view width",
                 setEpisodes >= 0 && dialog.indexOf("if (!tmdbCard) binding.episode.setColumnWidth(getTextColumnWidth(column));", setEpisodes) > setEpisodes);
 
-        Path nativeItemPath = findLeanbackResPath().resolve(Path.of("layout", "adapter_episode_dialog.xml"));
+        Path nativeItemPath = findMainResPath().resolve(Path.of("layout", "adapter_episode_dialog.xml"));
         String nativeItem = new String(Files.readAllBytes(nativeItemPath), StandardCharsets.UTF_8);
         assertTrue("native episode dialog item should keep upstream single-line marquee behavior",
                 nativeItem.contains("android:layout_height=\"42dp\"")
@@ -2782,7 +2785,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackTmdbEpisodeDialogAvoidsAlignedCardGridScrolling() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int recycler = source.indexOf("private void setRecyclerView()");
         int key = source.indexOf("private boolean onEpisodeKey(KeyEvent event)");
@@ -2796,7 +2799,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackPlaybackEpisodeDialogFallsBackToLastCardOnPartialRow() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int key = source.indexOf("private boolean onEpisodeKey(KeyEvent event)");
         int lower = source.indexOf("private boolean focusLowerFromEpisode()");
@@ -2865,9 +2868,9 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackEpisodeDialogLetsHeaderScrollWithEpisodes() throws Exception {
-        Path layoutPath = findLeanbackResPath().resolve(Path.of("layout", "dialog_episode_list.xml"));
+        Path layoutPath = findMainResPath().resolve(Path.of("layout", "dialog_episode_list_tv.xml"));
         String layout = new String(Files.readAllBytes(layoutPath), StandardCharsets.UTF_8);
-        Path dialogPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java"));
+        Path dialogPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java"));
         String source = new String(Files.readAllBytes(dialogPath), StandardCharsets.UTF_8);
         int recycler = source.indexOf("private void setRecyclerView()");
         int setSegmentEpisodes = source.indexOf("private void setSegmentEpisodes(int position)");
@@ -2964,7 +2967,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackNativeActionButtonsShareMinimumWidth() throws Exception {
-        Path layoutPath = findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutPath = findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"));
         for (String id : Arrays.asList("content", "shortDisplay", "searchDetail", "keep", "change1", "tmdbRematch")) {
             Element action = findAndroidId(layoutPath.toFile(), id);
             assertTrue(layoutPath + " is missing @+id/" + id, action != null);
@@ -3295,7 +3298,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackVideoContextWallIsCoveredByBackdropMask() throws Exception {
-        Path layoutFile = findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutFile = findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"));
         Element contextWall = findAndroidId(layoutFile.toFile(), "contextWall");
         Element backdropMask = findAndroidId(layoutFile.toFile(), "backdropMask");
 
@@ -3308,8 +3311,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void mobileVideoContextWallHasFullScreenScrimAboveIt() throws Exception {
-        List<Path> layoutFiles = Files.walk(findMobileResPath())
-                .filter(path -> path.getFileName().toString().equals("activity_video.xml"))
+        List<Path> layoutFiles = Files.walk(findMainResPath())
+                .filter(path -> path.getFileName().toString().equals("activity_video_phone.xml"))
                 .filter(path -> path.getParent().getFileName().toString().startsWith("layout"))
                 .collect(Collectors.toList());
 
@@ -3502,7 +3505,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void mobileHistoryEntryRespectsDetailModeAndPreservesExactPlaybackSelection() throws Exception {
-        Path historyPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java"));
+        Path historyPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java"));
         Path videoPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
         String history = new String(Files.readAllBytes(historyPath), StandardCharsets.UTF_8);
         String video = new String(Files.readAllBytes(videoPath), StandardCharsets.UTF_8);
@@ -3525,7 +3528,7 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void leanbackHistoryEntryRespectsDetailModeAndPreservesExactPlaybackSelection() throws Exception {
-        Path historyPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java"));
+        Path historyPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java"));
         Path videoPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
         String history = new String(Files.readAllBytes(historyPath), StandardCharsets.UTF_8);
         String video = new String(Files.readAllBytes(videoPath), StandardCharsets.UTF_8);
@@ -3658,8 +3661,9 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void duplicateNamedFlagsUseIdentitySelectionInBothAdapters() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "FlagAdapter.java"));
+        for (Path sourcePath : List.of(
+                findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "FlagAdapterPhone.java")),
+                findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "FlagAdapterTv.java")))) {
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             String index = methodBody(source, "public int indexOf(Flag", "public int getPosition()");
             String selected = methodBody(source, "public void setSelected(Flag", "public void toggle(Episode");
@@ -3672,8 +3676,8 @@ public class VideoActivityLayoutTest {
             assertFalse(sourcePath + " must not delegate duplicate selection to Flag.equals",
                     selected.contains("setSelected(item)") || selected.contains("setSelected(flag)"));
 
-            if (root.equals(findLeanbackJavaPath())) {
-                Path videoPath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+            if (sourcePath.getFileName().toString().equals("FlagAdapterTv.java")) {
+                Path videoPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
                 String video = new String(Files.readAllBytes(videoPath), StandardCharsets.UTF_8);
                 String fastSelection = methodBody(video,
                         "private void selectFastTmdbPlaybackEpisode(Vod item, Flag selectedFlag, Episode selectedEpisode)",
@@ -3818,7 +3822,7 @@ public class VideoActivityLayoutTest {
         String ready = methodBody(source, "protected void onStateChanged(int state)", "public void onMediaItemTransition");
         assertTrue("a ready player must drop the idle cover again", ready.contains("updateVideoCover();"));
 
-        String layout = new String(Files.readAllBytes(findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"))), StandardCharsets.UTF_8);
+        String layout = new String(Files.readAllBytes(findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"))), StandardCharsets.UTF_8);
         int exo = layout.indexOf("android:id=\"@+id/exo\"");
         int coverId = layout.indexOf("android:id=\"@+id/videoCover\"");
         int audioStage = layout.indexOf("android:id=\"@+id/audioStage\"");
@@ -3830,10 +3834,27 @@ public class VideoActivityLayoutTest {
                         && layout.substring(coverId, audioStage).contains("android:visibility=\"gone\""));
     }
 
+    /**
+     * 4.6-c6 之后两侧 layout 已池化进 {@code app/src/main/res} 并拆名成 {@code _tv}/{@code _phone}，
+     * flavour 的 {@code res} 目录不再含 layout。
+     */
+    /**
+     * base {@code layout/} 已池化进 main 并拆名成 {@code _tv}/{@code _phone}，
+     * 但 {@code layout-land} / {@code layout-sw600dp*} 等限定符变体仍留在 flavour 源集
+     * （同一 layout 名的限定符变体必须与 base 同源，否则 databinding 报 ID 冲突）。
+     * 因此这里优先返回 flavour 的 res（它的 layout/ 为空但限定符目录在），
+     * 调用方对 base layout 用 {@link #findMainResPath()}。
+     */
     private static Path findMobileResPath() {
         Path moduleRelative = Path.of("src", "mobile", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "mobile", "res");
+    }
+
+    private static Path findMainResPath() {
+        Path moduleRelative = Path.of("src", "main", "res");
+        if (Files.exists(moduleRelative)) return moduleRelative;
+        return Path.of("app", "src", "main", "res");
     }
 
     @Test
@@ -4013,7 +4034,7 @@ public class VideoActivityLayoutTest {
     public void leanbackTmdbArtworkSeparatesPostersAndUsesResponsiveBackdropSlides() throws Exception {
         Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
         Path presenterPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "presenter", "TmdbPhotoPresenter.java"));
-        Path layoutPath = findLeanbackResPath().resolve(Path.of("layout", "activity_video.xml"));
+        Path layoutPath = findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String presenter = new String(Files.readAllBytes(presenterPath), StandardCharsets.UTF_8);
         String layout = new String(Files.readAllBytes(layoutPath), StandardCharsets.UTF_8);
@@ -4048,12 +4069,6 @@ public class VideoActivityLayoutTest {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "main", "java");
-    }
-
-    private static Path findMainResPath() {
-        Path moduleRelative = Path.of("src", "main", "res");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "res");
     }
 
     private static Path findLeanbackJavaPath() {
@@ -4167,7 +4182,7 @@ public class VideoActivityLayoutTest {
      */
     @Test
     public void mobileEpisodeHoriTextKeepsSymmetricHorizontalPadding() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "EpisodeHoriHolder.java"));
+        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeHoriHolder.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
 
         assertTrue(sourcePath + " must resolve a shared horizontal padding",
@@ -4175,7 +4190,7 @@ public class VideoActivityLayoutTest {
         assertTrue(sourcePath + " must apply the same padding on both sides",
                 source.contains("binding.text.setPadding(visible ? ResUtil.dp2px(92) : horizontal, binding.text.getPaddingTop(), horizontal, binding.text.getPaddingBottom());"));
 
-        Path layout = findMobileResPath().resolve(Path.of("layout", "adapter_episode_hori.xml"));
+        Path layout = findMainResPath().resolve(Path.of("layout", "adapter_episode_hori.xml"));
         String xml = new String(Files.readAllBytes(layout), StandardCharsets.UTF_8);
         int text = xml.indexOf("android:id=\"@+id/text\"");
         int card = xml.indexOf("android:id=\"@+id/card\"");

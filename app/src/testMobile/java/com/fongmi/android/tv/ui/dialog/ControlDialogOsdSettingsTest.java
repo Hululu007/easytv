@@ -40,7 +40,7 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void mobileNativePlayerRemovesTheSeparateDisplayEntry() throws Exception {
         Path root = moduleRoot();
-        String controls = read(root.resolve(Path.of("src", "mobile", "res", "layout", "view_control_vod.xml")));
+        String controls = read(root.resolve(Path.of("app", "src", "mobile", "main", "res", "layout", "view_control_vod_phone.xml")));
         String activity = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
 
         assertFalse("the player toolbar must not keep a duplicate screen-display button", controls.contains("@+id/display"));
@@ -74,7 +74,7 @@ public class ControlDialogOsdSettingsTest {
 
     private static void assertControlDialogEmbedsOsdSettings(String flavor) throws Exception {
         Path root = moduleRoot();
-        String layout = read(root.resolve(Path.of("src", flavor, "res", "layout", "dialog_control.xml")));
+        String layout = read(root.resolve(Path.of("app", "src", flavor, "main", "res", "layout", "dialog_control_phone.xml")));
         String source = read(root.resolve(Path.of("src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java")));
 
         assertTrue(flavor + " control dialog must label the embedded section as player OSD settings",

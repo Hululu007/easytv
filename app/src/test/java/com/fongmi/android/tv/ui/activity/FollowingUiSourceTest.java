@@ -277,11 +277,11 @@ public class FollowingUiSourceTest {
         String detailLf = detail.replace("\r\n", "\n");
         String store = read("app/src/main/java/com/fongmi/android/tv/following/FollowingStore.java");
         String header = read("app/src/main/res/layout/view_tmdb_header.xml");
-        String mobile = read("app/src/mobile/res/layout/activity_video.xml")
-                + read("app/src/mobile/res/layout-land/activity_video.xml")
-                + read("app/src/mobile/res/layout-sw600dp/activity_video.xml")
-                + read("app/src/mobile/res/layout-sw600dp-land/activity_video.xml");
-        String leanback = read("app/src/leanback/res/layout/activity_video.xml");
+        String mobile = read("app/src/main/res/layout/activity_video_phone.xml")
+                + read("app/src/main/res/layout-land/activity_video_phone.xml")
+                + read("app/src/main/res/layout-sw600dp/activity_video_phone.xml")
+                + read("app/src/main/res/layout-sw600dp-land/activity_video_phone.xml");
+        String leanback = read("app/src/main/res/layout/activity_video_tv.xml");
         String mobileActivity = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
         String leanbackActivity = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
         String followingActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/FollowingActivity.java");
@@ -299,11 +299,11 @@ public class FollowingUiSourceTest {
         assertTrue(header.contains("@+id/tmdbFollowing"));
         assertTrue(mobile.contains("@+id/following"));
         assertTrue(leanback.contains("@+id/following"));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout/activity_video.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-land/activity_video.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-sw600dp/activity_video.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-sw600dp-land/activity_video.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/leanback/res/layout/activity_video.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout-land/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout-sw600dp/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout-sw600dp-land/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_tv.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/view_tmdb_header.xml")));
         assertTrue(mobileActivity.contains("onFollowing()"));
         assertTrue(leanbackActivity.contains("onFollowing()"));

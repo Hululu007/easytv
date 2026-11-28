@@ -30,7 +30,7 @@ public class NativeEnhancedPlaybackStyleFocusTest {
     private static final String LEANBACK_STYLES = "app/src/leanback/res/values/styles.xml";
     private static final String MOBILE_STYLES = "app/src/mobile/res/values/styles.xml";
     private static final String VIDEO_ACTIVITY = "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java";
-    private static final String VIDEO_LAYOUT = "app/src/leanback/res/layout/activity_video.xml";
+    private static final String VIDEO_LAYOUT = "app/src/main/res/layout/activity_video_tv.xml";
 
     // ---------------------------------------------------------------- 统一规范本身
 

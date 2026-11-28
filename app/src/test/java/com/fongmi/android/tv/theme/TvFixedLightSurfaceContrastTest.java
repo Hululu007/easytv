@@ -455,17 +455,17 @@ public class TvFixedLightSurfaceContrastTest {
         String[][] expectations = {
                 {"src/leanback/res/layout/dialog_exit_confirm.xml", "@drawable/selector_exit_confirm_secondary",
                         "@color/exit_confirm_secondary_text"},
-                {"src/leanback/res/layout/adapter_ad_block_log.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
-                {"src/leanback/res/layout/adapter_ad_stats_item.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
-                {"src/leanback/res/layout/dialog_ad_block_stats.xml", "@drawable/shape_ad_stats_content", "@color/fixed_light_focus_text"},
+                {"app/src/main/res/layout/adapter_ad_block_log_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
+                {"app/src/main/res/layout/adapter_ad_stats_item_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
+                {"app/src/main/res/layout/dialog_ad_block_stats_tv.xml", "@drawable/shape_ad_stats_content", "@color/fixed_light_focus_text"},
                 // The same dialog's log page: a solid @color/ band, not a drawable, so it needs the
                 // colour branch of surfaceFills - and its headers plus its eight filter buttons.
-                {"src/leanback/res/layout/dialog_ad_block_stats.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
+                {"app/src/main/res/layout/dialog_ad_block_stats_tv.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
 
                 // The mobile flavour of the same dialog kept the scrim band for one more cycle: its
                 // twelve column headers and eight filter buttons still drew palette roles on a band
                 // that composites to mid-grey, so the night table painted #A8C7FA on #9D9DA2 (2.37:1).
-                {"src/mobile/res/layout/dialog_ad_block_stats.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
+                {"app/src/main/res/layout/dialog_ad_block_stats_phone.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
                 {"src/main/res/layout/adapter_mpv_config_profile.xml", "@drawable/selector_mpv_profile_card", "@color/fixed_light_focus_text"},
                 {"src/main/res/layout/dialog_ai_recommendation_info.xml", "@drawable/shape_recommendation_source_chip", "@color/fixed_light_accent"},
                 {"src/main/res/layout/dialog_custom_csp.xml", "@drawable/selector_dialog_step_button", "@color/fixed_light_focus_text"},

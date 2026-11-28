@@ -42,8 +42,8 @@ public class TmdbSourceDialogLayoutTest {
         String leanbackActivity = read(findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         String sharedHeader = read(findMainResPath().resolve(Path.of("layout", "view_tmdb_header.xml")));
         String detailLayout = read(findMainResPath().resolve(Path.of("layout", "activity_tmdb_detail.xml")));
-        String mobileLayout = read(findFlavorResPath("mobile").resolve(Path.of("layout", "activity_video.xml")));
-        String leanbackLayout = read(findFlavorResPath("leanback").resolve(Path.of("layout", "activity_video.xml")));
+        String mobileLayout = read(findMainResPath().resolve(Path.of("layout", "activity_video_phone.xml")));
+        String leanbackLayout = read(findMainResPath().resolve(Path.of("layout", "activity_video_tv.xml")));
 
         assertTrue("season selection must be implemented once in the shared choice dialog",
                 choiceDialog.contains("showTmdbSeason("));

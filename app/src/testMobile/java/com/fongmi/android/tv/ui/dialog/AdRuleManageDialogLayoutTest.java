@@ -15,8 +15,8 @@ public class AdRuleManageDialogLayoutTest {
     public void leanbackRuleManagerUsesReadableLightDialogColors() throws Exception {
         String dialog = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_manage.xml"));
         String item = read(projectRoot().resolve("app/src/leanback/res/layout/adapter_ad_rule.xml"));
-        String stats = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_block_stats.xml"));
-        String statsItem = read(projectRoot().resolve("app/src/leanback/res/layout/adapter_ad_stats_item.xml"));
+        String stats = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_block_stats_tv.xml"));
+        String statsItem = read(projectRoot().resolve("app/src/main/res/layout/adapter_ad_stats_item_tv.xml"));
         String source = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
 
         assertFalse("light rule dialog must not render white text on its white panel",

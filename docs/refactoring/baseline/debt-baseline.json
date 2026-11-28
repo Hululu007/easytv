@@ -253,7 +253,7 @@
    "isLeanback_raw_lines is the plan's §2.2.4 `grep -c` number (232 at anchor); it",
    "also counts doc mentions, so it is reported but NOT gated."
   ],
-  "isLeanback_callsites": 13,
+  "isLeanback_callsites": 3,
   "setting_static_callsites": 628,
   "setting_static_files": 111,
   "app_get_files": 1,

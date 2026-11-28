@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.plugin;
 
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -19,7 +20,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.ui.activity.AppBrandingActivity;
-import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.utils.Path;
 
 import org.junit.After;
@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * <p><b>为什么整个类都 {@code Assume} 掉非电视端。</b>可聚焦性与"进控制条"都是电视专属语义，
  * 手机端刻意保持 floating 的触摸行为（{@code PluginUiPresenter.addPanelEntry} 里
  * {@code if (!leanback) addFloating(..., false)}）。同一份 androidTest 源集会被 mobile 变体编译并执行，
- * 所以这里用 {@code Assume.assumeTrue(Util.isLeanback())} 跳过而不是断言"手机端也一样"。
+ * 所以这里用 {@code Assume.assumeTrue(DeviceModePolicy.current().isTv())} 跳过而不是断言"手机端也一样"。
  */
 @RunWith(AndroidJUnit4.class)
 public class PluginPanelLeanbackFocusDeviceTest {
@@ -132,7 +132,7 @@ public class PluginPanelLeanbackFocusDeviceTest {
      */
     @Test
     public void panelEntryIsFocusableOnLeanback() {
-        Assume.assumeTrue("面板入口的焦点语义只在电视端成立", Util.isLeanback());
+        Assume.assumeTrue("面板入口的焦点语义只在电视端成立", DeviceModePolicy.current().isTv());
 
         PluginHost.PluginSlot panel = slot("panel", ACTION);
         attachOnMain(List.of(panel), true);
@@ -163,7 +163,7 @@ public class PluginPanelLeanbackFocusDeviceTest {
      */
     @Test
     public void panelSlotGoesIntoControlBarOnLeanback() {
-        Assume.assumeTrue("控制条归属只在电视端成立", Util.isLeanback());
+        Assume.assumeTrue("控制条归属只在电视端成立", DeviceModePolicy.current().isTv());
 
         buildTempControlBar();
         assertNotNull("temp control bar must be built", tempChipContainer);
@@ -191,7 +191,7 @@ public class PluginPanelLeanbackFocusDeviceTest {
      */
     @Test
     public void closingPanelReturnsFocusToEntryOnLeanback() {
-        Assume.assumeTrue("焦点归还只在电视端成立", Util.isLeanback());
+        Assume.assumeTrue("焦点归还只在电视端成立", DeviceModePolicy.current().isTv());
 
         install();
         resumeHost();

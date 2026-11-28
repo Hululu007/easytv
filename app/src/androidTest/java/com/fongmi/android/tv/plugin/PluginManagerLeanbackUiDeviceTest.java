@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.plugin;
 
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -31,7 +32,6 @@ import com.fongmi.android.tv.theme.ThemeTokens;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.activity.PluginManagerActivity;
 import com.fongmi.android.tv.ui.dialog.LightDialog;
-import com.fongmi.android.tv.utils.Util;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -56,7 +56,7 @@ public class PluginManagerLeanbackUiDeviceTest {
 
     @Before
     public void setUp() {
-        Assume.assumeTrue(Util.isLeanback());
+        Assume.assumeTrue(DeviceModePolicy.current().isTv());
         AccessibilityServiceInfo info = automation().getServiceInfo();
         info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
                 | AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;

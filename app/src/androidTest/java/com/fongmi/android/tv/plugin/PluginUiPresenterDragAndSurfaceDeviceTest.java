@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.plugin;
 
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -15,7 +16,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.fongmi.android.tv.ui.activity.AppBrandingActivity;
-import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.utils.Prefers;
 
 import org.junit.After;
@@ -171,7 +171,7 @@ public class PluginUiPresenterDragAndSurfaceDeviceTest {
      */
     @Test
     public void dragMovesTheChipSnapsToASideAndIsRestoredOnNextAttach() {
-        Assume.assumeFalse("拖动只在手机端生效：电视端刻意不装触摸监听", Util.isLeanback());
+        Assume.assumeFalse("拖动只在手机端生效：电视端刻意不装触摸监听", DeviceModePolicy.current().isTv());
 
         PluginHost.PluginSlot slot = slot("floating", ACTION_DRAG);
         attachOnMain(List.of(slot), false);

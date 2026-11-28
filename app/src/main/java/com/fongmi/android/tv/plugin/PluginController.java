@@ -386,7 +386,7 @@ public final class PluginController {
             presenter.detach();
             return;
         }
-        presenter.attach(target, host.uiSlots(), isLeanback());
+        presenter.attach(target, host.uiSlots(), isTvHost());
     }
 
     /**
@@ -430,7 +430,8 @@ public final class PluginController {
         }
     }
 
-    private static boolean isLeanback() {
+    /** 宿主是否为电视形态。转发到 DeviceModePolicy，不再读编译期 flavor 常量。 */
+    private static boolean isTvHost() {
         try {
             return DeviceModePolicy.current().isTv();
         } catch (Throwable ignored) {

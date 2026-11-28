@@ -15,14 +15,6 @@
  "entries": [
   {
    "kind": "increment",
-   "metric": "totals.java_files",
-   "increment": 12,
-   "batch": "3.3",
-   "reason": "文件数是防蔓延指标，不是设计约束。阶段 3 提取接口/记录类型会给每个契约新增 1 个文件，而这类文件恰恰是消除耦合的产物。零容差曾把 HistoryView 逼成嵌套在 HistoryDisplayPolicy 里的 View，属于用指标反向扭曲设计。允许 +12，条件是每个新增文件必须是 interface/enum/record 或其后缀，不得是带行为的 class。",
-   "expires_stage": 4
-  },
-  {
-   "kind": "increment",
    "metric": "totals.java_lines",
    "increment": 250,
    "batch": "4.6-c1",

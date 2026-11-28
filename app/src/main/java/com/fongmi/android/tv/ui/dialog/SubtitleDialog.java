@@ -13,7 +13,9 @@ import androidx.media3.ui.SubtitleView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.databinding.DialogSubtitleBinding;
+import com.fongmi.android.tv.databinding.DialogSubtitleTvBinding;
+import com.fongmi.android.tv.databinding.DialogSubtitlePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -27,7 +29,14 @@ public final class SubtitleDialog extends BaseBottomSheetDialog {
     private static final float POSITION_STEP = 0.005f;
     private static final float NATIVE_POSITION_STEP = 0.05f;
 
-    private DialogSubtitleBinding binding;
+    private ViewBinding binding;
+    private android.view.ViewGroup root;
+    private androidx.appcompat.widget.AppCompatImageView down;
+    private androidx.appcompat.widget.AppCompatImageView large;
+    private androidx.appcompat.widget.AppCompatImageView reset;
+    private androidx.appcompat.widget.AppCompatImageView search;
+    private androidx.appcompat.widget.AppCompatImageView small;
+    private androidx.appcompat.widget.AppCompatImageView up;
     private SubtitleView subtitleView;
     private Runnable searchAction;
     private PlayerManager player;
@@ -67,24 +76,29 @@ public final class SubtitleDialog extends BaseBottomSheetDialog {
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogSubtitleBinding.inflate(inflater, container, false);
+        if (DeviceModePolicy.current().isTv()) {
+            DialogSubtitleTvBinding tv = DialogSubtitleTvBinding.inflate(inflater, container, false);
+            down = tv.down; large = tv.large; reset = tv.reset; search = tv.search; small = tv.small; up = tv.up; root = tv.getRoot(); return binding = tv;
+        }
+        DialogSubtitlePhoneBinding phone = DialogSubtitlePhoneBinding.inflate(inflater, container, false);
+        down = phone.down; large = phone.large; reset = phone.reset; search = phone.search; small = phone.small; up = phone.up; root = phone.getRoot(); return binding = phone;
     }
 
     @Override
     protected void initView() {
-        int count = binding.getRoot().getChildCount();
-        if (isFull()) for (int i = 0; i < count; i++) ((ImageView) binding.getRoot().getChildAt(i)).getDrawable().setTint(MDColor.WHITE);
-        binding.search.setVisibility(searchAction == null ? View.GONE : View.VISIBLE);
+        int count = root.getChildCount();
+        if (isFull()) for (int i = 0; i < count; i++) ((ImageView) root.getChildAt(i)).getDrawable().setTint(MDColor.WHITE);
+        this.search.setVisibility(searchAction == null ? View.GONE : View.VISIBLE);
     }
 
     @Override
     protected void initEvent() {
-        binding.up.setOnClickListener(this::onUp);
-        binding.down.setOnClickListener(this::onDown);
-        binding.large.setOnClickListener(this::onLarge);
-        binding.small.setOnClickListener(this::onSmall);
-        binding.reset.setOnClickListener(this::onReset);
-        binding.search.setOnClickListener(this::onSearch);
+        this.up.setOnClickListener(this::onUp);
+        this.down.setOnClickListener(this::onDown);
+        this.large.setOnClickListener(this::onLarge);
+        this.small.setOnClickListener(this::onSmall);
+        this.reset.setOnClickListener(this::onReset);
+        this.search.setOnClickListener(this::onSearch);
     }
 
     private void onUp(View view) {

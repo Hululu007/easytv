@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.holder;
+package com.fongmi.android.tv.ui.holder.phone;
 
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -17,7 +17,7 @@ import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.databinding.AdapterEpisodeGridBinding;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
 import com.fongmi.android.tv.ui.dialog.phone.EpisodeDetailDialog;
 import com.fongmi.android.tv.ui.helper.EpisodeCardPolicy;
@@ -31,7 +31,7 @@ import java.util.Locale;
 
 public class EpisodeGridHolder extends BaseEpisodeHolder {
 
-    private final EpisodeAdapter.OnClickListener listener;
+    private final EpisodeAdapterPhone.OnClickListener listener;
     private final AdapterEpisodeGridBinding binding;
     private boolean useTmdbCard;
     private boolean nativeGridExpanded;
@@ -45,11 +45,11 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
     private final int itemSpacing;
     private final ViewGroup recycler;
 
-    public EpisodeGridHolder(@NonNull AdapterEpisodeGridBinding binding, EpisodeAdapter.OnClickListener listener) {
+    public EpisodeGridHolder(@NonNull AdapterEpisodeGridBinding binding, EpisodeAdapterPhone.OnClickListener listener) {
         this(binding, listener, null);
     }
 
-    public EpisodeGridHolder(@NonNull AdapterEpisodeGridBinding binding, EpisodeAdapter.OnClickListener listener, ViewGroup recycler) {
+    public EpisodeGridHolder(@NonNull AdapterEpisodeGridBinding binding, EpisodeAdapterPhone.OnClickListener listener, ViewGroup recycler) {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;
@@ -95,21 +95,21 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         setCardMarquee(false);
         binding.text.setActivated(item.isSelected());
         boundItem = item;
-        applyNativeLayout(EpisodeAdapter.getNativeFileSize(item));
-        binding.text.setText(EpisodeAdapter.getNativeDisplayTitle(item));
+        applyNativeLayout(EpisodeAdapterPhone.getNativeFileSize(item));
+        binding.text.setText(EpisodeAdapterPhone.getNativeDisplayTitle(item));
         // 首帧宽度为 0、或列数刚变过时估算可能失准，等布局落定后按真实宽度再纠正一次。
         // 复用后 boundItem 已经指向新 item，这里必须重新取值，不能捕获旧的 fileSize。
         binding.text.post(() -> {
             if (boundItem == null) return;
-            applyNativeLayout(EpisodeAdapter.getNativeFileSize(boundItem));
+            applyNativeLayout(EpisodeAdapterPhone.getNativeFileSize(boundItem));
             // applyNativeLayout 会重置 ellipsize，之后必须补回聚焦/选中态的跑马灯
             setNativeActive(binding.text.hasFocus() || binding.text.isActivated());
         });
         setNativeActive(binding.text.hasFocus() || item.isSelected());
         binding.text.setOnFocusChangeListener((view, hasFocus) -> setNativeActive(hasFocus || binding.text.isActivated()));
         binding.text.setOnClickListener(v -> listener.onItemClick(item));
-        EpisodeAdapter.bindNativeTitlePopup(binding.getRoot(), item);
-        EpisodeAdapter.bindNativeTitlePopup(binding.text, item);
+        EpisodeAdapterPhone.bindNativeTitlePopup(binding.getRoot(), item);
+        EpisodeAdapterPhone.bindNativeTitlePopup(binding.text, item);
     }
 
     private void bindCard(Episode item, TmdbEpisode episode) {
@@ -128,7 +128,7 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         binding.card.setSelected(item.isSelected());
         bindCardActions(item, binding.getRoot(), binding.card, binding.imageFrame, binding.still, binding.textPanel, binding.cardTitle, binding.overview);
 
-        String cardTitle = EpisodeAdapter.getCardTitle(item, episode);
+        String cardTitle = EpisodeAdapterPhone.getCardTitle(item, episode);
         binding.cardTitle.setText(cardTitle);
         binding.cardTitle.setSelected(item.isSelected());
 
@@ -163,7 +163,7 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         boolean showMeta = !TextUtils.isEmpty(meta);
         binding.meta.setVisibility(showMeta ? View.VISIBLE : View.GONE);
         binding.meta.setText(meta);
-        bindFileSize(EpisodeAdapter.getCardFileSize(item, cardTitle), showMeta);
+        bindFileSize(EpisodeAdapterPhone.getCardFileSize(item, cardTitle), showMeta);
         setCardMarquee(true);
     }
 

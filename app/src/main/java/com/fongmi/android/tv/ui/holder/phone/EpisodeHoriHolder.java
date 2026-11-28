@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.holder;
+package com.fongmi.android.tv.ui.holder.phone;
 
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -12,7 +12,7 @@ import androidx.fragment.app.FragmentActivity;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.databinding.AdapterEpisodeHoriBinding;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
 import com.fongmi.android.tv.ui.dialog.phone.EpisodeDetailDialog;
 import com.fongmi.android.tv.ui.helper.EpisodeCardPolicy;
@@ -22,13 +22,13 @@ import com.fongmi.android.tv.utils.ResUtil;
 
 public class EpisodeHoriHolder extends BaseEpisodeHolder {
 
-    private final EpisodeAdapter.OnClickListener listener;
+    private final EpisodeAdapterPhone.OnClickListener listener;
     private final AdapterEpisodeHoriBinding binding;
     private final int maxWidth;
     private boolean useTmdbCard;
     private String fallbackStillUrl = "";
 
-    public EpisodeHoriHolder(@NonNull AdapterEpisodeHoriBinding binding, EpisodeAdapter.OnClickListener listener) {
+    public EpisodeHoriHolder(@NonNull AdapterEpisodeHoriBinding binding, EpisodeAdapterPhone.OnClickListener listener) {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;
@@ -74,7 +74,7 @@ public class EpisodeHoriHolder extends BaseEpisodeHolder {
         binding.card.setSelected(item.isSelected());
         bindCardActions(item, binding.getRoot(), binding.card, binding.still, binding.cardTitle, binding.overview);
 
-        String cardTitle = EpisodeAdapter.getCardTitle(item, tmdbEpisode);
+        String cardTitle = EpisodeAdapterPhone.getCardTitle(item, tmdbEpisode);
         binding.cardTitle.setText(cardTitle);
         binding.cardTitle.setSelected(item.isSelected());
 
@@ -101,7 +101,7 @@ public class EpisodeHoriHolder extends BaseEpisodeHolder {
         } else {
             binding.rating.setVisibility(View.GONE);
         }
-        bindFileSize(EpisodeAdapter.getCardFileSize(item, cardTitle));
+        bindFileSize(EpisodeAdapterPhone.getCardFileSize(item, cardTitle));
         setCardMarquee(true);
     }
 
@@ -113,13 +113,13 @@ public class EpisodeHoriHolder extends BaseEpisodeHolder {
         binding.text.setMaxWidth(maxWidth);
         binding.text.setActivated(item.isSelected());
         setTextMarquee(binding.text.isActivated() || binding.text.hasFocus());
-        binding.text.setText(EpisodeAdapter.getNativeDisplayTitle(item));
-        bindNativeFileSize(EpisodeAdapter.getNativeFileSize(item));
+        binding.text.setText(EpisodeAdapterPhone.getNativeDisplayTitle(item));
+        bindNativeFileSize(EpisodeAdapterPhone.getNativeFileSize(item));
         binding.text.setOnFocusChangeListener((view, hasFocus) -> setTextMarquee(binding.text.isActivated() || hasFocus));
         binding.text.setOnClickListener(v -> listener.onItemClick(item));
         binding.text.post(() -> setTextMarquee(binding.text.isActivated() || binding.text.hasFocus()));
-        EpisodeAdapter.bindNativeTitlePopup(binding.getRoot(), item);
-        EpisodeAdapter.bindNativeTitlePopup(binding.text, item);
+        EpisodeAdapterPhone.bindNativeTitlePopup(binding.getRoot(), item);
+        EpisodeAdapterPhone.bindNativeTitlePopup(binding.text, item);
     }
 
     private void setTextMarquee(boolean active) {
@@ -186,4 +186,3 @@ public class EpisodeHoriHolder extends BaseEpisodeHolder {
         return null;
     }
 }
-

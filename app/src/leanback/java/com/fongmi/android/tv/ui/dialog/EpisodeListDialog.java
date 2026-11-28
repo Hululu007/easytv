@@ -26,7 +26,7 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
 import com.fongmi.android.tv.ui.adapter.ArrayAdapter;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.EpisodeAdapterTv;
 import com.fongmi.android.tv.ui.adapter.tv.FlagAdapterTv;
 import com.fongmi.android.tv.ui.helper.EpisodeRangePolicy;
 import com.fongmi.android.tv.ui.helper.EpisodeSeasonSegments;
@@ -39,7 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.OnClickListener, ArrayAdapter.OnClickListener, EpisodeAdapter.OnClickListener {
+public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.OnClickListener, ArrayAdapter.OnClickListener, EpisodeAdapterTv.OnClickListener {
 
     private static final int TEXT_EPISODE_ROW_HEIGHT_DP = 40;
 
@@ -48,7 +48,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
     private final List<Episode> allEpisodes;
 
     private DialogEpisodeListBinding binding;
-    private EpisodeAdapter episodeAdapter;
+    private EpisodeAdapterTv episodeAdapter;
     private ArrayAdapter arrayAdapter;
     private ArrayAdapter seasonAdapter;
     private FlagAdapterTv flagAdapter;
@@ -167,7 +167,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
         binding.episode.setVerticalSpacing(spacing);
         binding.episode.setNestedScrollingEnabled(false);
         if (tmdbCard) binding.episode.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ITEM);
-        binding.episode.setAdapter(episodeAdapter = new EpisodeAdapter(this, getEpisodeContentWidth()));
+        binding.episode.setAdapter(episodeAdapter = new EpisodeAdapterTv(this, getEpisodeContentWidth()));
         episodeAdapter.setUseTmdbCard(tmdbCard);
         // 弹层自建 adapter，不共享播放页那个实例；不设兜底图的话无 TMDB 数据的集永远是无图卡片
         episodeAdapter.setFallbackStillUrl(fallbackStillUrl);
@@ -329,7 +329,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
     }
 
     private int getTextColumn(List<Episode> episodes) {
-        return Math.min(2, EpisodeAdapter.getColumn(episodes, getEpisodeContentWidth()));
+        return Math.min(2, EpisodeAdapterTv.getColumn(episodes, getEpisodeContentWidth()));
     }
 
     private int getTextColumnWidth(int column) {
@@ -383,7 +383,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
 
     private int getEpisodeRowHeight() {
         return tmdbCard
-                ? ResUtil.dp2px(EpisodeAdapter.GRID_CARD_HEIGHT_DP + EpisodeAdapter.GRID_CARD_BOTTOM_MARGIN_DP)
+                ? ResUtil.dp2px(EpisodeAdapterTv.GRID_CARD_HEIGHT_DP + EpisodeAdapterTv.GRID_CARD_BOTTOM_MARGIN_DP)
                 : ResUtil.dp2px(TEXT_EPISODE_ROW_HEIGHT_DP);
     }
 
@@ -587,7 +587,7 @@ public class EpisodeListDialog extends BaseAlertDialog implements FlagAdapterTv.
 
     @Override
     public void onItemClick(Episode item) {
-        ((EpisodeAdapter.OnClickListener) requireActivity()).onItemClick(item);
+        ((EpisodeAdapterTv.OnClickListener) requireActivity()).onItemClick(item);
         dismiss();
     }
 

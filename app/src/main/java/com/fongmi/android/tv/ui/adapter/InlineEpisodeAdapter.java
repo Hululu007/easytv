@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+
+import com.fongmi.android.tv.ui.adapter.EpisodeTitles;
 import android.content.res.ColorStateList;
 import android.text.TextUtils;
 import android.view.ViewGroup;
@@ -113,7 +115,7 @@ public class InlineEpisodeAdapter extends RecyclerView.Adapter<InlineEpisodeAdap
 
     private String getTitle(Episode item) {
         String title = titles.get(item);
-        return TextUtils.isEmpty(title) ? EpisodeAdapter.getTitle(item) : title;
+        return TextUtils.isEmpty(title) ? EpisodeTitles.getTitle(item) : title;
     }
 
     @Override

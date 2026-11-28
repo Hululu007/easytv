@@ -11,7 +11,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.FragmentEpisodeBinding;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.bean.ViewType;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -19,7 +19,7 @@ import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EpisodeFragment extends BaseFragment implements EpisodeAdapter.OnClickListener {
+public class EpisodeFragment extends BaseFragment implements EpisodeAdapterPhone.OnClickListener {
 
     private FragmentEpisodeBinding mBinding;
 
@@ -60,12 +60,12 @@ public class EpisodeFragment extends BaseFragment implements EpisodeAdapter.OnCl
     }
 
     private void setRecyclerView() {
-        EpisodeAdapter adapter;
+        EpisodeAdapterPhone adapter;
         mBinding.recycler.setHasFixedSize(true);
         mBinding.recycler.setItemAnimator(null);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(getContext(), getSpanCount()));
         mBinding.recycler.addItemDecoration(new SpaceItemDecoration(getSpanCount(), 8));
-        mBinding.recycler.setAdapter(adapter = new EpisodeAdapter(this, ViewType.GRID, getItems()));
+        mBinding.recycler.setAdapter(adapter = new EpisodeAdapterPhone(this, ViewType.GRID, getItems()));
         adapter.setUseTmdbCard(useTmdbCard());
         mBinding.recycler.scrollToPosition(adapter.getPosition());
     }

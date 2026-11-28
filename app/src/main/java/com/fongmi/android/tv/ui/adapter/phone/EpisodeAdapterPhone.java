@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.os.Handler;
 import android.os.Looper;
@@ -21,8 +21,8 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
 import com.fongmi.android.tv.bean.ViewType;
 import com.fongmi.android.tv.ui.custom.EpisodeTitlePopup;
-import com.fongmi.android.tv.ui.holder.EpisodeGridHolder;
-import com.fongmi.android.tv.ui.holder.EpisodeHoriHolder;
+import com.fongmi.android.tv.ui.holder.phone.EpisodeGridHolder;
+import com.fongmi.android.tv.ui.holder.phone.EpisodeHoriHolder;
 import com.fongmi.android.tv.utils.EpisodeTitleCompact;
 import com.fongmi.android.tv.utils.EpisodeTitleFormatter;
 import com.fongmi.android.tv.utils.Task;
@@ -31,7 +31,7 @@ import com.google.android.material.textview.MaterialTextView;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EpisodeAdapter extends RecyclerView.Adapter<BaseEpisodeHolder> {
+public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder> {
 
     private final OnClickListener listener;
     private final List<Episode> mItems;
@@ -45,11 +45,11 @@ public class EpisodeAdapter extends RecyclerView.Adapter<BaseEpisodeHolder> {
     private boolean nativeGridExpanded;
     private String fallbackStillUrl = "";
 
-    public EpisodeAdapter(OnClickListener listener, int viewType) {
+    public EpisodeAdapterPhone(OnClickListener listener, int viewType) {
         this(listener, viewType, new ArrayList<>());
     }
 
-    public EpisodeAdapter(OnClickListener listener, int viewType, ArrayList<Episode> items) {
+    public EpisodeAdapterPhone(OnClickListener listener, int viewType, ArrayList<Episode> items) {
         this.listener = listener;
         this.viewType = viewType;
         this.mItems = items;

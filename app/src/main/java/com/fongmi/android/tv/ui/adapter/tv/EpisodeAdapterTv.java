@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHolder> {
+public class EpisodeAdapterTv extends RecyclerView.Adapter<EpisodeAdapterTv.ViewHolder> {
 
     private static final int VIEW_TYPE_TEXT = 0;
     private static final int VIEW_TYPE_CARD = 1;
@@ -57,19 +57,19 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
     private boolean verticalGridMode = false;
     private String fallbackStillUrl = "";
 
-    public EpisodeAdapter(OnClickListener listener) {
+    public EpisodeAdapterTv(OnClickListener listener) {
         this(listener, null, ResUtil.getScreenWidth() - ResUtil.dp2px(48));
     }
 
-    public EpisodeAdapter(OnClickListener listener, OnLongClickListener longClickListener) {
+    public EpisodeAdapterTv(OnClickListener listener, OnLongClickListener longClickListener) {
         this(listener, longClickListener, ResUtil.getScreenWidth() - ResUtil.dp2px(48));
     }
 
-    public EpisodeAdapter(OnClickListener listener, int maxWidth) {
+    public EpisodeAdapterTv(OnClickListener listener, int maxWidth) {
         this(listener, null, maxWidth);
     }
 
-    public EpisodeAdapter(OnClickListener listener, OnLongClickListener longClickListener, int maxWidth) {
+    public EpisodeAdapterTv(OnClickListener listener, OnLongClickListener longClickListener, int maxWidth) {
         mListener = listener;
         mLongClickListener = longClickListener;
         mItems = new ArrayList<>();

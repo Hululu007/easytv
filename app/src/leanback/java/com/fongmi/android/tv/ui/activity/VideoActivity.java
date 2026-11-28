@@ -125,7 +125,7 @@ import com.fongmi.android.tv.following.FollowingSource;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.adapter.ArrayAdapter;
 import com.fongmi.android.tv.ui.adapter.BackdropAdapter;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.EpisodeAdapterTv;
 import com.fongmi.android.tv.ui.adapter.tv.FlagAdapterTv;
 import com.fongmi.android.tv.ui.adapter.tv.ParseAdapterTv;
 import com.fongmi.android.tv.ui.adapter.PartAdapter;
@@ -269,7 +269,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.Listener, TrackDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapterTv.OnClickListener, EpisodeAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterTv.OnClickListener, ParseAdapterTv.OnClickListener, Clock.Callback, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.host.TmdbDetailHost, ControlDialog.Listener, CastDialog.Listener, com.fongmi.android.tv.ui.novel.NovelReaderHost {
+public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.Listener, TrackDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapterTv.OnClickListener, EpisodeAdapterTv.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterTv.OnClickListener, ParseAdapterTv.OnClickListener, Clock.Callback, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.host.TmdbDetailHost, ControlDialog.Listener, CastDialog.Listener, com.fongmi.android.tv.ui.novel.NovelReaderHost {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -396,8 +396,8 @@ private boolean runtimeSourceOnly;
     private Observer<Result> mObservePlayer;
     private Observer<Result> mObserveSearch;
     private Observer<SearchProgress> mObserveSearchProgress;
-    private EpisodeAdapter mEpisodeAdapter;
-    private EpisodeAdapter mEpisodeGridAdapter;
+    private EpisodeAdapterTv mEpisodeAdapter;
+    private EpisodeAdapterTv mEpisodeGridAdapter;
     private QualityAdapter mQualityAdapter;
     private ArrayAdapter mArrayAdapter;
     private ParseAdapterTv mParseAdapter;
@@ -1595,7 +1595,7 @@ private boolean runtimeSourceOnly;
     }
 
     private String getEpisodeTitle(Episode episode) {
-        return episode == null ? "" : EpisodeAdapter.getTitle(episode);
+        return episode == null ? "" : EpisodeAdapterTv.getTitle(episode);
     }
 
     private CharSequence getPlaybackControlTitle() {
@@ -2042,12 +2042,12 @@ private boolean runtimeSourceOnly;
         mBinding.episode.setHorizontalSpacing(ResUtil.dp2px(8));
         mBinding.episode.setVerticalSpacing(ResUtil.dp2px(8));
         mBinding.episode.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
-        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapter(this, this::onEpisodeLongClick));
+        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapterTv(this, this::onEpisodeLongClick));
         mEpisodeAdapter.setColumn(1); // 横向滚动，固定1列
         int episodeGridSpan = getEpisodeGridSpanCount();
         mBinding.episodeGrid.setItemAnimator(null);
         mBinding.episodeGrid.setLayoutManager(new GridLayoutManager(this, episodeGridSpan));
-        mBinding.episodeGrid.setAdapter(mEpisodeGridAdapter = new EpisodeAdapter(this, this::onEpisodeLongClick));
+        mBinding.episodeGrid.setAdapter(mEpisodeGridAdapter = new EpisodeAdapterTv(this, this::onEpisodeLongClick));
         mEpisodeGridAdapter.setGridMode(true);
         mEpisodeGridAdapter.setVerticalGridMode(true);
         mEpisodeGridAdapter.setColumn(episodeGridSpan);
@@ -2320,7 +2320,7 @@ private boolean runtimeSourceOnly;
     }
 
     private int getEpisodeColumn() {
-        return mEpisodeAdapter == null ? 8 : EpisodeAdapter.getColumn(mEpisodeAdapter.getItems());
+        return mEpisodeAdapter == null ? 8 : EpisodeAdapterTv.getColumn(mEpisodeAdapter.getItems());
     }
 
     private int getEpisodeGridSpanCount() {
@@ -4154,7 +4154,7 @@ private boolean runtimeSourceOnly;
 
     private void setUpstreamNativeEpisodeItems(List<Episode> items, boolean scrollToCurrent) {
         episodeGridMode = true;
-        int column = EpisodeAdapter.getColumn(items);
+        int column = EpisodeAdapterTv.getColumn(items);
         mBinding.episodeHeader.setVisibility(View.GONE);
         mBinding.episodeReverse.setVisibility(View.GONE);
         mBinding.episodeViewMode.setVisibility(View.GONE);

@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.activity;
 
+
+import com.fongmi.android.tv.ui.adapter.EpisodeTitles;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ComponentName;
@@ -161,7 +163,6 @@ import com.fongmi.android.tv.utils.MediaTitleRequest;
 import com.fongmi.android.tv.utils.MediaTitleResolution;
 import com.fongmi.android.tv.title.MediaTitleResolver;
 import com.fongmi.android.tv.subtitle.SubtitlePlaybackSession;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
 import com.fongmi.android.tv.ui.adapter.InlineEpisodeAdapter;
 import com.fongmi.android.tv.ui.adapter.TmdbEpisodeAdapter;
 import com.fongmi.android.tv.ui.adapter.TmdbPersonAdapter;
@@ -9541,7 +9542,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private String inlineEpisodeTitle(Episode episode, List<Episode> episodes) {
         EpisodePosition position = episodePosition(episode, episodes);
         String title = tmdbEpisodeTitle(position.season(), position.number());
-        if (TextUtils.isEmpty(title) || !TmdbEpisodeMatcher.shouldApply(episode, position.number(), title)) return EpisodeAdapter.getTitle(episode);
+        if (TextUtils.isEmpty(title) || !TmdbEpisodeMatcher.shouldApply(episode, position.number(), title)) return EpisodeTitles.getTitle(episode);
         return TmdbEpisodeAdapter.getTitle(episode, position.number(), title);
     }
 

@@ -27,7 +27,7 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
 import com.fongmi.android.tv.setting.PlayerSetting;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.EpisodeGroupAdapter;
 import com.fongmi.android.tv.ui.adapter.phone.FlagAdapterPhone;
 import com.fongmi.android.tv.bean.ViewType;
@@ -42,12 +42,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, EpisodeAdapter.OnClickListener {
+public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, EpisodeAdapterPhone.OnClickListener {
 
     private DialogEpisodeListBinding binding;
     private EpisodeGroupAdapter groupAdapter;
     private EpisodeGroupAdapter seasonAdapter;
-    private EpisodeAdapter episodeAdapter;
+    private EpisodeAdapterPhone episodeAdapter;
     private SpaceItemDecoration episodeDecoration;
     private FlagAdapterPhone flagAdapter;
     private List<Flag> flags;
@@ -169,7 +169,7 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
         binding.episode.setItemAnimator(null);
         binding.episode.setLayoutManager(new GridLayoutManager(requireContext(), episodeSpanCount));
         binding.episode.addItemDecoration(episodeDecoration = new SpaceItemDecoration(episodeSpanCount, 8));
-        binding.episode.setAdapter(episodeAdapter = new EpisodeAdapter(this, ViewType.GRID));
+        binding.episode.setAdapter(episodeAdapter = new EpisodeAdapterPhone(this, ViewType.GRID));
         episodeAdapter.setUseTmdbCard(tmdbCard);
         // 弹层自建 adapter，不共享播放页那个实例；不设兜底图的话无 TMDB 数据的集永远是无图卡片
         episodeAdapter.setFallbackStillUrl(fallbackStillUrl);
@@ -384,7 +384,7 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
 
     @Override
     public void onItemClick(Episode item) {
-        ((EpisodeAdapter.OnClickListener) requireActivity()).onItemClick(item);
+        ((EpisodeAdapterPhone.OnClickListener) requireActivity()).onItemClick(item);
         dismiss();
     }
 }

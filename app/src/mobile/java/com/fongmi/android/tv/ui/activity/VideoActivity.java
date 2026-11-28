@@ -142,7 +142,7 @@ import com.fongmi.android.tv.setting.TmdbSourceState;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.utils.MediaTitleRequest;
 import com.fongmi.android.tv.subtitle.SubtitlePlaybackSession;
-import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.EpisodeGroupAdapter;
 import com.fongmi.android.tv.ui.adapter.phone.FlagAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.phone.ParseAdapterPhone;
@@ -269,7 +269,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialog.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapter.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
+public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialog.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -425,7 +425,7 @@ private int mAudioBackgroundRandomNonce;
     private Observer<Result> mObserveDetail;
     private Observer<Result> mObservePlayer;
     private Observer<Result> mObserveSearch;
-    private EpisodeAdapter mEpisodeAdapter;
+    private EpisodeAdapterPhone mEpisodeAdapter;
     private EpisodeGroupAdapter mEpisodeGroupAdapter;
     private SpaceItemDecoration mEpisodeDecoration;
     private QualityAdapter mQualityAdapter;
@@ -1617,7 +1617,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private String getEpisodeTitle(Episode episode) {
-        return episode == null ? "" : EpisodeAdapter.getTitle(episode);
+        return episode == null ? "" : EpisodeAdapterPhone.getTitle(episode);
     }
 
     private CharSequence getPlaybackControlTitle() {
@@ -2073,7 +2073,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.episode.setItemAnimator(null);
         mBinding.episode.setLayoutManager(new GridLayoutManager(this, mEpisodeSpanCount));
         mBinding.episode.addItemDecoration(mEpisodeDecoration = new SpaceItemDecoration(mEpisodeSpanCount, 8));
-        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapter(this, ViewType.GRID));
+        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapterPhone(this, ViewType.GRID));
         mEpisodeAdapter.setOnTitleReadyListener(this::onEpisodeTitlesReady);
         installEpisodeLongPressFallback();
         mBinding.episode.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -2124,7 +2124,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                             if (mEpisodeAdapter == null) return;
                             int current = mBinding.episode.getChildAdapterPosition(child);
                             if (current == RecyclerView.NO_POSITION || current >= mEpisodeAdapter.getItems().size()) return;
-                            EpisodeAdapter.showTitlePopup(child, mEpisodeAdapter.getItems().get(current));
+                            EpisodeAdapterPhone.showTitlePopup(child, mEpisodeAdapter.getItems().get(current));
                         };
                         handler.postDelayed(pending, ViewConfiguration.getLongPressTimeout());
                         break;
@@ -3786,7 +3786,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (useTmdbCard) return getEpisodeGridSpanCount();
         if (items.size() == 1) return 1;
         int maxLen = 0;
-        for (Episode item : items) maxLen = Math.max(maxLen, EpisodeAdapter.getNativeDisplayTitle(item).length());
+        for (Episode item : items) maxLen = Math.max(maxLen, EpisodeAdapterPhone.getNativeDisplayTitle(item).length());
         if (isOriginalEnhancedEpisodeFallback()) {
             return EpisodeGridLayoutPolicy.getOriginalEnhancedFallbackSpan(items.size(), maxLen, PlayerSetting.getEpisodeColumn());
         }
@@ -4059,7 +4059,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             ArrayList<Episode> items = new ArrayList<>(getCurrentEpisodeItems());
             android.util.Log.d("VideoActivity", "First episode tmdbEpisode=" + (items.isEmpty() ? "empty" : (items.get(0).getTmdbEpisode() != null ? "not null" : "null")));
             int viewType = !mEpisodeGridMode ? ViewType.HORI : ViewType.GRID;
-            mEpisodeAdapter = new EpisodeAdapter(this, viewType, items);
+            mEpisodeAdapter = new EpisodeAdapterPhone(this, viewType, items);
             mEpisodeAdapter.setOnTitleReadyListener(this::onEpisodeTitlesReady);
             mEpisodeAdapter.setUseTmdbCard(useTmdbCard);
             mEpisodeAdapter.setNativeGridExpanded(mEpisodeGridMode && !useTmdbCard && isOriginalEnhancedEpisodeFallback());

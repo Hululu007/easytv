@@ -29,7 +29,8 @@ import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.UserAdRule;
 import com.fongmi.android.tv.impl.ParseCallback;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.ui.dialog.WebDialog;
+import com.fongmi.android.tv.ui.dialog.tv.WebDialog;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.utils.RuleIdUtil;
 import com.fongmi.android.tv.utils.WebSniffHeaders;
 import com.fongmi.android.tv.utils.WebViewUtil;
@@ -80,7 +81,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private Pattern sniff;
     private LinkedHashSet<String> urls;
     private WebResourceResponse empty;
-    private WebDialog dialog;
+    private Object dialog;
     private Runnable timer;
     private boolean stopped;
     private boolean detect;
@@ -364,12 +365,16 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private void showDialog() {
         if (dialog != null || App.activity() == null) return;
         if (getParent() != null) ((ViewGroup) getParent()).removeView(this);
-        dialog = WebDialog.create(this).show();
+        dialog = DeviceModePolicy.current().isTv()
+                ? WebDialog.create(this).show()
+                : com.fongmi.android.tv.ui.dialog.phone.WebDialog.create(this).show();
         App.removeCallbacks(timer);
     }
 
     private void hideDialog() {
-        if (dialog != null) dialog.dismiss();
+        if (dialog instanceof com.fongmi.android.tv.ui.dialog.tv.WebDialog tv) tv.dismiss();
+        else if (dialog instanceof com.fongmi.android.tv.ui.dialog.phone.WebDialog phone) phone.dismiss();
+        dialog = null;
         dialog = null;
     }
 

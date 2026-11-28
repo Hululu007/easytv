@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -9,18 +9,18 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.EpgData;
-import com.fongmi.android.tv.databinding.AdapterEpgDataBinding;
+import com.fongmi.android.tv.databinding.AdapterEpgDataPhoneBinding;
 import com.fongmi.android.tv.setting.LiveSetting;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class EpgDataAdapter extends RecyclerView.Adapter<EpgDataAdapter.ViewHolder> {
+public class EpgDataAdapterPhone extends RecyclerView.Adapter<EpgDataAdapterPhone.ViewHolder> {
 
     private final OnClickListener listener;
     private final List<EpgData> mItems;
 
-    public EpgDataAdapter(OnClickListener listener) {
+    public EpgDataAdapterPhone(OnClickListener listener) {
         this.listener = listener;
         this.mItems = new ArrayList<>();
     }
@@ -58,7 +58,7 @@ public class EpgDataAdapter extends RecyclerView.Adapter<EpgDataAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterEpgDataBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterEpgDataPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -82,9 +82,9 @@ public class EpgDataAdapter extends RecyclerView.Adapter<EpgDataAdapter.ViewHold
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterEpgDataBinding binding;
+        private final AdapterEpgDataPhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterEpgDataBinding binding) {
+        ViewHolder(@NonNull AdapterEpgDataPhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

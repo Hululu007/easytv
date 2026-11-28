@@ -45,7 +45,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Entity
-public class History implements Diffable<History> {
+public class History implements Diffable<History>, HistoryDisplayPolicy.View {
+
 
     private static final long HISTORY_REFRESH_DEBOUNCE = 500;
     /** 线路内核表用独立 Gson：历史记录在无 App 上下文的单元测试里也会被构造。 */
@@ -662,6 +663,12 @@ public class History implements Diffable<History> {
 
     @NonNull
     public String getKey() {
+        return key;
+    }
+
+    /** 消费契约里的身份名；与 {@link #getKey()} 恒等（{@code key} 是冻结的 {@code @PrimaryKey}）。 */
+    @Override
+    public String identity() {
         return key;
     }
 

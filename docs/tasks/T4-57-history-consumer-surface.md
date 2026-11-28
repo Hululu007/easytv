@@ -45,23 +45,25 @@ getSpeedOverride     return speedOverride;
 `getPlaybackTimeText`、`getRevPlayText`、`getSubtitleSource`、`getWallPic`、`isRevSort`、
 `getDisplayIdentity`）。
 
-### 3.2 外部调用的 45 个，集中度极高
+### 3.2 外部调用的 45 个 getter
 
-| 次数 | 文件数 | getter |
-|---:|---:|---|
-| 603 | 186 | `getKey` |
-| 220 | 44 | `getTmdbId` |
-| 206 | 50 | `getMediaType` |
-| 103 | 36 | `getCid` |
-| 84 | 36 | `getDuration` |
-| 83 | 14 | `getPlayer` |
-| 82 | 34 | `getPosition` |
-| 79 | 34 | `getSiteKey` |
-| 70 | 21 | `getFlag` |
-| 65 | 20 | `getYear` |
+> **统计口径更正（2026-11-28）**：本节原先写作「`getKey` 603 次 / 186 文件」，
+> 那是**全仓 `.getKey()` 的统计**——`Vod.getKey()`、`Site.getKey()`、`Flag.getKey()`
+> 全都算进去了，共 814 次。引用 `History` 的文件只有 **41 个 import / 基线口径 50 个**。
+> 按 `History` 的实际消费面，`getKey` 的真实调用量远低于 603，不构成「接口必须暴露
+> `getKey`」的理由。
 
-**前 10 个 getter 占绝大部分调用。** 这是「窄接口」的形状：
-一个 `HistoryView` 若只暴露这 10–15 个读取器，能覆盖绝大多数消费方。
+真正的 `History` key 拼接重复只有 **5 处**（用户 2026-11-28 指出，已核实）：
+
+| 位置 | 拼接形式 |
+|---|---|
+| `bean/HistoryDisplayPolicy:81-82` | `cid + ":" + mediaType + ":" + tmdbId + ":" + historyKey` |
+| `bean/HistoryDisplayPolicy:113` | `mediaType + ":" + tmdbId` |
+| `bean/TmdbSeasonProgress:57` | `cid + ":" + mediaType + ":" + tmdbId + ":season:" + seasonNumber` |
+| `following/FollowingIdentity:24` | `"source:" + cid + ":" + siteKey + ":" + vodId` |
+| `bean/History` 内部的 `forPlaybackKey` / 重绑路径 | 复制与重绑，非独立拼接 |
+
+**这 5 处才是 `identity()` 应该收拢的逻辑**——不是「暴露 `getKey()` 让 186 个文件各自拼」。
 
 ## 四、关键发现：50 个文件分两类，比例是 15 : 35
 

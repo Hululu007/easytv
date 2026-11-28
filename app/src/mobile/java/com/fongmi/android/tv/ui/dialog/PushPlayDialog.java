@@ -11,7 +11,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.databinding.DialogDeviceBinding;
+import com.fongmi.android.tv.databinding.DialogDevicePhoneBinding;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.ui.adapter.SyncDeviceAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -23,7 +23,7 @@ public class PushPlayDialog extends BaseBottomSheetDialog implements SyncDeviceA
     private static final String TAG = "push_play_discovery";
 
     private final NsdDeviceDiscovery discovery = new NsdDeviceDiscovery(this);
-    private DialogDeviceBinding binding;
+    private DialogDevicePhoneBinding binding;
     private SyncDeviceAdapter adapter;
     private ScanTask scanTask = new ScanTask(this);
     private Listener listener;
@@ -44,7 +44,7 @@ public class PushPlayDialog extends BaseBottomSheetDialog implements SyncDeviceA
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogDeviceBinding.inflate(inflater, container, false);
+        return binding = DialogDevicePhoneBinding.inflate(inflater, container, false);
     }
 
     @Override

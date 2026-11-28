@@ -17,7 +17,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.databinding.DialogDeviceBinding;
+import com.fongmi.android.tv.databinding.DialogDevicePhoneBinding;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.ui.adapter.SyncDeviceAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -61,7 +61,7 @@ public class ApkPushDialog extends BaseBottomSheetDialog implements SyncDeviceAd
     private final Device target;
     private final Uri uri;
 
-    private DialogDeviceBinding binding;
+    private DialogDevicePhoneBinding binding;
     private SyncDeviceAdapter adapter;
     private ScanTask scanTask = new ScanTask(this);
     private Call uploadCall;
@@ -98,7 +98,7 @@ public class ApkPushDialog extends BaseBottomSheetDialog implements SyncDeviceAd
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogDeviceBinding.inflate(inflater, container, false);
+        return binding = DialogDevicePhoneBinding.inflate(inflater, container, false);
     }
 
     @Override

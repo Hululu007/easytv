@@ -23,7 +23,7 @@ import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Device;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Keep;
-import com.fongmi.android.tv.databinding.DialogDeviceBinding;
+import com.fongmi.android.tv.databinding.DialogDevicePhoneBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.ScanActivity;
@@ -48,7 +48,7 @@ public class SyncDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
     private final OkHttpClient client;
     private final TypedArray mode;
 
-    private DialogDeviceBinding binding;
+    private DialogDevicePhoneBinding binding;
     private DeviceAdapter adapter;
     private ScanTask scanTask;
     private String type;
@@ -90,7 +90,7 @@ public class SyncDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogDeviceBinding.inflate(inflater, container, false);
+        return binding = DialogDevicePhoneBinding.inflate(inflater, container, false);
     }
 
     @Override

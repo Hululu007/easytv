@@ -21,7 +21,9 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.CastVideo;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.databinding.DialogDeviceBinding;
+import com.fongmi.android.tv.databinding.DialogDeviceTvBinding;
+import com.fongmi.android.tv.databinding.DialogDevicePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.dlna.DLNACast;
 import com.fongmi.android.tv.dlna.DLNACastManager;
 import com.fongmi.android.tv.server.Server;
@@ -47,7 +49,10 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
     private final FormBody.Builder body;
     private final OkHttpClient client;
 
-    private DialogDeviceBinding binding;
+    private ViewBinding binding;
+    private androidx.recyclerview.widget.RecyclerView recycler;
+    private androidx.appcompat.widget.AppCompatImageView refresh;
+    private androidx.appcompat.widget.AppCompatImageView scan;
     private DeviceAdapter adapter;
     private ScanTask scanTask;
     private CastVideo video;
@@ -101,12 +106,17 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogDeviceBinding.inflate(inflater, container, false);
+        if (DeviceModePolicy.current().isTv()) {
+            DialogDeviceTvBinding tv = DialogDeviceTvBinding.inflate(inflater, container, false);
+            recycler = tv.recycler; refresh = tv.refresh; scan = tv.scan; return binding = tv;
+        }
+        DialogDevicePhoneBinding phone = DialogDevicePhoneBinding.inflate(inflater, container, false);
+        recycler = phone.recycler; refresh = phone.refresh; scan = phone.scan; return binding = phone;
     }
 
     @Override
     protected void initView() {
-        binding.scan.setVisibility(fm ? View.VISIBLE : View.GONE);
+        this.scan.setVisibility(fm ? View.VISIBLE : View.GONE);
         DLNACastManager.get().init(requireActivity());
         DLNACastManager.get().setDeviceListener(this);
         setRecyclerView();
@@ -115,18 +125,18 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
 
     @Override
     protected void initEvent() {
-        binding.scan.setOnClickListener(v -> onScan());
-        binding.refresh.setOnClickListener(v -> onRefresh());
+        this.scan.setOnClickListener(v -> onScan());
+        this.refresh.setOnClickListener(v -> onRefresh());
     }
 
     private void setRecyclerView() {
-        binding.recycler.setHasFixedSize(false);
-        binding.recycler.setAdapter(adapter = new DeviceAdapter(this));
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
+        this.recycler.setHasFixedSize(false);
+        this.recycler.setAdapter(adapter = new DeviceAdapter(this));
+        this.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
     }
 
     private void setRecyclerVisible() {
-        binding.recycler.setVisibility(adapter.getItemCount() > 0 ? View.VISIBLE : View.GONE);
+        this.recycler.setVisibility(adapter.getItemCount() > 0 ? View.VISIBLE : View.GONE);
     }
 
     private void getDevice() {
@@ -157,7 +167,7 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
 
     @Override
     public void onDeviceAdded(Device device) {
-        binding.recycler.setVisibility(View.VISIBLE);
+        this.recycler.setVisibility(View.VISIBLE);
         adapter.sort(device);
     }
 
@@ -168,7 +178,7 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
 
     @Override
     public void onFind(Device device) {
-        binding.recycler.setVisibility(View.VISIBLE);
+        this.recycler.setVisibility(View.VISIBLE);
         adapter.sort(device);
     }
 

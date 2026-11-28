@@ -13,7 +13,7 @@ import com.fongmi.android.tv.databinding.ActivitySettingDanmakuBinding;
 import com.fongmi.android.tv.impl.DanmakuListener;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
-import com.fongmi.android.tv.ui.dialog.DanmakuApiDialog;
+import com.fongmi.android.tv.ui.dialog.tv.DanmakuApiDialogTv;
 
 public class SettingDanmakuActivity extends BaseActivity implements DanmakuListener {
 
@@ -79,7 +79,7 @@ public class SettingDanmakuActivity extends BaseActivity implements DanmakuListe
     }
 
     private void onDanmakuApi(View view) {
-        DanmakuApiDialog.show(this);
+        DanmakuApiDialogTv.show(this);
     }
 
     @Override

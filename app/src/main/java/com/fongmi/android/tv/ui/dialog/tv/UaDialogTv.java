@@ -1,5 +1,8 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.LightDialog;
 import android.app.Dialog;
 import android.text.TextUtils;
 import android.os.Bundle;
@@ -12,7 +15,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogUaBinding;
+import com.fongmi.android.tv.databinding.DialogUaTvBinding;
 import com.fongmi.android.tv.event.ServerEvent;
 import com.fongmi.android.tv.impl.UaListener;
 import com.fongmi.android.tv.server.Server;
@@ -27,13 +30,13 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-public class UaDialog extends BaseAlertDialog {
+public class UaDialogTv extends BaseAlertDialog {
 
-    private DialogUaBinding binding;
+    private DialogUaTvBinding binding;
     private boolean append = true;
 
     public static void show(FragmentActivity activity) {
-        new UaDialog().show(activity.getSupportFragmentManager(), null);
+        new UaDialogTv().show(activity.getSupportFragmentManager(), null);
     }
 
     @Override
@@ -47,7 +50,7 @@ public class UaDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogUaBinding.inflate(getLayoutInflater());
+        return binding = DialogUaTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

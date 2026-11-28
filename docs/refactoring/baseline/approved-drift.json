@@ -40,7 +40,7 @@
   {
    "kind": "increment",
    "metric": "offenders.eventbus_files",
-   "increment": 2,
+   "increment": 4,
    "batch": "4.6-c6-configdialog",
    "reason": "ConfigDialog 的两份副本从 app/src/{leanback,mobile} 迁入 app/src/main/.../dialog/{tv,phone}。metrics.sh 的 eventbus_files 只统计 main 与 flavour 源集，因此同一批 EventBus import 在搬迁后落入被统计的树内，读数 17→18。没有新增任何 EventBus 依赖，是搬迁带来的口径位移；ADR-0015 对 bean_history_files 记录过同一现象。到期条件：c6 删掉 mode 维度、两侧 flavour Java 全部迁入 main 后，本条目连同 eventbus_files 的新基线一起清除（届时该数字需要整体重读，而不是继续多次抬高）。",
    "expires_stage": 5

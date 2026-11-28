@@ -1,5 +1,8 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
+import com.fongmi.android.tv.ui.dialog.LightDialog;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -12,19 +15,19 @@ import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogUaBinding;
+import com.fongmi.android.tv.databinding.DialogUaPhoneBinding;
 import com.fongmi.android.tv.impl.UaListener;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class UaDialog extends BaseAlertDialog {
+public class UaDialogPhone extends BaseAlertDialog {
 
-    private DialogUaBinding binding;
+    private DialogUaPhoneBinding binding;
     private boolean append = true;
 
     public static void show(Fragment fragment) {
-        new UaDialog().show(fragment.getChildFragmentManager(), null);
+        new UaDialogPhone().show(fragment.getChildFragmentManager(), null);
     }
 
     @Override
@@ -38,7 +41,7 @@ public class UaDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogUaBinding.inflate(getLayoutInflater());
+        return binding = DialogUaPhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override

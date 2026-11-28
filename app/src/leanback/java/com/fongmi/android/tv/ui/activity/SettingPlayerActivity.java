@@ -31,7 +31,7 @@ import com.fongmi.android.tv.ui.dialog.PlayerOsdDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerButtonConfigDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.tv.SpeedDialog;
-import com.fongmi.android.tv.ui.dialog.UaDialog;
+import com.fongmi.android.tv.ui.dialog.tv.UaDialogTv;
 import com.fongmi.android.tv.ui.dialog.VideoAspectModeDialog;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -163,7 +163,7 @@ public class SettingPlayerActivity extends BaseActivity implements UaListener, B
     }
 
     private void onUa(View view) {
-        UaDialog.show(this);
+        UaDialogTv.show(this);
     }
 
     @Override

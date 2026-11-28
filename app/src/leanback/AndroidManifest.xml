@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -30,11 +31,13 @@
              IllegalArgumentException。不要在这里补回来——重复定义会触发清单合并冲突。 -->
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.ScanActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.HomeActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="true"
@@ -142,6 +145,7 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.LiveActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="true"
@@ -150,6 +154,7 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.VideoActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation"
             android:launchMode="singleTop"
@@ -157,12 +162,14 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.TmdbDetailActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:parentActivityName=".ui.activity.HomeActivity"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.WebThemeDetailActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="false"
@@ -170,18 +177,21 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.TmdbPersonActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:parentActivityName=".ui.activity.HomeActivity"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.AudioActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:parentActivityName=".ui.activity.HomeActivity"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.KeepActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
@@ -192,6 +202,7 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.SearchActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape"
@@ -203,16 +214,19 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.HistoryActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.ViewingReportActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.FileActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
@@ -267,11 +281,13 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.AppBrandingActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            tools:node="remove"
             android:name=".ui.activity.PluginManagerActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:screenOrientation="sensorLandscape" />
@@ -282,6 +298,7 @@
             android:foregroundServiceType="mediaPlayback" />
 
         <service
+            tools:node="remove"
             android:name=".service.DLNACastService"
             android:exported="false" />
 

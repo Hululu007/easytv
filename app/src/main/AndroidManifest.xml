@@ -246,5 +246,141 @@
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
+        <service
+            android:name=".service.DLNACastService"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity.AppBrandingActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.AudioActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.FileActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.HistoryActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="android.intent.category.BROWSABLE"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Splash"
+            android:windowSoftInputMode="adjustPan"
+            android:resource="@xml/searchable"
+            android:mimeType="audio/*"
+            android:scheme="jianpian"
+            >
+            <intent-filter>
+                            <action android:name="android.intent.action.SEARCH" />
+                        </intent-filter>
+                        <meta-data
+                            android:name="android.app.searchable"
+                            android:resource="@xml/searchable" />
+                        <intent-filter>
+                            <action android:name="android.intent.action.SEND" />
+                            <category android:name="android.intent.category.DEFAULT" />
+                            <data android:mimeType="text/plain" />
+                        </intent-filter>
+                        <intent-filter>
+                            <action android:name="android.intent.action.VIEW" />
+
+                            <category android:name="android.intent.category.DEFAULT" />
+                            <category android:name="android.intent.category.BROWSABLE" />
+
+                            <data android:scheme="content" />
+                            <data android:scheme="file" />
+                            <data android:mimeType="video/*" />
+                            <data android:mimeType="audio/*" />
+                            <data android:mimeType="text/plain" />
+                            <data android:mimeType="application/x-bittorrent" />
+                        </intent-filter>
+                        <intent-filter>
+                            <action android:name="android.intent.action.VIEW" />
+
+                            <category android:name="android.intent.category.DEFAULT" />
+                            <category android:name="android.intent.category.BROWSABLE" />
+
+                            <data android:scheme="smb" />
+                            <data android:scheme="rtmp" />
+                            <data android:scheme="rtsp" />
+                            <data android:scheme="http" />
+                            <data android:scheme="https" />
+                            <data android:mimeType="video/*" />
+                            <data android:mimeType="audio/*" />
+                        </intent-filter>
+                        <intent-filter>
+                            <action android:name="android.intent.action.VIEW" />
+
+                            <category android:name="android.intent.category.DEFAULT" />
+                            <category android:name="android.intent.category.BROWSABLE" />
+
+                            <data android:scheme="ed2k" />
+                            <data android:scheme="magnet" />
+                            <data android:scheme="thunder" />
+                            <data android:scheme="jianpian" />
+                        </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.activity.KeepActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.LiveActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true" />
+        <activity
+            android:name=".ui.activity.PluginManagerActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.ScanActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.SearchActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustPan" />
+        <activity
+            android:name=".ui.activity.TmdbDetailActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true" />
+        <activity
+            android:name=".ui.activity.TmdbPersonActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.VideoActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true" />
+        <activity
+            android:name=".ui.activity.ViewingReportActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name=".ui.activity.WebThemeDetailActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser" />
+
     </application>
 </manifest>

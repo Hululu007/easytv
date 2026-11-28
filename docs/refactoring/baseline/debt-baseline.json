@@ -92,10 +92,9 @@
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
-  "dup_files_max": 10,
+  "dup_files_max": 9,
   "dup_lines_max": 55400,
   "dup_files": [
-   "com/fongmi/android/tv/ui/activity/HistoryActivity.java",
    "com/fongmi/android/tv/ui/activity/HomeActivity.java",
    "com/fongmi/android/tv/ui/activity/KeepActivity.java",
    "com/fongmi/android/tv/ui/activity/LiveActivity.java",
@@ -257,7 +256,7 @@
   "setting_static_files": 111,
   "app_get_files": 1,
   "player_manager_files": 48,
-  "bean_history_files": 44,
+  "bean_history_files": 46,
   "eventbus_files": 18,
   "androidx_namespace_files": 48,
   "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",

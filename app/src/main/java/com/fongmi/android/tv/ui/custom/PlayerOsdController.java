@@ -1690,8 +1690,6 @@ public class PlayerOsdController {
         return "app proxy 开" + (TextUtils.isEmpty(url) ? "" : " " + shortText(url, 36));
     }
 
-
-
     private boolean supports(MediaCodecInfo.VideoCapabilities caps, int width, int height, double fps) {
         try {
             return caps.areSizeAndRateSupported(width, height, fps) || caps.areSizeAndRateSupported(height, width, fps);
@@ -1709,7 +1707,6 @@ public class PlayerOsdController {
     private String yesNo(boolean value) {
         return value ? "是" : "否";
     }
-
 
     private String sourceType(String scheme, String path, String url) {
         String lower = url.toLowerCase(Locale.US);

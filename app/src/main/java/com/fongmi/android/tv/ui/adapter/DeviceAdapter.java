@@ -1,14 +1,19 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import android.view.View;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.databinding.AdapterDeviceBinding;
+import com.google.android.material.textview.MaterialTextView;
+import com.fongmi.android.tv.databinding.AdapterDeviceTvBinding;
+import com.fongmi.android.tv.databinding.AdapterDevicePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,17 +42,17 @@ public class DeviceAdapter extends BaseDiffAdapter<Device, DeviceAdapter.ViewHol
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterDeviceBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Device item = getItem(position);
-        holder.binding.name.setText(item.getName());
-        holder.binding.host.setText(item.getHost());
-        holder.binding.type.setImageResource(getIcon(item));
-        holder.binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
-        holder.binding.getRoot().setOnLongClickListener(v -> listener.onLongClick(item));
+        holder.name.setText(item.getName());
+        holder.host.setText(item.getHost());
+        holder.type.setImageResource(getIcon(item));
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+        holder.itemView.setOnLongClickListener(v -> listener.onLongClick(item));
     }
 
     private int getIcon(Device item) {
@@ -56,11 +61,24 @@ public class DeviceAdapter extends BaseDiffAdapter<Device, DeviceAdapter.ViewHol
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterDeviceBinding binding;
+        private final MaterialTextView host;
+        private final MaterialTextView name;
+        private final AppCompatImageView type;
 
-        ViewHolder(@NonNull AdapterDeviceBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, MaterialTextView host, MaterialTextView name, AppCompatImageView type) {
+            super(root);
+            this.host = host;
+            this.name = name;
+            this.type = type;
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterDeviceTvBinding b = AdapterDeviceTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.host, b.name, b.type);
+        }
+        AdapterDevicePhoneBinding b = AdapterDevicePhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.host, b.name, b.type);
     }
 }

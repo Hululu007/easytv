@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.utils;
 
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

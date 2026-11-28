@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import android.view.View;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.widget.TextView;

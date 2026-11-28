@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import androidx.appcompat.widget.AppCompatImageView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,7 +10,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.bean.Live;
-import com.fongmi.android.tv.databinding.AdapterLiveBinding;
+import com.google.android.material.textview.MaterialTextView;
+import com.fongmi.android.tv.databinding.AdapterLiveTvBinding;
+import com.fongmi.android.tv.databinding.AdapterLivePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 import java.util.List;
 
@@ -49,32 +53,45 @@ public class LiveAdapter extends RecyclerView.Adapter<LiveAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterLiveBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Live item = mItems.get(position);
-        holder.binding.text.setText(item.getDisplayName());
-        holder.binding.text.setSelected(item.isSelected());
-        holder.binding.boot.setImageResource(item.getBootIcon());
-        holder.binding.pass.setImageResource(item.getPassIcon());
-        holder.binding.boot.setVisibility(action ? View.VISIBLE : View.GONE);
-        holder.binding.pass.setVisibility(action ? View.VISIBLE : View.GONE);
-        holder.binding.text.setOnClickListener(v -> listener.onItemClick(item));
-        holder.binding.boot.setOnClickListener(v -> listener.onBootClick(position, item));
-        holder.binding.pass.setOnClickListener(v -> listener.onPassClick(position, item));
-        holder.binding.boot.setOnLongClickListener(v -> listener.onBootLongClick(item));
-        holder.binding.pass.setOnLongClickListener(v -> listener.onPassLongClick(item));
+        holder.text.setText(item.getDisplayName());
+        holder.text.setSelected(item.isSelected());
+        holder.boot.setImageResource(item.getBootIcon());
+        holder.pass.setImageResource(item.getPassIcon());
+        holder.boot.setVisibility(action ? View.VISIBLE : View.GONE);
+        holder.pass.setVisibility(action ? View.VISIBLE : View.GONE);
+        holder.text.setOnClickListener(v -> listener.onItemClick(item));
+        holder.boot.setOnClickListener(v -> listener.onBootClick(position, item));
+        holder.pass.setOnClickListener(v -> listener.onPassClick(position, item));
+        holder.boot.setOnLongClickListener(v -> listener.onBootLongClick(item));
+        holder.pass.setOnLongClickListener(v -> listener.onPassLongClick(item));
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterLiveBinding binding;
+        private final AppCompatImageView boot;
+        private final AppCompatImageView pass;
+        private final MaterialTextView text;
 
-        ViewHolder(@NonNull AdapterLiveBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, AppCompatImageView boot, AppCompatImageView pass, MaterialTextView text) {
+            super(root);
+            this.boot = boot;
+            this.pass = pass;
+            this.text = text;
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterLiveTvBinding b = AdapterLiveTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.boot, b.pass, b.text);
+        }
+        AdapterLivePhoneBinding b = AdapterLivePhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.boot, b.pass, b.text);
     }
 }

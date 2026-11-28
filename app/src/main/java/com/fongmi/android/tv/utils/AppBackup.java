@@ -468,7 +468,6 @@ public final class AppBackup {
         }
     }
 
-
     public static final class CreateResult {
 
         public final String warning;

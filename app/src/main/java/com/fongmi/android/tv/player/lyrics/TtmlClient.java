@@ -303,7 +303,6 @@ public class TtmlClient {
         return request.searchKeywords();
     }
 
-
     private int durationScore(int wantedSec, int actualSec) {
         if (wantedSec <= 0 || actualSec <= 0) return 0;
         int delta = Math.abs(wantedSec - actualSec);

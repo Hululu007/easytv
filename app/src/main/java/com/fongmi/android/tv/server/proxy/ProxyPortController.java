@@ -130,7 +130,6 @@ public final class ProxyPortController implements AutoCloseable {
                 && config.configuredPort() == server.actualPort();
     }
 
-
     private long revisionFor(ProxyRuntimeConfig config, ProxyDomainRuleSet rules) {
         return config.equals(activeConfig) && rules.equals(activeRules)
                 ? configRevision

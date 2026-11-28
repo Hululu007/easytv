@@ -786,8 +786,6 @@ public final class NovelRouter {
         return isStaleChapterResult();
     }
 
-
-
     /** 关闭后的静默期：刚返回时残留的回调一律不再拉起阅读器。 */
     private static boolean justClosed() {
         return readerClosedAt > 0 && android.os.SystemClock.elapsedRealtime() - readerClosedAt < 1500;

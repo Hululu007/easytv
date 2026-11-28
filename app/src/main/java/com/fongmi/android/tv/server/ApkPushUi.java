@@ -73,7 +73,6 @@ public final class ApkPushUi {
         if (value != null) value.onRelaySetupSaved(serverUrl);
     }
 
-
     /** A live progress surface. */
     public interface Handle {
         void setProgress(int progress, long bytes, long total, long speed, long elapsed);

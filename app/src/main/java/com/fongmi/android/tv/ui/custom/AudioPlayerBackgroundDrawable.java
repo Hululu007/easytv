@@ -541,15 +541,6 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
         paint.setStyle(Paint.Style.FILL);
     }
 
-
-
-
-
-
-
-
-
-
     private void drawRibbon(Canvas canvas, int w, int h, float startY, float endY, int color, int edgeColor) {
         path.reset();
         path.moveTo(-w * 0.18f, h * startY);
@@ -693,12 +684,6 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
         paint.setShader(null);
         canvas.drawPath(path, paint);
     }
-
-
-
-
-
-
 
     private void drawSoftFlow(Canvas canvas, int w, int h, int seed, float startY, float endY, float thickness, int color, int edgeColor) {
         float phase = randomRange(seed, 700, -0.12f, 0.12f);
@@ -1168,7 +1153,6 @@ public class AudioPlayerBackgroundDrawable extends Drawable {
         paint.setStrokeCap(Paint.Cap.BUTT);
         paint.setStyle(Paint.Style.FILL);
     }
-
 
     private void drawReadability(Canvas canvas, int w, int h) {
         paint.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x5E000000, 0x1A000000, 0x8C000000}, new float[]{0f, 0.46f, 1f}, Shader.TileMode.CLAMP));

@@ -1298,8 +1298,6 @@ public class TmdbUIAdapter {
                 + EpisodeSeasonSnapshot.structureFingerprint(flag == null ? null : flag.getEpisodes(), seasonCounts);
     }
 
-
-
     static void clearEpisodeMetadata(Flag flag) {
         if (flag == null || flag.getEpisodes() == null) return;
         for (Episode episode : flag.getEpisodes()) {
@@ -1365,7 +1363,6 @@ public class TmdbUIAdapter {
             return episodeCount;
         }
     }
-
 
     private String activityIntentTitle() {
         return activity == null || activity.getIntent() == null ? "" : activity.getIntent().getStringExtra("name");
@@ -1494,7 +1491,6 @@ public class TmdbUIAdapter {
                 activity.getIntent().getStringExtra("key"),
                 activity.getIntent().getStringExtra("id"));
     }
-
 
     private void notifyVodChanged(Vod vod, int generation, RefreshEvent.Type type) {
         if (vod == null || !isCurrentGeneration(generation)) return;
@@ -2402,7 +2398,6 @@ public class TmdbUIAdapter {
         return tmdbService.backdrops(tmdbDetail, tmdbConfig);
     }
 
-
     public List<String> getPosters() {
         if (tmdbDetail == null) return new ArrayList<>();
         return tmdbService.posters(tmdbDetail, tmdbConfig);
@@ -2686,8 +2681,6 @@ public class TmdbUIAdapter {
             if (eventVod != null) notifyVodChanged(eventVod, generation, RefreshEvent.Type.VOD_PERSONAL);
         });
     }
-
-
 
     private boolean appendUnique(List<TmdbItem> target, List<TmdbItem> source) {
         if (target == null || source == null || source.isEmpty()) return false;

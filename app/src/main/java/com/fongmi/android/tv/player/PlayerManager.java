@@ -1407,7 +1407,6 @@ public class PlayerManager implements ParseCallback {
         if (listener != null) listener.accept(applied);
     }
 
-
     /**
      * 轨道就绪后把待校验的外挂字幕选成当前轨道，并复核真实结果。
      *
@@ -4309,7 +4308,6 @@ public void resetTrack(int type) {
         return evaluateIjkFirstFrameWatchdog(facts, sample, now);
     }
 
-
     private boolean evaluateIjkFirstFrameWatchdog(
             IjkRuntimeProfileController.Facts facts,
             IjkRuntimeProfileController.RuntimeSample sample,
@@ -6541,14 +6539,6 @@ public void resetTrack(int type) {
         });
     }
 
-
-
-
-
-
-
-
-
     private void setMediaItemNow(long timeout, boolean notifyPrepare) {
         if (spec == null || spec.getUrl() == null || engine == null) return;
         prepareExoFrameSchedulingForNewPlayback();
@@ -6832,8 +6822,6 @@ public void resetTrack(int type) {
                 && canWarmLutPipeline()
                 && TextUtils.isEmpty(getLutUnavailableReason());
     }
-
-
 
     public void applyLut(boolean notify) {
         applyLut(notify, false);

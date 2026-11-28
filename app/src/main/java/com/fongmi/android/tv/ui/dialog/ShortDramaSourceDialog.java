@@ -165,7 +165,6 @@ public class ShortDramaSourceDialog {
         updateChipsDisplay();
     }
 
-
     private boolean matchesRule(List<String> rules, Site site) {
         String key = site.getKey() == null ? "" : site.getKey().toLowerCase(Locale.ROOT);
         String name = site.getName() == null ? "" : site.getName().toLowerCase(Locale.ROOT);
@@ -197,7 +196,6 @@ public class ShortDramaSourceDialog {
     private String displayName(Site site) {
         return site.getDisplayName();
     }
-
 
     private String toJsonArray(List<String> values) {
         if (values == null || values.isEmpty()) return "[]";

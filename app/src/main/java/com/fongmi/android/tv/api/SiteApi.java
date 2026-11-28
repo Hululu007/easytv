@@ -190,7 +190,6 @@ public class SiteApi {
         return result;
     }
 
-
     /**
      * 把详情结果写进缓存，除非这条不该缓存。
      *

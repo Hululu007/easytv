@@ -944,7 +944,6 @@ public class HomeWebController {
         webView.setVisibility(View.GONE);
     }
 
-
     public void setTopMargin(int margin) {
         ViewGroup.LayoutParams layoutParams = webView.getLayoutParams();
         if (!(layoutParams instanceof ViewGroup.MarginLayoutParams params) || params.topMargin == margin) return;
@@ -1500,7 +1499,6 @@ public class HomeWebController {
             return false;
         }
     }
-
 
     private boolean recreateWebView() {
         return replaceWebView(dataProfile, true);

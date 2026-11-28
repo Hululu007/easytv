@@ -291,7 +291,6 @@ import java.util.regex.Pattern;
 
 public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.Listener, Clock.Callback, PlayerGesture.Listener, SubtitlePlaybackSession.Host, TmdbDetailHost, PluginSurface.ImmersiveAware {
 
-
     private static final int CHIP_STROKE_DP = 1;
     private static final int CHIP_MAX_WIDTH_DP = 240;
     /**
@@ -521,7 +520,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      */
     private final com.fongmi.android.tv.ui.detail.inline.InlinePlaybackState inlineState =
             new com.fongmi.android.tv.ui.detail.inline.InlinePlaybackState();
-
 
     private final List<View> inlineCustomActionViews = new ArrayList<>();
     private AlertDialog aiSeasonLoadingDialog;
@@ -2320,8 +2318,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private boolean isCompactWidth() {
         return getResources().getConfiguration().smallestScreenWidthDp < 600;
     }
-
-
 
     private Drawable cinemaBackdropShade() {
         if (lightTheme) return cinemaLightBackdropShade();
@@ -4792,8 +4788,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return color;
     }
 
-
-
     private void fetchDoubanRating(String key) {
         if (isTmdbSourceOnly()) return;
         String title = ratingTitle();
@@ -4945,8 +4939,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.overview.setEllipsize(overviewExpanded ? null : TextUtils.TruncateAt.END);
         binding.overviewToggle.setText(overviewExpanded ? R.string.detail_collapse : R.string.detail_expand);
     }
-
-
 
     private void bindSource() {
         boolean hasFlags = vod != null && vod.getFlags() != null && !vod.getFlags().isEmpty();
@@ -5382,8 +5374,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         });
     }
 
-
-
     private void onDetailEpisodeFocusChange(View view, boolean focused) {
         if (binding == null) return;
         if (!focused) {
@@ -5618,12 +5608,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /** 该 View 是否位于 binding.scroll 之内。 */
 
-
     /**
      * 该 View 是否是横向列表（RecyclerView）里的条目。
      * 这类条目有各自的滚动/对齐逻辑，这里不再叠加通用留白，避免相互打架。
      */
-
 
     /**
      * 按钮/控件获得焦点时保留上下间距。
@@ -5700,8 +5688,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         int delta = Math.min(nextTop - viewBottom, anchorTop - (viewTop + topMargin));
         binding.scroll.scrollBy(0, delta);
     }
-
-
 
     private boolean focusDetailEpisodeToolButton(int direction) {
         if (binding == null || binding.episodeHeader.getVisibility() != View.VISIBLE) return false;
@@ -5835,8 +5821,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return bestPosition;
     }
 
-
-
     private boolean focusDetailEpisode() {
         if (episodeAdapter == null || episodeAdapter.getItemCount() == 0) return false;
         int position = Math.max(0, episodeAdapter.getPosition(selectedEpisode));
@@ -5911,8 +5895,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             alignDetailEpisodeFocusedCardNow(focusedView);
         });
     }
-
-
 
     private void alignDetailEpisodeFocusedCardNow(View focusedView) {
         if (binding == null || binding.scroll.getHeight() <= 0) return;
@@ -5997,8 +5979,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             binding.episodeContainer.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         }
     }
-
-
 
     private void updateEpisodeLayoutForCurrentItems() {
         if (episodeAdapter == null || binding == null) return;
@@ -6288,7 +6268,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return explicitSeasonCache;
     }
 
-
     private boolean hasCompleteExplicitSeasonMapping(List<Episode> episodes) {
         return EpisodeSeasonPolicy.hasCompleteExplicitSeasonMapping(sourceSeasonNumbers(episodes), seasonNumbers);
     }
@@ -6338,7 +6317,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (number >= 0) return number;
         return sourceEpisodeSeasonNumber();
     }
-
 
     private int sourceEpisodeSeasonNumber() {
         List<Flag> flags = selectedFlag != null ? List.of(selectedFlag) : vod == null ? List.of() : vod.getFlags();
@@ -6899,7 +6877,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return TextUtils.join(" · ", metas);
     }
 
-
     private void showPhotoDialog(int position, String url) {
         if (TextUtils.isEmpty(url)) return;
         showPhotoDialog(position, url, new ArrayList<>(tmdbEpisodePhotos));
@@ -7209,7 +7186,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         setRequestedOrientation(target);
     }
 
-
     private String episodeMeta(JsonObject detail) {
         List<String> parts = new ArrayList<>();
         try {
@@ -7374,7 +7350,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
         return distinct.size() > 1;
     }
-
 
     private String currentInlineHistoryCacheKey() {
         if (history == null || selectedFlag == null) return "";
@@ -7794,8 +7769,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         inlineState.displaySuppressUntil = Math.max(inlineState.displaySuppressUntil, SystemClock.uptimeMillis() + LEANBACK_FUSION_EXIT_DISPLAY_SUPPRESS_MS);
         return true;
     }
-
-
 
     private long inlineControlsHideDelayMs() {
         return Util.isMobile() ? Constant.INTERVAL_HIDE : INLINE_CONTROLS_HIDE_DELAY_MS;
@@ -8775,7 +8748,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         FileChooser.from(inlineLutDir).showDirectory();
     }
 
-
     private boolean showInlinePlayerChoice() {
         if (service() == null || player().isEmpty()) return false;
         String[] kernels = PlayerKernelDialog.kernels(getResources());
@@ -9644,8 +9616,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setBackground(background);
     }
 
-
-
     private MaterialButton createInlineEpisodeModeButton() {
         MaterialButton button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         button.setMinWidth(ResUtil.dp2px(72));
@@ -9686,8 +9656,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setStrokeColor(ColorStateList.valueOf(focused ? focusStroke() : colors.lineStrong));
         button.setStrokeWidth(focused ? focusRingWidthPx() : ResUtil.dp2px(1));
     }
-
-
 
     private void updateInlineEpisodeLayoutManager(RecyclerView recycler) {
         RecyclerView.LayoutManager current = recycler.getLayoutManager();
@@ -10161,8 +10129,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         binding.scroll.requestLayout();
         setNightMode();
     }
-
-
 
     private void exitInlineFullscreen() {
         if (!inlineState.fullscreen) return;
@@ -12405,24 +12371,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return candidates;
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     private String tmdbMatchSourceText(String keyword, @Nullable Vod sourceVod) {
         StringBuilder builder = new StringBuilder(Objects.toString(keyword, ""));
         if (sourceVod != null) {
@@ -12614,8 +12562,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         button.setPadding(horizontal, vertical, horizontal, vertical);
     }
 
-
-
     private void addMetaChip(String text) {
         if (TextUtils.isEmpty(text)) return;
         text = TmdbTextParsing.normalizeImdbBrand(text);
@@ -12696,16 +12642,11 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         return item;
     }
 
-
     private String yearLabel() {
         String date = releaseDate();
         if (!TextUtils.isEmpty(date) && date.length() >= 4) return date.substring(0, 4);
         return vod == null ? "" : vod.getYear();
     }
-
-
-
-
 
     private boolean hasTmdbOverview() {
         return !TextUtils.isEmpty(tmdbOverview());
@@ -12744,7 +12685,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (matchedTmdbItem == null) return getString(R.string.detail_media_unknown);
         return "tv".equalsIgnoreCase(matchedTmdbItem.getMediaType()) ? getString(R.string.detail_media_tv) : getString(R.string.detail_media_movie);
     }
-
 
     private String firstCountry() {
         return TmdbMatchScoring.firstCountry(matchedTmdbDetail);
@@ -12942,6 +12882,5 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     /** 消歧候选的 lite 详情（只用于打分）；赢家再取完整详情渲染。 */
-
 
 }

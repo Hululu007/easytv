@@ -98,7 +98,6 @@ public final class SearchResultFilter {
         return -1;
     }
 
-
     private static boolean numbersCompatible(String candidateDigits, String queryDigits) {
         if (queryDigits.isEmpty()) return true;
         return queryDigits.equals(candidateDigits);

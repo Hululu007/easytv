@@ -114,7 +114,6 @@ public class PlaybackPerformanceSetting {
         applyAuto();
     }
 
-
     private static void applyAutoProfile(int kernel) {
         KernelPerformanceSetting.applyPreset(kernel, PROFILE_AUTO);
         if (kernel == PlayerSetting.EXO) {
@@ -784,7 +783,6 @@ public class PlaybackPerformanceSetting {
         return normalized != PROFILE_AUTO || !overridden;
     }
 
-
     private static synchronized void migrateAutoLightProfiles() {
         if (Prefers.getBoolean(KEY_PROFILE_AUTO_LIGHT_MIGRATED)) return;
         try {
@@ -810,7 +808,6 @@ public class PlaybackPerformanceSetting {
         }
     }
 
-
     private static PlaybackProfileMergePolicy.Resolution
     profileMergeResolution() {
         Map<String, ?> values;
@@ -827,7 +824,6 @@ public class PlaybackPerformanceSetting {
                         values.get(KEY_PROFILE_MERGE_ROLLED_BACK),
                         values.get(KEY_PROFILE_MERGE_MIGRATED_MASK)));
     }
-
 
     private static int rawProfile(int kernel) {
         return rawProfileValue(
@@ -861,7 +857,6 @@ public class PlaybackPerformanceSetting {
             return clampProfile(fallback);
         }
     }
-
 
     private static void applyKernelSpecificPreset(int kernel, int profile) {
         if (kernel == PlayerSetting.EXO) {

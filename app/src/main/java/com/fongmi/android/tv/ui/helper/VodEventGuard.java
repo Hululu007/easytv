@@ -59,7 +59,6 @@ public final class VodEventGuard {
         return item;
     }
 
-
     private VodEventGuard() {
     }
 }

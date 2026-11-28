@@ -97,7 +97,6 @@ public final class RemoteTrustDialog {
         com.fongmi.android.tv.server.ApkPushUi.installRelaySaved(RemoteTrustDialog::onRelaySetupSaved);
     }
 
-
     private static final int PAGE_DEVICES = 0;
     private static final int PAGE_DETAIL = 1;
     private static final int PAGE_SETTINGS = 2;
@@ -763,7 +762,6 @@ public final class RemoteTrustDialog {
         }
         applyServer(activity, binding);
     }
-
 
     private static void applyServer(FragmentActivity activity, Binding binding) {
         RemoteProfile profile;
@@ -2769,7 +2767,6 @@ public final class RemoteTrustDialog {
         return device.lastSeen <= 0 ? "" : " · " + new SimpleDateFormat("MM-dd HH:mm", Locale.ROOT).format(new Date(device.lastSeen));
     }
 
-
     private static String deviceRole(Context context, RemoteProfile profile, RemoteDevice device) {
         return profile != null && TextUtils.equals(profile.deviceId, device.deviceId) ? context.getString(R.string.remote_trust_self_device) : context.getString(R.string.remote_trust_controlled_device);
     }
@@ -3261,7 +3258,6 @@ public final class RemoteTrustDialog {
         binding.actions.add(button);
     }
 
-
     private static GradientDrawable background(Context context, String color, int stroke, int radius) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(Color.parseColor(color));
@@ -3347,7 +3343,6 @@ public final class RemoteTrustDialog {
     private static LinearLayoutCompat.LayoutParams fixedHeight(Context context, int heightDp) {
         return new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, heightDp));
     }
-
 
     private static LinearLayoutCompat.LayoutParams topMargin(LinearLayoutCompat.LayoutParams params, int topDp) {
         params.topMargin = dp(AppContext.current().context(), topDp);

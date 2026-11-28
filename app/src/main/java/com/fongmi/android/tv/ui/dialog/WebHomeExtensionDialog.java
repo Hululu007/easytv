@@ -590,7 +590,6 @@ public class WebHomeExtensionDialog extends BaseAlertDialog {
         }
     }
 
-
     private String currentSourcesJson() {
         JsonArray array = new JsonArray();
         for (WebHomeExtensionSourceStore.Entry source : WebHomeExtensionSourceStore.list()) array.add(sourceJson(source));
@@ -645,7 +644,6 @@ public class WebHomeExtensionDialog extends BaseAlertDialog {
         if (WebHomeExtensionSourceStore.SOURCE_TYPE_LINK.equals(sourceType)) WebHomeExtensionSourceStore.saveLink(source.getId(), inputText(editor.name), runAt(editor.runAtGroup, editor.startId, editor.idleId), inputText(editor.link), match, source.isEnabled(), "");
         else WebHomeExtensionSourceStore.saveCodeMeta(source.getId(), inputText(editor.name), runAt(editor.runAtGroup, editor.startId, editor.idleId), match, inputText(editor.code), source.isEnabled(), "", sourceType);
     }
-
 
     private MaterialButtonToggleGroup toggleGroup() {
         MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(requireContext());

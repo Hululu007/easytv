@@ -49,7 +49,6 @@ public class PlayerDetailController extends BaseTmdbDetailModeController {
         return true;
     }
 
-
     @Override
     public void onExitFullscreen() {
         host.closeDetailFullscreenPlayer();

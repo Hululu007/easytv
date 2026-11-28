@@ -160,8 +160,6 @@ public final class MediaTitleResolver {
         return compatible;
     }
 
-
-
     private String aiSkipReason(MediaTitleRequest request, MediaTitleResolution resolution, boolean forceAi) {
         if (!request.isAllowAi()) return "request-disabled";
         if (!SettingSource.current().getBoolean(SettingKeys.AI_TITLE_EXTRACTION, false)) return "setting-disabled";

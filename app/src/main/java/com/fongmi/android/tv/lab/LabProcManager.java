@@ -289,7 +289,6 @@ public final class LabProcManager {
         }
     }
 
-
     private static int pgrpOf(int pid) {
         try {
             String stat = new String(java.nio.file.Files.readAllBytes(new File("/proc/" + pid + "/stat").toPath()), java.nio.charset.StandardCharsets.UTF_8);

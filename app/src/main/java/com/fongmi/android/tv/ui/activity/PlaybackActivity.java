@@ -873,7 +873,6 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         if (SpiderDebug.isEnabled()) SpiderDebug.log("surface-size", "%s", message);
     }
 
-
     @SuppressWarnings("deprecation")
     private int displayRotation() {
         Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R

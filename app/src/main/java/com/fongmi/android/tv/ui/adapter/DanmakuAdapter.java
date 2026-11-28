@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import android.widget.TextView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Danmaku;
-import com.fongmi.android.tv.databinding.AdapterDanmakuBinding;
+import com.fongmi.android.tv.databinding.AdapterDanmakuPhoneBinding;
+import com.fongmi.android.tv.databinding.AdapterDanmakuTvBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,23 +57,29 @@ public class DanmakuAdapter extends RecyclerView.Adapter<DanmakuAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterDanmakuBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterDanmakuTvBinding tv = AdapterDanmakuTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(tv.getRoot(), tv.text);
+        }
+        AdapterDanmakuPhoneBinding phone = AdapterDanmakuPhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(phone.getRoot(), phone.text);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Danmaku item = mItems.get(position);
-        holder.binding.text.setText(item.getName());
-        holder.binding.text.setSelected(item.isSelected());
+        holder.text.setText(item.getName());
+        holder.text.setSelected(item.isSelected());
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
 
-        private final AdapterDanmakuBinding binding;
+        private final android.widget.TextView text;
 
-        public ViewHolder(@NonNull AdapterDanmakuBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        public ViewHolder(@NonNull android.view.View root, @NonNull android.widget.TextView text) {
+            super(root);
+            this.text = text;
             itemView.setClickable(true);
             itemView.setFocusable(true);
             itemView.setOnClickListener(this);

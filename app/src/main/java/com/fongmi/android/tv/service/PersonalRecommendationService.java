@@ -1666,7 +1666,6 @@ public class PersonalRecommendationService {
         }
     }
 
-
     public static final class DoubanRating {
 
         private static final DoubanRating EMPTY = new DoubanRating("", "", "", 0, 0.0);

@@ -517,7 +517,6 @@ public class CustomCspDialog extends BaseAlertDialog {
         form.name.requestFocus();
     }
 
-
     private boolean saveEdit() {
         if (editor == null || editingItem == null) return false;
         editor.sync();
@@ -1000,9 +999,6 @@ public class CustomCspDialog extends BaseAlertDialog {
         container.addView(layout, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return container;
     }
-
-
-
 
     private void updateOtherInput(TextInputEditText input, TextInputLayout layout, String field, JsonElement value) {
         boolean stringField = CustomCspSetting.isOtherStringField(field);

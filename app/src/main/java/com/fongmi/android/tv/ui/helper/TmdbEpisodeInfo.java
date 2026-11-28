@@ -73,7 +73,6 @@ public final class TmdbEpisodeInfo {
                 lastSeason, lastEpisode, scope.season, scope.totalEpisodes, scope.airedEpisodes);
     }
 
-
     private static State seriesState(JsonObject detail, JsonObject next, int lastEpisode) {
         String status = string(detail, "status").toLowerCase(Locale.ROOT);
         if (status.contains("cancel")) return State.CANCELED;

@@ -47,7 +47,6 @@ import java.util.concurrent.TimeUnit;
 @Entity
 public class History implements Diffable<History>, HistoryView {
 
-
     private static final long HISTORY_REFRESH_DEBOUNCE = 500;
     /** 线路内核表用独立 Gson：历史记录在无 App 上下文的单元测试里也会被构造。 */
     private static final Gson KERNEL_JSON = new Gson();

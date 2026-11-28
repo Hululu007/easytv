@@ -431,7 +431,6 @@ public class TmdbHeaderView {
         if (headerRoot != null) headerRoot.setVisibility(View.VISIBLE);
     }
 
-
     public void refreshRecommendations() {
         if (boundAdapter == null || headerRoot == null || recommendationAdapter == null) return;
         bindRecommendationRow(R.id.tmdbRecommendationsLabel, R.id.tmdbRecommendations, recommendationAdapter, boundAdapter.getRecommendations());
@@ -689,7 +688,6 @@ public class TmdbHeaderView {
         java.util.List<String> photos = photoAdapter.getItems();
         com.fongmi.android.tv.ui.dialog.PhotoViewerDialog.show(activity, photos, position, null);
     }
-
 
     private void onPosterClick(String url, int position) {
         if (TextUtils.isEmpty(url)) return;
@@ -1268,7 +1266,6 @@ public class TmdbHeaderView {
     /**
      * 异步请求 OMDB 并渲染多来源评分。匹配不到数据时保持隐藏。
      */
-
 
     private String omdbRatingCacheKey(String imdbId, String omdbApiKey) {
         return imdbId + "|" + omdbApiKey;

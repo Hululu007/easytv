@@ -27,7 +27,6 @@ public class TmdbImageSelector {
                 : backdrops(detail, backdropBase, limit);
     }
 
-
     public static List<String> backdrops(JsonObject detail, String backdropBase, int limit) {
         List<Candidate> candidates = new ArrayList<>();
         addImages(candidates, detail, "backdrops", backdropBase, Orientation.LANDSCAPE);
@@ -57,7 +56,6 @@ public class TmdbImageSelector {
         }
         return urls;
     }
-
 
     public static String poster(JsonObject detail, String imageBase, String fallback) {
         List<Candidate> candidates = new ArrayList<>();

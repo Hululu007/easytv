@@ -157,7 +157,6 @@ public final class TmdbProxy {
         return prefix + target + suffix;
     }
 
-
     public static boolean isAuto(String value) {
         return AUTO.equalsIgnoreCase(value == null ? "" : value.trim());
     }

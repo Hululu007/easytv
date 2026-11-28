@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import android.view.View;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -7,7 +8,10 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Word;
-import com.fongmi.android.tv.databinding.AdapterSearchHotWordBinding;
+import com.google.android.material.textview.MaterialTextView;
+import com.fongmi.android.tv.databinding.AdapterSearchHotWordTvBinding;
+import com.fongmi.android.tv.databinding.AdapterSearchHotWordPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 public class HotWordAdapter extends BaseDiffAdapter<Word.Data, HotWordAdapter.ViewHolder> {
 
@@ -20,23 +24,32 @@ public class HotWordAdapter extends BaseDiffAdapter<Word.Data, HotWordAdapter.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterSearchHotWordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Word.Data item = getItem(position);
-        holder.binding.text.setText(item.getTitle());
-        holder.binding.text.setOnClickListener(v -> listener.onItemClick(item.getTitle()));
+        holder.text.setText(item.getTitle());
+        holder.text.setOnClickListener(v -> listener.onItemClick(item.getTitle()));
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterSearchHotWordBinding binding;
+        private final MaterialTextView text;
 
-        public ViewHolder(@NonNull AdapterSearchHotWordBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        public ViewHolder(@NonNull android.view.View root, MaterialTextView text) {
+            super(root);
+            this.text = text;
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterSearchHotWordTvBinding b = AdapterSearchHotWordTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.text);
+        }
+        AdapterSearchHotWordPhoneBinding b = AdapterSearchHotWordPhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.text);
     }
 }

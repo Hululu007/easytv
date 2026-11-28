@@ -1361,9 +1361,6 @@ public class GitCloudDialog extends BaseAlertDialog {
         });
     }
 
-
-
-
     private void handleDownloadFileUri(Uri uri) {
         GitFile file = pendingDownloadFile;
         pendingDownloadFile = null;
@@ -1731,7 +1728,6 @@ public class GitCloudDialog extends BaseAlertDialog {
     private String firstPath(List<String> paths) {
         return paths == null || paths.isEmpty() ? "" : (paths.get(0) == null ? "" : paths.get(0));
     }
-
 
     private void backup() {
         if (!requireAccount("备份需要先添加账号")) return;

@@ -135,7 +135,6 @@ public final class ChoiceDialog extends DialogFragment {
         return index < 0 ? 0 : index + 4;
     }
 
-
     public static void showSingle(Fragment fragment, int titleRes, CharSequence[] items, int selected, OnChoice choice) {
         showSingle(fragment.getChildFragmentManager(), fragment.getString(titleRes), items, selected, choice);
     }

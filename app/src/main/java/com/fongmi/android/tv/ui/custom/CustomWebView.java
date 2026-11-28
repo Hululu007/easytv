@@ -69,7 +69,6 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
         });
     }
 
-
     private static final String TAG = CustomWebView.class.getSimpleName();
 
     private static final Pattern PLAYER = Pattern.compile("player.*https?://");
@@ -216,7 +215,6 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
             }
         };
     }
-
 
     /**
      * 部分解析站（虾米/jx.m3u8.tv/jx.hls.one 等同源引擎）的签名脚本依赖

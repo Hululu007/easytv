@@ -6,9 +6,9 @@ import androidx.leanback.widget.Presenter;
 
 import com.fongmi.android.tv.bean.Vod;
 
-public abstract class BaseVodHolder extends Presenter.ViewHolder {
+public abstract class BaseVodHolderTv extends Presenter.ViewHolder {
 
-    public BaseVodHolder(View view) {
+    public BaseVodHolderTv(View view) {
         super(view);
     }
 

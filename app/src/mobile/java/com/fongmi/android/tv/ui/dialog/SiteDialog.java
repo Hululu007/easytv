@@ -32,7 +32,7 @@ import com.fongmi.android.tv.ui.adapter.SiteAdapter;
 import com.fongmi.android.tv.ui.adapter.SiteGroupAdapter;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
-import com.fongmi.android.tv.ui.helper.SiteDialogTheme;
+import com.fongmi.android.tv.ui.helper.SiteDialogThemePhone;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -86,7 +86,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     @Override
     protected void initView() {
-        SiteDialogTheme theme = SiteDialogTheme.resolve(binding.getRoot().getContext(), Setting.getDynamicColor());
+        SiteDialogThemePhone theme = SiteDialogThemePhone.resolve(binding.getRoot().getContext(), Setting.getDynamicColor());
         binding.getRoot().setBackgroundResource(R.drawable.shape_site_dialog);
         binding.keyword.setTextColor(theme.onSurface());
         binding.keyword.setHintTextColor(theme.onSurfaceVariant());

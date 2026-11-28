@@ -36,7 +36,7 @@ import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.ui.adapter.SiteAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
-import com.fongmi.android.tv.ui.helper.SiteDialogTheme;
+import com.fongmi.android.tv.ui.helper.SiteDialogThemeTv;
 import com.fongmi.android.tv.ui.helper.TouchOptimizationHelper;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.Notify;
@@ -136,7 +136,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         initEvent();
         dialog.setOnKeyListener((d, keyCode, event) -> onDialogKey(keyCode, event));
         ThemeController.bindDialog(dialog);
-        SiteDialogTheme.applyShell(binding.getRoot(), binding.keyword, binding.config, binding.search,
+        SiteDialogThemeTv.applyShell(binding.getRoot(), binding.keyword, binding.config, binding.search,
                 binding.change, binding.select, binding.cancel, binding.mode);
         return dialog;
     }
@@ -169,7 +169,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         log("show call end cost=%sms total=%sms", cost(showDialogStart), cost());
         applyWindow(directDialog.getWindow());
         ThemeController.bindDialog(directDialog);
-        SiteDialogTheme.applyShell(binding.getRoot(), binding.keyword, binding.config, binding.search,
+        SiteDialogThemeTv.applyShell(binding.getRoot(), binding.keyword, binding.config, binding.search,
                 binding.change, binding.select, binding.cancel, binding.mode);
         TouchOptimizationHelper.sync(directDialog);
         log("window applied total=%sms", cost());
@@ -197,7 +197,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         binding.select.setVisibility(action ? View.VISIBLE : View.GONE);
         binding.cancel.setVisibility(action ? View.VISIBLE : View.GONE);
         binding.mode.setVisibility(View.GONE);
-        SiteDialogTheme.applyShell(binding.getRoot(), binding.keyword, binding.config, binding.search,
+        SiteDialogThemeTv.applyShell(binding.getRoot(), binding.keyword, binding.config, binding.search,
                 binding.change, binding.select, binding.cancel, binding.mode);
         setActionEnabled(false);
         binding.recycler.setAdapter(null);
@@ -609,7 +609,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         button.setAllCaps(false);
         button.setGravity(android.view.Gravity.CENTER);
         button.setPadding(ResUtil.dp2px(14), ResUtil.dp2px(8), ResUtil.dp2px(14), ResUtil.dp2px(8));
-        SiteDialogTheme.applyGroup(button);
+        SiteDialogThemeTv.applyGroup(button);
         button.setFocusable(true);
         button.setClickable(true);
         button.setNextFocusDownId(binding.recycler.getId());
@@ -756,7 +756,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
             button.setContentDescription(TextUtils.isEmpty(group) ? text : getDialogActivity().getString(description, text));
             view.setAlpha(groupReordering && !reordering ? 0.55f : 1.0f);
             view.setSelected(selected);
-            SiteDialogTheme.applyGroup(button);
+            SiteDialogThemeTv.applyGroup(button);
         }
     }
 

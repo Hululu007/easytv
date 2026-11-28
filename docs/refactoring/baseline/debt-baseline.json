@@ -1,547 +1,544 @@
 {
-  "_readme": [
-    "Frozen debt whitelist for the WebHTV architecture refactor (master plan §6.9).",
-    "Rule: the CURRENT set must be a SUBSET of each list here, and every count must",
-    "be <= its frozen number. Growth is a hard failure; shrinkage is the goal, and",
-    "when an item shrinks its entry must be pruned in the same commit so the",
-    "whitelist never rots into a permanent exemption.",
-    "",
-    "All numbers were produced by scripts/arch/*.sh, not by hand (plan §6.2). The",
-    "anchor commit is 91cdb8c; every structural number below was re-derived on a",
-    "clean worktree of that commit and matches master plan §2 within 0%.",
-    "Commit 790228d (HEAD at capture) carries +166 lines of 4.2 device-policy",
-    "scaffolding, which is why totals.java_* here are the 790228d values."
+ "_readme": [
+  "Frozen debt whitelist for the WebHTV architecture refactor (master plan §6.9).",
+  "Rule: the CURRENT set must be a SUBSET of each list here, and every count must",
+  "be <= its frozen number. Growth is a hard failure; shrinkage is the goal, and",
+  "when an item shrinks its entry must be pruned in the same commit so the",
+  "whitelist never rots into a permanent exemption.",
+  "",
+  "All numbers were produced by scripts/arch/*.sh, not by hand (plan §6.2). The",
+  "anchor commit is 91cdb8c; every structural number below was re-derived on a",
+  "clean worktree of that commit and matches master plan §2 within 0%.",
+  "Commit 790228d (HEAD at capture) carries +166 lines of 4.2 device-policy",
+  "scaffolding, which is why totals.java_* here are the 790228d values."
+ ],
+ "captured_at": "2026-11-26T18:59:00+08:00",
+ "anchor_commit": "91cdb8c",
+ "capture_commit": "790228d396bb33211a942f676ab568b4b66f297c",
+ "metric_counter": "regex-v1",
+ "totals": {
+  "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
+  "java_files_max": 2701,
+  "java_lines_max": 577365
+ },
+ "extremes": {
+  "_note": "Each of these may only go down (plan §6.1 ladder).",
+  "max_file_lines": 14365,
+  "max_methods": 1099,
+  "max_fields": 278,
+  "max_package_lines": 93249,
+  "max_direct_classes": 90
+ },
+ "distribution": {
+  "over_1000": 55,
+  "over_2000": 15,
+  "over_3000": 8
+ },
+ "large_files": {
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java": 14365,
+  "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java": 13255,
+  "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java": 11976,
+  "app/src/main/java/com/fongmi/android/tv/player/PlayerManager.java": 9819,
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java": 6667,
+  "app/src/testMobile/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java": 4182,
+  "app/src/testMobile/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java": 3935,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java": 3515,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java": 2894,
+  "app/src/main/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapter.java": 2742,
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsProxy.java": 2721,
+  "app/src/main/java/com/fongmi/android/tv/ui/custom/TmdbHeaderView.java": 2553,
+  "app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java": 2468,
+  "app/src/main/java/com/fongmi/android/tv/web/HomeWebController.java": 2288,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java": 2083,
+  "app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java": 1994,
+  "app/src/main/java/com/fongmi/android/tv/ui/custom/PlayerOsdController.java": 1910,
+  "app/src/main/java/com/fongmi/android/tv/service/PersonalRecommendationService.java": 1873,
+  "app/src/main/java/com/fongmi/android/tv/ui/web/WebReaderActivity.java": 1851,
+  "app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java": 1757,
+  "app/src/test/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicyTest.java": 1668,
+  "app/src/main/java/com/fongmi/android/tv/setting/Setting.java": 1655,
+  "app/src/main/java/com/fongmi/android/tv/lab/LabEnv.java": 1624,
+  "app/src/main/java/com/fongmi/android/tv/player/engine/IjkSimplePlayer.java": 1563,
+  "app/src/main/java/com/fongmi/android/tv/utils/LoginStateSync.java": 1557,
+  "app/src/main/java/com/fongmi/android/tv/ui/custom/AudioPlayerBackgroundDrawable.java": 1544,
+  "app/src/main/java/com/fongmi/android/tv/bean/History.java": 1501,
+  "app/src/testLeanback/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java": 1499,
+  "app/src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java": 1479,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/AudioActivity.java": 1474,
+  "app/src/main/java/com/fongmi/android/tv/player/karaoke/KaraokePitchTrackGenerator.java": 1468,
+  "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java": 1448,
+  "app/src/main/java/com/fongmi/android/tv/player/PlaybackAutoContext.java": 1438,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/PlaybackActivity.java": 1434,
+  "app/src/main/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicy.java": 1426,
+  "app/src/main/java/com/fongmi/android/tv/setting/CustomCspSetting.java": 1416,
+  "app/src/main/java/com/fongmi/android/tv/player/engine/ExoPlayerEngine.java": 1396,
+  "app/src/testMobile/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java": 1335,
+  "app/src/main/java/com/fongmi/android/tv/service/TmdbService.java": 1325,
+  "app/src/main/java/com/fongmi/android/tv/player/exo/PreCache.java": 1273,
+  "app/src/main/java/com/fongmi/android/tv/player/ijk/IjkRuntimeProfileController.java": 1262,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeExtensionDialog.java": 1262,
+  "app/src/main/java/com/fongmi/android/tv/theme/ThemeBinder.java": 1241,
+  "app/src/main/java/com/fongmi/android/tv/service/AiRecommendationService.java": 1231,
+  "app/src/main/java/com/fongmi/android/tv/player/engine/MpvPlayerEngine.java": 1177,
+  "app/src/main/java/com/fongmi/android/tv/setting/PlaybackPerformanceSetting.java": 1131,
+  "app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java": 1130,
+  "app/src/main/java/com/fongmi/android/tv/player/exo/AutoTargetLoadControl.java": 1115,
+  "app/src/main/java/com/fongmi/android/tv/player/diagnostic/PanNetworkDiagnosticRunner.java": 1098,
+  "app/src/androidTest/java/com/fongmi/android/tv/playback/origin/OriginIsolationPlaybackTest.java": 1084,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/PanNetworkDiagnosticDialog.java": 1078,
+  "app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java": 1064,
+  "app/src/main/java/com/fongmi/android/tv/player/exo/PlaybackAnalyticsListener.java": 1053,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/PluginManagerActivity.java": 1040,
+  "app/src/main/java/tv/danmaku/ijk/media/player/IjkMediaPlayer.java": 1031
+ },
+ "flavor": {
+  "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
+  "dup_files_max": 58,
+  "dup_lines_max": 55400,
+  "dup_files": [
+   "com/fongmi/android/tv/ui/activity/FileActivity.java",
+   "com/fongmi/android/tv/ui/activity/HistoryActivity.java",
+   "com/fongmi/android/tv/ui/activity/HomeActivity.java",
+   "com/fongmi/android/tv/ui/activity/KeepActivity.java",
+   "com/fongmi/android/tv/ui/activity/LiveActivity.java",
+   "com/fongmi/android/tv/ui/activity/SearchActivity.java",
+   "com/fongmi/android/tv/ui/activity/VideoActivity.java",
+   "com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/ChannelAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/CollectAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/ConfigAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/EpgDataAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/EpisodeAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/FileAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/FlagAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/GroupAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/HistoryAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/KeepAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/ParseAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/QuickAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/RecommendationFeedbackAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/RestoreAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/SearchAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/SiteAdapter.java",
+   "com/fongmi/android/tv/ui/adapter/TypeAdapter.java",
+   "com/fongmi/android/tv/ui/base/BaseActivity.java",
+   "com/fongmi/android/tv/ui/base/BaseFragment.java",
+   "com/fongmi/android/tv/ui/custom/CustomTextListener.java",
+   "com/fongmi/android/tv/ui/custom/CustomViewPager.java",
+   "com/fongmi/android/tv/ui/dialog/AdBlockStatsDialog.java",
+   "com/fongmi/android/tv/ui/dialog/AdRuleEditDialog.java",
+   "com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java",
+   "com/fongmi/android/tv/ui/dialog/BufferDialog.java",
+   "com/fongmi/android/tv/ui/dialog/ConfigDialog.java",
+   "com/fongmi/android/tv/ui/dialog/ControlDialog.java",
+   "com/fongmi/android/tv/ui/dialog/DanmakuApiDialog.java",
+   "com/fongmi/android/tv/ui/dialog/EpisodeDetailDialog.java",
+   "com/fongmi/android/tv/ui/dialog/EpisodeListDialog.java",
+   "com/fongmi/android/tv/ui/dialog/HistoryDialog.java",
+   "com/fongmi/android/tv/ui/dialog/LiveDialog.java",
+   "com/fongmi/android/tv/ui/dialog/PassDialog.java",
+   "com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java",
+   "com/fongmi/android/tv/ui/dialog/QuickSearchDialog.java",
+   "com/fongmi/android/tv/ui/dialog/RecommendationFeedbackDialog.java",
+   "com/fongmi/android/tv/ui/dialog/RestoreDialog.java",
+   "com/fongmi/android/tv/ui/dialog/SiteDialog.java",
+   "com/fongmi/android/tv/ui/dialog/SpeedDialog.java",
+   "com/fongmi/android/tv/ui/dialog/ThemeDialog.java",
+   "com/fongmi/android/tv/ui/dialog/UaDialog.java",
+   "com/fongmi/android/tv/ui/dialog/UpdateDialog.java",
+   "com/fongmi/android/tv/ui/dialog/WebDialog.java",
+   "com/fongmi/android/tv/ui/fragment/CollectFragment.java",
+   "com/fongmi/android/tv/ui/fragment/FolderFragment.java",
+   "com/fongmi/android/tv/ui/fragment/TypeFragment.java",
+   "com/fongmi/android/tv/ui/holder/VodListHolder.java",
+   "com/fongmi/android/tv/ui/holder/VodOvalHolder.java",
+   "com/fongmi/android/tv/ui/holder/VodRectHolder.java",
+   "com/fongmi/android/tv/utils/PiP.java"
   ],
-  "captured_at": "2026-11-26T18:59:00+08:00",
-  "anchor_commit": "91cdb8c",
-  "capture_commit": "790228d396bb33211a942f676ab568b4b66f297c",
-  "metric_counter": "regex-v1",
-  "totals": {
-    "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
-    "java_files_max": 2701,
-    "java_lines_max": 577365
-  },
-  "extremes": {
-    "_note": "Each of these may only go down (plan §6.1 ladder).",
-    "max_file_lines": 14365,
-    "max_methods": 1099,
-    "max_fields": 278,
-    "max_package_lines": 93249,
-    "max_direct_classes": 90
-  },
-  "distribution": {
-    "over_1000": 55,
-    "over_2000": 15,
-    "over_3000": 8
-  },
-  "large_files": {
-    "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java": 14365,
-    "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java": 13255,
-    "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java": 11976,
-    "app/src/main/java/com/fongmi/android/tv/player/PlayerManager.java": 9819,
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java": 6667,
-    "app/src/testMobile/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java": 4182,
-    "app/src/testMobile/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java": 3935,
-    "app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java": 3515,
-    "app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java": 2894,
-    "app/src/main/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapter.java": 2742,
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsProxy.java": 2721,
-    "app/src/main/java/com/fongmi/android/tv/ui/custom/TmdbHeaderView.java": 2553,
-    "app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java": 2468,
-    "app/src/main/java/com/fongmi/android/tv/web/HomeWebController.java": 2288,
-    "app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java": 2083,
-    "app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java": 1994,
-    "app/src/main/java/com/fongmi/android/tv/ui/custom/PlayerOsdController.java": 1910,
-    "app/src/main/java/com/fongmi/android/tv/service/PersonalRecommendationService.java": 1873,
-    "app/src/main/java/com/fongmi/android/tv/ui/web/WebReaderActivity.java": 1851,
-    "app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java": 1757,
-    "app/src/test/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicyTest.java": 1668,
-    "app/src/main/java/com/fongmi/android/tv/setting/Setting.java": 1655,
-    "app/src/main/java/com/fongmi/android/tv/lab/LabEnv.java": 1624,
-    "app/src/main/java/com/fongmi/android/tv/player/engine/IjkSimplePlayer.java": 1563,
-    "app/src/main/java/com/fongmi/android/tv/utils/LoginStateSync.java": 1557,
-    "app/src/main/java/com/fongmi/android/tv/ui/custom/AudioPlayerBackgroundDrawable.java": 1544,
-    "app/src/main/java/com/fongmi/android/tv/bean/History.java": 1501,
-    "app/src/testLeanback/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java": 1499,
-    "app/src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java": 1479,
-    "app/src/main/java/com/fongmi/android/tv/ui/activity/AudioActivity.java": 1474,
-    "app/src/main/java/com/fongmi/android/tv/player/karaoke/KaraokePitchTrackGenerator.java": 1468,
-    "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java": 1448,
-    "app/src/main/java/com/fongmi/android/tv/player/PlaybackAutoContext.java": 1438,
-    "app/src/main/java/com/fongmi/android/tv/ui/activity/PlaybackActivity.java": 1434,
-    "app/src/main/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicy.java": 1426,
-    "app/src/main/java/com/fongmi/android/tv/setting/CustomCspSetting.java": 1416,
-    "app/src/main/java/com/fongmi/android/tv/player/engine/ExoPlayerEngine.java": 1396,
-    "app/src/testMobile/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java": 1335,
-    "app/src/main/java/com/fongmi/android/tv/service/TmdbService.java": 1325,
-    "app/src/main/java/com/fongmi/android/tv/player/exo/PreCache.java": 1273,
-    "app/src/main/java/com/fongmi/android/tv/player/ijk/IjkRuntimeProfileController.java": 1262,
-    "app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeExtensionDialog.java": 1262,
-    "app/src/main/java/com/fongmi/android/tv/theme/ThemeBinder.java": 1241,
-    "app/src/main/java/com/fongmi/android/tv/service/AiRecommendationService.java": 1231,
-    "app/src/main/java/com/fongmi/android/tv/player/engine/MpvPlayerEngine.java": 1177,
-    "app/src/main/java/com/fongmi/android/tv/setting/PlaybackPerformanceSetting.java": 1131,
-    "app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java": 1130,
-    "app/src/main/java/com/fongmi/android/tv/player/exo/AutoTargetLoadControl.java": 1115,
-    "app/src/main/java/com/fongmi/android/tv/player/diagnostic/PanNetworkDiagnosticRunner.java": 1098,
-    "app/src/androidTest/java/com/fongmi/android/tv/playback/origin/OriginIsolationPlaybackTest.java": 1084,
-    "app/src/main/java/com/fongmi/android/tv/ui/dialog/PanNetworkDiagnosticDialog.java": 1078,
-    "app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java": 1064,
-    "app/src/main/java/com/fongmi/android/tv/player/exo/PlaybackAnalyticsListener.java": 1053,
-    "app/src/main/java/com/fongmi/android/tv/ui/activity/PluginManagerActivity.java": 1040,
-    "app/src/main/java/tv/danmaku/ijk/media/player/IjkMediaPlayer.java": 1031
-  },
-  "flavor": {
-    "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
-    "dup_files_max": 61,
-    "dup_lines_max": 55400,
-    "dup_files": [
-      "com/fongmi/android/tv/ui/activity/FileActivity.java",
-      "com/fongmi/android/tv/ui/activity/HistoryActivity.java",
-      "com/fongmi/android/tv/ui/activity/HomeActivity.java",
-      "com/fongmi/android/tv/ui/activity/KeepActivity.java",
-      "com/fongmi/android/tv/ui/activity/LiveActivity.java",
-      "com/fongmi/android/tv/ui/activity/SearchActivity.java",
-      "com/fongmi/android/tv/ui/activity/VideoActivity.java",
-      "com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/ChannelAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/CollectAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/ConfigAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/EpgDataAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/EpisodeAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/FileAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/FlagAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/GroupAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/HistoryAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/KeepAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/ParseAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/QuickAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/RecommendationFeedbackAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/RestoreAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/SearchAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/SiteAdapter.java",
-      "com/fongmi/android/tv/ui/adapter/TypeAdapter.java",
-      "com/fongmi/android/tv/ui/base/BaseActivity.java",
-      "com/fongmi/android/tv/ui/base/BaseFragment.java",
-      "com/fongmi/android/tv/ui/base/BaseVodHolder.java",
-      "com/fongmi/android/tv/ui/custom/CustomScroller.java",
-      "com/fongmi/android/tv/ui/custom/CustomTextListener.java",
-      "com/fongmi/android/tv/ui/custom/CustomViewPager.java",
-      "com/fongmi/android/tv/ui/dialog/AdBlockStatsDialog.java",
-      "com/fongmi/android/tv/ui/dialog/AdRuleEditDialog.java",
-      "com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java",
-      "com/fongmi/android/tv/ui/dialog/BufferDialog.java",
-      "com/fongmi/android/tv/ui/dialog/ConfigDialog.java",
-      "com/fongmi/android/tv/ui/dialog/ControlDialog.java",
-      "com/fongmi/android/tv/ui/dialog/DanmakuApiDialog.java",
-      "com/fongmi/android/tv/ui/dialog/EpisodeDetailDialog.java",
-      "com/fongmi/android/tv/ui/dialog/EpisodeListDialog.java",
-      "com/fongmi/android/tv/ui/dialog/HistoryDialog.java",
-      "com/fongmi/android/tv/ui/dialog/LiveDialog.java",
-      "com/fongmi/android/tv/ui/dialog/PassDialog.java",
-      "com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java",
-      "com/fongmi/android/tv/ui/dialog/QuickSearchDialog.java",
-      "com/fongmi/android/tv/ui/dialog/RecommendationFeedbackDialog.java",
-      "com/fongmi/android/tv/ui/dialog/RestoreDialog.java",
-      "com/fongmi/android/tv/ui/dialog/SiteDialog.java",
-      "com/fongmi/android/tv/ui/dialog/SpeedDialog.java",
-      "com/fongmi/android/tv/ui/dialog/ThemeDialog.java",
-      "com/fongmi/android/tv/ui/dialog/UaDialog.java",
-      "com/fongmi/android/tv/ui/dialog/UpdateDialog.java",
-      "com/fongmi/android/tv/ui/dialog/WebDialog.java",
-      "com/fongmi/android/tv/ui/fragment/CollectFragment.java",
-      "com/fongmi/android/tv/ui/fragment/FolderFragment.java",
-      "com/fongmi/android/tv/ui/fragment/TypeFragment.java",
-      "com/fongmi/android/tv/ui/helper/SiteDialogTheme.java",
-      "com/fongmi/android/tv/ui/holder/VodListHolder.java",
-      "com/fongmi/android/tv/ui/holder/VodOvalHolder.java",
-      "com/fongmi/android/tv/ui/holder/VodRectHolder.java",
-      "com/fongmi/android/tv/utils/PiP.java"
-    ],
-    "_dup_lines_note": "dup_lines is the two-sided line total of the 63 remaining same-path files. It can rise by a line or two when an identical one-line edit (e.g. adding the DeviceModePolicy import) lands in both copies of a still-split file. It may not rise otherwise, and it drops to 0 when 4.6 removes the flavor dimension."
-  },
-  "namespace_files": [
-    "app/src/main/java/androidx/media3/mpvplayer/HlsAdTimeline.java",
-    "app/src/main/java/androidx/media3/mpvplayer/HlsManifestTimelineTracker.java",
-    "app/src/main/java/androidx/media3/mpvplayer/HlsPlaylistRewriter.java",
-    "app/src/main/java/androidx/media3/mpvplayer/HlsProxyLiveLagTracker.java",
-    "app/src/main/java/androidx/media3/mpvplayer/HlsSegmentDecryptor.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvAudioDecoderPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvAudioMimeTypes.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvAutoCacheBaselineState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvAutoCacheOptionPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvAutoHlsBitrateState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvBufferedPositionPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvCacheObserverState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvCacheTimePolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvCacheTimeState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvDiagnosticCollector.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvDiagnosticsPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvDiscMenuPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvDiscRebufferTracker.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvDtsHdFallbackPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvFontConfig.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvGpuLoadTracker.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsAdBoundaryState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsCacheCoordinator.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsPreloadGate.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsProxy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsSegmentContentPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsTargetIdentity.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvHlsUpstreamEstimator.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvInitialTrackSelectionPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvMediaReplacementCoordinator.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvOptionPriorityPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvOsdSurfacePolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPauseIntentPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPlaybackState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPlayerConfig.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPreloadCachePolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPropertyCache.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvPropertySnapshot.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvRenderLogPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvRequestHeaderPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvSeekPositionState.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvStartupBufferPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvSubtitleSourcePolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvSurfaceLoadPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvSurfaceSizePolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvSurfaceTeardownPolicy.java",
-    "app/src/main/java/androidx/media3/mpvplayer/MpvTrackRefreshPolicy.java"
+  "_dup_lines_note": "dup_lines is the two-sided line total of the 63 remaining same-path files. It can rise by a line or two when an identical one-line edit (e.g. adding the DeviceModePolicy import) lands in both copies of a still-split file. It may not rise otherwise, and it drops to 0 when 4.6 removes the flavor dimension."
+ },
+ "namespace_files": [
+  "app/src/main/java/androidx/media3/mpvplayer/HlsAdTimeline.java",
+  "app/src/main/java/androidx/media3/mpvplayer/HlsManifestTimelineTracker.java",
+  "app/src/main/java/androidx/media3/mpvplayer/HlsPlaylistRewriter.java",
+  "app/src/main/java/androidx/media3/mpvplayer/HlsProxyLiveLagTracker.java",
+  "app/src/main/java/androidx/media3/mpvplayer/HlsSegmentDecryptor.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvAudioDecoderPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvAudioMimeTypes.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvAutoCacheBaselineState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvAutoCacheOptionPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvAutoHlsBitrateState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvBufferedPositionPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvCacheObserverState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvCacheTimePolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvCacheTimeState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvDiagnosticCollector.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvDiagnosticsPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvDiscMenuPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvDiscRebufferTracker.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvDtsHdFallbackPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvFontConfig.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvGpuLoadTracker.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsAdBoundaryState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsCacheCoordinator.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsPreloadGate.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsProxy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsSegmentContentPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsTargetIdentity.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvHlsUpstreamEstimator.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvInitialTrackSelectionPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvMediaReplacementCoordinator.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvOptionPriorityPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvOsdSurfacePolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPauseIntentPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPlaybackState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPlayerConfig.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPreloadCachePolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPropertyCache.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPropertySnapshot.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvRenderLogPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvRequestHeaderPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvSeekPositionState.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvStartupBufferPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvSubtitleSourcePolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvSurfaceLoadPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvSurfaceSizePolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvSurfaceTeardownPolicy.java",
+  "app/src/main/java/androidx/media3/mpvplayer/MpvTrackRefreshPolicy.java"
+ ],
+ "deps": {
+  "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
+  "bidirectional_pairs_max": 20,
+  "ui_to_player_files_max": 36,
+  "bidirectional_pairs": [
+   [
+    "player",
+    "setting"
+   ],
+   [
+    "player",
+    "ui"
+   ],
+   [
+    "api",
+    "bean"
+   ],
+   [
+    "bean",
+    "playback"
+   ],
+   [
+    "player",
+    "utils"
+   ],
+   [
+    "bean",
+    "utils"
+   ],
+   [
+    "api",
+    "utils"
+   ],
+   [
+    "bean",
+    "setting"
+   ],
+   [
+    "service",
+    "ui"
+   ],
+   [
+    "api",
+    "setting"
+   ],
+   [
+    "bean",
+    "db"
+   ],
+   [
+    "ui",
+    "web"
+   ],
+   [
+    "bean",
+    "following"
+   ],
+   [
+    "server",
+    "setting"
+   ],
+   [
+    "api",
+    "player"
+   ],
+   [
+    "player",
+    "service"
+   ],
+   [
+    "api",
+    "web"
+   ],
+   [
+    "player",
+    "server"
+   ],
+   [
+    "bean",
+    "event"
+   ],
+   [
+    "node",
+    "playback"
+   ]
+  ]
+ },
+ "offenders": {
+  "_note": [
+   "isLeanback_callsites is the GATE number: comment-stripped, declarations",
+   "excluded. It reads 219 on both 91cdb8c and HEAD (proof 4.2 changed nothing).",
+   "isLeanback_raw_lines is the plan's §2.2.4 `grep -c` number (232 at anchor); it",
+   "also counts doc mentions, so it is reported but NOT gated."
   ],
-  "deps": {
-    "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-    "bidirectional_pairs_max": 20,
-    "ui_to_player_files_max": 36,
-    "bidirectional_pairs": [
-      [
-        "player",
-        "setting"
-      ],
-      [
-        "player",
-        "ui"
-      ],
-      [
-        "api",
-        "bean"
-      ],
-      [
-        "bean",
-        "playback"
-      ],
-      [
-        "player",
-        "utils"
-      ],
-      [
-        "bean",
-        "utils"
-      ],
-      [
-        "api",
-        "utils"
-      ],
-      [
-        "bean",
-        "setting"
-      ],
-      [
-        "service",
-        "ui"
-      ],
-      [
-        "api",
-        "setting"
-      ],
-      [
-        "bean",
-        "db"
-      ],
-      [
-        "ui",
-        "web"
-      ],
-      [
-        "bean",
-        "following"
-      ],
-      [
-        "server",
-        "setting"
-      ],
-      [
-        "api",
-        "player"
-      ],
-      [
-        "player",
-        "service"
-      ],
-      [
-        "api",
-        "web"
-      ],
-      [
-        "player",
-        "server"
-      ],
-      [
-        "bean",
-        "event"
-      ],
-      [
-        "node",
-        "playback"
-      ]
-    ]
+  "isLeanback_callsites": 13,
+  "setting_static_callsites": 628,
+  "setting_static_files": 111,
+  "app_get_files": 1,
+  "player_manager_files": 48,
+  "bean_history_files": 42,
+  "eventbus_files": 17,
+  "androidx_namespace_files": 48,
+  "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",
+  "bean_history_note": "2026-11-28 T4-59：50 -> 42。`HistoryView` 顶层化（12 成员最小集 + 9 个只读扩展），8 个只读消费者从 `History` 收窄到 `HistoryView`。42 是「收窄接口」路线的事实终点，不是中途值——剩余 40 个是真实代码依赖（写入方/静态查询/构造/返回实体/实体行为），2 个只剩 SQL 表名与 launcher alias 文本。扩契约到全部 57 个只读 getter 反而只剩 8 个可收窄，证明阻塞不是「缺方法」。详见 ADR-0015。"
+ },
+ "tests": {
+  "_note": "既有失败不是回归；source_text_locks 只减不增（plan §6.9 特殊规则）。",
+  "known_failures": [
+   {
+    "class": "CacheTotalLimitApplyContractTest",
+    "test": "bothLimitEntriesShareThePlaybackApplyPath",
+    "category": "源码断言"
+   },
+   {
+    "class": "CacheTotalLimitApplyContractTest",
+    "test": "totalLimitChangeAppliesAndRepaintsTheSummary",
+    "category": "行为"
+   },
+   {
+    "class": "ChaquopyRequirementsTest",
+    "test": "requestsCertificateDependencyIsPackagedExplicitly",
+    "category": "打包配置"
+   },
+   {
+    "class": "FfmpegVc1SupportTest",
+    "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi",
+    "category": "原生资产"
+   },
+   {
+    "class": "FollowingAlistImportTest",
+    "test": "serverlessNormalizersPreserveFollowOption",
+    "category": "行为"
+   },
+   {
+    "class": "LabEnvTest",
+    "test": "deleteTreeUnlocksReadOnlyDirectory",
+    "category": "环境/文件系统"
+   },
+   {
+    "class": "MpvFontConfigTest",
+    "test": "writeIfChanged_replacesStaleConfigurationAndCleansTemporaryFile",
+    "category": "文件系统"
+   },
+   {
+    "class": "MpvHlsCacheCoordinatorTest",
+    "test": "successfulCommitPublishesCompleteFileAndReleasesReservation",
+    "category": "缓存"
+   },
+   {
+    "class": "PlaybackOwnershipSourceTest",
+    "test": "staleSwitchCallbacksRecheckPageAndPlaybackContext",
+    "category": "源码断言"
+   },
+   {
+    "class": "PlaybackOwnershipSourceTest",
+    "test": "staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard",
+    "category": "源码断言"
+   },
+   {
+    "class": "PlayerPlaybackRegressionSourceTest",
+    "test": "mobileExoStartupPassesResumePositionAndSkipsTheSecondRestoreSeek",
+    "category": "源码断言"
+   },
+   {
+    "class": "PythonSpiderDiagnosticsWiringTest",
+    "test": "dependencyFailureKeepsAnUnconditionalLogcatChannel",
+    "category": "源码断言"
+   },
+   {
+    "class": "PythonSpiderDiagnosticsWiringTest",
+    "test": "dependencyFailureKeepsTheBridgeCallGuarded",
+    "category": "源码断言"
+   },
+   {
+    "class": "PythonStartIdempotenceSourceTest",
+    "test": "constructorStartsPythonThroughTheGuardedEntryPoint",
+    "category": "源码断言"
+   },
+   {
+    "class": "PythonStartIdempotenceSourceTest",
+    "test": "theStarterIsSynchronizedAndToleratesALostRace",
+    "category": "源码断言"
+   },
+   {
+    "class": "ThemeBinderContractTest",
+    "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor",
+    "category": "契约"
+   },
+   {
+    "class": "TmdbVideoTest",
+    "test": "displayTypeUsesChineseCategoryNames",
+    "category": "行为"
+   },
+   {
+    "class": "TvAppExitSourceTest",
+    "test": "backgroundResumeIsDebouncedAndWorkerStopIsVisible",
+    "category": "源码断言"
+   },
+   {
+    "class": "TvFixedLightSurfaceContrastTest",
+    "test": "paletteForegroundsStayReadableOnFixedLightSurfaces",
+    "category": "视觉契约"
+   },
+   {
+    "class": "VideoActivityLayoutTest",
+    "test": "leanbackPlaybackLoadingIgnoresStaleReadyBeforeNewPlayerStarts",
+    "category": "布局"
+   }
+  ],
+  "_known_failures_total": 20,
+  "baseline": {
+   "task": ":app:testMobileArm64_v8aDebugUnitTest",
+   "flavor": "mobileArm64_v8aDebug",
+   "recorded": "2026-11-25",
+   "total_cases": 6118,
+   "failed": 21,
+   "skipped": 3,
+   "passed_floor": 6094,
+   "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21.",
+   "_aggregation_note": "2026-11-27: TmdbDetailActivityLayoutTest 132 个 @Test 聚合成 8 个按主题的入口（132 个 check__ 方法一一对应 132 个 run() 调用，已机器验证无遗漏无重复）。用例数 6242->6118、passed 6216->6094 全部来自 132-8=124 的聚合消耗，断言条数与失败集（4 条原失败并在 2 个聚合用例里，消息带原用例名）完全不变。这是 ADR-0011 的 T5-A-2 指标（132-><=15）所需，不是放宽门槛。"
   },
-  "offenders": {
-    "_note": [
-      "isLeanback_callsites is the GATE number: comment-stripped, declarations",
-      "excluded. It reads 219 on both 91cdb8c and HEAD (proof 4.2 changed nothing).",
-      "isLeanback_raw_lines is the plan's §2.2.4 `grep -c` number (232 at anchor); it",
-      "also counts doc mentions, so it is reported but NOT gated."
-    ],
-    "isLeanback_callsites": 13,
-    "setting_static_callsites": 628,
-    "setting_static_files": 111,
-    "app_get_files": 1,
-    "player_manager_files": 48,
-    "bean_history_files": 42,
-    "eventbus_files": 17,
-    "androidx_namespace_files": 48,
-    "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",
-    "bean_history_note": "2026-11-28 T4-59：50 -> 42。`HistoryView` 顶层化（12 成员最小集 + 9 个只读扩展），8 个只读消费者从 `History` 收窄到 `HistoryView`。42 是「收窄接口」路线的事实终点，不是中途值——剩余 40 个是真实代码依赖（写入方/静态查询/构造/返回实体/实体行为），2 个只剩 SQL 表名与 launcher alias 文本。扩契约到全部 57 个只读 getter 反而只剩 8 个可收窄，证明阻塞不是「缺方法」。详见 ADR-0015。"
+  "source_text_locks_max": 218,
+  "source_text_lock_cases_max": 1661,
+  "source_text_locks_by_set": {
+   "test": 144,
+   "testMobile": 48,
+   "testLeanback": 26
   },
-  "tests": {
-    "_note": "既有失败不是回归；source_text_locks 只减不增（plan §6.9 特殊规则）。",
-    "known_failures": [
-      {
-        "class": "CacheTotalLimitApplyContractTest",
-        "test": "bothLimitEntriesShareThePlaybackApplyPath",
-        "category": "源码断言"
-      },
-      {
-        "class": "CacheTotalLimitApplyContractTest",
-        "test": "totalLimitChangeAppliesAndRepaintsTheSummary",
-        "category": "行为"
-      },
-      {
-        "class": "ChaquopyRequirementsTest",
-        "test": "requestsCertificateDependencyIsPackagedExplicitly",
-        "category": "打包配置"
-      },
-      {
-        "class": "FfmpegVc1SupportTest",
-        "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi",
-        "category": "原生资产"
-      },
-      {
-        "class": "FollowingAlistImportTest",
-        "test": "serverlessNormalizersPreserveFollowOption",
-        "category": "行为"
-      },
-      {
-        "class": "LabEnvTest",
-        "test": "deleteTreeUnlocksReadOnlyDirectory",
-        "category": "环境/文件系统"
-      },
-      {
-        "class": "MpvFontConfigTest",
-        "test": "writeIfChanged_replacesStaleConfigurationAndCleansTemporaryFile",
-        "category": "文件系统"
-      },
-      {
-        "class": "MpvHlsCacheCoordinatorTest",
-        "test": "successfulCommitPublishesCompleteFileAndReleasesReservation",
-        "category": "缓存"
-      },
-      {
-        "class": "PlaybackOwnershipSourceTest",
-        "test": "staleSwitchCallbacksRecheckPageAndPlaybackContext",
-        "category": "源码断言"
-      },
-      {
-        "class": "PlaybackOwnershipSourceTest",
-        "test": "staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard",
-        "category": "源码断言"
-      },
-      {
-        "class": "PlayerPlaybackRegressionSourceTest",
-        "test": "mobileExoStartupPassesResumePositionAndSkipsTheSecondRestoreSeek",
-        "category": "源码断言"
-      },
-      {
-        "class": "PythonSpiderDiagnosticsWiringTest",
-        "test": "dependencyFailureKeepsAnUnconditionalLogcatChannel",
-        "category": "源码断言"
-      },
-      {
-        "class": "PythonSpiderDiagnosticsWiringTest",
-        "test": "dependencyFailureKeepsTheBridgeCallGuarded",
-        "category": "源码断言"
-      },
-      {
-        "class": "PythonStartIdempotenceSourceTest",
-        "test": "constructorStartsPythonThroughTheGuardedEntryPoint",
-        "category": "源码断言"
-      },
-      {
-        "class": "PythonStartIdempotenceSourceTest",
-        "test": "theStarterIsSynchronizedAndToleratesALostRace",
-        "category": "源码断言"
-      },
-      {
-        "class": "ThemeBinderContractTest",
-        "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor",
-        "category": "契约"
-      },
-      {
-        "class": "TmdbVideoTest",
-        "test": "displayTypeUsesChineseCategoryNames",
-        "category": "行为"
-      },
-      {
-        "class": "TvAppExitSourceTest",
-        "test": "backgroundResumeIsDebouncedAndWorkerStopIsVisible",
-        "category": "源码断言"
-      },
-      {
-        "class": "TvFixedLightSurfaceContrastTest",
-        "test": "paletteForegroundsStayReadableOnFixedLightSurfaces",
-        "category": "视觉契约"
-      },
-      {
-        "class": "VideoActivityLayoutTest",
-        "test": "leanbackPlaybackLoadingIgnoresStaleReadyBeforeNewPlayerStarts",
-        "category": "布局"
-      }
-    ],
-    "_known_failures_total": 20,
-    "baseline": {
-      "task": ":app:testMobileArm64_v8aDebugUnitTest",
-      "flavor": "mobileArm64_v8aDebug",
-      "recorded": "2026-11-25",
-      "total_cases": 6118,
-      "failed": 21,
-      "skipped": 3,
-      "passed_floor": 6094,
-      "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21.",
-      "_aggregation_note": "2026-11-27: TmdbDetailActivityLayoutTest 132 个 @Test 聚合成 8 个按主题的入口（132 个 check__ 方法一一对应 132 个 run() 调用，已机器验证无遗漏无重复）。用例数 6242->6118、passed 6216->6094 全部来自 132-8=124 的聚合消耗，断言条数与失败集（4 条原失败并在 2 个聚合用例里，消息带原用例名）完全不变。这是 ADR-0011 的 T5-A-2 指标（132-><=15）所需，不是放宽门槛。"
+  "_source_text_category_note": "Batch 1.4 tagged the 4 heavy classes with @Category(SourceTextAssertion.class) so the transition switch -PexcludeSourceTextTests can separate real regressions from text drift. That is +5 lines each (2 imports, 1 comment, 1 annotation, 1 blank). The 4 large_files entries above were raised by exactly that amount; they may only go DOWN from here, and the tags are removed as each class is migrated/deleted per §2.9.4.",
+  "baseline_leanback": {
+   "task": ":app:testLeanbackArm64_v8aDebugUnitTest",
+   "flavor": "leanbackArm64_v8aDebug",
+   "total_cases": 5699,
+   "failed": 21,
+   "skipped": 3,
+   "passed_floor": 5675,
+   "known_failures": [
+    {
+     "class": "CacheSchedulerConvergenceTest",
+     "test": "finishedRunsOnceForSkippedAndRejectedSubmissions"
     },
-    "source_text_locks_max": 218,
-    "source_text_lock_cases_max": 1661,
-    "source_text_locks_by_set": {
-      "test": 144,
-      "testMobile": 48,
-      "testLeanback": 26
+    {
+     "class": "CacheSchedulerConvergenceTest",
+     "test": "playbackResumedDuringCleanupIsNotPermanentProtection"
     },
-    "_source_text_category_note": "Batch 1.4 tagged the 4 heavy classes with @Category(SourceTextAssertion.class) so the transition switch -PexcludeSourceTextTests can separate real regressions from text drift. That is +5 lines each (2 imports, 1 comment, 1 annotation, 1 blank). The 4 large_files entries above were raised by exactly that amount; they may only go DOWN from here, and the tags are removed as each class is migrated/deleted per §2.9.4.",
-    "baseline_leanback": {
-      "task": ":app:testLeanbackArm64_v8aDebugUnitTest",
-      "flavor": "leanbackArm64_v8aDebug",
-      "total_cases": 5699,
-      "failed": 21,
-      "skipped": 3,
-      "passed_floor": 5675,
-      "known_failures": [
-        {
-          "class": "CacheSchedulerConvergenceTest",
-          "test": "finishedRunsOnceForSkippedAndRejectedSubmissions"
-        },
-        {
-          "class": "CacheSchedulerConvergenceTest",
-          "test": "playbackResumedDuringCleanupIsNotPermanentProtection"
-        },
-        {
-          "class": "CacheTotalLimitApplyContractTest",
-          "test": "bothLimitEntriesShareThePlaybackApplyPath"
-        },
-        {
-          "class": "CacheTotalLimitApplyContractTest",
-          "test": "totalLimitChangeAppliesAndRepaintsTheSummary"
-        },
-        {
-          "class": "FfmpegVc1SupportTest",
-          "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi"
-        },
-        {
-          "class": "FollowingAlistImportTest",
-          "test": "serverlessNormalizersPreserveFollowOption"
-        },
-        {
-          "class": "LabEnvTest",
-          "test": "deleteTreeUnlocksReadOnlyDirectory"
-        },
-        {
-          "class": "MpvFontConfigTest",
-          "test": "writeIfChanged_replacesStaleConfigurationAndCleansTemporaryFile"
-        },
-        {
-          "class": "MpvHlsCacheCoordinatorTest",
-          "test": "successfulCommitPublishesCompleteFileAndReleasesReservation"
-        },
-        {
-          "class": "NativeEnhancedPlaybackStyleFocusTest",
-          "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets"
-        },
-        {
-          "class": "PlaybackOwnershipSourceTest",
-          "test": "staleSwitchCallbacksRecheckPageAndPlaybackContext"
-        },
-        {
-          "class": "PlaybackOwnershipSourceTest",
-          "test": "staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard"
-        },
-        {
-          "class": "PythonSpiderDiagnosticsWiringTest",
-          "test": "dependencyFailureKeepsAnUnconditionalLogcatChannel"
-        },
-        {
-          "class": "PythonSpiderDiagnosticsWiringTest",
-          "test": "dependencyFailureKeepsTheBridgeCallGuarded"
-        },
-        {
-          "class": "PythonStartIdempotenceSourceTest",
-          "test": "constructorStartsPythonThroughTheGuardedEntryPoint"
-        },
-        {
-          "class": "PythonStartIdempotenceSourceTest",
-          "test": "theStarterIsSynchronizedAndToleratesALostRace"
-        },
-        {
-          "class": "SpeedAdjustKeyContractTest",
-          "test": "speedAdjustmentIsDispatchedBeforeTheFocusFinderSwallowsUp"
-        },
-        {
-          "class": "ThemeBinderContractTest",
-          "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor"
-        },
-        {
-          "class": "TmdbDetailSeekProgressSourceTest",
-          "test": "inlineKernelRebuildRebindsSeekView"
-        },
-        {
-          "class": "TmdbVideoTest",
-          "test": "displayTypeUsesChineseCategoryNames"
-        },
-        {
-          "class": "TvFixedLightSurfaceContrastTest",
-          "test": "paletteForegroundsStayReadableOnFixedLightSurfaces"
-        }
-      ],
-      "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
-      "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。",
-      "_flaky_note": "2026-11-28 T6-4.6-b2 全量重跑（6,074 用例）出现 1 条基线外失败：MultiThreadProxyRouteTest.proxyFallsBackToSingleConnectionWhenUpstreamIgnoresRange (expected:<200> but was:<503>)。该类 --tests 单跑通过，且与本批改动无关（本批只移动了一个无调用者的 ThemeAdapter 类），判定为代理路由测试的网络时序 flaky。此处只记录事实、不把它加进 known_failures——加进去等于用登记掩盖不确定性。"
+    {
+     "class": "CacheTotalLimitApplyContractTest",
+     "test": "bothLimitEntriesShareThePlaybackApplyPath"
     },
-    "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。"
+    {
+     "class": "CacheTotalLimitApplyContractTest",
+     "test": "totalLimitChangeAppliesAndRepaintsTheSummary"
+    },
+    {
+     "class": "FfmpegVc1SupportTest",
+     "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi"
+    },
+    {
+     "class": "FollowingAlistImportTest",
+     "test": "serverlessNormalizersPreserveFollowOption"
+    },
+    {
+     "class": "LabEnvTest",
+     "test": "deleteTreeUnlocksReadOnlyDirectory"
+    },
+    {
+     "class": "MpvFontConfigTest",
+     "test": "writeIfChanged_replacesStaleConfigurationAndCleansTemporaryFile"
+    },
+    {
+     "class": "MpvHlsCacheCoordinatorTest",
+     "test": "successfulCommitPublishesCompleteFileAndReleasesReservation"
+    },
+    {
+     "class": "NativeEnhancedPlaybackStyleFocusTest",
+     "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets"
+    },
+    {
+     "class": "PlaybackOwnershipSourceTest",
+     "test": "staleSwitchCallbacksRecheckPageAndPlaybackContext"
+    },
+    {
+     "class": "PlaybackOwnershipSourceTest",
+     "test": "staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard"
+    },
+    {
+     "class": "PythonSpiderDiagnosticsWiringTest",
+     "test": "dependencyFailureKeepsAnUnconditionalLogcatChannel"
+    },
+    {
+     "class": "PythonSpiderDiagnosticsWiringTest",
+     "test": "dependencyFailureKeepsTheBridgeCallGuarded"
+    },
+    {
+     "class": "PythonStartIdempotenceSourceTest",
+     "test": "constructorStartsPythonThroughTheGuardedEntryPoint"
+    },
+    {
+     "class": "PythonStartIdempotenceSourceTest",
+     "test": "theStarterIsSynchronizedAndToleratesALostRace"
+    },
+    {
+     "class": "SpeedAdjustKeyContractTest",
+     "test": "speedAdjustmentIsDispatchedBeforeTheFocusFinderSwallowsUp"
+    },
+    {
+     "class": "ThemeBinderContractTest",
+     "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor"
+    },
+    {
+     "class": "TmdbDetailSeekProgressSourceTest",
+     "test": "inlineKernelRebuildRebindsSeekView"
+    },
+    {
+     "class": "TmdbVideoTest",
+     "test": "displayTypeUsesChineseCategoryNames"
+    },
+    {
+     "class": "TvFixedLightSurfaceContrastTest",
+     "test": "paletteForegroundsStayReadableOnFixedLightSurfaces"
+    }
+   ],
+   "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
+   "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。",
+   "_flaky_note": "2026-11-28 T6-4.6-b2 全量重跑（6,074 用例）出现 1 条基线外失败：MultiThreadProxyRouteTest.proxyFallsBackToSingleConnectionWhenUpstreamIgnoresRange (expected:<200> but was:<503>)。该类 --tests 单跑通过，且与本批改动无关（本批只移动了一个无调用者的 ThemeAdapter 类），判定为代理路由测试的网络时序 flaky。此处只记录事实、不把它加进 known_failures——加进去等于用登记掩盖不确定性。"
   },
-  "_baseline_policy": {
-    "pinned": "debt-baseline.pinned.json（不可变地板，只能显式重冻）",
-    "tolerance": "行数/成员数类指标允许 1%（上限 50 行）的机械漂移；计数与集合类零容差",
-    "exemptions": "任何超出容差的增长必须登记到 approved-drift.json，写明 batch/reason/expires_stage",
-    "rule": "本文件只允许下调或删除条目；上调属于改基线，必须走 approved-drift 并到期清除"
-  }
+  "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。"
+ },
+ "_baseline_policy": {
+  "pinned": "debt-baseline.pinned.json（不可变地板，只能显式重冻）",
+  "tolerance": "行数/成员数类指标允许 1%（上限 50 行）的机械漂移；计数与集合类零容差",
+  "exemptions": "任何超出容差的增长必须登记到 approved-drift.json，写明 batch/reason/expires_stage",
+  "rule": "本文件只允许下调或删除条目；上调属于改基线，必须走 approved-drift 并到期清除"
+ }
 }

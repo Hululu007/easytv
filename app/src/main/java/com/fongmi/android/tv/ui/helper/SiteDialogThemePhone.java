@@ -10,11 +10,11 @@ import com.google.android.material.color.ColorRoles;
 import com.google.android.material.color.MaterialColors;
 
 /** One palette per site dialog, including devices without platform dynamic-color support. */
-public record SiteDialogTheme(int surface, int onSurface, int onSurfaceVariant,
+public record SiteDialogThemePhone(int surface, int onSurface, int onSurfaceVariant,
                               ColorStateList accent, ColorStateList buttonBackground,
                               ColorStateList buttonText, ColorStateList buttonStroke) {
 
-    public static SiteDialogTheme resolve(Context context, int seedColor) {
+    public static SiteDialogThemePhone resolve(Context context, int seedColor) {
         int surface = color(context, R.attr.colorSurfaceContainer);
         int primary = color(context, androidx.appcompat.R.attr.colorPrimary);
         int onPrimary = color(context, R.attr.colorOnPrimary);
@@ -33,7 +33,7 @@ public record SiteDialogTheme(int surface, int onSurface, int onSurfaceVariant,
             onContainer = roles.getOnAccentContainer();
             surface = MaterialColors.getSurfaceContainerFromSeed(context, seedColor);
         }
-        return new SiteDialogTheme(surface, onSurface, onSurfaceVariant,
+        return new SiteDialogThemePhone(surface, onSurface, onSurfaceVariant,
                 ColorStateList.valueOf(primary),
                 states(primary, container, surface),
                 states(onPrimary, onContainer, onSurface),
@@ -41,7 +41,7 @@ public record SiteDialogTheme(int surface, int onSurface, int onSurfaceVariant,
     }
 
     private static int color(Context context, int attr) {
-        return MaterialColors.getColor(context, attr, SiteDialogTheme.class.getSimpleName());
+        return MaterialColors.getColor(context, attr, SiteDialogThemePhone.class.getSimpleName());
     }
 
     private static ColorStateList states(int selected, int active, int normal) {

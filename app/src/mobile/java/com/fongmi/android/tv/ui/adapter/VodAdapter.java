@@ -10,13 +10,13 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterVodListBinding;
 import com.fongmi.android.tv.databinding.AdapterVodOvalBinding;
 import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
-import com.fongmi.android.tv.ui.base.BaseVodHolder;
+import com.fongmi.android.tv.ui.base.BaseVodHolderPhone;
 import com.fongmi.android.tv.bean.ViewType;
 import com.fongmi.android.tv.ui.holder.VodListHolder;
 import com.fongmi.android.tv.ui.holder.VodOvalHolder;
 import com.fongmi.android.tv.ui.holder.VodRectHolder;
 
-public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolder> {
+public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolderPhone> {
 
     private final OnClickListener listener;
     private final Style style;
@@ -45,18 +45,18 @@ public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolder> {
     }
 
     @Override
-    public void onBindViewHolder(@NonNull BaseVodHolder holder, int position) {
+    public void onBindViewHolder(@NonNull BaseVodHolderPhone holder, int position) {
         holder.initView(getItem(position));
     }
 
     @Override
-    public void onViewRecycled(@NonNull BaseVodHolder holder) {
+    public void onViewRecycled(@NonNull BaseVodHolderPhone holder) {
         holder.unbind();
     }
 
     @NonNull
     @Override
-    public BaseVodHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public BaseVodHolderPhone onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return switch (viewType) {
             case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
             case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);

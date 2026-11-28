@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.ui.helper.SiteDialogTheme;
+import com.fongmi.android.tv.ui.helper.SiteDialogThemePhone;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.button.MaterialButton;
 
@@ -18,11 +18,11 @@ import java.util.Objects;
 public class SiteGroupAdapter extends RecyclerView.Adapter<SiteGroupAdapter.ViewHolder> {
 
     private final OnClickListener listener;
-    private final SiteDialogTheme theme;
+    private final SiteDialogThemePhone theme;
     private final List<String> items;
     private String selectedGroup;
 
-    public SiteGroupAdapter(OnClickListener listener, SiteDialogTheme theme) {
+    public SiteGroupAdapter(OnClickListener listener, SiteDialogThemePhone theme) {
         this.listener = listener;
         this.theme = theme;
         this.items = new ArrayList<>();

@@ -13,9 +13,9 @@ import com.fongmi.android.tv.theme.ThemeTokens;
 import com.google.android.material.checkbox.MaterialCheckBox;
 
 /** Applies the active semantic palette to the TV site selector's programmatic states. */
-public final class SiteDialogTheme {
+public final class SiteDialogThemeTv {
 
-    private SiteDialogTheme() {
+    private SiteDialogThemeTv() {
     }
 
     public static void applyShell(View root, TextView keyword, ImageView... actions) {

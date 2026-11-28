@@ -26,17 +26,17 @@ import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
-import com.fongmi.android.tv.ui.custom.CustomScroller;
+import com.fongmi.android.tv.ui.custom.CustomScrollerPhone;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.HashMap;
 
-public class TypeFragment extends BaseFragment implements CustomScroller.Callback, VodAdapter.OnClickListener, SwipeRefreshLayout.OnRefreshListener {
+public class TypeFragment extends BaseFragment implements CustomScrollerPhone.Callback, VodAdapter.OnClickListener, SwipeRefreshLayout.OnRefreshListener {
 
     private HashMap<String, String> mExtends;
     private FragmentTypeBinding mBinding;
-    private CustomScroller mScroller;
+    private CustomScrollerPhone mScroller;
     private SiteViewModel mViewModel;
     private VodAdapter mAdapter;
 
@@ -120,7 +120,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     @Override
     protected void initView() {
         mBinding.progressLayout.showProgress();
-        mScroller = new CustomScroller(this);
+        mScroller = new CustomScrollerPhone(this);
         mExtends = getExtend();
         setRecyclerView();
         setViewModel();

@@ -18,7 +18,7 @@ import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
 import com.fongmi.android.tv.setting.SiteOrderStore;
 import com.fongmi.android.tv.setting.SiteNameStore;
-import com.fongmi.android.tv.ui.helper.SiteDialogTheme;
+import com.fongmi.android.tv.ui.helper.SiteDialogThemePhone;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,7 @@ import java.util.Locale;
 public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
 
     private final OnClickListener listener;
-    private final SiteDialogTheme theme;
+    private final SiteDialogThemePhone theme;
     private final List<Site> mAllItems;
     private final List<Site> mItems;
     private String group;
@@ -37,7 +37,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     private boolean block;
     private int column = 1;
 
-    public SiteAdapter(OnClickListener listener, SiteDialogTheme theme) {
+    public SiteAdapter(OnClickListener listener, SiteDialogThemePhone theme) {
         this.listener = listener;
         this.theme = theme;
         this.mAllItems = new ArrayList<>();

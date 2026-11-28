@@ -7,9 +7,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Vod;
 
-public abstract class BaseVodHolder extends RecyclerView.ViewHolder {
+public abstract class BaseVodHolderPhone extends RecyclerView.ViewHolder {
 
-    public BaseVodHolder(@NonNull View itemView) {
+    public BaseVodHolderPhone(@NonNull View itemView) {
         super(itemView);
     }
 

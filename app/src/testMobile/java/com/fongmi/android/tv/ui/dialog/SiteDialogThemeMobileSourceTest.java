@@ -15,7 +15,7 @@ public class SiteDialogThemeMobileSourceTest {
         String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java");
         assertFalse("site selection must not force the static light dialog theme", dialog.contains("ThemeOverlay_WebHTV_LightDialog"));
         assertTrue("site selection should use the theme-aware dialog base", dialog.contains("return builder().setView(getBinding().getRoot());"));
-        assertTrue(dialog.contains("SiteDialogTheme.resolve(binding.getRoot().getContext(), Setting.getDynamicColor())"));
+        assertTrue(dialog.contains("SiteDialogThemePhone.resolve(binding.getRoot().getContext(), Setting.getDynamicColor())"));
         assertTrue(dialog.contains("binding.getRoot().setBackgroundResource(R.drawable.shape_site_dialog)"));
         assertTrue(dialog.contains("binding.keyword.setTextColor(theme.onSurface())"));
         assertTrue(dialog.contains("binding.keyword.setHintTextColor(theme.onSurfaceVariant())"));
@@ -29,7 +29,7 @@ public class SiteDialogThemeMobileSourceTest {
 
     @Test
     public void manualAndWallpaperColorsDoNotDependOnPlatformDynamicColorSupport() throws Exception {
-        String theme = read("app/src/mobile/java/com/fongmi/android/tv/ui/helper/SiteDialogTheme.java");
+        String theme = read("app/src/main/java/com/fongmi/android/tv/ui/helper/SiteDialogThemePhone.java");
         assertTrue(theme.contains("if (seedColor != 0)"));
         assertTrue(theme.contains("MaterialColors.getColorRoles(context, seedColor)"));
         assertTrue(theme.contains("MaterialColors.getSurfaceContainerFromSeed(context, seedColor)"));

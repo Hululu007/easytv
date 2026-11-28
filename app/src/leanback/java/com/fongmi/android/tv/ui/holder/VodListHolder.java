@@ -5,11 +5,11 @@ import androidx.annotation.NonNull;
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterVodListBinding;
-import com.fongmi.android.tv.ui.base.BaseVodHolder;
+import com.fongmi.android.tv.ui.base.BaseVodHolderTv;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
 import com.fongmi.android.tv.utils.ImgUtil;
 
-public class VodListHolder extends BaseVodHolder {
+public class VodListHolder extends BaseVodHolderTv {
 
     private final VodPresenter.OnClickListener listener;
     private final AdapterVodListBinding binding;

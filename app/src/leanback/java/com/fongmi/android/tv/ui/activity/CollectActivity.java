@@ -45,7 +45,7 @@ import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.ui.adapter.CollectAdapter;
 import com.fongmi.android.tv.ui.adapter.SearchAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
-import com.fongmi.android.tv.ui.custom.CustomScroller;
+import com.fongmi.android.tv.ui.custom.CustomScrollerTv;
 import com.fongmi.android.tv.ui.dialog.SliderNumberDialog;
 import com.fongmi.android.tv.ui.helper.TouchOptimizationHelper;
 import com.fongmi.android.tv.utils.Notify;
@@ -63,7 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class CollectActivity extends BaseActivity implements CollectAdapter.OnClickListener, SearchAdapter.OnClickListener, CustomScroller.Callback {
+public class CollectActivity extends BaseActivity implements CollectAdapter.OnClickListener, SearchAdapter.OnClickListener, CustomScrollerTv.Callback {
 
     private static final float SEARCH_CARD_RATIO = 0.72f;
     private static final int SEARCH_LIST_ROW_HEIGHT_DP = 116;
@@ -76,7 +76,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
     private ActivityCollectBinding mBinding;
     private CollectAdapter mCollectAdapter;
     private SearchAdapter mSearchAdapter;
-    private CustomScroller mScroller;
+    private CustomScrollerTv mScroller;
     private Runnable mSearchFocusRequest;
     private int mSearchFocusGeneration;
     private SiteViewModel mViewModel;
@@ -234,7 +234,7 @@ public class CollectActivity extends BaseActivity implements CollectAdapter.OnCl
 
     private void setRecyclerView() {
         int count = getCount();
-        mScroller = new CustomScroller(this);
+        mScroller = new CustomScrollerTv(this);
         mCollectAdapter = new CollectAdapter(this);
         mBinding.collect.setHasFixedSize(true);
         mBinding.collect.setItemAnimator(null);

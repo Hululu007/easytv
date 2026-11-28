@@ -5,14 +5,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Result;
 
-public class CustomScroller extends RecyclerView.OnScrollListener {
+public class CustomScrollerPhone extends RecyclerView.OnScrollListener {
 
     private final Callback callback;
     private boolean loading;
     private boolean enable;
     private int page;
 
-    public CustomScroller(Callback callback) {
+    public CustomScrollerPhone(Callback callback) {
         this.callback = callback;
         this.enable = true;
         this.page = 1;

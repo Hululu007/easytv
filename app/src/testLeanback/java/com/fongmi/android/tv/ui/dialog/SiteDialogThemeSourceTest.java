@@ -27,15 +27,15 @@ public class SiteDialogThemeSourceTest {
         String dialog = read("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java");
         assertTrue(dialog.contains("ThemeController.bindDialog(dialog)"));
         assertTrue(dialog.contains("ThemeController.bindDialog(directDialog)"));
-        assertTrue(dialog.contains("SiteDialogTheme.applyShell"));
-        assertTrue(dialog.contains("SiteDialogTheme.applyGroup(button)"));
+        assertTrue(dialog.contains("SiteDialogThemeTv.applyShell"));
+        assertTrue(dialog.contains("SiteDialogThemeTv.applyGroup(button)"));
     }
 
     @Test
     public void siteCardsUseRuntimeSemanticColorsInsteadOfFixedPurple() throws Exception {
         String adapter = read("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java");
-        String helper = read("app/src/leanback/java/com/fongmi/android/tv/ui/helper/SiteDialogTheme.java");
-        assertTrue(adapter.contains("SiteDialogTheme.applySiteItem"));
+        String helper = read("app/src/main/java/com/fongmi/android/tv/ui/helper/SiteDialogThemeTv.java");
+        assertTrue(adapter.contains("SiteDialogThemeTv.applySiteItem"));
         assertTrue(helper.contains("tokens.colorPrimary()"));
         assertTrue(helper.contains("tokens.colorPrimaryContainer()"));
         assertTrue(helper.contains("tokens.colorOnPrimary()"));

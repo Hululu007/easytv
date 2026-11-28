@@ -11,7 +11,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivityAppBrandingBinding;
 import com.fongmi.android.tv.setting.AppBranding;
-import com.fongmi.android.tv.ui.base.tv.BaseActivity;
+import com.fongmi.android.tv.ui.base.BaseActivity;
 
 public class AppBrandingActivity extends BaseActivity {
 

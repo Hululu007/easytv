@@ -12,7 +12,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivitySettingSubtitleBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.subtitle.provider.SubtitleProviderRegistry;
-import com.fongmi.android.tv.ui.base.tv.BaseActivity;
+import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.SubtitleSettingsDialog;
 import com.fongmi.android.tv.utils.ResUtil;
 

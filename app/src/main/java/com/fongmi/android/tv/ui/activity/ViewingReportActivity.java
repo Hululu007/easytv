@@ -11,7 +11,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivityViewingReportBinding;
-import com.fongmi.android.tv.ui.base.tv.BaseActivity;
+import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.viewing.ViewingReport;
 import com.fongmi.android.tv.viewing.ViewingReportAiAnalyzer;
 import com.fongmi.android.tv.viewing.ViewingReportCache;

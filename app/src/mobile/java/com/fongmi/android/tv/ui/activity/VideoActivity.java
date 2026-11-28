@@ -166,7 +166,7 @@ import com.fongmi.android.tv.ui.dialog.EpisodeListDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
 import com.fongmi.android.tv.ui.dialog.LutPanelDialog;
 import com.fongmi.android.tv.ui.dialog.MultiThreadProxyDialog;
-import com.fongmi.android.tv.ui.dialog.QuickSearchDialog;
+import com.fongmi.android.tv.ui.dialog.phone.QuickSearchDialogPhone;
 import com.fongmi.android.tv.ui.dialog.ReceiveDialog;
 import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.SubtitleManualSearchDialog;
@@ -430,7 +430,7 @@ private int mAudioBackgroundRandomNonce;
     private SpaceItemDecoration mEpisodeDecoration;
     private QualityAdapter mQualityAdapter;
     private QuickAdapterPhone mQuickAdapter;
-    private QuickSearchDialog mQuickSearchDialog;
+    private QuickSearchDialogPhone mQuickSearchDialog;
     private String mQuickSearchKeyword;
     private ParseAdapterPhone mParseAdapter;
     private TmdbRecommendationAdapter mPersonalTmdbRecommendationAdapter;
@@ -3980,7 +3980,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void showQuickSearch(String keyword) {
         mQuickSearchKeyword = TextUtils.isEmpty(mQuickSearchKeyword) ? keyword : mQuickSearchKeyword;
-        mQuickSearchDialog = QuickSearchDialog.create()
+        mQuickSearchDialog = QuickSearchDialogPhone.create()
                 .title(getString(R.string.detail_search, mQuickSearchKeyword))
                 .keyword(mQuickSearchKeyword)
                 .listener(this)

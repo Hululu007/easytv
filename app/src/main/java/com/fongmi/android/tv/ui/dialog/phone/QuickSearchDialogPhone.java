@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -21,8 +21,10 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.DialogQuickSearchBinding;
+import com.fongmi.android.tv.databinding.DialogQuickSearchPhoneBinding;
 import com.fongmi.android.tv.ui.adapter.phone.QuickAdapterPhone;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -31,10 +33,10 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.util.ArrayList;
 import java.util.List;
 
-public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAdapterPhone.OnClickListener {
+public class QuickSearchDialogPhone extends BaseBottomSheetDialog implements QuickAdapterPhone.OnClickListener {
 
     private final List<Vod> pending;
-    private DialogQuickSearchBinding binding;
+    private DialogQuickSearchPhoneBinding binding;
     private QuickAdapterPhone.OnClickListener listener;
     private OnSearchListener searchListener;
     private OnDismissListener dismissListener;
@@ -42,12 +44,12 @@ public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAda
     private String keyword;
     private String title;
 
-    public QuickSearchDialog() {
+    public QuickSearchDialogPhone() {
         this.pending = new ArrayList<>();
     }
 
-    public static QuickSearchDialog create() {
-        return new QuickSearchDialog();
+    public static QuickSearchDialogPhone create() {
+        return new QuickSearchDialogPhone();
     }
 
     public interface OnSearchListener {
@@ -58,38 +60,38 @@ public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAda
         void onDismiss();
     }
 
-    public QuickSearchDialog title(String title) {
+    public QuickSearchDialogPhone title(String title) {
         this.title = title;
         return this;
     }
 
-    public QuickSearchDialog keyword(String keyword) {
+    public QuickSearchDialogPhone keyword(String keyword) {
         this.keyword = keyword;
         return this;
     }
 
-    public QuickSearchDialog listener(QuickAdapterPhone.OnClickListener listener) {
+    public QuickSearchDialogPhone listener(QuickAdapterPhone.OnClickListener listener) {
         this.listener = listener;
         return this;
     }
 
-    public QuickSearchDialog searchListener(OnSearchListener listener) {
+    public QuickSearchDialogPhone searchListener(OnSearchListener listener) {
         this.searchListener = listener;
         return this;
     }
 
-    public QuickSearchDialog dismissListener(OnDismissListener listener) {
+    public QuickSearchDialogPhone dismissListener(OnDismissListener listener) {
         this.dismissListener = listener;
         return this;
     }
 
-    public QuickSearchDialog items(List<Vod> items) {
+    public QuickSearchDialogPhone items(List<Vod> items) {
         pending.addAll(items);
         return this;
     }
 
     public void show(FragmentActivity activity) {
-        for (Fragment fragment : activity.getSupportFragmentManager().getFragments()) if (fragment instanceof QuickSearchDialog) return;
+        for (Fragment fragment : activity.getSupportFragmentManager().getFragments()) if (fragment instanceof QuickSearchDialogPhone) return;
         show(activity.getSupportFragmentManager(), null);
     }
 
@@ -126,7 +128,7 @@ public class QuickSearchDialog extends BaseBottomSheetDialog implements QuickAda
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogQuickSearchBinding.inflate(inflater, container, false);
+        return binding = DialogQuickSearchPhoneBinding.inflate(inflater, container, false);
     }
 
     @Override

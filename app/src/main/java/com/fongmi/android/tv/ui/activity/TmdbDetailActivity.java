@@ -11761,8 +11761,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             return;
         }
         try {
-            Class<?> dialogClass = Class.forName("com.fongmi.android.tv.ui.dialog.QuickSearchDialog");
-            Class<?> listenerClass = Class.forName("com.fongmi.android.tv.ui.adapter.QuickAdapter$OnClickListener");
+            Class<?> dialogClass = Class.forName(DeviceModePolicy.current().isTv()
+                    ? "com.fongmi.android.tv.ui.dialog.tv.QuickSearchDialogTv"
+                    : "com.fongmi.android.tv.ui.dialog.phone.QuickSearchDialogPhone");
+            Class<?> listenerClass = Class.forName(DeviceModePolicy.current().isTv()
+                    ? "com.fongmi.android.tv.ui.adapter.tv.QuickAdapterTv$OnClickListener"
+                    : "com.fongmi.android.tv.ui.adapter.phone.QuickAdapterPhone$OnClickListener");
             Object listener = Proxy.newProxyInstance(listenerClass.getClassLoader(), new Class<?>[]{listenerClass}, (proxy, method, args) -> {
                 if (method.getDeclaringClass() == Object.class) return method.invoke(this, args);
                 if ("onItemClick".equals(method.getName()) && args != null && args.length == 1) onInlineSearchItemClick((Vod) args[0]);

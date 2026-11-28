@@ -144,7 +144,7 @@ import com.fongmi.android.tv.ui.dialog.tv.AdRuleEditDialogTv;
 import com.fongmi.android.tv.ui.dialog.DanmakuDialog;
 import com.fongmi.android.tv.ui.dialog.EpisodeListDialog;
 import com.fongmi.android.tv.ui.dialog.MultiThreadProxyDialog;
-import com.fongmi.android.tv.ui.dialog.QuickSearchDialog;
+import com.fongmi.android.tv.ui.dialog.tv.QuickSearchDialogTv;
 import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.SubtitleManualSearchDialog;
 import com.fongmi.android.tv.ui.dialog.TmdbSearchDialog;
@@ -257,7 +257,7 @@ import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.ControlDialog;
 import com.fongmi.android.tv.ui.dialog.PanNetworkDiagnosticDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
-import com.fongmi.android.tv.ui.dialog.QuickSearchDialog;
+import com.fongmi.android.tv.ui.dialog.tv.QuickSearchDialogTv;
 import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TitleDialog;
 import com.fongmi.android.tv.ui.dialog.TimerDialog;
@@ -411,7 +411,7 @@ private boolean runtimeSourceOnly;
     private final List<View> mCustomActionViews = new ArrayList<>();
     private HorizontalScrollView mCustomPortraitButtons;
     private LinearLayout mCustomPortraitButtonRow;
-    private QuickSearchDialog mQuickSearchDialog;
+    private QuickSearchDialogTv mQuickSearchDialog;
     private VodPlayerUiController mPlayerUi;
     private PlayerOsdController mOsd;
     private final IntroSkipPlayback mIntroSkipPlayback = new IntroSkipPlayback();
@@ -8972,7 +8972,7 @@ private boolean runtimeSourceOnly;
             mQuickSearchDialog.addAll(items);
             return;
         }
-        QuickSearchDialog dialog = QuickSearchDialog.create().listener(this).items(items);
+        QuickSearchDialogTv dialog = QuickSearchDialogTv.create().listener(this).items(items);
         dialog.dismissListener(d -> {
             if (mQuickSearchDialog != dialog) return;
             mQuickSearchDialog = null;
@@ -8983,7 +8983,7 @@ private boolean runtimeSourceOnly;
     }
 
     private void dismissQuickSearchDialog() {
-        QuickSearchDialog dialog = mQuickSearchDialog;
+        QuickSearchDialogTv dialog = mQuickSearchDialog;
         mQuickSearchDialog = null;
         if (dialog != null) dialog.dismissAllowingStateLoss();
     }

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -17,8 +17,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.DialogQuickSearchBinding;
+import com.fongmi.android.tv.databinding.DialogQuickSearchTvBinding;
 import com.fongmi.android.tv.ui.adapter.tv.QuickAdapterTv;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -27,12 +28,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 
-public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapterTv.OnClickListener {
+public class QuickSearchDialogTv extends BaseAlertDialog implements QuickAdapterTv.OnClickListener {
 
     private static final int RENDER_BATCH_SIZE = 8;
 
     private final List<Vod> pending;
-    private DialogQuickSearchBinding binding;
+    private DialogQuickSearchTvBinding binding;
     private QuickAdapterTv.OnClickListener listener;
     private DialogInterface.OnDismissListener dismissListener;
     private QuickAdapterTv adapter;
@@ -44,31 +45,31 @@ public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapterTv
     private boolean searchFinished;
     private String currentSiteKey = "";
 
-    public QuickSearchDialog() {
+    public QuickSearchDialogTv() {
         pending = new ArrayList<>();
     }
 
-    public static QuickSearchDialog create() {
-        return new QuickSearchDialog();
+    public static QuickSearchDialogTv create() {
+        return new QuickSearchDialogTv();
     }
 
-    public QuickSearchDialog listener(QuickAdapterTv.OnClickListener listener) {
+    public QuickSearchDialogTv listener(QuickAdapterTv.OnClickListener listener) {
         this.listener = listener;
         return this;
     }
 
-    public QuickSearchDialog currentSiteKey(String currentSiteKey) {
+    public QuickSearchDialogTv currentSiteKey(String currentSiteKey) {
         this.currentSiteKey = currentSiteKey == null ? "" : currentSiteKey;
         if (adapter != null) adapter.setCurrentSiteKey(this.currentSiteKey);
         return this;
     }
 
-    public QuickSearchDialog dismissListener(DialogInterface.OnDismissListener dismissListener) {
+    public QuickSearchDialogTv dismissListener(DialogInterface.OnDismissListener dismissListener) {
         this.dismissListener = dismissListener;
         return this;
     }
 
-    public QuickSearchDialog items(List<Vod> items) {
+    public QuickSearchDialogTv items(List<Vod> items) {
         if (!items.isEmpty()) pending.addAll(items);
         return this;
     }
@@ -93,7 +94,7 @@ public class QuickSearchDialog extends BaseAlertDialog implements QuickAdapterTv
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogQuickSearchBinding.inflate(getLayoutInflater());
+        return binding = DialogQuickSearchTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

@@ -3113,4 +3113,5 @@
     <string name="crash_action_failed">操作失败，请重试。</string>
     <string name="detail_search">快搜“<xliff:g name="name">%s</xliff:g>”</string>
     <string name="live_control_pip">悬窗</string>
+    <string name="dialog_delete_keep">收藏纪录将会全部删除。</string>
 </resources>

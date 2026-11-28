@@ -1,0 +1,55 @@
+package com.fongmi.android.tv.ui.helper;
+
+import android.app.Activity;
+
+/**
+ * 反射调用 flavour 源集里同名 Activity 的静态入口。
+ *
+ * <p><b>为什么需要它。</b>单包化（4.6-c6）进行到中段时，`app/src/main` 里的类需要跳转到
+ * 仍然留在 flavour 源集里的 Activity（例如 `CollectActivity` 只在 leanback、`SearchActivity`
+ * 还在两侧各有一份）。如果直接 import，`main` 就绑死了某一侧，另一侧的变体编译不过。
+ *
+ * <p>这与 `TmdbDetailActivity` 里 `Class.forName("...ControlDialog")` 的做法一致：
+ * 用类名而不是编译期符号表达跳转目标，把「哪一侧」留到运行期。
+ *
+ * <p>失败时静默返回 {@code false}，调用方自行决定降级——本仓库的遥控/触屏两种入口
+ * 都允许「这一侧没有这个页面」。
+ */
+public final class ActivityLauncher {
+
+    private ActivityLauncher() {
+    }
+
+    /**
+     * 调用 {@code className.start(Activity, String, String, String, String)}。
+     *
+     * <p>{@code VideoActivity} 的五个参数版本：Activity / siteKey / vodId / vodName / vodPic。
+     */
+    public static boolean startVod(Activity activity, String className, com.fongmi.android.tv.bean.Keep item) {
+        if (activity == null || className == null || item == null) return false;
+        try {
+            Class<?> type = Class.forName(className);
+            type.getMethod("start", Activity.class, String.class, String.class, String.class, String.class)
+                    .invoke(null, activity, item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * 调用 {@code className.start(Activity, String)}。
+     *
+     * @return true 表示跳转已发起；false 表示类不存在或方法签名不匹配（已吞掉异常）
+     */
+    public static boolean startWithKeyword(Activity activity, String className, String keyword) {
+        if (activity == null || className == null) return false;
+        try {
+            Class<?> type = Class.forName(className);
+            type.getMethod("start", Activity.class, String.class).invoke(null, activity, keyword);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+}

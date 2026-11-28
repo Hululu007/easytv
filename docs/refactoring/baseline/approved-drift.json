@@ -185,6 +185,14 @@
    "batch": "4.6-c6-controldialog",
    "reason": "ControlDialog 两份实现（558+741 行）迁入 main/ui.dialog/{tv,phone}，使该包行数增加。搬迁位移，迁移前计在 flavour 源集。到期条件同前。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 400,
+   "batch": "4.6-c6-keepactivity",
+   "reason": "KeepActivity 两份实现（141+220 行）合并为 app/src/main 下的单个运行期分派类（约 250 行），并新增 ActivityLauncher 反射助手（60 行）用于打断对仍留在 flavour 的 CollectActivity/SearchActivity/VideoActivity 的编译期依赖。搬迁位移 + 必要的过渡脚手架。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

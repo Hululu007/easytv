@@ -19,22 +19,46 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Keep;
-import com.fongmi.android.tv.databinding.ActivityKeepBinding;
+import com.fongmi.android.tv.databinding.ActivityKeepPhoneBinding;
+import com.fongmi.android.tv.databinding.ActivityKeepTvBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.ui.adapter.BaseDiffAdapter;
 import com.fongmi.android.tv.ui.adapter.KeepAdapterPhone;
+import com.fongmi.android.tv.ui.adapter.KeepAdapterTv;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.custom.ProgressLayout;
+import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.ui.dialog.SyncDialog;
+import com.fongmi.android.tv.ui.helper.ActivityLauncher;
 import com.fongmi.android.tv.utils.Notify;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnClickListener {
+/**
+ * 收藏页。TV 与触屏的差异有三处：布局（TV 无 Toolbar）、适配器
+ * （{@link KeepAdapterTv} 固定列宽 + 长按进入删除模式；{@link KeepAdapterPhone}
+ * 用 {@code Product.getSpec} 尺寸 + 跑马灯）与删除入口（TV 靠长按、触屏靠菜单）。
+ *
+ * <p>三种差异都以运行期 {@link #isTv()} 表达——Activity 是 Manifest 组件，两侧清单都声明
+ * 同一个 {@code .ui.activity.KeepActivity}，类名必须唯一。列表公共部分
+ * （{@code setOnCountChanged} 驱动状态机）两侧逐字相同，只写一次。
+ *
+ * <p>列表项点击后若没有配置，两侧跳的目标页不同（TV 是 {@code CollectActivity}、
+ * 触屏是 {@code SearchActivity}），而这两个类还各自留在 flavour 源集里，所以走
+ * {@link ActivityLauncher#startWithKeyword} 按类名反射，避免 main 绑死一侧。
+ */
+public class KeepActivity extends BaseActivity implements KeepAdapterTv.OnClickListener, KeepAdapterPhone.OnClickListener {
 
-    private ActivityKeepBinding mBinding;
-    private KeepAdapterPhone mAdapter;
+    private RecyclerView recycler;
+    private ProgressLayout progressLayout;
+    private Toolbar toolbarView;
+    /** 两侧适配器的公共父类型。 */
+    private BaseDiffAdapter<Keep, ?> mAdapter;
+    private KeepAdapterTv mTvAdapter;
+    private KeepAdapterPhone mPhoneAdapter;
 
     public static void start(Activity activity) {
         activity.startActivity(new Intent(activity, KeepActivity.class));
@@ -42,18 +66,31 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityKeepBinding.inflate(getLayoutInflater());
+        ViewBinding binding;
+        if (isTv()) {
+            ActivityKeepTvBinding tv = ActivityKeepTvBinding.inflate(getLayoutInflater());
+            recycler = tv.recycler;
+            progressLayout = tv.progressLayout;
+            binding = tv;
+        } else {
+            ActivityKeepPhoneBinding phone = ActivityKeepPhoneBinding.inflate(getLayoutInflater());
+            recycler = phone.recycler;
+            progressLayout = phone.progressLayout;
+            toolbarView = phone.toolbar;
+            binding = phone;
+        }
+        return binding;
     }
 
     @Override
-    public void setSupportActionBar(@Nullable Toolbar toolbar) {
-        super.setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    public void setSupportActionBar(@Nullable Toolbar bar) {
+        super.setSupportActionBar(bar);
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }
 
     @Override
     protected void initView(Bundle savedInstanceState) {
-        setSupportActionBar(mBinding.toolbar);
+        if (!isTv()) setSupportActionBar(toolbarView);
         setEmptyContent();
         setRecyclerView();
         getKeep();
@@ -62,11 +99,11 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
     /**
      * 空态内容：设计文档 §9.9 要求「标题 + 解释 + 一个主动作」。
      *
-     * <p>收藏页是最典型的空态——用户第一次进来时列表必为空。改动前只有一句
-     * {@code error_empty}（「这里什麽都没有 👀」），既不解释为什么空，也不给出下一步。
+     * <p>收藏页是最典型的空态——用户第一次进来时列表必为空，改动前只有一句
+     * {@code error_empty}（「这里什麽都没有」），既不解释为什么空，也不给出下一步。
      */
     private void setEmptyContent() {
-        mBinding.progressLayout.setEmptyContent(
+        progressLayout.setEmptyContent(
                 R.string.keep_empty_title,
                 R.string.keep_empty_description,
                 R.string.keep_empty_action,
@@ -80,37 +117,51 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
     }
 
     private void setRecyclerView() {
-        mBinding.recycler.setHasFixedSize(true);
-        mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
-        mBinding.recycler.setAdapter(mAdapter = new KeepAdapterPhone(this));
+        recycler.setHasFixedSize(true);
+        if (isTv()) setTvRecyclerView();
+        else setPhoneRecyclerView();
         // 列表数量变化后统一驱动状态机（BaseDiffAdapter 的钩子）：注册一次，之后无论从哪条
         // 路径改动列表（单条删除、删除全部、刷新）状态都会跟着列表走，宿主不可能再忘。
-        mAdapter.setOnCountChanged(count -> mBinding.progressLayout.showContent(true, count));
-        mBinding.recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        mAdapter.setOnCountChanged(count -> progressLayout.showContent(true, count));
+    }
+
+    private void setTvRecyclerView() {
+        recycler.setItemAnimator(null);
+        recycler.setAdapter(mTvAdapter = new KeepAdapterTv(this));
+        mAdapter = mTvAdapter;
+        recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn()));
+        recycler.addItemDecoration(new SpaceItemDecoration(Product.getColumn(), 16));
+    }
+
+    private void setPhoneRecyclerView() {
+        recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
+        recycler.setAdapter(mPhoneAdapter = new KeepAdapterPhone(this));
+        mAdapter = mPhoneAdapter;
+        recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 recyclerView.post(() -> {
                     if (newState == RecyclerView.SCROLL_STATE_IDLE) updateMarquee();
-                    else mAdapter.setMarqueeRange(RecyclerView.NO_POSITION, RecyclerView.NO_POSITION);
+                    else mPhoneAdapter.setMarqueeRange(RecyclerView.NO_POSITION, RecyclerView.NO_POSITION);
                 });
             }
         });
-        mAdapter.setSize(Product.getSpec(this));
+        mPhoneAdapter.setSize(Product.getSpec(this));
     }
 
     private void getKeep() {
-        mAdapter.setItems(Keep.getVod(), () -> {
-            mBinding.recycler.post(this::updateMarquee);
-        });
+        if (isTv()) mAdapter.setItems(Keep.getVod());
+        else mPhoneAdapter.setItems(Keep.getVod(), () -> recycler.post(this::updateMarquee));
     }
 
     private void updateMarquee() {
-        if (mBinding.recycler.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
-            mAdapter.setMarqueeRange(RecyclerView.NO_POSITION, RecyclerView.NO_POSITION);
+        if (mPhoneAdapter == null) return;
+        if (recycler.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
+            mPhoneAdapter.setMarqueeRange(RecyclerView.NO_POSITION, RecyclerView.NO_POSITION);
             return;
         }
-        int[] range = findMarqueeRange(mBinding.recycler);
-        mAdapter.setMarqueeRange(range[0], range[1]);
+        int[] range = findMarqueeRange(recycler);
+        mPhoneAdapter.setMarqueeRange(range[0], range[1]);
     }
 
     private int[] findMarqueeRange(RecyclerView recyclerView) {
@@ -137,10 +188,10 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
     }
 
     private void onDelete() {
-        if (mAdapter.isDelete()) {
+        if (hasDeleteMode()) {
             new WebHtvAlertDialogBuilder(this).setTitle(R.string.dialog_delete_record).setMessage(R.string.dialog_delete_keep).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> mAdapter.clear()).show();
         } else if (mAdapter.getItemCount() > 0) {
-            mAdapter.setDelete(true);
+            setDeleteMode(true);
         }
     }
 
@@ -148,7 +199,7 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
         VodConfig.load(config, new Callback() {
             @Override
             public void success() {
-                VideoActivity.start(getActivity(), item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic());
+                ActivityLauncher.startVod(getActivity(), "com.fongmi.android.tv.ui.activity.VideoActivity", item);
             }
 
             @Override
@@ -157,12 +208,12 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
                 // 设计文档 §9.9：错误态要给出「错误色 + 原因 + 重试动作」。
                 // 改动前这里只弹一个会消失的吐司，页面没有任何变化。重试复用同一条加载路径，
                 // 所以重试成功与首次成功的行为完全一致。
-                mBinding.progressLayout.showError(
+                progressLayout.showError(
                         R.string.error_config_load,
                         msg,
                         R.string.error_retry,
                         view -> {
-                            mBinding.progressLayout.showProgress();
+                            progressLayout.showProgress();
                             loadConfig(config, item);
                         });
             }
@@ -171,15 +222,31 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onRefreshEvent(RefreshEvent event) {
-        if (event.getType().equals(RefreshEvent.Type.KEEP)) getKeep();
+        if (event.getType() == RefreshEvent.Type.KEEP) getKeep();
+    }
+
+    private boolean hasDeleteMode() {
+        return mTvAdapter != null ? mTvAdapter.isDelete() : mPhoneAdapter.isDelete();
+    }
+
+    private void setDeleteMode(boolean delete) {
+        if (mTvAdapter != null) mTvAdapter.setDelete(delete);
+        else mPhoneAdapter.setDelete(delete);
     }
 
     @Override
     public void onItemClick(Keep item) {
         Config config = Config.find(item.getCid());
-        if (config == null) SearchActivity.start(this, item.getVodName());
-        else if (item.getCid() != VodConfig.getCid()) loadConfig(config, item);
-        else VideoActivity.start(this, item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic());
+        if (config == null) {
+            // TV 侧原本跳收藏搜索页，触屏侧原本跳首页搜索页——同一入口的两种范式。
+            ActivityLauncher.startWithKeyword(this, isTv()
+                    ? "com.fongmi.android.tv.ui.activity.CollectActivity"
+                    : "com.fongmi.android.tv.ui.activity.SearchActivity", item.getVodName());
+        } else if (item.getCid() != VodConfig.getCid()) {
+            loadConfig(config, item);
+        } else {
+            ActivityLauncher.startVod(this, "com.fongmi.android.tv.ui.activity.VideoActivity", item);
+        }
     }
 
     @Override
@@ -187,19 +254,22 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
         mAdapter.remove(item.delete(), () -> {
             // 状态由 BaseDiffAdapter 的 setOnCountChanged 钩子统一驱动，这里不再手写——
             // 「手写」正是此前漏掉删除全部那条路径的原因。
-            if (mAdapter.getItemCount() == 0) mAdapter.setDelete(false);
-            mBinding.recycler.post(this::updateMarquee);
+            if (mAdapter.getItemCount() == 0) setDeleteMode(false);
+            if (mPhoneAdapter != null) recycler.post(this::updateMarquee);
         });
     }
 
     @Override
     public boolean onLongClick() {
-        mAdapter.setDelete(!mAdapter.isDelete());
+        // TV 长按 = 进入删除模式（单向）；触屏长按 = 切换删除模式。
+        if (isTv()) setDeleteMode(true);
+        else setDeleteMode(!hasDeleteMode());
         return true;
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        if (isTv()) return super.onCreateOptionsMenu(menu);
         getMenuInflater().inflate(R.menu.menu_keep, menu);
         return true;
     }
@@ -214,7 +284,7 @@ public class KeepActivity extends BaseActivity implements KeepAdapterPhone.OnCli
 
     @Override
     protected void onBackInvoked() {
-        if (mAdapter.isDelete()) mAdapter.setDelete(false);
+        if (mAdapter != null && hasDeleteMode()) setDeleteMode(false);
         else super.onBackInvoked();
     }
 }

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 
 import com.google.android.material.button.MaterialButton;

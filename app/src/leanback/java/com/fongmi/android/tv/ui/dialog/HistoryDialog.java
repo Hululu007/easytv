@@ -24,7 +24,7 @@ import com.fongmi.android.tv.databinding.DialogHistoryPhoneBinding;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.adapter.ConfigAdapter;
+import com.fongmi.android.tv.ui.adapter.tv.ConfigAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;

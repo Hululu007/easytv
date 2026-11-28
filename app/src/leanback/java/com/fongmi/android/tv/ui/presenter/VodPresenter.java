@@ -10,7 +10,7 @@ import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterVodListBinding;
-import com.fongmi.android.tv.databinding.AdapterVodOvalBinding;
+import com.fongmi.android.tv.databinding.AdapterVodOvalTvBinding;
 import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
 import com.fongmi.android.tv.ui.base.BaseVodHolderTv;
 import com.fongmi.android.tv.bean.ViewType;
@@ -52,7 +52,7 @@ public class VodPresenter extends Presenter {
     public Presenter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent) {
         return switch (style.getViewType()) {
             case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
-            case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
+            case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
             default -> new VodRectHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
         };
     }

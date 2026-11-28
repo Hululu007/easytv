@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterVodListBinding;
-import com.fongmi.android.tv.databinding.AdapterVodOvalBinding;
+import com.fongmi.android.tv.databinding.AdapterVodOvalPhoneBinding;
 import com.fongmi.android.tv.databinding.AdapterVodRectBinding;
 import com.fongmi.android.tv.ui.base.BaseVodHolderPhone;
 import com.fongmi.android.tv.bean.ViewType;
@@ -59,7 +59,7 @@ public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolderPhone> {
     public BaseVodHolderPhone onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return switch (viewType) {
             case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
-            case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
+            case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalPhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
             default -> new VodRectHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
         };
     }

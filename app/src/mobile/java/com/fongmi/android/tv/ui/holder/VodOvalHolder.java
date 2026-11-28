@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.AdapterVodOvalBinding;
+import com.fongmi.android.tv.databinding.AdapterVodOvalPhoneBinding;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
 import com.fongmi.android.tv.ui.base.BaseVodHolderPhone;
 import com.fongmi.android.tv.utils.ImgUtil;
@@ -12,9 +12,9 @@ import com.fongmi.android.tv.utils.ImgUtil;
 public class VodOvalHolder extends BaseVodHolderPhone {
 
     private final VodAdapter.OnClickListener listener;
-    private final AdapterVodOvalBinding binding;
+    private final AdapterVodOvalPhoneBinding binding;
 
-    public VodOvalHolder(@NonNull AdapterVodOvalBinding binding, VodAdapter.OnClickListener listener) {
+    public VodOvalHolder(@NonNull AdapterVodOvalPhoneBinding binding, VodAdapter.OnClickListener listener) {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;

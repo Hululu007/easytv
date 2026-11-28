@@ -58,7 +58,7 @@ public class AdRuleManageDialogLayoutTest {
     @Test
     public void leanbackLegacyFallbackShowsConcreteCriteriaAndRemainsToggleable() throws Exception {
         String dialog = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
-        String adapter = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java"));
+        String adapter = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterTv.java"));
 
         assertTrue(dialog.contains("HlsRuleConfig.LEGACY_FALLBACK_DETAIL"));
         assertTrue(adapter.contains("HlsRuleConfig.LEGACY_FALLBACK_SUMMARY"));
@@ -120,7 +120,7 @@ public class AdRuleManageDialogLayoutTest {
 
     @Test
     public void leanbackRuleRowsKeepCommittedToggleStateAndOpenScrollableDetails() throws Exception {
-        String adapter = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java"));
+        String adapter = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterTv.java"));
         String dialog = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
         String row = read(projectRoot().resolve("app/src/leanback/res/layout/adapter_ad_rule.xml"));
         String detail = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_detail.xml"));
@@ -158,7 +158,7 @@ public class AdRuleManageDialogLayoutTest {
     @Test
     public void leanbackImportedRulesSupportBatchActionsAndKeepToggleFocus() throws Exception {
         String source = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
-        String adapter = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java"));
+        String adapter = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterTv.java"));
         String layout = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_manage.xml"));
         String store = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/api/config/ImportedAdRuleCandidateStore.java"));
 

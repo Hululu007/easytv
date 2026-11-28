@@ -12,7 +12,7 @@ public class MobileAdRuleManageDialogTest {
 
     @Test
     public void switchKeepsPersistedStateUntilConfirmationCompletes() throws Exception {
-        String adapter = read("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java");
+        String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterPhone.java");
         int method = adapter.indexOf("private void onToggleClick");
         int restore = adapter.indexOf("holder.binding.toggle.setChecked(item.isEnabled());", method);
         int dispatch = adapter.indexOf("listener.on", restore);
@@ -33,7 +33,7 @@ public class MobileAdRuleManageDialogTest {
     @Test
     public void legacyFallbackShowsConcreteCriteriaAndRemainsToggleable() throws Exception {
         String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java");
-        String adapter = read("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java");
+        String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterPhone.java");
 
         assertTrue(dialog.contains("HlsRuleConfig.LEGACY_FALLBACK_DETAIL"));
         assertTrue(adapter.contains("HlsRuleConfig.LEGACY_FALLBACK_SUMMARY"));
@@ -71,7 +71,7 @@ public class MobileAdRuleManageDialogTest {
     @Test
     public void committedToggleRefreshesOnlyItsCurrentRow() throws Exception {
         String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java");
-        String adapter = read("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapter.java");
+        String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterPhone.java");
 
         assertTrue(dialog.contains("adapter.refreshUserEnabled(item)")
                 && dialog.contains("adapter.refreshDefaultEnabled(ruleId, enabled)")

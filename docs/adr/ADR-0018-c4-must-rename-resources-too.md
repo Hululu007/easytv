@@ -71,6 +71,44 @@ Android 的 `res/layout/` **不允许同名文件共存**。删掉 `mode` 维度
 中间态，那个状态**编译不过**（binding 类名由 layout 名派生），没有可提交的粒度。
 先改资源（`foo` → `foo_tv`/`foo_phone`）可以保持两侧各自编译，只是两侧都指向新名字。
 
+## 追加实测（同批发现的两类新阻塞，ADR 初稿未覆盖）
+
+初稿只比对了 layout 的 **id 集合**。实际搬第一片之后撞到两类探针漏掉的阻塞：
+
+### 5. 迁入 `main` 的类引用了仍留在 flavour 的类
+
+`VodListHolder` / `VodRectHolder` 迁 `main` 后编译失败：
+leanback 侧 `import com.fongmi.android.tv.ui.presenter.VodPresenter`，而 `presenter`
+包是 leanback 独占的。探针只查了「main 是否引用它」，没查「它是否引用 flavour 里的类」。
+→ 这类必须先等被引用的 flavor 类一起迁走，不能单独搬。
+
+### 6. 同名 layout 的**根 view 类型**两侧不同，改名也解决不了
+
+这是最关键的一条。`res/layout/foo.xml` 的根标签决定 `FooBinding.getRoot()` 的**静态返回类型**：
+
+```
+adapter_channel.xml (leanback)  <com.fongmi.android.tv.ui.custom.CustomLeftRightLayout  → setRightListener()
+adapter_channel.xml (mobile)    <androidx.appcompat.widget.LinearLayoutCompat        → 无此方法
+```
+
+把两份都改名成 `adapter_channel_tv.xml` / `adapter_channel_phone.xml` 之后，
+`ChannelAdapterTv` 仍然能用 `setRightListener`，编译是通的——**但前提是那份 layout 也一起改名**。
+初稿把「id 相同」误当成「一份文件能服务两侧」，实测不成立：
+
+| 类别 | 数量 |
+|---|---:|
+| 两侧同名 layout | 79 |
+| id 集合相同 | 47 |
+| id 集合相同**且**根类型相同（真能合成一份） | **37** |
+| id 集合相同但根类型不同 | 10 |
+| id 集合不同 | 32 |
+
+### 7. 受这两条影响，c4 的可执行切片是 27 对
+
+`main` 零引用 + 无 XML FQCN 引用 + 无跨 flavour import + 引用的 layout 两侧 id 与根类型都一致
+——四条同时成立的只有 **27 对**（含已完成的 3 对）。其余 34 对都必须先做 layout 改名，
+其中还包括 `VideoActivity`（13,246 / 11,948 行）这类巨型文件。
+
 ### 分批（每批都以「双变体 assemble 通过」为退出条件）
 
 | 批 | 内容 | 前置 |

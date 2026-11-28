@@ -19,7 +19,7 @@ import com.fongmi.android.tv.utils.RuleIdUtil;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AdRuleAdapter extends RecyclerView.Adapter<AdRuleAdapter.ViewHolder> {
+public class AdRuleAdapterTv extends RecyclerView.Adapter<AdRuleAdapterTv.ViewHolder> {
 
     public enum RuleType { USER_RULE, DEFAULT_RULE, HLS_RULE }
 
@@ -102,7 +102,7 @@ public class AdRuleAdapter extends RecyclerView.Adapter<AdRuleAdapter.ViewHolder
     private final OnClickListener listener;
     private List<RuleItem> mItems;
 
-    public AdRuleAdapter(OnClickListener listener) {
+    public AdRuleAdapterTv(OnClickListener listener) {
         this.listener = listener;
     }
 
@@ -116,7 +116,7 @@ public class AdRuleAdapter extends RecyclerView.Adapter<AdRuleAdapter.ViewHolder
         void onDeleteClick(UserAdRule item);
     }
 
-    public AdRuleAdapter setItems(List<RuleItem> items) {
+    public AdRuleAdapterTv setItems(List<RuleItem> items) {
         this.mItems = items;
         notifyDataSetChanged();
         return this;

@@ -32,7 +32,7 @@ import com.fongmi.android.tv.bean.UserAdRule;
 import com.fongmi.android.tv.databinding.DialogAdRuleManageBinding;
 import com.fongmi.android.tv.databinding.DialogAdRuleDetailBinding;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.adapter.AdRuleAdapter;
+import com.fongmi.android.tv.ui.adapter.AdRuleAdapterTv;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -41,10 +41,10 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter.OnClickListener {
+public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapterTv.OnClickListener {
 
     private DialogAdRuleManageBinding binding;
-    private AdRuleAdapter adapter;
+    private AdRuleAdapterTv adapter;
     private Callback callback;
 
     public interface Callback {
@@ -77,7 +77,7 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
 
     @Override
     protected void initView() {
-        adapter = new AdRuleAdapter(this);
+        adapter = new AdRuleAdapterTv(this);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);
         binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 8));
@@ -168,23 +168,23 @@ public class AdRuleManageDialog extends BaseAlertDialog implements AdRuleAdapter
     }
 
     private void loadData() {
-        List<AdRuleAdapter.RuleItem> items = new ArrayList<>();
+        List<AdRuleAdapterTv.RuleItem> items = new ArrayList<>();
 
         // AI 识别规则 + 手动添加规则
         List<UserAdRule> userRules = UserAdRuleStore.load();
         for (UserAdRule rule : userRules) {
-            items.add(AdRuleAdapter.RuleItem.fromUser(rule));
+            items.add(AdRuleAdapterTv.RuleItem.fromUser(rule));
         }
 
         // 点播/直播接口配置规则
         List<RuleConfig.DefaultRuleEntry> defaultRules = RuleConfig.get().getDefaultRuleEntries();
         for (RuleConfig.DefaultRuleEntry entry : defaultRules) {
-            items.add(AdRuleAdapter.RuleItem.fromDefault(entry.getRule(), entry.getSource()));
+            items.add(AdRuleAdapterTv.RuleItem.fromDefault(entry.getRule(), entry.getSource()));
         }
 
         List<HlsRuleConfig.Entry> hlsRules = HlsRuleConfig.getEntries();
         for (HlsRuleConfig.Entry entry : hlsRules) {
-            if ("builtin".equals(entry.source())) items.add(AdRuleAdapter.RuleItem.fromHls(entry));
+            if ("builtin".equals(entry.source())) items.add(AdRuleAdapterTv.RuleItem.fromHls(entry));
         }
 
         adapter.setItems(items);

@@ -6776,7 +6776,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         // 电影场景：直接展示影片详情
         if (matchedTmdbItem != null && matchedTmdbItem.isMovie()) {
             // 电影场景复用 EpisodeDetailDialog（leanback/mobile 都有实现）
-            com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, episode, null, null, null, dismissListener);
+            showEpisodeDetail(this, episode, null, null, null, null, dismissListener);
             return;
         }
         // 剧集场景：详情请求优先使用长按卡片绑定且已通过匹配校验的 TMDB 集。
@@ -6791,15 +6791,15 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         // 卡片没有有效 TMDB 映射时也必须有反馈；EpisodeDetailDialog 会展示源集名称，
         // 不能只弹 Notify 后结束，否则手动选季下超范围/不匹配的卡片看起来像长按失效。
         if (boundTmdbEpisode == null) {
-            com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, episode, getSite(), null, null, dismissListener);
+            showEpisodeDetail(this, episode, null, getSite(), null, null, dismissListener);
             return;
         }
         if (matchedTmdbItem == null || !"tv".equalsIgnoreCase(matchedTmdbItem.getMediaType()) || detailSeasonNumber < 0 || detailEpisodeNumber <= 0 || !canMatchTmdb()) {
-            com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);
+            showEpisodeDetail(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);
             return;
         }
         if (hasCompleteSourceEpisode(detailSeasonNumber, detailEpisodeNumber)) {
-            com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);
+            showEpisodeDetail(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);
             return;
         }
         binding.loading.setVisibility(View.VISIBLE);
@@ -6825,7 +6825,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     binding.loading.setVisibility(View.GONE);
                     if (!isTmdbEpisodeDetailSeasonCurrent(displaySeasonNumber)) return;
                     // 复用 EpisodeDetailDialog，传入已拉取的 photos/guests 避免重复 API 请求
-                    com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, episode, boundTmdbEpisode, getSite(), photos, guests, dismissListener);
+                    showEpisodeDetail(this, episode, boundTmdbEpisode, getSite(), photos, guests, dismissListener);
                 });
             } catch (Throwable e) {
                 runOnAliveUi(() -> {
@@ -6837,7 +6837,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     binding.loading.setVisibility(View.GONE);
                     if (!isTmdbEpisodeDetailSeasonCurrent(displaySeasonNumber)) return;
                     // API 失败也保留详情弹窗，至少让用户看到源集名称，而不是把长按吞掉。
-                    com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);
+                    showEpisodeDetail(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);
                 });
             }
         });
@@ -12883,4 +12883,18 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /** 消歧候选的 lite 详情（只用于打分）；赢家再取完整详情渲染。 */
 
+
+    /** 单包化（4.6-c6）：两份 EpisodeDetailDialog 重载一致，按形态选实现。 */
+    private void showEpisodeDetail(androidx.fragment.app.FragmentActivity activity,
+                                   com.fongmi.android.tv.bean.Episode episode,
+                                   com.fongmi.android.tv.bean.TmdbEpisode bound,
+                                   com.fongmi.android.tv.bean.Site site,
+                                   java.util.List<String> photos,
+                                   java.util.List<com.fongmi.android.tv.bean.TmdbPerson> guests,
+                                   android.content.DialogInterface.OnDismissListener listener) {
+        if (com.fongmi.android.tv.device.DeviceModePolicy.current().isTv())
+            com.fongmi.android.tv.ui.dialog.tv.EpisodeDetailDialog.show(activity, episode, bound, site, photos, guests, listener);
+        else
+            com.fongmi.android.tv.ui.dialog.phone.EpisodeDetailDialog.show(activity, episode, bound, site, photos, guests, listener);
+    }
 }

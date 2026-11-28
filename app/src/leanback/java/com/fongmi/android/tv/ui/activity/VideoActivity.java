@@ -4272,7 +4272,7 @@ private boolean runtimeSourceOnly;
     }
 
     private void onEpisodeLongClick(Episode item) {
-        com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog.show(this, item, getSite());
+        com.fongmi.android.tv.ui.dialog.tv.EpisodeDetailDialog.show(this, item, getSite());
     }
 
     private void selectEpisode(Episode item, boolean scrollToEpisode) {

@@ -28,7 +28,7 @@ import com.fongmi.android.tv.ui.activity.TmdbPersonActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.activity.WebThemeDetailActivity;
 import com.fongmi.android.tv.ui.dialog.AiRecommendationInfoDialog;
-import com.fongmi.android.tv.ui.dialog.EpisodeDetailDialog;
+
 import com.fongmi.android.tv.ui.dialog.WebThemeImageViewer;
 import com.fongmi.android.tv.ui.helper.TmdbNavigation;
 import com.fongmi.android.tv.utils.Notify;
@@ -424,7 +424,11 @@ final class WebHomeThemeBridge {
         if (!(activity instanceof FragmentActivity host)) {
             throw new IllegalStateException("Episode detail is unavailable");
         }
-        postIfActive(active, () -> EpisodeDetailDialog.show(host, episode));
+        postIfActive(active, () -> {
+            if (com.fongmi.android.tv.device.DeviceModePolicy.current().isTv())
+                com.fongmi.android.tv.ui.dialog.tv.EpisodeDetailDialog.show(host, episode);
+            else com.fongmi.android.tv.ui.dialog.phone.EpisodeDetailDialog.show(host, episode);
+        });
         return acceptedJson();
     }
 

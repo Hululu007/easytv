@@ -1,5 +1,8 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.PhotoViewerDialog;
+import com.fongmi.android.tv.ui.dialog.TmdbPersonDialog;
 import android.content.res.Configuration;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -81,7 +84,7 @@ public class EpisodeDetailDialog {
             return;
         }
 
-        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail, null);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail_tv, null);
 
         android.widget.ScrollView scrollView = view.findViewById(R.id.scrollView);
         androidx.cardview.widget.CardView stillCard = view.findViewById(R.id.stillCard);
@@ -203,7 +206,7 @@ public class EpisodeDetailDialog {
      */
     private static void showMovieDetail(FragmentActivity activity, Episode episode, com.fongmi.android.tv.bean.TmdbItem movieItem,
                                         android.content.DialogInterface.OnDismissListener dismissListener) {
-        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail, null);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail_tv, null);
 
         android.widget.ScrollView scrollView = view.findViewById(R.id.scrollView);
         androidx.cardview.widget.CardView stillCard = view.findViewById(R.id.stillCard);

@@ -1,5 +1,8 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.PhotoViewerDialog;
+import com.fongmi.android.tv.ui.dialog.TmdbPersonDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.Configuration;
@@ -81,7 +84,7 @@ public class EpisodeDetailDialog {
             return;
         }
 
-        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail, null);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail_phone, null);
         ImageView still = view.findViewById(R.id.still);
         TextView title = view.findViewById(R.id.title);
         TextView originalName = view.findViewById(R.id.originalName);
@@ -119,7 +122,7 @@ public class EpisodeDetailDialog {
      */
     private static void showMovieDetail(FragmentActivity activity, Episode episode, TmdbItem movieItem, JsonObject movieDetail,
                                         android.content.DialogInterface.OnDismissListener dismissListener) {
-        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail, null);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail_phone, null);
         ImageView still = view.findViewById(R.id.still);
         TextView title = view.findViewById(R.id.title);
         TextView originalName = view.findViewById(R.id.originalName);

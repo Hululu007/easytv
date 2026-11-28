@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.tv;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -7,20 +7,20 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.AdapterFileBinding;
+import com.fongmi.android.tv.databinding.AdapterFileTvBinding;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
+public class FileAdapterTv extends RecyclerView.Adapter<FileAdapterTv.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<File> mItems;
     private boolean selectDir;
     private File dir;
 
-    public FileAdapter(OnClickListener listener) {
+    public FileAdapterTv(OnClickListener listener) {
         mListener = listener;
         mItems = new ArrayList<>();
     }
@@ -45,7 +45,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterFileBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterFileTvBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -71,9 +71,9 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterFileBinding binding;
+        private final AdapterFileTvBinding binding;
 
-        ViewHolder(@NonNull AdapterFileBinding binding) {
+        ViewHolder(@NonNull AdapterFileTvBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

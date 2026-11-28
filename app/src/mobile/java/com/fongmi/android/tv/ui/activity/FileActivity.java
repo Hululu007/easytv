@@ -13,7 +13,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivityFileBinding;
-import com.fongmi.android.tv.ui.adapter.FileAdapter;
+import com.fongmi.android.tv.ui.adapter.phone.FileAdapterPhone;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.web.WebReaderActivity;
 import com.fongmi.android.tv.utils.PermissionUtil;
@@ -24,10 +24,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class FileActivity extends BaseActivity implements FileAdapter.OnClickListener {
+public class FileActivity extends BaseActivity implements FileAdapterPhone.OnClickListener {
 
     private ActivityFileBinding mBinding;
-    private FileAdapter mAdapter;
+    private FileAdapterPhone mAdapter;
     private File dir;
     private boolean selectDir;
     private boolean readMode;
@@ -83,7 +83,7 @@ public class FileActivity extends BaseActivity implements FileAdapter.OnClickLis
 
     private void setRecyclerView() {
         mBinding.recycler.setHasFixedSize(true);
-        mBinding.recycler.setAdapter(mAdapter = new FileAdapter(this));
+        mBinding.recycler.setAdapter(mAdapter = new FileAdapterPhone(this));
         mBinding.recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.adapter;
+package com.fongmi.android.tv.ui.adapter.phone;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,13 +9,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.AdapterFileBinding;
+import com.fongmi.android.tv.databinding.AdapterFilePhoneBinding;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
+public class FileAdapterPhone extends RecyclerView.Adapter<FileAdapterPhone.ViewHolder> {
 
     private static final int WINDOW_SIZE = 128;
     private static final int WINDOW_STEP = 32;
@@ -30,7 +30,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
     private int visibleEnd;
     private boolean windowUpdatePending;
 
-    public FileAdapter(OnClickListener listener) {
+    public FileAdapterPhone(OnClickListener listener) {
         this.mItems = new ArrayList<>();
         this.listener = listener;
     }
@@ -72,7 +72,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterFileBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(AdapterFilePhoneBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -165,9 +165,9 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterFileBinding binding;
+        private final AdapterFilePhoneBinding binding;
 
-        ViewHolder(@NonNull AdapterFileBinding binding) {
+        ViewHolder(@NonNull AdapterFilePhoneBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

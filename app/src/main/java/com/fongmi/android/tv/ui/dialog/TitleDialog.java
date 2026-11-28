@@ -9,9 +9,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.media3.common.MediaEdition;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.databinding.DialogTitleBinding;
+import com.fongmi.android.tv.databinding.DialogTitlePhoneBinding;
+import com.fongmi.android.tv.databinding.DialogTitleTvBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.ui.adapter.TitleAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -20,7 +23,9 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
 public final class TitleDialog extends BaseBottomSheetDialog implements TitleAdapter.OnClickListener {
 
     private final TitleAdapter adapter;
-    private DialogTitleBinding binding;
+    private ViewBinding binding;
+    private RecyclerView recycler;
+    private android.widget.TextView title;
     private PlayerManager player;
 
     public static TitleDialog create() {
@@ -43,17 +48,22 @@ public final class TitleDialog extends BaseBottomSheetDialog implements TitleAda
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogTitleBinding.inflate(inflater, container, false);
+        if (DeviceModePolicy.current().isTv()) {
+            DialogTitleTvBinding tv = DialogTitleTvBinding.inflate(inflater, container, false);
+            recycler = tv.recycler; title = tv.title; return binding = tv;
+        }
+        DialogTitlePhoneBinding phone = DialogTitlePhoneBinding.inflate(inflater, container, false);
+        recycler = phone.recycler; title = phone.title; return binding = phone;
     }
 
     @Override
     protected void initView() {
-        binding.recycler.setItemAnimator(null);
-        binding.recycler.setHasFixedSize(true);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
-        binding.recycler.setAdapter(adapter.addAll(player.getCurrentMediaEditions()));
-        binding.recycler.post(() -> binding.recycler.scrollToPosition(adapter.getSelected()));
-        binding.recycler.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+        recycler.setItemAnimator(null);
+        recycler.setHasFixedSize(true);
+        recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
+        recycler.setAdapter(adapter.addAll(player.getCurrentMediaEditions()));
+        recycler.post(() -> recycler.scrollToPosition(adapter.getSelected()));
+        recycler.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
     }
 
     @Override

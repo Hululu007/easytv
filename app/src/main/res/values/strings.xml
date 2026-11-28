@@ -3139,4 +3139,5 @@
 
     <string name="vod_home">Home</string>
 
+    <string name="live_source_select">Select live source</string>
 </resources>

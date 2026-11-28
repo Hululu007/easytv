@@ -31,7 +31,7 @@ import com.fongmi.android.tv.ui.dialog.AboutDialog;
 import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
 import com.fongmi.android.tv.ui.dialog.DohDialog;
 import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
-import com.fongmi.android.tv.ui.dialog.LiveDialog;
+import com.fongmi.android.tv.ui.dialog.tv.LiveDialogTv;
 import com.fongmi.android.tv.ui.dialog.RestoreDialog;
 import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
@@ -228,7 +228,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
     }
 
     private void onLiveHome(View view) {
-        LiveDialog.create().action().show(this);
+        LiveDialogTv.create().action().show(this);
     }
 
     private void onVodHistory(View view) {

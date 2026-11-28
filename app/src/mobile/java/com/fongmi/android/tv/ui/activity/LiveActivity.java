@@ -89,7 +89,7 @@ import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
 import com.fongmi.android.tv.ui.dialog.phone.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
 import com.fongmi.android.tv.ui.dialog.LiveControlDialog;
-import com.fongmi.android.tv.ui.dialog.LiveDialog;
+import com.fongmi.android.tv.ui.dialog.phone.LiveDialogPhone;
 import com.fongmi.android.tv.ui.dialog.LiveEpgDialog;
 import com.fongmi.android.tv.ui.dialog.LiveLineDialog;
 import com.fongmi.android.tv.ui.dialog.LiveProgramDialog;
@@ -846,20 +846,20 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void onHome() {
         refreshInjectedLives();
         if (LiveConfig.isOnly()) setLive(getHome());
-        else LiveDialog.show(this);
+        else LiveDialogPhone.show(this);
         hideControl();
     }
 
     private void onLiveSource() {
         refreshInjectedLives();
-        LiveDialog.show(this);
+        LiveDialogPhone.show(this);
         hideControl();
         hideInfo();
     }
 
     private void onFullscreenLiveSource() {
         refreshInjectedLives();
-        LiveDialog.create().drawer().show(getSupportFragmentManager(), null);
+        LiveDialogPhone.create().drawer().show(getSupportFragmentManager(), null);
         hideControl();
         hideInfo();
     }

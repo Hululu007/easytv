@@ -65,7 +65,7 @@ import com.fongmi.android.tv.ui.custom.CustomSeekView;
 import com.fongmi.android.tv.ui.custom.PlayerOsdController;
 import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
-import com.fongmi.android.tv.ui.dialog.LiveDialog;
+import com.fongmi.android.tv.ui.dialog.tv.LiveDialogTv;
 import com.fongmi.android.tv.ui.dialog.tv.PassDialogTv;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerOsdDialog;
@@ -495,12 +495,12 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
 
     private void onHome() {
         if (LiveConfig.isOnly()) setLive(getHome());
-        else LiveDialog.create().show(this);
+        else LiveDialogTv.create().show(this);
         hideControl();
     }
 
     private void onLiveSource() {
-        LiveDialog.create().drawer().show(this);
+        LiveDialogTv.create().drawer().show(this);
         hideControl();
     }
 

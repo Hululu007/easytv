@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
@@ -23,7 +25,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.bean.Live;
-import com.fongmi.android.tv.databinding.DialogLiveBinding;
+import com.fongmi.android.tv.databinding.DialogLivePhoneBinding;
 import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.ui.adapter.LiveAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -31,28 +33,28 @@ import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-public class LiveDialog extends BaseBottomSheetDialog implements LiveAdapter.OnClickListener {
+public class LiveDialogPhone extends BaseBottomSheetDialog implements LiveAdapter.OnClickListener {
 
-    private DialogLiveBinding binding;
+    private DialogLivePhoneBinding binding;
     private LiveListener listener;
     private LiveAdapter adapter;
     private boolean drawer;
 
-    public static LiveDialog create() {
-        return new LiveDialog();
+    public static LiveDialogPhone create() {
+        return new LiveDialogPhone();
     }
 
     public static void show(FragmentActivity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed() || activity.getSupportFragmentManager().isStateSaved()) return;
-        new LiveDialog().show(activity.getSupportFragmentManager(), null);
+        new LiveDialogPhone().show(activity.getSupportFragmentManager(), null);
     }
 
     public static void show(Fragment fragment) {
         if (fragment == null || !fragment.isAdded() || fragment.isStateSaved() || fragment.getActivity() == null || fragment.getChildFragmentManager().isStateSaved()) return;
-        new LiveDialog().show(fragment.getChildFragmentManager(), null);
+        new LiveDialogPhone().show(fragment.getChildFragmentManager(), null);
     }
 
-    public LiveDialog drawer() {
+    public LiveDialogPhone drawer() {
         drawer = true;
         return this;
     }
@@ -84,7 +86,7 @@ public class LiveDialog extends BaseBottomSheetDialog implements LiveAdapter.OnC
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogLiveBinding.inflate(inflater, container, false);
+        return binding = DialogLivePhoneBinding.inflate(inflater, container, false);
     }
 
     @Override

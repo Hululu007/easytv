@@ -67,7 +67,6 @@
     <string name="live_control_list_transparent">Transparent</string>
     <string name="live_control_list_readable">Readable</string>
     <string name="live_control_player">Player</string>
-    <string name="live_source_select">Select live source</string>
     <string name="live_epg_select">Select EPG source</string>
     <string name="live_epg_default">Follow live source</string>
     <string name="live_epg_follow">Source</string>

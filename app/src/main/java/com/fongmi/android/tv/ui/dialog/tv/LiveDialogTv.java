@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import android.graphics.drawable.ColorDrawable;
 import android.view.Gravity;
 import android.view.WindowManager;
@@ -9,30 +11,30 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.bean.Live;
-import com.fongmi.android.tv.databinding.DialogLiveBinding;
+import com.fongmi.android.tv.databinding.DialogLiveTvBinding;
 import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.ui.adapter.LiveAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class LiveDialog extends BaseAlertDialog implements LiveAdapter.OnClickListener {
+public class LiveDialogTv extends BaseAlertDialog implements LiveAdapter.OnClickListener {
 
-    private DialogLiveBinding binding;
+    private DialogLiveTvBinding binding;
     private LiveAdapter adapter;
     private boolean action;
     private boolean drawer;
 
-    public static LiveDialog create() {
-        return new LiveDialog();
+    public static LiveDialogTv create() {
+        return new LiveDialogTv();
     }
 
-    public LiveDialog action() {
+    public LiveDialogTv action() {
         action = true;
         return this;
     }
 
-    public LiveDialog drawer() {
+    public LiveDialogTv drawer() {
         drawer = true;
         return this;
     }
@@ -43,7 +45,7 @@ public class LiveDialog extends BaseAlertDialog implements LiveAdapter.OnClickLi
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogLiveBinding.inflate(getLayoutInflater());
+        return binding = DialogLiveTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

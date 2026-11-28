@@ -33,7 +33,7 @@ import com.fongmi.android.tv.ui.dialog.AboutDialog;
 import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
 import com.fongmi.android.tv.ui.dialog.ChoiceDialog;
 import com.fongmi.android.tv.ui.dialog.phone.HistoryDialog;
-import com.fongmi.android.tv.ui.dialog.LiveDialog;
+import com.fongmi.android.tv.ui.dialog.phone.LiveDialogPhone;
 import com.fongmi.android.tv.ui.dialog.RestoreDialog;
 import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
@@ -235,7 +235,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     }
 
     private void onLiveHome(View view) {
-        LiveDialog.show(this);
+        LiveDialogPhone.show(this);
     }
 
     private void onVodHistory(View view) {

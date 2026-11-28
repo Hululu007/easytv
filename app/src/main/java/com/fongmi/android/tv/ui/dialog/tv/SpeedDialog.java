@@ -8,7 +8,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.databinding.DialogSpeedBinding;
+import com.fongmi.android.tv.databinding.DialogSpeedTvBinding;
+import com.fongmi.android.tv.databinding.DialogSpeedPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.impl.SpeedListener;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.utils.KeyUtil;
@@ -18,7 +20,9 @@ import com.fongmi.android.tv.ui.dialog.LightDialog;
 
 public class SpeedDialog extends BaseAlertDialog {
 
-    private DialogSpeedBinding binding;
+    private ViewBinding binding;
+    private android.view.ViewGroup root;
+    private com.google.android.material.slider.Slider slider;
 
     public static void show(FragmentActivity activity) {
         new SpeedDialog().show(activity.getSupportFragmentManager(), null);
@@ -35,7 +39,12 @@ public class SpeedDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogSpeedBinding.inflate(getLayoutInflater());
+        if (DeviceModePolicy.current().isTv()) {
+            DialogSpeedTvBinding tv = DialogSpeedTvBinding.inflate(getLayoutInflater());
+            slider = tv.slider; root = tv.getRoot(); return binding = tv;
+        }
+        DialogSpeedPhoneBinding phone = DialogSpeedPhoneBinding.inflate(getLayoutInflater());
+        slider = phone.slider; root = phone.getRoot(); return binding = phone;
     }
 
     @Override
@@ -45,13 +54,13 @@ public class SpeedDialog extends BaseAlertDialog {
 
     @Override
     protected void initView() {
-        binding.slider.setValue(PlayerSetting.getSpeed());
+        this.slider.setValue(PlayerSetting.getSpeed());
     }
 
     @Override
     protected void initEvent() {
-        binding.slider.addOnChangeListener((slider, value, fromUser) -> ((SpeedListener) requireActivity()).setSpeed(value));
-        binding.slider.setOnKeyListener((view, keyCode, event) -> {
+        this.slider.addOnChangeListener((slider, value, fromUser) -> ((SpeedListener) requireActivity()).setSpeed(value));
+        this.slider.setOnKeyListener((view, keyCode, event) -> {
             boolean enter = KeyUtil.isEnterKey(event);
             if (enter) dismiss();
             return enter;

@@ -10,7 +10,9 @@ import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogSpeedBinding;
+import com.fongmi.android.tv.databinding.DialogSpeedTvBinding;
+import com.fongmi.android.tv.databinding.DialogSpeedPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.impl.SpeedListener;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -19,7 +21,9 @@ import com.fongmi.android.tv.ui.dialog.LightDialog;
 
 public class SpeedDialog extends BaseAlertDialog {
 
-    private DialogSpeedBinding binding;
+    private ViewBinding binding;
+    private android.view.ViewGroup root;
+    private com.google.android.material.slider.Slider slider;
     private float value;
 
     public static void show(Fragment fragment) {
@@ -42,7 +46,12 @@ public class SpeedDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogSpeedBinding.inflate(getLayoutInflater());
+        if (DeviceModePolicy.current().isTv()) {
+            DialogSpeedTvBinding tv = DialogSpeedTvBinding.inflate(getLayoutInflater());
+            slider = tv.slider; root = tv.getRoot(); return binding = tv;
+        }
+        DialogSpeedPhoneBinding phone = DialogSpeedPhoneBinding.inflate(getLayoutInflater());
+        slider = phone.slider; root = phone.getRoot(); return binding = phone;
     }
 
     @Override
@@ -52,11 +61,11 @@ public class SpeedDialog extends BaseAlertDialog {
 
     @Override
     protected void initView() {
-        binding.slider.setValue(value = PlayerSetting.getSpeed());
+        this.slider.setValue(value = PlayerSetting.getSpeed());
     }
 
     private void onPositive(DialogInterface dialog, int which) {
-        ((SpeedListener) requireParentFragment()).setSpeed(binding.slider.getValue());
+        ((SpeedListener) requireParentFragment()).setSpeed(this.slider.getValue());
     }
 
     private void onNegative(DialogInterface dialog, int which) {

@@ -28,7 +28,9 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.bean.Track;
-import com.fongmi.android.tv.databinding.DialogTrackBinding;
+import com.fongmi.android.tv.databinding.DialogTrackTvBinding;
+import com.fongmi.android.tv.databinding.DialogTrackPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.player.PlayerHelper;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.exo.TrackUtil;
@@ -65,7 +67,21 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
 
     private final TrackNameProvider provider;
     private final TrackAdapter adapter;
-    private DialogTrackBinding binding;
+    private ViewBinding binding;
+    private android.view.ViewGroup root;
+    private androidx.appcompat.widget.AppCompatImageView ai;
+    private androidx.appcompat.widget.AppCompatImageView aiRegenerate;
+    private com.google.android.material.textview.MaterialTextView aiStatus;
+    private androidx.appcompat.widget.AppCompatImageView choose;
+    private androidx.appcompat.widget.AppCompatImageView offset;
+    private androidx.appcompat.widget.AppCompatImageView realtimeAi;
+    private androidx.appcompat.widget.LinearLayoutCompat realtimeLanguage;
+    private com.google.android.material.textview.MaterialTextView realtimeLanguageText;
+    private com.fongmi.android.tv.ui.custom.CustomRecyclerView recycler;
+    private androidx.appcompat.widget.AppCompatImageView search;
+    private com.google.android.material.textview.MaterialTextView secondary;
+    private androidx.appcompat.widget.AppCompatImageView subtitle;
+    private com.google.android.material.textview.MaterialTextView title;
     private PlayerManager player;
     private Runnable searchAction;
     private boolean aiTranslating;
@@ -138,51 +154,56 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return binding = DialogTrackBinding.inflate(inflater, container, false);
+        if (DeviceModePolicy.current().isTv()) {
+            DialogTrackTvBinding tv = DialogTrackTvBinding.inflate(inflater, container, false);
+            ai = tv.ai; aiRegenerate = tv.aiRegenerate; aiStatus = tv.aiStatus; choose = tv.choose; offset = tv.offset; realtimeAi = tv.realtimeAi; realtimeLanguage = tv.realtimeLanguage; realtimeLanguageText = tv.realtimeLanguageText; recycler = tv.recycler; search = tv.search; secondary = tv.secondary; subtitle = tv.subtitle; title = tv.title; root = tv.getRoot(); return binding = tv;
+        }
+        DialogTrackPhoneBinding phone = DialogTrackPhoneBinding.inflate(inflater, container, false);
+        ai = phone.ai; aiRegenerate = phone.aiRegenerate; aiStatus = phone.aiStatus; choose = phone.choose; offset = phone.offset; realtimeAi = phone.realtimeAi; realtimeLanguage = phone.realtimeLanguage; realtimeLanguageText = phone.realtimeLanguageText; recycler = phone.recycler; search = phone.search; secondary = phone.secondary; subtitle = phone.subtitle; title = phone.title; root = phone.getRoot(); return binding = phone;
     }
 
     @Override
     protected void initView() {
-        binding.recycler.setItemAnimator(null);
-        binding.recycler.setHasFixedSize(true);
-        binding.recycler.setAdapter(adapter);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
+        this.recycler.setItemAnimator(null);
+        this.recycler.setHasFixedSize(true);
+        this.recycler.setAdapter(adapter);
+        this.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
         refreshTrackList();
         RealtimeSubtitleController.get().setListener(this);
     }
 
     @Override
     protected void initEvent() {
-        binding.secondary.setOnClickListener(this::onSecondary);
-        binding.offset.setOnClickListener(this::onOffset);
-        binding.choose.setOnClickListener(this::onChoose);
-        binding.search.setOnClickListener(this::onSearch);
-        binding.ai.setOnClickListener(this::onAiTranslate);
-        binding.realtimeAi.setOnClickListener(this::onRealtimeAi);
-        binding.realtimeLanguage.setOnClickListener(this::onRealtimeLanguage);
-        binding.aiRegenerate.setOnClickListener(this::onAiRegenerate);
-        binding.subtitle.setOnClickListener(this::onSubtitle);
+        this.secondary.setOnClickListener(this::onSecondary);
+        this.offset.setOnClickListener(this::onOffset);
+        this.choose.setOnClickListener(this::onChoose);
+        this.search.setOnClickListener(this::onSearch);
+        this.ai.setOnClickListener(this::onAiTranslate);
+        this.realtimeAi.setOnClickListener(this::onRealtimeAi);
+        this.realtimeLanguage.setOnClickListener(this::onRealtimeLanguage);
+        this.aiRegenerate.setOnClickListener(this::onAiRegenerate);
+        this.subtitle.setOnClickListener(this::onSubtitle);
     }
 
     private void refreshTrackList() {
         adapter.replaceAll(getTrack());
-        binding.title.setText(getTitle());
-        binding.secondary.setText(secondarySubtitle ? R.string.play_track_primary_subtitle : R.string.play_track_secondary_subtitle);
-        binding.secondary.setContentDescription(binding.secondary.getText());
-        binding.secondary.setVisibility(hasSecondarySubtitle() ? View.VISIBLE : View.GONE);
-        binding.recycler.post(() -> binding.recycler.scrollToPosition(adapter.getSelected()));
-        binding.recycler.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
-        binding.offset.setVisibility(hasText() || hasAudio() ? View.VISIBLE : View.GONE);
-        binding.choose.setVisibility(hasChoose() ? View.VISIBLE : View.GONE);
-        binding.search.setVisibility(hasSearch() ? View.VISIBLE : View.GONE);
-        binding.ai.setVisibility(hasAi() ? View.VISIBLE : View.GONE);
-        binding.realtimeAi.setVisibility(hasRealtimeAi() ? View.VISIBLE : View.GONE);
-        binding.realtimeLanguage.setVisibility(hasRealtimeAi() ? View.VISIBLE : View.GONE);
+        this.title.setText(getTitle());
+        this.secondary.setText(secondarySubtitle ? R.string.play_track_primary_subtitle : R.string.play_track_secondary_subtitle);
+        this.secondary.setContentDescription(this.secondary.getText());
+        this.secondary.setVisibility(hasSecondarySubtitle() ? View.VISIBLE : View.GONE);
+        this.recycler.post(() -> this.recycler.scrollToPosition(adapter.getSelected()));
+        this.recycler.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+        this.offset.setVisibility(hasText() || hasAudio() ? View.VISIBLE : View.GONE);
+        this.choose.setVisibility(hasChoose() ? View.VISIBLE : View.GONE);
+        this.search.setVisibility(hasSearch() ? View.VISIBLE : View.GONE);
+        this.ai.setVisibility(hasAi() ? View.VISIBLE : View.GONE);
+        this.realtimeAi.setVisibility(hasRealtimeAi() ? View.VISIBLE : View.GONE);
+        this.realtimeLanguage.setVisibility(hasRealtimeAi() ? View.VISIBLE : View.GONE);
         updateRealtimeLanguage();
         updateRealtimeButton();
-        binding.aiRegenerate.setVisibility(hasAiRegenerate() ? View.VISIBLE : View.GONE);
-        binding.aiStatus.setVisibility(View.GONE);
-        binding.subtitle.setVisibility(hasText() ? View.VISIBLE : View.GONE);
+        this.aiRegenerate.setVisibility(hasAiRegenerate() ? View.VISIBLE : View.GONE);
+        this.aiStatus.setVisibility(View.GONE);
+        this.subtitle.setVisibility(hasText() ? View.VISIBLE : View.GONE);
         if (type == C.TRACK_TYPE_TEXT) {
             activeAiDialog = new WeakReference<>(this);
             restoreAiState();
@@ -289,7 +310,7 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
                 break;
             }
         }
-        binding.realtimeLanguageText.setText(labels != null && index < labels.length ? labels[index] : selected);
+        this.realtimeLanguageText.setText(labels != null && index < labels.length ? labels[index] : selected);
     }
 
     private void enableRealtimeAi() {
@@ -360,8 +381,8 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
     private void updateRealtimeButton() {
         if (binding == null) return;
         boolean active = realtimeState == RealtimeSubtitleController.State.ON || realtimeState == RealtimeSubtitleController.State.PREPARING;
-        binding.realtimeAi.setActivated(active);
-        binding.realtimeAi.setAlpha(active ? 1f : 0.7f);
+        this.realtimeAi.setActivated(active);
+        this.realtimeAi.setAlpha(active ? 1f : 0.7f);
     }
 
     private void onAiTranslate(View view) {
@@ -476,9 +497,9 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
         Track item = selectedSubtitleFallbackTrack(sub, type);
         if (item == null) return;
         adapter.prependSelected(item);
-        binding.recycler.setVisibility(View.VISIBLE);
-        binding.recycler.scrollToPosition(0);
-        binding.aiRegenerate.setVisibility(View.VISIBLE);
+        this.recycler.setVisibility(View.VISIBLE);
+        this.recycler.scrollToPosition(0);
+        this.aiRegenerate.setVisibility(View.VISIBLE);
     }
 
     private void showAiProgress(String playbackKey, int completedChunks, int totalChunks) {
@@ -513,8 +534,8 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
 
     private void showAiStatus(String message) {
         if (!isUiAlive()) return;
-        binding.aiStatus.setText(message);
-        binding.aiStatus.setVisibility(TextUtils.isEmpty(message) ? View.GONE : View.VISIBLE);
+        this.aiStatus.setText(message);
+        this.aiStatus.setVisibility(TextUtils.isEmpty(message) ? View.GONE : View.VISIBLE);
     }
 
     private void restoreAiState() {
@@ -558,10 +579,10 @@ public final class TrackDialog extends BaseBottomSheetDialog implements TrackAda
     private void setAiTranslating(boolean translating) {
         aiTranslating = translating;
         if (!isUiAlive()) return;
-        binding.ai.setEnabled(!translating);
-        binding.ai.setAlpha(translating ? 0.5f : 1f);
-        binding.aiRegenerate.setEnabled(!translating);
-        binding.aiRegenerate.setAlpha(translating ? 0.5f : 1f);
+        this.ai.setEnabled(!translating);
+        this.ai.setAlpha(translating ? 0.5f : 1f);
+        this.aiRegenerate.setEnabled(!translating);
+        this.aiRegenerate.setAlpha(translating ? 0.5f : 1f);
     }
 
     private boolean isUiAlive() {

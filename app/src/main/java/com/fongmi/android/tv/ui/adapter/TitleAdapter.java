@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import com.google.android.material.textview.MaterialTextView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.media3.common.MediaEdition;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.fongmi.android.tv.databinding.AdapterTitleBinding;
+import com.fongmi.android.tv.databinding.AdapterTitleTvBinding;
+import com.fongmi.android.tv.databinding.AdapterTitlePhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.utils.Util;
 
 import java.util.ArrayList;
@@ -54,29 +57,39 @@ public class TitleAdapter extends RecyclerView.Adapter<TitleAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterTitleBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         MediaEdition item = mItems.get(position);
-        holder.binding.text.setSelected(item.selected);
-        holder.binding.text.setText(item.label + " [" + Util.format(builder, formatter, item.durationUs / 1000) + "]");
+        holder.text.setSelected(item.selected);
+        holder.text.setText(item.label + " [" + Util.format(builder, formatter, item.durationUs / 1000) + "]");
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
 
-        private final AdapterTitleBinding binding;
+        private final MaterialTextView text;
 
-        public ViewHolder(@NonNull AdapterTitleBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, MaterialTextView text) {
+            super(root);
+
             itemView.setOnClickListener(this);
+            this.text = text;
         }
 
         @Override
         public void onClick(View view) {
             listener.onItemClick(mItems.get(getLayoutPosition()));
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterTitleTvBinding b = AdapterTitleTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.text);
+        }
+        AdapterTitlePhoneBinding b = AdapterTitlePhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.text);
     }
 }

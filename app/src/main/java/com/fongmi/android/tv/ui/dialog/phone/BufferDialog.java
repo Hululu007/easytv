@@ -10,7 +10,9 @@ import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.DialogBufferBinding;
+import com.fongmi.android.tv.databinding.DialogBufferTvBinding;
+import com.fongmi.android.tv.databinding.DialogBufferPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.impl.BufferListener;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -21,7 +23,9 @@ import com.fongmi.android.tv.ui.dialog.LightDialog;
 
 public class BufferDialog extends BaseAlertDialog {
 
-    private DialogBufferBinding binding;
+    private ViewBinding binding;
+    private android.view.ViewGroup root;
+    private com.google.android.material.slider.Slider slider;
     private int value;
 
     public static void show(Fragment fragment) {
@@ -44,7 +48,12 @@ public class BufferDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogBufferBinding.inflate(getLayoutInflater());
+        if (DeviceModePolicy.current().isTv()) {
+            DialogBufferTvBinding tv = DialogBufferTvBinding.inflate(getLayoutInflater());
+            slider = tv.slider; root = tv.getRoot(); return binding = tv;
+        }
+        DialogBufferPhoneBinding phone = DialogBufferPhoneBinding.inflate(getLayoutInflater());
+        slider = phone.slider; root = phone.getRoot(); return binding = phone;
     }
 
     @Override
@@ -54,11 +63,11 @@ public class BufferDialog extends BaseAlertDialog {
 
     @Override
     protected void initView() {
-        binding.slider.setValue(value = PlayerSetting.getBuffer());
+        this.slider.setValue(value = PlayerSetting.getBuffer());
     }
 
     private void onPositive(DialogInterface dialog, int which) {
-        ((BufferListener) requireParentFragment()).setBuffer((int) binding.slider.getValue());
+        ((BufferListener) requireParentFragment()).setBuffer((int) this.slider.getValue());
     }
 
     private void onNegative(DialogInterface dialog, int which) {

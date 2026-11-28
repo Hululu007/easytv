@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import com.google.android.material.textview.MaterialTextView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Track;
-import com.fongmi.android.tv.databinding.AdapterTrackBinding;
+import com.fongmi.android.tv.databinding.AdapterTrackTvBinding;
+import com.fongmi.android.tv.databinding.AdapterTrackPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,29 +74,39 @@ public class TrackAdapter extends RecyclerView.Adapter<TrackAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterTrackBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return inflate(parent);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Track item = mItems.get(position);
-        holder.binding.text.setText(item.getName());
-        holder.binding.text.setActivated(item.isSelected());
+        holder.text.setText(item.getName());
+        holder.text.setActivated(item.isSelected());
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
 
-        private final AdapterTrackBinding binding;
+        private final MaterialTextView text;
 
-        public ViewHolder(@NonNull AdapterTrackBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull android.view.View root, MaterialTextView text) {
+            super(root);
+
             itemView.setOnClickListener(this);
+            this.text = text;
         }
 
         @Override
         public void onClick(View view) {
             listener.onItemClick(mItems.get(getLayoutPosition()).toggle());
         }
+    }
+    private ViewHolder inflate(@NonNull ViewGroup parent) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (DeviceModePolicy.current().isTv()) {
+            AdapterTrackTvBinding b = AdapterTrackTvBinding.inflate(inflater, parent, false);
+            return new ViewHolder(b.getRoot(), b.text);
+        }
+        AdapterTrackPhoneBinding b = AdapterTrackPhoneBinding.inflate(inflater, parent, false);
+        return new ViewHolder(b.getRoot(), b.text);
     }
 }

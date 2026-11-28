@@ -8,7 +8,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.databinding.DialogBufferBinding;
+import com.fongmi.android.tv.databinding.DialogBufferTvBinding;
+import com.fongmi.android.tv.databinding.DialogBufferPhoneBinding;
+import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.impl.BufferListener;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.setting.PlayerSetting;
@@ -23,7 +25,9 @@ import com.fongmi.android.tv.ui.dialog.LightDialog;
 
 public class BufferDialog extends BaseAlertDialog {
 
-    private DialogBufferBinding binding;
+    private ViewBinding binding;
+    private android.view.ViewGroup root;
+    private com.google.android.material.slider.Slider slider;
 
     public static void show(FragmentActivity activity) {
         String[] items = new String[15];
@@ -42,7 +46,12 @@ public class BufferDialog extends BaseAlertDialog {
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogBufferBinding.inflate(getLayoutInflater());
+        if (DeviceModePolicy.current().isTv()) {
+            DialogBufferTvBinding tv = DialogBufferTvBinding.inflate(getLayoutInflater());
+            slider = tv.slider; root = tv.getRoot(); return binding = tv;
+        }
+        DialogBufferPhoneBinding phone = DialogBufferPhoneBinding.inflate(getLayoutInflater());
+        slider = phone.slider; root = phone.getRoot(); return binding = phone;
     }
 
     @Override
@@ -52,13 +61,13 @@ public class BufferDialog extends BaseAlertDialog {
 
     @Override
     protected void initView() {
-        binding.slider.setValue(PlayerSetting.getBuffer());
+        this.slider.setValue(PlayerSetting.getBuffer());
     }
 
     @Override
     protected void initEvent() {
-        binding.slider.addOnChangeListener((slider, value, fromUser) -> ((BufferListener) requireActivity()).setBuffer((int) value));
-        binding.slider.setOnKeyListener((view, keyCode, event) -> {
+        this.slider.addOnChangeListener((slider, value, fromUser) -> ((BufferListener) requireActivity()).setBuffer((int) value));
+        this.slider.setOnKeyListener((view, keyCode, event) -> {
             boolean enter = KeyUtil.isEnterKey(event);
             if (enter) dismiss();
             return enter;

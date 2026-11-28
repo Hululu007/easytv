@@ -1,5 +1,10 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.phone;
 
+import com.fongmi.android.tv.ui.dialog.CodecCapabilityDialog;
+import com.fongmi.android.tv.ui.dialog.PanNetworkDiagnosticDialog;
+import com.fongmi.android.tv.ui.dialog.TimerDialog;
+import com.fongmi.android.tv.ui.dialog.VideoAspectModeDialog;
+import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -26,7 +31,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding;
-import com.fongmi.android.tv.databinding.DialogControlBinding;
+import com.fongmi.android.tv.databinding.DialogControlPhoneBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.lut.LutPreset;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
@@ -45,10 +50,10 @@ import com.google.android.material.slider.Slider;
 import java.util.Arrays;
 import java.util.List;
 
-public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapterPhone.OnClickListener {
+public class ControlDialogPhone extends BaseBottomSheetDialog implements ParseAdapterPhone.OnClickListener {
 
     private final String[] scale;
-    private DialogControlBinding binding;
+    private DialogControlPhoneBinding binding;
     private Controls controls;
     private Listener listener;
     private List<TextView> speeds;
@@ -59,15 +64,15 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
     private boolean ready;
     private int scrollBasePaddingBottom;
 
-    public ControlDialog() {
+    public ControlDialogPhone() {
         this.scale = ResUtil.getStringArray(R.array.select_scale);
     }
 
-    public static ControlDialog create() {
-        return new ControlDialog();
+    public static ControlDialogPhone create() {
+        return new ControlDialogPhone();
     }
 
-    public ControlDialog parent(ActivityVideoPhoneBinding parent) {
+    public ControlDialogPhone parent(ActivityVideoPhoneBinding parent) {
         this.controls = new Controls(
                 parent.getRoot(),
                 parent.video,
@@ -92,7 +97,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         return this;
     }
 
-    public ControlDialog inline(TmdbDetailActivity activity) {
+    public ControlDialogPhone inline(TmdbDetailActivity activity) {
         this.controls = new Controls(
                 activity.findViewById(android.R.id.content),
                 activity.findViewById(R.id.playerPanel),
@@ -223,23 +228,23 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         return this;
     }
 
-    public ControlDialog history(History history) {
+    public ControlDialogPhone history(History history) {
         this.history = history;
         return this;
     }
 
-    public ControlDialog parse(boolean parse) {
+    public ControlDialogPhone parse(boolean parse) {
         this.parse = parse;
         return this;
     }
 
-    public ControlDialog player(PlayerManager player) {
+    public ControlDialogPhone player(PlayerManager player) {
         this.player = player;
         return this;
     }
 
-    public ControlDialog show(FragmentActivity activity) {
-        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof ControlDialog) return this;
+    public ControlDialogPhone show(FragmentActivity activity) {
+        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof ControlDialogPhone) return this;
         if (listener == null && activity instanceof Listener) listener = (Listener) activity;
         show(activity.getSupportFragmentManager(), null);
         return this;
@@ -270,7 +275,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        binding = DialogControlBinding.inflate(inflater, container, false);
+        binding = DialogControlPhoneBinding.inflate(inflater, container, false);
         speeds = Arrays.asList(binding.speed05, binding.speed075, binding.speed10, binding.speed125, binding.speed15, binding.speed175, binding.speed20, binding.speed25, binding.speed30, binding.speed50);
         displays = Arrays.asList(binding.displayTime, binding.displayTraffic, binding.displaySize, binding.displayProgress, binding.displayMini, binding.displayTitle, binding.displayParams, binding.displayMediaBadges);
         return binding;

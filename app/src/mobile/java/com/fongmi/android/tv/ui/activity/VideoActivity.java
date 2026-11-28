@@ -159,7 +159,7 @@ import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.ui.dialog.phone.AdRuleEditDialogPhone;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.CodecCapabilityDialog;
-import com.fongmi.android.tv.ui.dialog.ControlDialog;
+import com.fongmi.android.tv.ui.dialog.phone.ControlDialogPhone;
 import com.fongmi.android.tv.ui.dialog.DanmakuDialog;
 import com.fongmi.android.tv.ui.dialog.EpisodeGridDialog;
 import com.fongmi.android.tv.ui.dialog.phone.EpisodeListDialogPhone;
@@ -269,7 +269,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialog.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
+public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialogPhone.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -1709,7 +1709,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void refreshControlDialog() {
         for (Fragment fragment : getSupportFragmentManager().getFragments()) {
-            if (fragment instanceof ControlDialog dialog) dialog.setPlayer();
+            if (fragment instanceof ControlDialogPhone dialog) dialog.setPlayer();
         }
     }
 
@@ -4197,7 +4197,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void onSetting() {
         setTrackVisible();
-        ControlDialog.create().parent(mBinding).history(mHistory).parse(isUseParse()).player(player()).show(this);
+        ControlDialogPhone.create().parent(mBinding).history(mHistory).parse(isUseParse()).player(player()).show(this);
     }
 
     private void onLock() {

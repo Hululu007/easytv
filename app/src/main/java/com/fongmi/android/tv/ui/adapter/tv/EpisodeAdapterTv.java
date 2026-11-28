@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.adapter.tv;
 
+import com.fongmi.android.tv.ui.adapter.TmdbEpisodeAdapter;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;

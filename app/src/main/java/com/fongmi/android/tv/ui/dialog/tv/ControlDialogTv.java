@@ -1,5 +1,9 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+import com.fongmi.android.tv.ui.dialog.PanNetworkDiagnosticDialog;
+import com.fongmi.android.tv.ui.dialog.TimerDialog;
+import com.fongmi.android.tv.ui.dialog.VideoAspectModeDialog;
+import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -26,7 +30,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.databinding.ActivityVideoTvBinding;
-import com.fongmi.android.tv.databinding.DialogControlBinding;
+import com.fongmi.android.tv.databinding.DialogControlTvBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.lut.LutPreset;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
@@ -44,10 +48,10 @@ import com.google.android.material.slider.Slider;
 import java.util.Arrays;
 import java.util.List;
 
-public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapterTv.OnClickListener {
+public class ControlDialogTv extends BaseBottomSheetDialog implements ParseAdapterTv.OnClickListener {
 
     private final String[] scale;
-    private DialogControlBinding binding;
+    private DialogControlTvBinding binding;
     private ActivityVideoTvBinding parent;
     private List<TextView> speeds;
     private List<TextView> displays;
@@ -56,36 +60,36 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
     private boolean parse;
     private int scrollBasePaddingBottom;
 
-    public ControlDialog() {
+    public ControlDialogTv() {
         this.scale = ResUtil.getStringArray(R.array.select_scale);
     }
 
-    public static ControlDialog create() {
-        return new ControlDialog();
+    public static ControlDialogTv create() {
+        return new ControlDialogTv();
     }
 
-    public ControlDialog parent(ActivityVideoTvBinding parent) {
+    public ControlDialogTv parent(ActivityVideoTvBinding parent) {
         this.parent = parent;
         return this;
     }
 
-    public ControlDialog history(History history) {
+    public ControlDialogTv history(History history) {
         this.history = history;
         return this;
     }
 
-    public ControlDialog parse(boolean parse) {
+    public ControlDialogTv parse(boolean parse) {
         this.parse = parse;
         return this;
     }
 
-    public ControlDialog player(PlayerManager player) {
+    public ControlDialogTv player(PlayerManager player) {
         this.player = player;
         return this;
     }
 
-    public ControlDialog show(FragmentActivity activity) {
-        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof ControlDialog) return this;
+    public ControlDialogTv show(FragmentActivity activity) {
+        for (Fragment f : activity.getSupportFragmentManager().getFragments()) if (f instanceof ControlDialogTv) return this;
         show(activity.getSupportFragmentManager(), null);
         return this;
     }
@@ -119,7 +123,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        binding = DialogControlBinding.inflate(inflater, container, false);
+        binding = DialogControlTvBinding.inflate(inflater, container, false);
         speeds = Arrays.asList(binding.speed05, binding.speed075, binding.speed10, binding.speed125, binding.speed15, binding.speed175, binding.speed20, binding.speed25, binding.speed30, binding.speed50);
         displays = Arrays.asList(binding.displayTime, binding.displayTraffic, binding.displaySize, binding.displayProgress, binding.displayMini, binding.displayTitle, binding.displayParams, binding.displayMediaBadges);
         return binding;

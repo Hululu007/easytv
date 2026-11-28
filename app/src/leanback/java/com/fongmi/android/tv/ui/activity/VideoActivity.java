@@ -254,7 +254,7 @@ import com.fongmi.android.tv.ui.custom.FlagSelectionListener;
 import com.fongmi.android.tv.ui.custom.AudioPlayerBackgroundDrawable;
 import com.fongmi.android.tv.ui.custom.KaraokeResultView;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
-import com.fongmi.android.tv.ui.dialog.ControlDialog;
+import com.fongmi.android.tv.ui.dialog.tv.ControlDialogTv;
 import com.fongmi.android.tv.ui.dialog.PanNetworkDiagnosticDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.tv.QuickSearchDialogTv;
@@ -269,7 +269,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.Listener, TrackDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapterTv.OnClickListener, EpisodeAdapterTv.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterTv.OnClickListener, ParseAdapterTv.OnClickListener, Clock.Callback, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.host.TmdbDetailHost, ControlDialog.Listener, CastDialog.Listener, com.fongmi.android.tv.ui.novel.NovelReaderHost {
+public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.Listener, TrackDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapterTv.OnClickListener, EpisodeAdapterTv.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterTv.OnClickListener, ParseAdapterTv.OnClickListener, Clock.Callback, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.host.TmdbDetailHost, ControlDialogTv.Listener, CastDialog.Listener, com.fongmi.android.tv.ui.novel.NovelReaderHost {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -5220,7 +5220,7 @@ private boolean runtimeSourceOnly;
     }
 
     private void onSetting() {
-        ControlDialog.create().parent(mBinding).history(mHistory).parse(isUseParse()).player(player()).show(this);
+        ControlDialogTv.create().parent(mBinding).history(mHistory).parse(isUseParse()).player(player()).show(this);
     }
 
     private void onCast() {
@@ -6961,7 +6961,7 @@ private boolean runtimeSourceOnly;
     // 设置弹窗自己不会跟着引擎重建刷新，回退期间开着弹窗就会一直显示旧的内核/解码。
     private void refreshControlDialog() {
         for (Fragment fragment : getSupportFragmentManager().getFragments()) {
-            if (fragment instanceof ControlDialog dialog) dialog.setPlayer();
+            if (fragment instanceof ControlDialogTv dialog) dialog.setPlayer();
         }
     }
 

@@ -558,7 +558,7 @@
 
         <include
             android:id="@+id/control"
-            layout="@layout/view_control_vod"
+            layout="@layout/view_control_vod_tv"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"

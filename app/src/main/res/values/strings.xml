@@ -3141,4 +3141,5 @@
 
     <string name="live_source_select">Select live source</string>
     <string name="detail_search">Searching <xliff:g name="name">%s</xliff:g></string>
+    <string name="live_control_pip">PiP</string>
 </resources>

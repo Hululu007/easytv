@@ -3015,4 +3015,5 @@
     <string name="plugin_panel_title">外掛面板</string>
     <string name="crash_action_failed">操作失敗，請重試。</string>
     <string name="detail_search">快搜「<xliff:g name="name">%s</xliff:g>」</string>
+    <string name="live_control_pip">懸窗</string>
 </resources>

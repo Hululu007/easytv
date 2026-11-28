@@ -153,6 +153,38 @@
    "batch": "4.6-c6-videodeps",
    "reason": "为解除 VideoActivity 的 flavour 独占依赖，把 26 个只被 VideoActivity 及其下游引用的类从 flavour 源集迁入 app/src/main：BackdropAdapter / ContentDialog / PartAdapter / EpisodeGridDialog / InfoDialog / LutPanelDialog / ReceiveDialog / VideoContentDialog / FilterPresenter / EpisodeFragment，连同它们各自的 layout（adapter_backdrop / dialog_content / adapter_part / dialog_episode_grid / dialog_info / dialog_receive / dialog_video_content / dialog_filter / fragment_episode），以及 adapter_filter 拆成 _tv/_phone 两份。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.ui_to_player_files",
+   "increment": 2,
+   "batch": "4.6-c6-controldialog",
+   "reason": "ControlDialog（TV 558 行 / 手机 741 行）迁入 app/src/main/.../ui.dialog/{tv,phone}，并把它依赖的 view_control_vod / view_control_vod_action 两个嵌套 include 拆成 _tv/_phone（两份 id 集合不同：TV 多 immersiveAudio/search/cast/timer）。LutPanelDialog 改为指向 ControlDialogPhone。全部是搬迁位移，迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.player_manager_files",
+   "increment": 2,
+   "batch": "4.6-c6-controldialog",
+   "reason": "ControlDialog（TV 558 行 / 手机 741 行）迁入 app/src/main/.../ui.dialog/{tv,phone}，并把它依赖的 view_control_vod / view_control_vod_action 两个嵌套 include 拆成 _tv/_phone（两份 id 集合不同：TV 多 immersiveAudio/search/cast/timer）。LutPanelDialog 改为指向 ControlDialogPhone。全部是搬迁位移，迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.bean_history_files",
+   "increment": 2,
+   "batch": "4.6-c6-controldialog",
+   "reason": "ControlDialog（TV 558 行 / 手机 741 行）迁入 app/src/main/.../ui.dialog/{tv,phone}，并把它依赖的 view_control_vod / view_control_vod_action 两个嵌套 include 拆成 _tv/_phone（两份 id 集合不同：TV 多 immersiveAudio/search/cast/timer）。LutPanelDialog 改为指向 ControlDialogPhone。全部是搬迁位移，迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 1000,
+   "batch": "4.6-c6-controldialog",
+   "reason": "ControlDialog 两份实现（558+741 行）迁入 main/ui.dialog/{tv,phone}，使该包行数增加。搬迁位移，迁移前计在 flavour 源集。到期条件同前。",
+   "expires_stage": 5
   }
  ]
 }

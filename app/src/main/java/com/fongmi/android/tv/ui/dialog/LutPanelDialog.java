@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import com.fongmi.android.tv.ui.dialog.phone.ControlDialogPhone;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -159,11 +160,11 @@ public class LutPanelDialog extends BaseBottomSheetDialog {
         tools.addView(favorite);
 
         MaterialTextView importView = chip(R.string.lut_local);
-        importView.setOnClickListener(view -> ((ControlDialog.Listener) requireActivity()).onLutImport());
+        importView.setOnClickListener(view -> ((ControlDialogPhone.Listener) requireActivity()).onLutImport());
         tools.addView(importView);
 
         MaterialTextView dirView = chip(R.string.lut_directory);
-        dirView.setOnClickListener(view -> ((ControlDialog.Listener) requireActivity()).onLutDir());
+        dirView.setOnClickListener(view -> ((ControlDialogPhone.Listener) requireActivity()).onLutDir());
         tools.addView(dirView);
 
         empty = text(R.string.lut_empty_presets, 14, false);
@@ -236,7 +237,7 @@ public class LutPanelDialog extends BaseBottomSheetDialog {
 
     private void select(LutPreset preset) {
         if (SpiderDebug.isEnabled()) SpiderDebug.log("lut-ui", "panel select preset=%s enabledBefore=%s current=%s", preset == null ? "original" : preset.getId(), LutSetting.isEnabled(), LutSetting.getPresetId());
-        ((ControlDialog.Listener) requireActivity()).onLutSelected(preset);
+        ((ControlDialogPhone.Listener) requireActivity()).onLutSelected(preset);
         refreshControlDialog();
         refreshList();
         recycler.requestFocus();
@@ -299,7 +300,7 @@ public class LutPanelDialog extends BaseBottomSheetDialog {
 
     private void refreshControlDialog() {
         for (Fragment fragment : requireActivity().getSupportFragmentManager().getFragments()) {
-            if (fragment instanceof ControlDialog dialog) dialog.setLut();
+            if (fragment instanceof ControlDialogPhone dialog) dialog.setLut();
         }
     }
 

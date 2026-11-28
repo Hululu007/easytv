@@ -19,7 +19,7 @@ import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.ui.dialog.UpdateDialog;
+
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Github;
@@ -73,7 +73,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
     };
 
     private WeakReference<FragmentActivity> activityRef;
-    private UpdateDialog dialog;
+    private Object dialog;
     private UpdateTransfer transfer;
     private List<UpdateTarget> routes;
     private int routeIndex;
@@ -370,7 +370,9 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
         dismiss();
         Notify.dismissToast();
         String channel = selected == null ? Update.CHANNEL_STABLE : selected.channel;
-        dialog = UpdateDialog.create().stable(stable).beta(beta).selected(channel).listener(this).show(activity);
+        dialog = com.fongmi.android.tv.device.DeviceModePolicy.current().isTv()
+                ? com.fongmi.android.tv.ui.dialog.tv.UpdateDialogTv.create().stable(stable).beta(beta).selected(channel).listener(this).show(activity)
+                : com.fongmi.android.tv.ui.dialog.phone.UpdateDialogPhone.create().stable(stable).beta(beta).selected(channel).listener(this).show(activity);
     }
 
     @Override
@@ -505,7 +507,8 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
 
     private void dismiss() {
         try {
-            if (dialog != null) dialog.dismissAllowingStateLoss();
+            if (dialog instanceof com.fongmi.android.tv.ui.dialog.tv.UpdateDialogTv tv) tv.dismissAllowingStateLoss();
+            else if (dialog instanceof com.fongmi.android.tv.ui.dialog.phone.UpdateDialogPhone phone) phone.dismissAllowingStateLoss();
         } catch (Exception ignored) {
         } finally {
             dialog = null;
@@ -528,7 +531,10 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
         lastSpeed = speed;
         lastElapsed = elapsed;
         if (dialog == null) return;
-        if (!dialog.setProgress(progress, bytes, total, speed, elapsed)) dialog = null;
+        boolean ok = dialog instanceof com.fongmi.android.tv.ui.dialog.tv.UpdateDialogTv tv
+                    ? tv.setProgress(progress, bytes, total, speed, elapsed)
+                    : ((com.fongmi.android.tv.ui.dialog.phone.UpdateDialogPhone) dialog).setProgress(progress, bytes, total, speed, elapsed);
+        if (!ok) dialog = null;
     }
 
     @Override

@@ -1,5 +1,7 @@
-package com.fongmi.android.tv.ui.dialog;
+package com.fongmi.android.tv.ui.dialog.tv;
 
+
+import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.text.TextUtils;
@@ -14,7 +16,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Update;
-import com.fongmi.android.tv.databinding.DialogUpdateBinding;
+import com.fongmi.android.tv.databinding.DialogUpdateTvBinding;
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.theme.ThemeTokens;
@@ -27,11 +29,11 @@ import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class UpdateDialog extends BaseAlertDialog {
+public class UpdateDialogTv extends BaseAlertDialog {
 
     private static final int FULLSCREEN_INSET_DP = 32;
 
-    private DialogUpdateBinding binding;
+    private DialogUpdateTvBinding binding;
     private UpdateListener listener;
     private Update stable;
     private Update beta;
@@ -40,21 +42,21 @@ public class UpdateDialog extends BaseAlertDialog {
     private boolean betaExpanded;
     private boolean downloading;
 
-    public static UpdateDialog create() {
-        return new UpdateDialog();
+    public static UpdateDialogTv create() {
+        return new UpdateDialogTv();
     }
 
-    public UpdateDialog stable(Update stable) {
+    public UpdateDialogTv stable(Update stable) {
         this.stable = stable;
         return this;
     }
 
-    public UpdateDialog beta(Update beta) {
+    public UpdateDialogTv beta(Update beta) {
         this.beta = beta;
         return this;
     }
 
-    public UpdateDialog selected(String selected) {
+    public UpdateDialogTv selected(String selected) {
         this.selected = selected;
         boolean betaAvailable = hasBeta();
         this.stableExpanded = !betaAvailable && !Update.CHANNEL_BETA.equals(selected);
@@ -62,19 +64,19 @@ public class UpdateDialog extends BaseAlertDialog {
         return this;
     }
 
-    public UpdateDialog listener(UpdateListener listener) {
+    public UpdateDialogTv listener(UpdateListener listener) {
         this.listener = listener;
         return this;
     }
 
-    public UpdateDialog show(FragmentActivity activity) {
+    public UpdateDialogTv show(FragmentActivity activity) {
         show(activity.getSupportFragmentManager(), null);
         return this;
     }
 
     @Override
     protected ViewBinding getBinding() {
-        return binding = DialogUpdateBinding.inflate(getLayoutInflater());
+        return binding = DialogUpdateTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

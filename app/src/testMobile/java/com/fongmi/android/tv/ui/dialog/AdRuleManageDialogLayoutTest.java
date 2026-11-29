@@ -13,11 +13,11 @@ public class AdRuleManageDialogLayoutTest {
 
     @Test
     public void leanbackRuleManagerUsesReadableLightDialogColors() throws Exception {
-        String dialog = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_manage.xml"));
-        String item = read(projectRoot().resolve("app/src/leanback/res/layout/adapter_ad_rule.xml"));
+        String dialog = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_rule_manage_tv.xml"));
+        String item = read(projectRoot().resolve("app/src/main/res/layout/adapter_ad_rule_tv.xml"));
         String stats = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_block_stats_tv.xml"));
         String statsItem = read(projectRoot().resolve("app/src/main/res/layout/adapter_ad_stats_item_tv.xml"));
-        String source = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
+        String source = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/AdRuleManageDialogTv.java"));
 
         assertFalse("light rule dialog must not render white text on its white panel",
                 dialog.contains("android:textColor=\"@color/white\"")
@@ -47,7 +47,7 @@ public class AdRuleManageDialogLayoutTest {
                 source.contains("binding.stats.setOnKeyListener")
                         && source.contains("binding.importCandidates.getVisibility() == View.VISIBLE")
                         && source.contains("focusFirstRule()"));
-        String editSource = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleEditDialog.java"));
+        String editSource = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/AdRuleEditDialogTv.java"));
         assertTrue("TV rule editor should wire an explicit vertical DPAD focus chain",
                 editSource.contains("wireTextDpadFocus(binding.name, null, binding.hosts)")
                         && editSource.contains("wireTextDpadFocus(binding.hosts, binding.name, binding.regex)")
@@ -57,7 +57,7 @@ public class AdRuleManageDialogLayoutTest {
 
     @Test
     public void leanbackLegacyFallbackShowsConcreteCriteriaAndRemainsToggleable() throws Exception {
-        String dialog = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
+        String dialog = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/AdRuleManageDialogTv.java"));
         String adapter = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterTv.java"));
 
         assertTrue(dialog.contains("HlsRuleConfig.LEGACY_FALLBACK_DETAIL"));
@@ -67,7 +67,7 @@ public class AdRuleManageDialogLayoutTest {
 
     @Test
     public void leanbackRuleEditorAndPreviewUseLightDialogPalette() throws Exception {
-        String edit = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_edit.xml"));
+        String edit = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_rule_edit_tv.xml"));
         String preview = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_preview.xml"));
 
         assertFalse("rule editor must not render white labels or input text on its white panel",
@@ -111,8 +111,8 @@ public class AdRuleManageDialogLayoutTest {
 
     @Test
     public void ruleDeletionRequiresLightDialogConfirmation() throws Exception {
-        String tv = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
-        String mobile = read(projectRoot().resolve("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
+        String tv = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/AdRuleManageDialogTv.java"));
+        String mobile = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/AdRuleManageDialogPhone.java"));
 
         assertDeleteConfirmation(tv, true);
         assertDeleteConfirmation(mobile, false);
@@ -121,12 +121,12 @@ public class AdRuleManageDialogLayoutTest {
     @Test
     public void leanbackRuleRowsKeepCommittedToggleStateAndOpenScrollableDetails() throws Exception {
         String adapter = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterTv.java"));
-        String dialog = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
-        String row = read(projectRoot().resolve("app/src/leanback/res/layout/adapter_ad_rule.xml"));
-        String detail = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_detail.xml"));
+        String dialog = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/AdRuleManageDialogTv.java"));
+        String row = read(projectRoot().resolve("app/src/main/res/layout/adapter_ad_rule_tv.xml"));
+        String detail = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_rule_detail.xml"));
 
         assertTrue("TV switches must visually keep the persisted value until confirmation succeeds",
-                adapter.contains("binding.toggle.setChecked(item.isEnabled());")
+                adapter.contains("holder.toggle.setChecked(item.isEnabled());")
                         && adapter.contains("listener.onUserToggleClick(item.getUserRule(), !item.isEnabled())")
                         && adapter.contains("listener.onDefaultToggleClick(item.getDefaultRuleId(), !item.isEnabled())")
                         && adapter.contains("listener.onHlsToggleClick(item.getHlsRule(), !item.isEnabled())"));
@@ -157,9 +157,9 @@ public class AdRuleManageDialogLayoutTest {
 
     @Test
     public void leanbackImportedRulesSupportBatchActionsAndKeepToggleFocus() throws Exception {
-        String source = read(projectRoot().resolve("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java"));
+        String source = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/AdRuleManageDialogTv.java"));
         String adapter = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterTv.java"));
-        String layout = read(projectRoot().resolve("app/src/leanback/res/layout/dialog_ad_rule_manage.xml"));
+        String layout = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_rule_manage_tv.xml"));
         String store = read(projectRoot().resolve("app/src/main/java/com/fongmi/android/tv/api/config/ImportedAdRuleCandidateStore.java"));
 
         assertTrue(source.contains("importSelectedCandidates(candidates, selected, true)")

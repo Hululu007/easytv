@@ -1,0 +1,47 @@
+{
+  "_readme": [
+    "非门禁文件的归因清单：本文件不参与 test-gate.sh 判定，也不扩充 known_failures。",
+    "它只回答一个问题——test-gate 报的『N failure(s) outside known_failures』里，",
+    "每一条是否都已由 ADR 解释。用途是让人和 CI 都能核验『红是已知的、有据的』，",
+    "而不是让门禁变绿。",
+    "",
+    "为什么不用 known_failures：收尾指令 §2-1b 明令禁止把 inflate 失败登记进",
+    "known_failures，§6 也禁止『用 known_failures 换取绿色』。本清单独立存在，",
+    "test-gate.sh 从不读取它——门禁该红就继续红。"
+  ],
+  "schema_version": 1,
+  "captured_at": "2026-11-30T21:50:00+08:00",
+  "variant": "arm64_v8a",
+  "total_failed": 80,
+  "total_tests": 6618,
+  "outside_known_failures": 56,
+  "attributions": [
+    {
+      "adr": "ADR-0022",
+      "title": "Robolectric 无法加载 -television 限定符资源",
+      "root_cause": "You must supply a layout_width attribute",
+      "root_cause_detail": "TV 布局引用的 style（VideoActionButton / ControlSheetButton / ControlSheetTitle 等）只定义在 values-television/，Robolectric 的资源表不含该配置，inflate 时取不到 layout_width。",
+      "classes": [
+        {"class": "VideoDanmakuOwnershipTest", "cases": 36, "layout": "activity_video_tv.xml（经 ActivityVideoTvBinding）"},
+        {"class": "TvSeekOwnershipIntegrationTest", "cases": 14, "layout": "view_control_seek 家族"},
+        {"class": "PluginRowRenderTest", "cases": 4, "layout": "activity_detail_tv.xml 等"},
+        {"class": "OriginPostMergeRegressionTest", "cases": 1, "layout": "activity_video_tv.xml"},
+        {"class": "TvAppSurfaceFocusRingDeviceTest", "cases": 1, "layout": "详情/播放宿主"}
+      ],
+      "subtotal": 56,
+      "verified": "2026-11-30 全量：56 条失败逐条检查 message+stack，全部含 InflateException，最深 Caused by 均为 UnsupportedOperationException: You must supply a layout_width attribute"
+    }
+  ],
+  "verification": {
+    "method": "把 test-gate 报的 outside-known 集合按 class 聚合，与 ADR-0022 主文第 84-88 行及追加二第 221-225 行的覆盖表逐类比对；再对每条失败检查是否真的由 InflateException 引起。",
+    "class_distribution_matches_adr": true,
+    "failures_with_non_inflate_root_cause": 0,
+    "known_failures_entries_missing_category": 0,
+    "note": "known_failures 内 24 条全部带 category，归因链完整。"
+  },
+  "unblock_paths": [
+    "Robolectric 支持 UI_MODE_TYPE_TELEVISION 作为限定符字符串（跟踪上游，升级后重跑这 5 个类）",
+    "TV 布局把差异收敛到代码分支而非资源限定符（可在普通配置下 inflate）",
+    "引入真机/模拟器 UI 测试，把这 5 个类从单测迁过去"
+  ]
+}

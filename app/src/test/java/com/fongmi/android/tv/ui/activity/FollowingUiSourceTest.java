@@ -285,7 +285,7 @@ public class FollowingUiSourceTest {
                 + read("app/src/main/res/layout/activity_video_phone.xml")
                 + read("app/src/main/res/layout/activity_video_phone.xml")
                 + read("app/src/main/res/layout/activity_video_phone.xml");
-        String leanback = read("app/src/main/res/layout/activity_video_tv.xml");
+        String leanback = read("src/main/res/layout/activity_video_tv.xml");
         String mobileActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
         String leanbackActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
         String followingActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/FollowingActivity.java");
@@ -307,7 +307,7 @@ public class FollowingUiSourceTest {
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_tv.xml")));
+        assertTrue(followingInitiallyGone(read("src/main/res/layout/activity_video_tv.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/view_tmdb_header.xml")));
         assertTrue(mobileActivity.contains("onFollowing()"));
         assertTrue(leanbackActivity.contains("onFollowing()"));

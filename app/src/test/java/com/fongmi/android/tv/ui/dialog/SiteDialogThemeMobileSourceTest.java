@@ -22,7 +22,8 @@ public class SiteDialogThemeMobileSourceTest {
         assertTrue(dialog.contains("TextViewCompat.setCompoundDrawableTintList(binding.keyword, theme.accent())"));
         assertTrue(dialog.contains("theme.tint(binding.block)"));
         assertTrue(dialog.contains("theme.tint(binding.search)"));
-        assertTrue(dialog.contains("new SiteAdapter(this, theme)"));
+        assertTrue(// c6 后适配器按侧拆名。
+                dialog.contains("new SiteAdapterPhone(this, theme)"));
         assertTrue(dialog.contains("new SiteGroupAdapter(this::onGroupClick, theme)"));
         assertFalse("a seed is not a readable surface", dialog.contains("binding.getRoot().setBackgroundColor(color)"));
     }
@@ -50,8 +51,9 @@ public class SiteDialogThemeMobileSourceTest {
         assertTrue(group.contains("theme.apply(button)"));
         assertTrue(group.contains("holder.button.setSelected(selected)"));
         assertFalse(group.contains("R.color.dialog_outlined_button"));
-        for (String file : new String[]{"dialog_site.xml", "adapter_site.xml"}) {
-            String layout = read("src/main/res/layout/" + file);
+        // c4 池化后按侧拆名；本类只验手机侧。
+        for (String file : new String[]{"dialog_site_phone.xml", "adapter_site_phone.xml"}) {
+            String layout = read("app/src/main/res/layout/" + file);
             assertFalse(layout.contains("@color/dialog_outlined_button"));
             assertFalse(layout.contains("@color/site_button"));
             assertFalse(layout.contains("android:textColor=\"#"));

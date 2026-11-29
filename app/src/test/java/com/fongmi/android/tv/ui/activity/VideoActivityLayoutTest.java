@@ -93,8 +93,8 @@ public class VideoActivityLayoutTest {
     @Test
     public void mobileLandscapeTmdbMovableIdsDoNotPointIntoAudioStage() throws Exception {
         List<Path> layoutFiles = Arrays.asList(
-                findMobileResPath().resolve(Path.of("layout-land", "activity_video.xml")),
-                findMobileResPath().resolve(Path.of("layout-sw600dp-land", "activity_video.xml"))
+                findMobileResPath().resolve(Path.of("layout-land", "activity_video_phone.xml")),
+                findMobileResPath().resolve(Path.of("layout-sw600dp-land", "activity_video_phone.xml"))
         );
 
         for (Path layoutFile : layoutFiles) {
@@ -3843,10 +3843,9 @@ public class VideoActivityLayoutTest {
      * 因此这里优先返回 flavour 的 res（它的 layout/ 为空但限定符目录在），
      * 调用方对 base layout 用 {@link #findMainResPath()}。
      */
+    /** 手机侧 res 根。c6 后 {@code app/src/mobile/res} 并入 main，限定符目录也在 main。 */
     private static Path findMobileResPath() {
-        Path moduleRelative = Path.of("src", "mobile", "res");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "mobile", "res");
+        return findMainResPath();
     }
 
     private static Path findMainResPath() {
@@ -3887,17 +3886,18 @@ public class VideoActivityLayoutTest {
         assertTrue("layout variants must all be traversed, only checked " + checked, checked > 12);
     }
 
-    /** 所有含 activity_video.xml 的 layout 配置变体目录（layout / layout-land / layout-sw600dp / ...）。 */
+    /** 含手机版播放页布局的 layout 变体目录；布局名在 c4 池化时改成了 _phone 后缀。 */
     private static List<Path> collectLayoutVariantDirs() throws Exception {
+        String layoutName = "activity_video_phone.xml";
         List<Path> dirs;
         try (var stream = Files.list(findMobileResPath())) {
             dirs = stream.filter(Files::isDirectory)
                     .filter(path -> path.getFileName().toString().startsWith("layout"))
-                    .filter(path -> Files.exists(path.resolve("activity_video.xml")))
+                    .filter(path -> Files.exists(path.resolve(layoutName)))
                     .sorted()
                     .collect(Collectors.toList());
         }
-        assertFalse("no mobile layout variants with activity_video.xml found", dirs.isEmpty());
+        assertFalse("no mobile layout variants with " + layoutName + " found", dirs.isEmpty());
         return dirs;
     }
 
@@ -3981,7 +3981,8 @@ public class VideoActivityLayoutTest {
 
     private static List<Path> collectVideoLayoutTree(Path variantDir) throws Exception {
         List<Path> layouts = new ArrayList<>();
-        Deque<String> pending = new ArrayDeque<>(List.of("activity_video"));
+        // c4 资源池化把手机版播放页布局改名成 activity_video_phone.xml（TV 版是 _tv）。
+        Deque<String> pending = new ArrayDeque<>(List.of("activity_video_phone"));
         Set<String> seen = new HashSet<>();
         while (!pending.isEmpty()) {
             String name = pending.poll();
@@ -3995,7 +3996,7 @@ public class VideoActivityLayoutTest {
             Matcher matcher = Pattern.compile("layout=\"@layout/([A-Za-z0-9_]+)\"").matcher(source);
             while (matcher.find()) pending.add(matcher.group(1));
         }
-        assertTrue("activity_video include tree must resolve", layouts.size() > 3);
+        assertTrue("activity_video_phone include tree must resolve", layouts.size() > 3);
         return layouts;
     }
 
@@ -4081,15 +4082,19 @@ public class VideoActivityLayoutTest {
     private static Path phoneSrc(Path relative) { return sideSrc(relative, "Phone"); }
     private static Path tvSrc(Path relative) { return sideSrc(relative, "Tv"); }
 
+    /**
+     * 按侧读实现源码。后缀优先：同目录下 {@code VideoActivity.java} 是只做 isTv()
+     * 分派的转发壳，原名先找会永远命中壳，整类断言因此假红。找不到后缀才退回原名。
+     */
     private static Path sideSrc(Path relative, String side) {
         for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("app", "src", "main", "java")}) {
             Path direct = root.resolve(relative);
-            if (Files.exists(direct)) return direct;
             String n = relative.getFileName().toString();
             if (n.endsWith(".java")) {
                 Path alt = direct.resolveSibling(n.substring(0, n.length() - 5) + side + ".java");
                 if (Files.exists(alt)) return alt;
             }
+            if (Files.exists(direct)) return direct;
         }
         return Path.of("src", "main", "java").resolve(relative);
     }

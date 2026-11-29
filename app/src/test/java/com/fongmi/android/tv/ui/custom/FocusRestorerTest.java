@@ -98,7 +98,7 @@ public class FocusRestorerTest {
 
     @Test
     public void leanbackHistoryPageRestoresFocusByItemIdentityAndCancelsOnExit() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of(
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java")));
         assertTrue("删除单条后必须按网格规则恢复焦点，而不是一维 clamp",
                 source.contains("FocusRestorer.nextPosition(target, mAdapter.getItemCount(), Product.getColumn())"));
@@ -122,7 +122,7 @@ public class FocusRestorerTest {
 
     @Test
     public void leanbackHistoryAdapterPassesTheBoundPositionOnDelete() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of(
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterTv.java")));
         assertTrue("删除回调必须带上 holder 的绑定下标",
                 source.contains("void onItemDelete(History item, int position);")
@@ -144,8 +144,26 @@ public class FocusRestorerTest {
      * 所以这里解析 main 而不是 leanback 源集。
      */
     private static Path findLeanbackJavaPath() {
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
+
+    /**
+     * 先按原名找，找不到再试加 Tv 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSideTv(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Tv.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 }

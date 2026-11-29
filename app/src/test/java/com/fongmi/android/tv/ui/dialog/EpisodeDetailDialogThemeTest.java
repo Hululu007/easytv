@@ -13,8 +13,8 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void episodeDetailDialogPrefersTheBoundCardEpisode() throws Exception {
-        String mobile = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
-        String leanback = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String mobile = read(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
+        String leanback = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
 
         assertTrue("mobile dialog must accept the card-bound TMDB episode",
                 mobile.contains("Episode episode, TmdbEpisode boundTmdbEpisode") &&
@@ -26,7 +26,7 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void tvEpisodeAndMovieDetailsApplyResolvedThemeBeforeShowing() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
 
         assertTrue("TV episode detail must resolve the configured TMDB detail theme",
                 source.contains("Setting.resolveTmdbDetailLightTheme(Setting.getTmdbDetailTheme()"));
@@ -39,7 +39,7 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void tvEpisodeDetailThemeCoversEveryReadableSurface() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
         String layout = read(findLeanbackResPath().resolve(Path.of("layout", "dialog_episode_detail_tv.xml")));
 
         assertTrue("TV episode detail root needs an id for runtime theme application",
@@ -63,7 +63,7 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void tvEpisodeGuestCardsReceiveResolvedTheme() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
 
         assertTrue("preloaded media binding must receive the resolved theme",
                 source.contains("bindPreloadedMedia(activity, preloadedPhotos, preloadedGuests, light,"));
@@ -76,8 +76,8 @@ public class EpisodeDetailDialogThemeTest {
     @Test
     public void cinemaEpisodeGuestCardsReuseOuterHorizontalLayoutWithoutPhotoRounding() throws Exception {
         String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "TmdbPersonAdapter.java")));
-        String mobileDialog = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
-        String leanbackDialog = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String mobileDialog = read(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
+        String leanbackDialog = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
         String mobileLayout = read(findMainResPath().resolve(Path.of("layout", "dialog_episode_detail_tv.xml")));
 
         assertTrue("cinema guest cards must reuse the outer actor rail's horizontal card geometry",
@@ -103,7 +103,7 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void mobileEpisodeDetailKeepsBottomGuestCardsInsideStableScrollBounds() throws Exception {
-        String dialog = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
+        String dialog = read(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
         String layout = read(findMainResPath().resolve(Path.of("layout", "dialog_episode_detail_phone.xml")));
 
         assertTrue("mobile detail must disable nested scrolling for its horizontal rails",
@@ -116,8 +116,8 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void tvEpisodePhotosUseUnifiedYellowFocusStrokeWithoutGrayOverlay() throws Exception {
-        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodePhotoAdapter.java")));
-        String dialog = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String adapter = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodePhotoAdapter.java")));
+        String dialog = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
 
         assertTrue("episode photos should use the shared yellow focus stroke",
                 adapter.contains("private final MaterialCardView card;")
@@ -133,7 +133,7 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void tvEpisodeGuestCardsNavigateUpThroughPhotosBeforePoster() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
         String layout = read(findLeanbackResPath().resolve(Path.of("layout", "dialog_episode_detail_tv.xml")));
 
         String guestMarker = "if (focus != null && (focus == guestsGrid || isDescendantOf(focus, guestsGrid)))";
@@ -166,7 +166,7 @@ public class EpisodeDetailDialogThemeTest {
 
     @Test
     public void tvEpisodePosterNavigatesDownToTheFirstAvailablePhotoCard() throws Exception {
-        String source = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        String source = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
         String layout = read(findLeanbackResPath().resolve(Path.of("layout", "dialog_episode_detail_tv.xml")));
 
         assertTrue("poster focus must be recognized even when a nested child owns focus",
@@ -208,10 +208,28 @@ public class EpisodeDetailDialogThemeTest {
     }
 
     private static Path findMobileJavaPath() {
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSidePhone 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
+
+    /**
+     * 先按原名找，找不到再试加 Phone 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSidePhone(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Phone.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 
     private static Path findMainResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
@@ -220,10 +238,28 @@ public class EpisodeDetailDialogThemeTest {
     }
 
     private static Path findLeanbackJavaPath() {
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
+
+    /**
+     * 先按原名找，找不到再试加 Tv 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSideTv(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Tv.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "leanback", "res");

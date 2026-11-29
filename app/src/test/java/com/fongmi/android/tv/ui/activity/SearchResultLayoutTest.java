@@ -16,7 +16,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void collectActivityUsesSearchLayoutSettingForCardRatio() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
+        Path sourcePath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
         String source = read(sourcePath);
         Path layoutPath = findLeanbackResPath().resolve(Path.of("layout", "activity_collect.xml"));
         String layout = read(layoutPath);
@@ -43,7 +43,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void tvSearchDefaultsFocusToAllSourceAfterStartingSearch() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
+        Path sourcePath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
         String source = read(sourcePath);
         int newIntentStart = source.indexOf("protected void onNewIntent(Intent intent)");
         int initViewStart = source.indexOf("protected void initView(Bundle savedInstanceState)");
@@ -72,7 +72,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void gridModeUsesGlobalImageSizeForColumnCount() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
+        Path sourcePath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
         String source = read(sourcePath);
 
         assertTrue("TV search grid must use the global image-size setting",
@@ -157,7 +157,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void listModeUsesCompactSearchRowsInsteadOfPosterHeight() throws Exception {
-        Path collectPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
+        Path collectPath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
         String collect = read(collectPath);
         Path adapterPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "SearchAdapterTv.java"));
         String adapter = read(adapterPath);
@@ -180,7 +180,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void tvDeferredSourceActivationUsesStableSiteKey() throws Exception {
-        Path activityPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
+        Path activityPath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
         String activity = read(activityPath);
 
         assertTrue("Delayed source activation must track the selected site instead of a movable adapter position",
@@ -199,7 +199,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void personalSettingsExposeSearchLayoutSwitch() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java"));
+        Path sourcePath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java"));
         String source = read(sourcePath);
         Path layoutPath = findLeanbackResPath().resolve(Path.of("layout", "activity_setting_personal.xml"));
         String layout = read(layoutPath);
@@ -217,11 +217,11 @@ public class SearchResultLayoutTest {
 
     @Test
     public void personalSettingsExposePlaybackSpeedControlsOnTvAndMobile() throws Exception {
-        Path tvSourcePath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java"));
+        Path tvSourcePath = resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java"));
         String tvSource = read(tvSourcePath);
         Path tvLayoutPath = findLeanbackResPath().resolve(Path.of("layout", "activity_setting_personal.xml"));
         String tvLayout = read(tvLayoutPath);
-        Path mobileSourcePath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "SettingPersonalFragment.java"));
+        Path mobileSourcePath = resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "SettingPersonalFragment.java"));
         String mobileSource = read(mobileSourcePath);
         Path mobileLayoutPath = findMobileResPath().resolve(Path.of("layout", "fragment_setting_personal.xml"));
         String mobileLayout = read(mobileLayoutPath);
@@ -289,10 +289,28 @@ public class SearchResultLayoutTest {
     }
 
     private static Path findLeanbackJavaPath() {
-        Path moduleRelative = Path.of("src", "leanback", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "java");
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
+        Path moduleRelative = Path.of("src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
+
+    /**
+     * 先按原名找，找不到再试加 Tv 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSideTv(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Tv.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "leanback", "res");
@@ -315,10 +333,28 @@ public class SearchResultLayoutTest {
     }
 
     private static Path findMobileJavaPath() {
-        Path moduleRelative = Path.of("src", "mobile", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "mobile", "java");
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSidePhone 完成。
+        Path moduleRelative = Path.of("src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
+
+    /**
+     * 先按原名找，找不到再试加 Phone 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSidePhone(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Phone.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 
     private static Path findMobileResPath() {
         Path moduleRelative = Path.of("src", "mobile", "res");

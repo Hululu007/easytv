@@ -25,7 +25,7 @@ public class SearchScopePopupLayoutTest {
     @Test
     public void tvScopeMenusShareGlassChromeAndFocusStates() throws Exception {
         String search = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SearchActivity.java")));
-        String collect = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java")));
+        String collect = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java")));
         String popup = read(findMainResPath().resolve(Path.of("drawable", "shape_search_scope_popup.xml")));
         String item = read(findMainResPath().resolve(Path.of("drawable", "selector_search_scope_item.xml")));
 
@@ -87,10 +87,28 @@ public class SearchScopePopupLayoutTest {
     }
 
     private static Path findLeanbackJavaPath() {
-        Path moduleRelative = Path.of("src", "leanback", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "java");
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
+        Path moduleRelative = Path.of("src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
+
+    /**
+     * 先按原名找，找不到再试加 Tv 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSideTv(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Tv.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "leanback", "res");

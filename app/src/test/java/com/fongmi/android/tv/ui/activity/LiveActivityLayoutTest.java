@@ -13,7 +13,7 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void leanbackLiveControlsUseSharedOsdWithoutLegacyTopBar() throws Exception {
-        Path sourcePath = findLeanbackJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSideTv(findLeanbackJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String showControlBody = section(source, "private void showControl(View view)", "private void hideControl()");
@@ -93,7 +93,7 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void explicitLivePiPPreparesVideoBeforeEnteringSystemPiP() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSidePhone(findMobileJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
 
@@ -147,7 +147,7 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void livePipAudioActionKeepsBackgroundPlayback() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSidePhone(findMobileJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
 
@@ -200,7 +200,7 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void pendingLivePiPEntryIsCancelledWhenTheActivityStops() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSidePhone(findMobileJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
 
@@ -482,7 +482,7 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void livePlayParamsEntryFollowsTheSharedSetting() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSidePhone(findMobileJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String stateBody = section(source, "private void setPlayParamsState()", "private void showInfo()");
@@ -518,7 +518,7 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void padLiveFullscreenRotatesWithoutLeavingFullscreen() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSidePhone(findMobileJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String showControlBody = section(source, "private void showControl()", "private void hideControl()");
@@ -561,7 +561,7 @@ public class LiveActivityLayoutTest {
         assertFalse("fullscreen landscape live must not reserve a status bar band",
                 land.contains("android:id=\"@+id/statusBar\""));
 
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        Path sourcePath = resolveSidePhone(findMobileJavaPath(), Path.of(
                 "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String setupBody = section(source, "private void setupWindowInsets()", "private void setVideoView()");
@@ -595,16 +595,52 @@ public class LiveActivityLayoutTest {
     }
 
     private static Path findLeanbackJavaPath() {
-        Path moduleRelative = Path.of("src", "leanback", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "java");
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
+        Path moduleRelative = Path.of("src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
     }
 
-    private static Path findMobileJavaPath() {
-        Path moduleRelative = Path.of("src", "mobile", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "mobile", "java");
+    /**
+     * 先按原名找，找不到再试加 Tv 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSideTv(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Tv.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
     }
+
+
+    private static Path findMobileJavaPath() {
+        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+        // 这里返回 main 根，真正的按侧选择由 resolveSidePhone 完成。
+        Path moduleRelative = Path.of("src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+    }
+
+    /**
+     * 先按原名找，找不到再试加 Phone 后缀的版本（c6 拆名的产物）。
+     * 只用于测试读取源码，两个候选都基于 app/src/main/java。
+     */
+    private static Path resolveSidePhone(Path dir, Path relative) {
+        Path direct = dir.resolve(relative);
+        if (Files.exists(direct)) return direct;
+        String name = relative.getFileName().toString();
+        if (name.endsWith(".java")) {
+            String stem = name.substring(0, name.length() - 5);
+            Path alt = direct.resolveSibling(stem + "Phone.java");
+            if (Files.exists(alt)) return alt;
+        }
+        return direct;
+    }
+
 
     private static Path mainSrcDir() {
         Path moduleRelative = Path.of("src", "main", "java");

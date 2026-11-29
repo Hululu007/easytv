@@ -230,7 +230,7 @@ public class PlaybackPerformanceSettingSourceTest {
         Path path = Path.of("src", parts[0], parts[1]);
         for (int i = 2; i < parts.length; i++) path = path.resolve(parts[i]);
         if (Files.exists(path)) return path;
-        path = Path.of("app", "src", parts[0], parts[1]);
+        path = Path.of("src", parts[0], parts[1]);
         for (int i = 2; i < parts.length; i++) path = path.resolve(parts[i]);
         return path;
     }

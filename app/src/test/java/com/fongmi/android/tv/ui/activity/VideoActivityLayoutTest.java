@@ -3851,7 +3851,7 @@ public class VideoActivityLayoutTest {
     private static Path findMainResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "res");
+        return Path.of("src", "main", "res");
     }
 
     @Test
@@ -4055,7 +4055,7 @@ public class VideoActivityLayoutTest {
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "res");
+        return Path.of("src", "leanback", "res");
     }
 
     // 4.6-c6：两个 flavour 源集合并进 main，两侧实现改名为 XxxTv / XxxPhone。
@@ -4087,7 +4087,7 @@ public class VideoActivityLayoutTest {
      * 分派的转发壳，原名先找会永远命中壳，整类断言因此假红。找不到后缀才退回原名。
      */
     private static Path sideSrc(Path relative, String side) {
-        for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("app", "src", "main", "java")}) {
+        for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("src", "main", "java")}) {
             Path direct = root.resolve(relative);
             String n = relative.getFileName().toString();
             if (n.endsWith(".java")) {
@@ -4104,7 +4104,7 @@ public class VideoActivityLayoutTest {
     private static Path findMainJavaPath() {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Path.of("src", "main", "java");
     }
 
 
@@ -4240,6 +4240,6 @@ public class VideoActivityLayoutTest {
                 if (Files.exists(candidate)) return candidate;
             }
         }
-        return Path.of("app", "src", flavourSet, "res", type, file);
+        return Path.of("src", flavourSet, "res", type, file);
     }
 }

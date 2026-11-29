@@ -49,7 +49,7 @@ public class TmdbSearchDialogSelectionSourceTest {
         String dialogLayout = readMainRes("layout", "dialog_result_list.xml");
         Path root = Path.of("").toAbsolutePath();
         Path leanbackItemPath = root.resolve(Path.of("app", "app", "src", "main", "res", "layout", "adapter_tmdb_item.xml"));
-        if (!Files.exists(leanbackItemPath)) leanbackItemPath = root.resolve(Path.of("app", "src", "main", "res", "layout", "adapter_tmdb_item.xml"));
+        if (!Files.exists(leanbackItemPath)) leanbackItemPath = root.resolve(Path.of("src", "main", "res", "layout", "adapter_tmdb_item.xml"));
         String leanbackItemLayout = Files.exists(leanbackItemPath) ? read(leanbackItemPath) : "";
 
         assertTrue("TV dialog width must scale with the current display instead of stopping at a small fixed dp cap",
@@ -98,7 +98,7 @@ public class TmdbSearchDialogSelectionSourceTest {
 
     private static Path mainPath(String directory) {
         Path root = Path.of("").toAbsolutePath();
-        Path appPath = root.resolve(Path.of("app", "src", "main", directory));
+        Path appPath = root.resolve(Path.of("src", "main", directory));
         return Files.exists(appPath) ? appPath : root.resolve(Path.of("src", "main", directory));
     }
 }

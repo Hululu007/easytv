@@ -75,7 +75,7 @@ public class RecommendationFeedbackManagementLayoutTest {
         // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
         // 这里返回 main 根，真正的按侧选择由 resolveSidePhone 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     /**
@@ -98,13 +98,13 @@ public class RecommendationFeedbackManagementLayoutTest {
     private static Path findMobileResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "mobile", "res");
+        return Path.of("src", "mobile", "res");
     }
     private static Path findLeanbackJavaPath() {
         // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
         // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     /**
@@ -127,6 +127,6 @@ public class RecommendationFeedbackManagementLayoutTest {
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "res");
+        return Path.of("src", "leanback", "res");
     }
 }

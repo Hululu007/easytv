@@ -52,7 +52,7 @@ public class AudioSourceDialogStateTest {
     private static Path findMainResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "res");
+        return Path.of("src", "main", "res");
     }
 
     /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
@@ -64,6 +64,6 @@ public class AudioSourceDialogStateTest {
     private static Path findMainJavaPath() {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Path.of("src", "main", "java");
     }
 }

@@ -285,6 +285,6 @@ public class SiteHealthReportSourceTest {
     private static Path sourcePath(String sourceSet, String kind) {
         Path moduleRelative = Path.of("src", "main", kind);
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", kind);
+        return Path.of("src", "main", kind);
     }
 }

@@ -87,7 +87,7 @@ public class SettingPlaybackOverlayTest {
     private static Path sourcePath() {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Path.of("src", "main", "java");
     }
 
     private static Path moduleRoot() {

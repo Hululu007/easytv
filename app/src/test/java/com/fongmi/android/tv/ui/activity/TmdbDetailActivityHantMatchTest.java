@@ -102,6 +102,6 @@ public class TmdbDetailActivityHantMatchTest {
     }
 
     private static Path root() {
-        return Files.exists(Path.of("app", "src", "main")) ? Path.of(".") : Path.of("..");
+        return Files.exists(Path.of("src", "main")) ? Path.of(".") : Path.of("..");
     }
 }

@@ -75,7 +75,7 @@ public class ThemeBaseWiringTest {
         for (String suffix : new String[]{"_phone", "_tv"}) {
             String candidate = base + suffix + ".xml";
             if (Files.exists(Path.of("..", "app", "src", "main", "res", "layout", candidate))
-                    || Files.exists(Path.of("app", "src", "main", "res", "layout", candidate))) {
+                    || Files.exists(Path.of("src", "main", "res", "layout", candidate))) {
                 return candidate;
             }
         }

@@ -30,8 +30,8 @@ public class AdBlockStatsDialogLayoutTest {
     @Test
     public void statsDialogUsesFixedSafetyMarginsInsteadOfScreenPercentages() throws Exception {
         Path root = findRepositoryRoot();
-        String mobile = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "AdBlockStatsDialogPhone.java")));
-        String leanback = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "tv", "AdBlockStatsDialogTv.java")));
+        String mobile = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "AdBlockStatsDialogPhone.java")));
+        String leanback = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "tv", "AdBlockStatsDialogTv.java")));
 
         assertTrue(mobile.contains("DialogSafeArea.width(activity, window) - horizontalMargin * 2"));
         assertTrue(mobile.contains("DialogSafeArea.height(activity, window) - verticalMargin * 2"));
@@ -96,7 +96,7 @@ public class AdBlockStatsDialogLayoutTest {
         Path root = findRepositoryRoot();
         for (String flavor : new String[] {"mobile", "leanback"}) {
             String layout = read(layout(flavor, "dialog_ad_block_stats"));
-            String dialog = read(root.resolve("tv".equals(flavor) ? Path.of("app","src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("app","src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
+            String dialog = read(root.resolve("tv".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
 
             assertTrue(layout.contains("android:id=\"@+id/logPage\""));
             assertTrue(layout.contains("android:id=\"@+id/logRecycler\""));
@@ -117,7 +117,7 @@ public class AdBlockStatsDialogLayoutTest {
         for (String flavor : new String[] {"mobile", "leanback"}) {
             String dialogLayout = read(layout(flavor, "dialog_ad_block_stats"));
             String rowLayout = read(layout(flavor, "adapter_ad_block_log"));
-            String dialogSource = read(root.resolve("tv".equals(flavor) ? Path.of("app","src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("app","src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
+            String dialogSource = read(root.resolve("tv".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
 
             assertTrue(dialogLayout.contains("android:id=\"@+id/logTableScroll\""));
             assertTrue(dialogLayout.contains("@string/ad_log_site_name"));
@@ -146,7 +146,7 @@ public class AdBlockStatsDialogLayoutTest {
     public void rankingTabsSupportExpandingGroupedBlockLogsForBothFlavors() throws Exception {
         Path root = findRepositoryRoot();
         for (String flavor : new String[] {"mobile", "leanback"}) {
-            String dialog = read(root.resolve("tv".equals(flavor) ? Path.of("app","src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("app","src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
+            String dialog = read(root.resolve("tv".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
 
             assertTrue(dialog.contains("class ExpandableLogAdapter"));
             assertTrue(dialog.contains("getBlockLogsBySource"));
@@ -160,8 +160,8 @@ public class AdBlockStatsDialogLayoutTest {
     @Test
     public void mobileStatsDialogUsesReadableTextOnWhiteSurface() throws Exception {
         Path root = findRepositoryRoot();
-        String dialog = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "dialog_ad_block_stats_phone.xml")));
-        String item = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "adapter_ad_stats_item_phone.xml")));
+        String dialog = read(root.resolve(Path.of("src", "main", "res", "layout", "dialog_ad_block_stats_phone.xml")));
+        String item = read(root.resolve(Path.of("src", "main", "res", "layout", "adapter_ad_stats_item_phone.xml")));
 
         assertTrue("White dialog surface must not use white primary text",
                 !dialog.contains("android:textColor=\"@color/white\"")
@@ -173,7 +173,7 @@ public class AdBlockStatsDialogLayoutTest {
 
     @Test
     public void simplifiedChineseBlockLogUsesTheRequestedFieldLabels() throws Exception {
-        String strings = read(findRepositoryRoot().resolve(Path.of("app", "src", "main", "res", "values-zh-rCN", "strings.xml")));
+        String strings = read(findRepositoryRoot().resolve(Path.of("src", "main", "res", "values-zh-rCN", "strings.xml")));
 
         assertTrue(strings.contains(">切片开始时间</string>"));
         assertTrue(strings.contains(">切片结束时间</string>"));
@@ -182,7 +182,7 @@ public class AdBlockStatsDialogLayoutTest {
 
     @Test
     public void simplifiedChineseStatsDialogLocalizesPipelineRankingTitle() throws Exception {
-        String strings = read(findRepositoryRoot().resolve(Path.of("app", "src", "main", "res", "values-zh-rCN", "strings.xml")));
+        String strings = read(findRepositoryRoot().resolve(Path.of("src", "main", "res", "values-zh-rCN", "strings.xml")));
 
         assertTrue("The pipeline ranking title should be localized for the Chinese TV/mobile UI",
                 strings.contains("<string name=\"ad_pipeline_rank\">播放链路</string>"));
@@ -190,7 +190,7 @@ public class AdBlockStatsDialogLayoutTest {
 
     @Test
     public void touchFilterOptionsDoNotConsumeTheFirstTapForFocus() throws Exception {
-        String dialog = read(findRepositoryRoot().resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "AdBlockLogFilterDialog.java")));
+        String dialog = read(findRepositoryRoot().resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "AdBlockLogFilterDialog.java")));
 
         assertTrue(dialog.contains("Configuration.TOUCHSCREEN_NOTOUCH"));
         assertTrue(dialog.contains("checkBox.setFocusable(!touchDevice)"));
@@ -200,14 +200,14 @@ public class AdBlockStatsDialogLayoutTest {
 
     /** 4.6-c6 起 layout 池化进 main 并按侧改名成 {@code _tv}/{@code _phone}。 */
     private static Path layout(String flavor, String base) {
-        return findRepositoryRoot().resolve(Path.of("app", "src", "main", "res", "layout",
+        return findRepositoryRoot().resolve(Path.of("src", "main", "res", "layout",
                 base + "_" + ("tv".equals(flavor) ? "tv" : "phone") + ".xml"));
     }
 
     private static Path findRepositoryRoot() {
         Path current = Path.of("").toAbsolutePath();
         while (current != null) {
-            if (Files.exists(current.resolve(Path.of("app", "src", "main", "res", "layout", "dialog_ad_block_stats_phone.xml")))) return current;
+            if (Files.exists(current.resolve(Path.of("src", "main", "res", "layout", "dialog_ad_block_stats_phone.xml")))) return current;
             current = current.getParent();
         }
         throw new IllegalStateException("Repository root not found");

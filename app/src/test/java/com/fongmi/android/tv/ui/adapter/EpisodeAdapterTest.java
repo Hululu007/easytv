@@ -406,7 +406,7 @@ public class EpisodeAdapterTest {
         // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
         // 这里返回 main 根，真正的按侧选择由 resolveSidePhone 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     /**
@@ -429,14 +429,14 @@ public class EpisodeAdapterTest {
     private static Path findMobileResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "mobile", "res");
+        return Path.of("src", "mobile", "res");
     }
 
     private static Path findLeanbackJavaPath() {
         // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
         // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     /**
@@ -459,19 +459,19 @@ public class EpisodeAdapterTest {
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "res");
+        return Path.of("src", "leanback", "res");
     }
 
     private static Path findMainJavaPath() {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Path.of("src", "main", "java");
     }
 
     private static Path findMainResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "res");
+        return Path.of("src", "main", "res");
     }
 
     /** 资源可能已并入 main（4.6-b）；先找 main，再回退到原 flavour 源集。 */
@@ -482,6 +482,6 @@ public class EpisodeAdapterTest {
                 if (Files.exists(candidate)) return candidate;
             }
         }
-        return Path.of("app", "src", flavourSet, "res", type, file);
+        return Path.of("src", flavourSet, "res", type, file);
     }
 }

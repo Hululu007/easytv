@@ -80,7 +80,7 @@ public class EpisodeCardImagePolicyTest {
 
     private static Path flavorJava(String flavor) {
         Path moduleRelative = Path.of("src", flavor, "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", flavor, "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", flavor, "java");
     }
 
     private static Path mainJava() {

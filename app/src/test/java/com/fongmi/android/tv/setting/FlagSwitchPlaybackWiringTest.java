@@ -241,12 +241,12 @@ public class FlagSwitchPlaybackWiringTest {
     }
 
     private static Path sourcePath(String sourceSet, String kind) {
-        return root().resolve(Path.of("app", "src", sourceSet, kind));
+        return root().resolve(Path.of("src", sourceSet, kind));
     }
 
     /** Gradle 单测的工作目录可能是仓库根或 app/，两种都要能解析。 */
     private static Path root() {
-        return Files.exists(Path.of("app", "src", "main")) ? Path.of(".") : Path.of("..");
+        return Files.exists(Path.of("src", "main")) ? Path.of(".") : Path.of("..");
     }
 
     private static String read(String path) throws Exception {

@@ -13,7 +13,7 @@ public class TmdbSourceOnlyInteractionTest {
 
     @Test
     public void standaloneSourceOnlyHidesRematchAndRemoteRatings() throws Exception {
-        String source = Files.readString(root().resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")), StandardCharsets.UTF_8);
+        String source = Files.readString(root().resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")), StandardCharsets.UTF_8);
 
         assertTrue(source.contains("private void applySourceOnlyActionVisibility()"));
         assertTrue(source.contains("binding.rematch.setVisibility(View.GONE);"));
@@ -44,7 +44,7 @@ public class TmdbSourceOnlyInteractionTest {
 
     @Test
     public void sourceOnlyNeverShowsNullablePlaceholdersInProductionCode() throws Exception {
-        String standalone = Files.readString(root().resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")), StandardCharsets.UTF_8);
+        String standalone = Files.readString(root().resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")), StandardCharsets.UTF_8);
         String mobile = read("mobile");
         String leanback = read("leanback");
 
@@ -63,10 +63,10 @@ public class TmdbSourceOnlyInteractionTest {
     private static String read(String flavor) throws Exception {
         // Normalise line endings: the repo stores LF but core.autocrlf turns the worktree into CRLF
         // on Windows, and these assertions embed newline escapes inside multi-line source snippets.
-        return Files.readString(root().resolve(Path.of("app", "src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        return Files.readString(root().resolve(Path.of("src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     private static Path root() {
-        return Files.exists(Path.of("app", "src", "main")) ? Path.of(".") : Path.of("..");
+        return Files.exists(Path.of("src", "main")) ? Path.of(".") : Path.of("..");
     }
 }

@@ -156,16 +156,16 @@ public class TmdbEpisodeWiringTest {
 
     private static Path mainJava() {
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     private static Path mainRes() {
         Path moduleRelative = Path.of("src", "main", "res");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "res");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "res");
     }
 
     private static Path flavorJava(String flavor) {
         Path moduleRelative = Path.of("src", flavor, "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", flavor, "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", flavor, "java");
     }
 }

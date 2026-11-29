@@ -172,7 +172,7 @@ public class CrossSeasonEpisodeMappingTest {
 
     private static Path findMainJavaPath() {
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     private static String read(Path path) throws IOException {

@@ -80,7 +80,7 @@ public class SiteDialogLayoutTest {
     private static Path mainSrcDir() {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Path.of("src", "main", "java");
     }
 
     /**
@@ -99,7 +99,7 @@ public class SiteDialogLayoutTest {
         // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
         // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
         Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
     }
 
     /**
@@ -122,11 +122,11 @@ public class SiteDialogLayoutTest {
     private static Path findLeanbackLayoutPath() {
         Path moduleRelative = Path.of("src", "main", "res", "layout");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "res", "layout");
+        return Path.of("src", "leanback", "res", "layout");
     }
     private static Path mainLayoutDir() {
         Path moduleRelative = Path.of("src", "main", "res", "layout");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "res", "layout");
+        return Path.of("src", "main", "res", "layout");
     }
 }

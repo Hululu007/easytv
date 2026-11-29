@@ -100,7 +100,7 @@ public class MpvMainThreadPropertySourceTest {
 
     private static String readSource(String name) throws IOException {
         Path root = Path.of("").toAbsolutePath();
-        Path source = root.resolve(Path.of("app", "src", "main", "java", "androidx", "media3", "mpvplayer", name));
+        Path source = root.resolve(Path.of("src", "main", "java", "androidx", "media3", "mpvplayer", name));
         if (!Files.exists(source)) source = root.resolve(Path.of("src", "main", "java", "androidx", "media3", "mpvplayer", name));
         return Files.readString(source, StandardCharsets.UTF_8).replace("\r\n", "\n");
     }

@@ -66,7 +66,7 @@ public class TmdbUIAdapterSourceOnlyTest {
     }
 
     private static String readAdapter() throws Exception {
-        return Files.readString(root().resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "helper", "TmdbUIAdapter.java")), StandardCharsets.UTF_8);
+        return Files.readString(root().resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "helper", "TmdbUIAdapter.java")), StandardCharsets.UTF_8);
     }
 
     private static String method(String source, String startMarker, String endMarker) {
@@ -77,6 +77,6 @@ public class TmdbUIAdapterSourceOnlyTest {
     }
 
     private static Path root() {
-        return Files.exists(Path.of("app", "src", "main")) ? Path.of(".") : Path.of("..");
+        return Files.exists(Path.of("src", "main")) ? Path.of(".") : Path.of("..");
     }
 }

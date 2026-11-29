@@ -491,7 +491,7 @@ public class PlayerPlaybackRegressionSourceTest {
 
 
     private static String readMainJava(String... parts) throws Exception {
-        return read(Path.of("src", "main", "java"), Path.of("app", "src", "main", "java"), parts);
+        return read(Path.of("src", "main", "java"), Path.of("src", "main", "java"), parts);
     }
 
     private static String readMobileJava(String... parts) throws Exception {
@@ -525,7 +525,7 @@ public class PlayerPlaybackRegressionSourceTest {
      * 断言都在问「壳里有没有 setEpisodeAdapter / onError」——壳里没有。
      */
     private static String readSide(String side, String... parts) throws Exception {
-        for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("app", "src", "main", "java")}) {
+        for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("src", "main", "java")}) {
             Path path = root;
             for (String part : parts) path = path.resolve(part);
             String name = path.getFileName().toString();

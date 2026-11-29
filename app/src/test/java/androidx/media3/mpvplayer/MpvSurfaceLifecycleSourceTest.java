@@ -80,14 +80,14 @@ public class MpvSurfaceLifecycleSourceTest {
 
     private static String readMpvPlayer() throws IOException {
         Path root = Path.of("").toAbsolutePath();
-        Path source = root.resolve(Path.of("app", "src", "main", "java", "androidx", "media3", "mpvplayer", "MpvPlayer.java"));
+        Path source = root.resolve(Path.of("src", "main", "java", "androidx", "media3", "mpvplayer", "MpvPlayer.java"));
         if (!Files.exists(source)) source = root.resolve(Path.of("src", "main", "java", "androidx", "media3", "mpvplayer", "MpvPlayer.java"));
         return Files.readString(source, StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     private static String readMpvLib() throws IOException {
         Path root = Path.of("").toAbsolutePath();
-        Path source = root.resolve(Path.of("app", "src", "main", "java", "is", "xyz", "mpv", "MPVLib.java"));
+        Path source = root.resolve(Path.of("src", "main", "java", "is", "xyz", "mpv", "MPVLib.java"));
         if (!Files.exists(source)) source = root.resolve(Path.of("src", "main", "java", "is", "xyz", "mpv", "MPVLib.java"));
         return Files.readString(source, StandardCharsets.UTF_8).replace("\r\n", "\n");
     }

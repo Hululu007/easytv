@@ -88,7 +88,7 @@ public class Android7ApiCompatContractTest {
     private static Path mainJavaRoot() {
         Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "main", "java");
+        return Path.of("src", "main", "java");
     }
 
     private static String read(String name) throws Exception {

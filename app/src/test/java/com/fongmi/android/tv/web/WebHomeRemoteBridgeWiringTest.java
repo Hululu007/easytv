@@ -144,7 +144,7 @@ public class WebHomeRemoteBridgeWiringTest {
 
     private static String readMain(String name) throws Exception {
         Path root = Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "web");
-        if (!Files.exists(root)) root = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "web");
+        if (!Files.exists(root)) root = Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "web");
         return new String(Files.readAllBytes(root.resolve(name)), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 }

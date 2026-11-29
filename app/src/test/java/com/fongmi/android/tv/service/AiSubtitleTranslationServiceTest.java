@@ -403,7 +403,7 @@ public class AiSubtitleTranslationServiceTest {
     private static java.nio.file.Path findMainJavaPath() {
         java.nio.file.Path moduleRelative = java.nio.file.Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return java.nio.file.Path.of("app", "src", "main", "java");
+        return java.nio.file.Path.of("src", "main", "java");
     }
 
     private static String srt(int count, String text) {

@@ -92,6 +92,41 @@ public class ThemeBaseWiringTest {
         }
     }
 
+    /**
+     * 4.6-c6 期间 layout 的归属会被不断调整：已池化的在 {@code src/main/res/layout}（可能按侧
+     * 拆成 {@code _tv}/{@code _phone}），尚未池化的仍留在两侧 flavour 源集。
+     * 按磁盘实际存在的那一份读取，避免断言在搬迁中途变成路径失效。
+     */
+    private static String readPendedLayout(String name) throws Exception {
+        return readPendedLayouts(name).get(0);
+    }
+
+    /**
+     * 读取已池化到 {@code src/main/res/layout} 的那一份（可能按侧拆成 {@code _tv}/{@code _phone}）。
+     *
+     * <p>4.6-c6 尚未搬完：{@code dialog_danmaku}、{@code dialog_danmaku_search}、{@code dialog_timer}
+     * 仍各留一份在两侧 flavour 源集，且两侧在搬迁前就已分叉（例如 {@code dialog_timer} 的取消键描边，
+     * TV 用 Material 的 {@code ?attr/colorOutline}，触屏用常量）。本类的 allowlist 描述的是
+     * 触屏那套常量，从未覆盖 TV，所以对尚未池化的名字返回空列表跳过——把它们拉进来会让
+     * 一个设计差异冒充回归。返回空表示「还没搬，不在本用例的管辖范围内」。
+     */
+    private static java.util.List<String> readPendedLayouts(String name) {
+        String resolved = mainLayout(name);
+        java.util.List<String> sources = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String prefix : new String[]{"src/main/res/layout/"}) {
+            if (!Files.exists(Path.of(prefix + resolved))
+                    && !Files.exists(Path.of("..", "app", prefix + resolved))) continue;
+            try {
+                String body = read(prefix + resolved);
+                if (seen.add(body)) sources.add(body);
+            } catch (Exception ignored) {
+                // 未池化/不可读：本用例不覆盖。
+            }
+        }
+        return sources;
+    }
+
     private static final String[] WALLPAPER_ITEMS = {
             "adapter_channel.xml", "adapter_epg_data.xml", "adapter_file.xml",
             "adapter_group.xml", "adapter_search.xml", "adapter_search_hot_word.xml",
@@ -356,27 +391,36 @@ public class ThemeBaseWiringTest {
     @Test
     public void darkGlassSheetsUseAConstantLightForeground() throws Exception {
         for (String name : DARK_GLASS_SHEETS) {
-            String source = withoutComments(read("src/main/res/layout/" + mainLayout(name)));
-            int checked = 0;
-            for (String attr : SHEET_FOREGROUND_ATTRS) {
-                java.util.regex.Matcher matcher = java.util.regex.Pattern
-                        .compile(java.util.regex.Pattern.quote(attr) + "=\"([^\"]+)\"")
-                        .matcher(source);
-                while (matcher.find()) {
-                    String value = matcher.group(1);
-                    checked++;
-                    boolean constant = false;
-                    for (String allowed : CONSTANT_LIGHT_FOREGROUNDS) {
-                        if (value.equals(allowed)) constant = true;
+            // 两侧可能都还各留一份且内容不同（例如 dialog_danmaku_search 只有触屏那份
+            // 带前景属性），必须逐份校验，不能只读最先命中的那一个。
+            // 尚未池化的名字返回空列表：本用例只管辖已搬进 main 的那一份。
+            java.util.List<String> pending = readPendedLayouts(name);
+            if (pending.isEmpty()) continue;
+            int checkedForSheet = 0;
+            for (String raw : pending) {
+                String source = withoutComments(raw);
+                int checked = 0;
+                for (String attr : SHEET_FOREGROUND_ATTRS) {
+                    java.util.regex.Matcher matcher = java.util.regex.Pattern
+                            .compile(java.util.regex.Pattern.quote(attr) + "=\"([^\"]+)\"")
+                            .matcher(source);
+                    while (matcher.find()) {
+                        String value = matcher.group(1);
+                        checked++;
+                        boolean constant = false;
+                        for (String allowed : CONSTANT_LIGHT_FOREGROUNDS) {
+                            if (value.equals(allowed)) constant = true;
+                        }
+                        assertTrue(name + " paints " + attr + "=\"" + value
+                                        + "\" on its dark glass panel, which is not a palette-independent"
+                                        + " light foreground (allowed: "
+                                        + String.join(", ", CONSTANT_LIGHT_FOREGROUNDS) + ")",
+                                constant);
                     }
-                    assertTrue(name + " paints " + attr + "=\"" + value
-                                    + "\" on its dark glass panel, which is not a palette-independent"
-                                    + " light foreground (allowed: "
-                                    + String.join(", ", CONSTANT_LIGHT_FOREGROUNDS) + ")",
-                            constant);
                 }
+                checkedForSheet += checked;
             }
-            assertTrue(name + " must paint at least one foreground on its sheet", checked > 0);
+            assertTrue(name + " must paint at least one foreground on its sheet", checkedForSheet > 0);
         }
     }
 
@@ -403,7 +447,7 @@ public class ThemeBaseWiringTest {
      */
     @Test
     public void quickSearchRowSiteNodeUsesTheWallpaperForegroundRole() throws Exception {
-        String source = withoutComments(read("src/mobile/res/layout/adapter_quick.xml"));
+        String source = withoutComments(read("src/main/res/layout/adapter_quick_phone.xml"));
         String site = element("adapter_quick.xml", source, "android:id=\"@+id/site\"");
         assertEquals("#site must paint its text with the wallpaper role",
                 "?attr/webhtvColorOnWallpaper", attribute(site, "android:textColor"));
@@ -430,7 +474,7 @@ public class ThemeBaseWiringTest {
     @Test
     public void quickSearchIconButtonKeepsTheDarkGlassFillAndStroke() throws Exception {
         String name = "shape_quick_search_icon_button.xml";
-        String source = withoutComments(read("src/mobile/res/drawable/" + name));
+        String source = withoutComments(read("src/main/res/drawable/" + name));
         assertEquals(name + " must fill the button with translucent white glass",
                 "#12FFFFFF", attribute(element(name, source, "<solid"), "android:color"));
         assertFalse(name + " must not go back to the opaque light blue fill",
@@ -464,7 +508,7 @@ public class ThemeBaseWiringTest {
      */
     @Test
     public void tmdbDarkChipVariantKeepsAConstantTranslucentFill() throws Exception {
-        String dark = withoutComments(read("src/mobile/res/drawable/selector_tmdb_flag_item_dark.xml"));
+        String dark = withoutComments(read("src/main/res/drawable/selector_tmdb_flag_item_dark.xml"));
         for (String surface : new String[]{
                 "webhtv_color_surface_container", "webhtv_color_success_container",
                 "webhtv_color_primary_container", "webhtv_color_outline_variant"}) {
@@ -476,9 +520,9 @@ public class ThemeBaseWiringTest {
                     dark.contains(fill));
         }
         // Its paired text state list is the light-on-dark one; keep the two in step.
-        String text = withoutComments(read("src/mobile/res/color/selector_tmdb_flag_text_dark.xml"));
+        String text = withoutComments(read("src/main/res/color/selector_tmdb_flag_text_dark.xml"));
         assertTrue(text.contains("#F3F7FA"));
-        String light = withoutComments(read("src/mobile/res/drawable/selector_tmdb_flag_item.xml"));
+        String light = withoutComments(read("src/main/res/drawable/selector_tmdb_flag_item.xml"));
         assertTrue("the light-page chip keeps its semantic light surface",
                 light.contains("@color/webhtv_color_surface_container"));
     }

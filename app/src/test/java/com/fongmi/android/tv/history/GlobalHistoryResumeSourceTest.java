@@ -125,19 +125,21 @@ public class GlobalHistoryResumeSourceTest {
 
     @Test
     public void manualSearchDoesNotDropResumeContextOnFolderResults() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/CollectFragmentPhone.java");
         String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java");
 
-        assertTrue(mobile.contains("FolderActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid())"));
+        // 单包化后 CollectFragmentPhone 经 ActivityLauncher 按类名反射启动 FolderActivity，
+        // 断言随之改为「同一组参数仍原样传给 startFolder」，语义不变。
+        assertTrue(mobile.contains("ActivityLauncher.startFolder(requireActivity(), item.getSiteKey(), Result.folder(item), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid())"));
         assertTrue(leanback.contains("VodActivity.start(this, item.getSiteKey(), Result.folder(item), 0, getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid())"));
         assertFalse(mobile.contains("Notify.show(R.string.history_source_episode_missing)"));
     }
 
     @Test
     public void manualSearchCarriesHistoryContextUntilVodSelection() throws Exception {
-        assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/activity/SearchActivity.java", "directFromHistory");
-        assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java", "HistoryResumeCoordinator.openSelected");
-        assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/activity/SearchActivity.java", "directFromHistory");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/activity/SearchActivity.java", "directFromHistory");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/CollectFragmentPhone.java", "HistoryResumeCoordinator.openSelected");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/activity/SearchActivity.java", "directFromHistory");
         assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java", "HistoryResumeCoordinator.openSelected");
     }
 
@@ -150,10 +152,10 @@ public class GlobalHistoryResumeSourceTest {
         assertTrue(coordinator.contains("openSearch(activity, history.getCid(), HistoryResumePayload.encode(history), targetCid, history.getVodName())"));
 
         for (String path : new String[]{
-                "app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/CollectFragmentPhone.java",
                 "app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/TypeFragmentPhone.java",
                 "app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java"}) {
+                "app/src/main/java/com/fongmi/android/tv/ui/fragment/tv/TypeFragmentTv.java"}) {
             String source = read(path);
             assertTrue(path + " must carry the target cid", source.contains("getHistoryResumeTargetCid()"));
             assertTrue(path + " must pass the target cid to the coordinator", source.contains("getHistoryResumeTargetCid(), item"));
@@ -178,17 +180,21 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void manualSearchPreservesHistoryContextThroughFolders() throws Exception {
         assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/activity/FolderActivity.java", "historyResumeCid");
-        assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/FolderFragment.java", "historyResumeKey");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/FolderFragmentPhone.java", "historyResumeKey");
         assertContains("app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/TypeFragmentPhone.java", "HistoryResumeCoordinator.openSelected");
         assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VodActivity.java", "historyResumeCid");
-        assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/fragment/FolderFragment.java", "historyResumeKey");
-        assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java", "HistoryResumeCoordinator.openSelected");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/fragment/tv/FolderFragmentTv.java", "historyResumeKey");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/fragment/tv/TypeFragmentTv.java", "HistoryResumeCoordinator.openSelected");
     }
 
     @Test
     public void indexFolderItemsContinueHistoryAwareSearchInsteadOfResolvingAsVod() throws Exception {
-        for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java");
+        // 4.6-c6 后两侧 TypeFragment 已改名并再包一层 tv/phone 子包，但类体未变；
+        // mode 只用来选文件，断言内容两侧一致。
+        for (String scoped : new String[]{
+                "main/java/com/fongmi/android/tv/ui/fragment/phone/TypeFragmentPhone.java",
+                "main/java/com/fongmi/android/tv/ui/fragment/tv/TypeFragmentTv.java"}) {
+            String source = read("app/src/" + scoped);
             int method = source.indexOf("public void onItemClick(Vod item)");
             int indexBranch = source.indexOf("getSite().isIndex()", method);
             int selectedBranch = source.indexOf("HistoryResumeCoordinator.openSelected", method);
@@ -231,13 +237,16 @@ public class GlobalHistoryResumeSourceTest {
     public void quarterlyResumeReferenceSurvivesDirectAndSearchLaunches() throws Exception {
         String coordinator = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryResumeCoordinator.java");
         String detail = read("app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java");
-        String mobileSearch = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/SearchActivity.java");
+        String mobileSearch = read("app/src/main/java/com/fongmi/android/tv/ui/activity/SearchActivity.java");
         String leanbackSearch = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java");
 
         assertTrue(coordinator.contains("HistoryResumePayload.restore(sourceCid, sourceKey)"));
         assertTrue(coordinator.contains("HistoryResumePayload.restore(history.getCid(), resumePayload)"));
         assertTrue(detail.contains("HistoryResumePayload.restore("));
-        assertTrue(mobileSearch.contains("HistoryResumePayload.encode(history)"));
+        // 单包化把 SearchActivity 的 directFromHistory 改为经 ActivityLauncher 转发到
+        // CollectActivity.startFromHistory，payload 的编码点因此只剩一处（CollectActivity）。
+        // 断言跟随职责迁移：入口仍在 SearchActivity，编码仍必须发生。
+        assertTrue(mobileSearch.contains("startCollectFromHistory"));
         assertTrue(leanbackSearch.contains("HistoryResumePayload.encode(history)"));
         for (String mode : new String[]{"mobile", "leanback"}) {
             String player = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");

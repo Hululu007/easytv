@@ -367,7 +367,10 @@ public class TvFixedLightSurfaceContrastTest {
     public void paletteForegroundsStayReadableOnFixedLightSurfaces() throws Exception {
         loadTables();
         List<Path> layouts = new ArrayList<>();
-        for (String directory : new String[]{"src/leanback/res/layout", "src/main/res/layout", "src/mobile/res/layout"}) {
+        // TV 只渲染 leanback + main：
+        // adapter_plugin_entry.xml 等布局在 main 与 mobile 各有一份且内容已分叉（4.6-c4 起即如此），
+        // 把 mobile 目录算进 TV 扫描会把触屏专属的调色板前景报成 TV 缺陷。
+        for (String directory : new String[]{"src/leanback/res/layout", "src/main/res/layout"}) {
             Path base = root().resolve(directory);
             if (!Files.isDirectory(base)) continue;
             try (var paths = Files.walk(base)) {
@@ -382,6 +385,8 @@ public class TvFixedLightSurfaceContrastTest {
         List<String> failures = new ArrayList<>();
         for (Path layout : layouts) {
             String name = layout.getFileName().toString();
+            // 同上：main 下的 _phone 变体是触屏渲染面，不属于 TV 扫描。
+            if (name.endsWith("_phone.xml")) continue;
             if (isExcluded(name)) continue;
             String source = Files.readString(layout, StandardCharsets.UTF_8).replace("\r\n", "\n");
             for (String[] hit : inspect(source)) {
@@ -455,17 +460,17 @@ public class TvFixedLightSurfaceContrastTest {
         String[][] expectations = {
                 {"src/leanback/res/layout/dialog_exit_confirm.xml", "@drawable/selector_exit_confirm_secondary",
                         "@color/exit_confirm_secondary_text"},
-                {"app/src/main/res/layout/adapter_ad_block_log_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
-                {"app/src/main/res/layout/adapter_ad_stats_item_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
-                {"app/src/main/res/layout/dialog_ad_block_stats_tv.xml", "@drawable/shape_ad_stats_content", "@color/fixed_light_focus_text"},
+                {"src/main/res/layout/adapter_ad_block_log_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
+                {"src/main/res/layout/adapter_ad_stats_item_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
+                {"src/main/res/layout/dialog_ad_block_stats_tv.xml", "@drawable/shape_ad_stats_content", "@color/fixed_light_focus_text"},
                 // The same dialog's log page: a solid @color/ band, not a drawable, so it needs the
                 // colour branch of surfaceFills - and its headers plus its eight filter buttons.
-                {"app/src/main/res/layout/dialog_ad_block_stats_tv.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
+                {"src/main/res/layout/dialog_ad_block_stats_tv.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
 
                 // The mobile flavour of the same dialog kept the scrim band for one more cycle: its
                 // twelve column headers and eight filter buttons still drew palette roles on a band
                 // that composites to mid-grey, so the night table painted #A8C7FA on #9D9DA2 (2.37:1).
-                {"app/src/main/res/layout/dialog_ad_block_stats_phone.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
+                {"src/main/res/layout/dialog_ad_block_stats_phone.xml", "@color/fixed_light_band", "@color/fixed_light_focus_text"},
                 {"src/main/res/layout/adapter_mpv_config_profile.xml", "@drawable/selector_mpv_profile_card", "@color/fixed_light_focus_text"},
                 {"src/main/res/layout/dialog_ai_recommendation_info.xml", "@drawable/shape_recommendation_source_chip", "@color/fixed_light_accent"},
                 {"src/main/res/layout/dialog_custom_csp.xml", "@drawable/selector_dialog_step_button", "@color/fixed_light_focus_text"},
@@ -481,6 +486,14 @@ public class TvFixedLightSurfaceContrastTest {
         };
         for (String[] expectation : expectations) {
             String source = readIfExists(expectation[0]);
+            // 4.6-c6 把一部分布局池化并按侧拆名成 _tv/_phone：原路径找不到时，
+            // 到 main 下同名 / 加 _tv 后缀的位置回落。
+            if (source == null && expectation[0].endsWith(".xml")) {
+                String name = expectation[0].substring(expectation[0].lastIndexOf('/') + 1);
+                String base = name.substring(0, name.length() - 4);
+                source = readIfExists("src/main/res/layout/" + name);
+                if (source == null) source = readIfExists("src/main/res/layout/" + base + "_tv.xml");
+            }
             assertTrue(expectation[0] + " is missing", source != null);
             assertTrue(expectation[0] + " must still paint its surface with " + expectation[1],
                     source.contains(expectation[1]));

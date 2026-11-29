@@ -14,7 +14,7 @@ public class MobileAdRuleManageDialogTest {
     public void switchKeepsPersistedStateUntilConfirmationCompletes() throws Exception {
         String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterPhone.java");
         int method = adapter.indexOf("private void onToggleClick");
-        int restore = adapter.indexOf("holder.binding.toggle.setChecked(item.isEnabled());", method);
+        int restore = adapter.indexOf("holder.toggle.setChecked(item.isEnabled());", method);
         int dispatch = adapter.indexOf("listener.on", restore);
 
         assertTrue("toggle must be restored before the confirmation callback is dispatched", method >= 0 && restore > method && dispatch > restore);
@@ -42,7 +42,7 @@ public class MobileAdRuleManageDialogTest {
 
     @Test
     public void mobileRuleRowsUseReadableTouchFriendlyCards() throws Exception {
-        String layout = read("app/src/mobile/res/layout/adapter_ad_rule.xml");
+        String layout = read("app/src/main/res/layout/adapter_ad_rule_phone.xml");
 
         assertTrue(layout.contains("com.google.android.material.card.MaterialCardView"));
         assertTrue(layout.contains("app:cardBackgroundColor=\"@color/dialog_outlined_button_bg\""));
@@ -54,7 +54,7 @@ public class MobileAdRuleManageDialogTest {
     @Test
     public void candidateImportOffersBatchSelectionAndExplicitActivation() throws Exception {
         String dialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/AdRuleManageDialogPhone.java");
-        String layout = read("app/src/mobile/res/layout/dialog_ad_rule_manage.xml");
+        String layout = read("app/src/main/res/layout/dialog_ad_rule_manage_phone.xml");
 
         assertTrue(dialog.contains("R.string.ad_rule_select_low_risk")
                 && dialog.contains("R.string.ad_rule_select_all")

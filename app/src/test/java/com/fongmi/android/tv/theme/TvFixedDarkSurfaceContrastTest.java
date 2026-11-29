@@ -266,6 +266,9 @@ public class TvFixedDarkSurfaceContrastTest {
         List<String> failures = new ArrayList<>();
         for (Path layout : layouts) {
             String name = layout.getFileName().toString();
+            // 4.6-c6 把池化布局按侧拆名成 _tv/_phone，两者都落在 main 下；
+            // 这是 TV 扫描，触屏变体不属于它的渲染面。
+            if (name.endsWith("_phone.xml")) continue;
             if (isLabLayout(name)) continue;
             String source = Files.readString(layout, StandardCharsets.UTF_8).replace("\r\n", "\n");
             for (String[] hit : inspect(source)) {

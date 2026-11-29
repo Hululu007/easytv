@@ -331,7 +331,12 @@ public class ThemeBinderContractTest {
         Path root = Files.exists(Path.of("src")) ? Path.of("") : Path.of("app");
         Set<String> exempt = Set.of(
                 "LabActivity", "LabDetailActivity", "LabOutputActivity", "LabTerminalActivity",
-                "CatWebActivity", "GameWebActivity", "WebReaderActivity");
+                "CatWebActivity", "GameWebActivity", "WebReaderActivity",
+                // 崩溃兜底页。它 extends AppCompatActivity 且不调用 ThemeController.bindTheme，
+                // 但这是有意的：activity_crash.xml（两侧各一份）对 ?attr/ 的引用数为 0，
+                // 全部用固定色（dialog_primary_button_text / grey_200），因此绑定主题没有意义，
+                // 而崩溃现场再跑主题控制器只会多一条失败路径。
+                "CrashActivity");
         java.util.List<String> unbound = new java.util.ArrayList<>();
         try (java.util.stream.Stream<Path> paths = Files.walk(root.resolve("src/main/java/com/fongmi/android/tv"))) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {

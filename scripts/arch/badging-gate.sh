@@ -49,12 +49,25 @@ apks=()
 if [[ -n "$APK" ]]; then
   apks=("$APK")
 else
-  # 4.6-c6 之后只有一个包（mode 维度已删除），mobile / leanback / both 三个旧名字
-  # 都指向同一份 APK —— 保留它们是为了让既有的调用脚本与 CI 配置不用改。
+  # 4.6-c6 之后 mode 维度已删除，只剩 abi 维度，因此有**两个**包。mobile /
+  # leanback / both / single 四个旧名字现在都表示「所有 ABI」，保留它们是为了让
+  # 既有的调用脚本与 CI 配置不用改。
+  #
+  # 为什么必须两个都查：uses-feature 的 required 默认值是 true，漏写
+  # required="false" 只会在商店侧静默过滤安装包。若只查 arm64，armeabi_v7a
+  # 的清单回归（两个 ABI 的清单由同一份 main 清单生成，但仍可能是 abi 源集
+  # 或 manifestPlaceholders 引入差异）就完全没有断言覆盖。
   case "$VARIANT" in
     mobile|leanback|both|single)
+      apks=(
+        "app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk"
+        "app/build/outputs/apk/armeabi_v7a/debug/app-armeabi_v7a-debug.apk"
+      ) ;;
+    arm64|arm64_v8a)
       apks=("app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk") ;;
-    *) echo "ERROR: --variant must be mobile|leanback|both|single" >&2; exit 2 ;;
+    armeabi|armeabi_v7a)
+      apks=("app/build/outputs/apk/armeabi_v7a/debug/app-armeabi_v7a-debug.apk") ;;
+    *) echo "ERROR: --variant must be mobile|leanback|both|single|arm64|armeabi" >&2; exit 2 ;;
   esac
 fi
 

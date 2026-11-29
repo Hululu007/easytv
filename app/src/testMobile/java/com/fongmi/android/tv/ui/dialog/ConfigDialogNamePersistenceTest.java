@@ -12,26 +12,26 @@ public class ConfigDialogNamePersistenceTest {
 
     @Test
     public void existingConfigStillUpdatesSubmittedName() throws Exception {
-        assertUpdatesExistingName("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
-        assertUpdatesExistingName("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
+        assertUpdatesExistingName("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java");
+        assertUpdatesExistingName("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java");
     }
 
     @Test
     public void vodAndLiveDialogsPrefillCurrentConfigNameOnMobileAndTv() throws Exception {
-        assertPrefillsCurrentConfigName("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
-        assertPrefillsCurrentConfigName("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
+        assertPrefillsCurrentConfigName("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java");
+        assertPrefillsCurrentConfigName("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java");
     }
 
     @Test
     public void mobileAndTvDialogsEditOrderedBackupAddresses() throws Exception {
-        assertAddressEditor("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
-        assertAddressEditor("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
+        assertAddressEditor("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java");
+        assertAddressEditor("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java");
     }
 
     @Test
     public void newlySavedConfigBecomesTheDialogPrefillSource() throws Exception {
-        assertSavedConfigBecomesCurrent("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
-        assertSavedConfigBecomesCurrent("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
+        assertSavedConfigBecomesCurrent("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java");
+        assertSavedConfigBecomesCurrent("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java");
     }
 
     private static void assertSavedConfigBecomesCurrent(String file) throws Exception {

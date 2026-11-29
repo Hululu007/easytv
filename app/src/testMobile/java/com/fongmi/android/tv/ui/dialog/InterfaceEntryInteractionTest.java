@@ -14,8 +14,8 @@ public class InterfaceEntryInteractionTest {
     @Test
     public void managerShowsAllConfigsAndAnExplicitAddAction() throws Exception {
         for (String file : new String[]{
-                "app/src/mobile/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java"}) {
+                "app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/HistoryDialog.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/HistoryDialog.java"}) {
             String source = read(file);
             assertTrue(file, source.contains("public HistoryDialog manage()"));
             assertTrue(file, source.contains("protectCurrent(manage).addAll(type, getConfig())"));
@@ -27,13 +27,13 @@ public class InterfaceEntryInteractionTest {
     @Test
     public void managerKeepsCurrentConfigVisibleButProtectsUseAndDelete() throws Exception {
         for (String file : new String[]{
-                "app/src/mobile/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java"}) {
+                "app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/HistoryDialog.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/HistoryDialog.java"}) {
             assertTrue(file, read(file).contains("protectCurrent(manage).addAll(type, getConfig())"));
         }
         for (String file : new String[]{
-                "app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java"}) {
+                "app/src/main/java/com/fongmi/android/tv/ui/adapter/phone/ConfigAdapter.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java"}) {
             String source = read(file);
             assertTrue(file, source.contains("holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);"));
             assertTrue(file, source.contains("holder.binding.delete.setAlpha(current ? 0.38f : 1f);"));
@@ -43,7 +43,7 @@ public class InterfaceEntryInteractionTest {
 
     @Test
     public void leanbackCurrentConfigRemainsFocusableWithoutAllowingReuse() throws Exception {
-        String source = read("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java");
+        String source = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java");
 
         assertTrue(source.contains("holder.binding.text.setEnabled(true)"));
         assertTrue(source.contains("holder.binding.text.setFocusable(true)"));
@@ -64,8 +64,8 @@ public class InterfaceEntryInteractionTest {
 
     @Test
     public void leanbackConfigActionsKeepTheirColumnAndVisibleFocusBorder() throws Exception {
-        String source = read("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java");
-        String layout = read("app/src/leanback/res/layout/adapter_config.xml");
+        String source = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java");
+        String layout = read("app/src/main/res/layout/adapter_config_tv.xml");
         String icon = read("app/src/leanback/res/color/config_history_icon.xml");
         String normal = read("app/src/leanback/res/drawable/shape_config_history_item_normal.xml");
         String focused = read("app/src/leanback/res/drawable/shape_config_history_item_focused.xml");
@@ -86,7 +86,7 @@ public class InterfaceEntryInteractionTest {
 
     @Test
     public void leanbackConfigNameLooksClickableBeforeItReceivesFocus() throws Exception {
-        String layout = read("app/src/leanback/res/layout/adapter_config.xml");
+        String layout = read("app/src/main/res/layout/adapter_config_tv.xml");
         String buttonBackground = read("app/src/main/res/color/dialog_outlined_button_bg.xml");
         String buttonStroke = read("app/src/main/res/color/dialog_outlined_button_stroke.xml");
 
@@ -108,8 +108,8 @@ public class InterfaceEntryInteractionTest {
     @Test
     public void newConfigStartsBlankWhileEditingKeepsTheSelectedConfig() throws Exception {
         for (String file : new String[]{
-                "app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java"}) {
+                "app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java"}) {
             String source = read(file);
             assertTrue(file, source.contains("if (config == null) config = edit ? getConfig() : Config.create(type);"));
         }
@@ -117,8 +117,8 @@ public class InterfaceEntryInteractionTest {
 
     @Test
     public void newConfigInsertsAfterCombiningPrimaryAndBackupAddresses() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java");
         assertTrue(mobile.contains(".urls(addresses(url, addresses)).insert().update()"));
         assertTrue(leanback.contains(".urls(addresses(text, addresses)).insert().update()"));
     }
@@ -143,17 +143,17 @@ public class InterfaceEntryInteractionTest {
     @Test
     public void bothHistoryLayoutsExposeTheAddButton() throws Exception {
         for (String file : new String[]{
-                "app/src/mobile/res/layout/dialog_history.xml",
-                "app/src/leanback/res/layout/dialog_history.xml"}) {
+                "app/src/main/res/layout/dialog_history_phone.xml",
+                "app/src/main/res/layout/dialog_history_tv.xml"}) {
             assertTrue(file, read(file).contains("android:id=\"@+id/add\""));
         }
     }
 
     @Test
     public void leanbackInterfaceDialogsUseAdaptiveScreenDimensionsAndEditableName() throws Exception {
-        String history = read("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java");
-        String config = read("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java");
-        String layout = read("app/src/leanback/res/layout/dialog_config.xml");
+        String history = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/HistoryDialog.java");
+        String config = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java");
+        String layout = read("app/src/main/res/layout/dialog_config_tv.xml");
 
         assertTrue(history.contains("ResUtil.getScreenWidth(requireContext())"));
         assertTrue(history.contains("ResUtil.getScreenHeight(requireContext())"));

@@ -16,8 +16,8 @@ import java.nio.file.Path;
  */
 public class ConfigDialogChooseDirTest {
 
-    private static final String MOBILE = "app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java";
-    private static final String LEANBACK = "app/src/leanback/java/com/fongmi/android/tv/ui/dialog/ConfigDialog.java";
+    private static final String MOBILE = "app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/ConfigDialog.java";
+    private static final String LEANBACK = "app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/ConfigDialog.java";
 
     @Test
     public void bothFlavorsExposeDirectoryChooser() throws Exception {
@@ -52,12 +52,12 @@ public class ConfigDialogChooseDirTest {
 
     @Test
     public void layoutsProvideTheControlsThoseListenersBindTo() throws Exception {
-        String mobile = read("app/src/mobile/res/layout/dialog_config.xml");
+        String mobile = read("app/src/main/res/layout/dialog_config_phone.xml");
         assertTrue("mobile 布局要有 startIcon，否则 setStartIconOnClickListener 点不到",
                 mobile.contains("app:startIconDrawable="));
         assertTrue("startIcon 要有无障碍描述", mobile.contains("app:startIconContentDescription="));
         assertTrue("leanback 布局要有 chooseDir 按钮，否则 binding.chooseDir 编译不过",
-                read("app/src/leanback/res/layout/dialog_config.xml").contains("android:id=\"@+id/chooseDir\""));
+                read("app/src/main/res/layout/dialog_config_tv.xml").contains("android:id=\"@+id/chooseDir\""));
     }
 
     /**

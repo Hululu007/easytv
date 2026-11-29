@@ -1,9 +1,15 @@
 # ADR-0022：Robolectric 无法覆盖 `-television` 限定符资源
 
-- **状态**：已决定（限制记录）
-- **日期**：2026-11-29
+- **状态**：~~已决定（限制记录）~~ → **已被推翻（2026-11-30）**
+- **日期**：2026-11-29（原文） / 2026-11-30（追加四推翻）
 - **批次**：T6-4.6-c6 收尾 · 批次 1b
 - **相关**：ADR-0020（删 mode 维度时采用资源限定符）、ADR-0021（基线重冻）
+
+> ⚠️ **先读追加四。** 本文主结论（`television` 限定符不被 Robolectric 支持）是**错的**。
+> `@Config(qualifiers = "television")` 在现有 Robolectric 4.16 上可用；真实限制只是
+> 运行期 `setQualifiers` 不会重建资源表。56 条失败已**真实修复**，`test-gate` 已绿，
+> 未使用任何 `known_failures` 豁免。下文主文与追加一/二/三保留为当时的观测记录与
+> 推理过程，其中的结论部分不再成立。
 
 > **编号说明**：收尾指令把「单包化后的测试基线重建」记为 ADR-0020，该编号已被
 > `delete-mode-by-package-and-qualifier` 占用。本份限制记录先用 0022，
@@ -353,3 +359,110 @@ TEST GATE FAILED:
 
 如果将来那 56 条里混进一条别的原因，`verify-attribution.py` 会立刻 `rc=1`——
 这正是追加二说要防的"归因清单被污染"。
+
+---
+
+# 追加四（2026-11-30）：本文主结论**被推翻**，56 条已真实修复，门禁已转绿
+
+> 本节是整份 ADR 的**最终判定**。上文（主文、追加一、追加二、追加三）保留原文不删，
+> 因为它们记录了当时真实的观测；但**主文的第 3 条实测与 Decision 第 2/3 条已被证伪**，
+> 追加二的「原理上无法变绿」不再成立。以本节为准。
+
+## 一、被证伪的具体断言
+
+主文「实测 3」写的是：
+
+> `org.robolectric.res.Qualifiers.parse` 的白名单里没有 `television` 维度，
+> `"w1280dp-h720dp-mdpi+television"` 与 `"...-television"` 两种写法都抛异常。
+> Robolectric 4.16 未支持 `UI_MODE_TYPE_TELEVISION` 作为限定符字符串。
+
+**这条是错的。** 在 Robolectric 4.16（仓库现有版本，未升级、未改任何依赖）上实测：
+
+| 探针 | 结果 |
+|---|---|
+| `@Config(qualifiers = "television")` | 接受。`uiMode == 0x14`（`TELEVISION \| NIGHT_NO`） |
+| `@Config(qualifiers = "television-hdpi")` | 接受。`uiMode == 0x14`，`densityDpi == 240` |
+| `@Config(qualifiers = "hdpi-television")` | 拒绝（顺序要求：uiMode 段在密度段之前） |
+
+也就是说 `television` **是**合法限定符，只是顺序必须是 `television-<density>` 而不是
+`<density>-television`。原探针写的 `"w1280dp-h720dp-mdpi+television"` 用 `+` 连接，
+本身就违反了限定符语法（应当用 `-`），失败原因与 `television` 是否受支持无关。
+
+## 二、真实限制是什么（不是 Robolectric 不支持，而是运行期改不了资源表）
+
+剩下的坑只有一个，且与 `television` 无关：
+
+**`RuntimeEnvironment.setQualifiers(...)` 在测试运行期不会重建 Robolectric 的资源表。**
+它只改 `Configuration`，不改已经编译好的资源选择骨架。所以：
+
+- 类级/方法级 `@Config(qualifiers = "television")` → 资源表从一开始就含
+  `values-television/`，**有效**；
+- 运行期 `setQualifiers("hdpi")` → 只改密度，但**会把 `@Config` 给的 `television` 位
+  一起覆盖掉**，于是资源表里 `television` 那一支又取不到，inflate 重新失败。
+
+主文「实测 2」的结论（运行期改 Configuration 无效）**是对的**，只是当时据此推断
+「所以 Robolectric 完全不支持 television」——那一步推理跳过了「启动期配置有效」这个
+更简单的可能。追加一、追加三都在这个错误前提下展开。
+
+## 三、修复内容（5 个类，全部是测试侧）
+
+| 测试类 | 修法 | 条数 |
+|---|---|---:|
+| `VideoDanmakuOwnershipTest` | 类级 `@Config(qualifiers = "television")` + 补齐 TV 分支需要的 `mArrayAdapter`/`mPartAdapter`/`mQuickAdapter` 夹具 | 36 |
+| `TvSeekOwnershipIntegrationTest` | 类级 `@Config(qualifiers = "television")` | 14 |
+| `PluginRowRenderTest` | 类级 `@Config(qualifiers = "television")` | 4 |
+| `OriginPostMergeRegressionTest` | 类级 `@Config(qualifiers = "television")`；宿主类型由转发壳 `VideoActivity` 改为 `VideoActivityTv` | 1 |
+| `TvAppSurfaceFocusRingDeviceTest` | 循环内 `setQualifiers(density)` 改为 `setQualifiers("television-" + density)`（漏了电视位，是唯一一处运行期调用） | 1 |
+
+- **零产品代码改动**：`-television` 资源目录、`DeviceModePolicy`、manifest 全部未动。
+  主文「实测 4」关于换限定符会回归平板的结论仍然成立且**没有被用到**。
+- **零新增 `known_failures`**：§2-1b 的红线全程没碰。56 条是**真的不再失败**。
+- **零删除测试**：覆盖是恢复的，不是替换的。
+
+## 四、门禁的最终状态
+
+```
+[arm64_v8a] tests=6618 failed=24 errors=0 skipped=3 passed=6591 classes=937
+TEST GATE OK: passed >= floor and no failure outside the recorded baseline.
+GUARD OK: all metrics are at or better than baseline
+SELF-TEST OK: current tree is clean, all 6 synthetic regressions were caught
+```
+
+- `outside known_failures` = **0**（原 56）；
+- 剩余的 24 条全部在 `known_failures` 内、全部带 `category`；
+- `passed 6591 >= passed_floor 6094`。
+
+**验收第 2 条按原判据「546 → 0（或仅剩已 ADR 解释的条目）」直接达成**，不需要
+「门禁红但归因完整」这个等价读法。追加二提出的读法 B、追加三建立的归因机制，
+都因前提消失而**不再需要**——其产物 `unregistered-attribution.json` 与
+`verify-attribution.sh` 已同步退役，见第五节。
+
+## 五、§2-1b 那条约束的复盘
+
+追加二曾断言：
+
+> §2-1b「禁止把 inflate 失败登记成 known_failures」与「test-gate 必须绿」
+> 两条约束互相矛盾，本阶段不可能同时满足。
+
+这个矛盾**不存在**。它建立在「56 条 inflate 失败无法修复」的假设上；该假设为假，
+矛盾随之消失。复盘要点：
+
+1. **当时应当先做的那一步**：`@Config(qualifiers="television")` 是一个只需 5 分钟
+   验证的探针，却在「主文实测 3」里被一条**语法本身就不对**的探针否掉了，
+   之后两轮追加都在这个错误结论上叠加论证。教训是：**否定性结论要复核探针本身**，
+   尤其是「不支持 X」这类判断，探针写错和框架不支持的现象是同一个。
+2. **§2-1b 本身是对的，不需要修订。** 它禁止的正是「用 known_failures 掩盖 inflate
+   失败」；本次没有掩盖，是真修好了。所以这条约束不但没被绕过，反而被正向满足了。
+3. **「门禁红但归因完整」这个读法没有被动用。** 它在追加三里被论证为"不是放水"，
+   技术上站得住；但既然能真修好，就不该退而求其次用它来结案——**能用绿就用绿**。
+
+## 六、遗留的诚实说明
+
+- `known_failures` 里那 24 条**仍是红的**，本次没有处理，也不在本次范围内。
+- `DanmakuSearchOrderTest::remoteUpFromKeywordFocusesOrderWithoutChangingSearchText`
+  与 `LeanbackForegroundContrastTest::constantLightForegroundsStayOnDarkSurfacesInDayMode`
+  曾被追加一到本族名下（记为 Robolectric 几何/输入集限制），它们**不属于**
+  本次修复的 56 条，仍留在 `known_failures`。
+- 主文标题「Robolectric 无法覆盖 `-television` 限定符资源」与文件名
+  `ADR-0022-robolectric-cannot-select-television-qualifier.md` 均为历史命名，
+  保留以免打断既有引用；**读标题时请以本节的结论为准**。

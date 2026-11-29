@@ -36,7 +36,7 @@ import org.robolectric.shadows.ShadowService;
 import org.robolectric.shadows.ShadowLooper;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, application = OriginPostMergeRegressionTest.TestApp.class)
+@Config(sdk = 28, application = OriginPostMergeRegressionTest.TestApp.class, qualifiers = "television")
 @LooperMode(LooperMode.Mode.PAUSED)
 public class OriginPostMergeRegressionTest {
     public static class TestApp extends App {
@@ -80,7 +80,8 @@ public class OriginPostMergeRegressionTest {
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     public void tvReleasedOriginRejectionClearsWaitingFlagsAndShowsError() throws Exception {
         com.fongmi.android.tv.ui.activity.VideoDanmakuOwnershipTest factory = new com.fongmi.android.tv.ui.activity.VideoDanmakuOwnershipTest();
-        com.fongmi.android.tv.ui.activity.VideoActivity host = ReflectionHelpers.callInstanceMethod(factory, "host");
+        // host() 返回 VideoActivityTv 的子类（TestVideo）；c6 后 VideoActivity 只是转发壳，不能承接。
+        com.fongmi.android.tv.ui.activity.VideoActivityTv host = ReflectionHelpers.callInstanceMethod(factory, "host");
         com.fongmi.android.tv.databinding.ActivityVideoTvBinding binding = ReflectionHelpers.getField(host, "mBinding");
         History history = ReflectionHelpers.getField(host, "mHistory");
         history.setCid(702);

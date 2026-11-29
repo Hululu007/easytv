@@ -362,7 +362,9 @@ public class TvAppSurfaceFocusRingDeviceTest {
     @Test
     public void realDetailAndPlayerHostsContainTheirFocusRingCorner() {
         for (String density : new String[]{"hdpi", "xhdpi", "xxhdpi", "xxxhdpi"}) {
-            RuntimeEnvironment.setQualifiers(density);
+            // 必须带上 television：只设密度会把 @Config 的电视位清掉，
+            // 只在 values-television/ 定义的样式随之取不到，TV 布局 inflate 失败。
+            RuntimeEnvironment.setQualifiers("television-" + density);
             Context context = themedContext();
             float d = context.getResources().getDisplayMetrics().density;
 

@@ -34,7 +34,8 @@ import java.util.*;
 import java.util.concurrent.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 27, application = VideoDanmakuOwnershipTest.TestApp.class,
+@Config(sdk = 27, qualifiers = "television",
+        application = VideoDanmakuOwnershipTest.TestApp.class,
         shadows = {VideoDanmakuOwnershipTest.UiIsolation.class, VideoDanmakuOwnershipTest.SurfaceIsolation.class,
                 VideoDanmakuOwnershipTest.PrepareIsolation.class, VideoDanmakuOwnershipTest.ParseIsolation.class,
                 VideoDanmakuOwnershipTest.MobileSiteIsolation.class})
@@ -746,6 +747,14 @@ public class VideoDanmakuOwnershipTest {
         ReflectionHelpers.setField(host, "mOsd", ui.osd());
         ReflectionHelpers.setField(host, "mPiP", ui.pip());
         ReflectionHelpers.setField(host, "mKeyDown", com.fongmi.android.tv.ui.custom.CustomKeyDownVod.create(host));
+        // TV 形态下 updateFocus() 会用 mArrayAdapter（mobile 实现不需要它）；
+        // 本类用 @Config(qualifiers="television") 跑 TV 分支，必须补这个 fixture 字段。
+        ReflectionHelpers.setField(host, "mArrayAdapter",
+                new com.fongmi.android.tv.ui.adapter.ArrayAdapter(host));
+        ReflectionHelpers.setField(host, "mPartAdapter",
+                new com.fongmi.android.tv.ui.adapter.PartAdapter(item -> { }));
+        ReflectionHelpers.setField(host, "mQuickAdapter",
+                new com.fongmi.android.tv.ui.adapter.tv.QuickAdapterTv(host));
         return host;
     }
 

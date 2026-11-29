@@ -33,7 +33,7 @@ import java.util.Set;
  * 容器存在、标题行被点亮、chip 真的进了 {@code pluginRow}。
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, application = App.class)
+@Config(sdk = 28, application = App.class, qualifiers = "television")
 public class PluginRowRenderTest {
 
     /**

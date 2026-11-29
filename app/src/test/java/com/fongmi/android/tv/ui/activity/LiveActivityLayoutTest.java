@@ -51,12 +51,13 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveControlSourceChipClampsLongSourceNames() throws Exception {
-        assertSourceChipIsClamped(findMobileJavaPath(), "160dp");
-        assertSourceChipIsClamped(findLeanbackJavaPath(), "240dp");
+        assertSourceChipIsClamped(findMobileJavaPath(), "_phone", "160dp");
+        assertSourceChipIsClamped(findLeanbackJavaPath(), "_tv", "240dp");
     }
 
-    private static void assertSourceChipIsClamped(Path javaRoot, String maxWidth) throws Exception {
-        Path layoutPath = javaRoot.getParent().resolve(Path.of("res", "layout", "view_control_live_action.xml"));
+    private static void assertSourceChipIsClamped(Path javaRoot, String side, String maxWidth) throws Exception {
+        // c4 池化把这一族拆成 _tv/_phone，两侧的可读宽度上限不同。
+        Path layoutPath = javaRoot.getParent().resolve(Path.of("res", "layout", "view_control_live_action" + side + ".xml"));
         String layout = new String(Files.readAllBytes(layoutPath), StandardCharsets.UTF_8);
         int id = layout.indexOf("android:id=\"@+id/source\"");
         int tagStart = id < 0 ? -1 : layout.lastIndexOf("<com.google.android.material.textview.MaterialTextView", id);
@@ -416,14 +417,19 @@ public class LiveActivityLayoutTest {
         assertLiveActionBarFollowsPlayerButtonSettings(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertLiveActionBarFollowsPlayerButtonSettings(Path javaRoot) throws Exception {
-        Path layoutPath = javaRoot.getParent().resolve(Path.of("res", "layout", "view_control_live_action.xml"));
+    private static void assertLiveActionBarFollowsPlayerButtonSettings(Path javaFile) throws Exception {
+        // 传入的是已解析的 java 文件路径（c6 后带 Tv/Phone 后缀），
+        // 由它反推 res 根：.../src/main/java/<pkg>/LiveActivityXxx.java -> .../src/main/res。
+        Path mainDir = javaFile;
+        while (mainDir != null && !"main".equals(mainDir.getFileName().toString())) mainDir = mainDir.getParent();
+        String side = javaFile.getFileName().toString().contains("Phone") ? "_phone" : "_tv";
+        Path layoutPath = mainDir.resolve(Path.of("res", "layout", "view_control_live_action" + side + ".xml"));
         String layout = new String(Files.readAllBytes(layoutPath), StandardCharsets.UTF_8);
         assertTrue("the live action row must expose @id/container so player button order can be applied",
                 layout.contains("android:id=\"@+id/container\""));
 
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+        // javaFile 已经是 resolveSide* 解析出的实现路径，不要再挂相对路径。
+        Path sourcePath = javaFile;
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String setupBody = section(source, "private void setupActionButtons()", "private void addActionButton(");
         String visibilityBody = methodBody(source, "private void applyActionButtonVisibility()");
@@ -459,13 +465,15 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveControlRevealRefreshesTrackButtons() throws Exception {
-        assertShowControlRefreshesTracks(findMobileJavaPath(), "private void showControl()");
-        assertShowControlRefreshesTracks(findLeanbackJavaPath(), "private void showControl(View view)");
+        // c6 后 LiveActivity.java 是转发壳，实现分别在 LiveActivityPhone / LiveActivityTv。
+        Path activity = Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java");
+        assertShowControlRefreshesTracks(resolveSidePhone(findMobileJavaPath(), activity),
+                "private void showControl()");
+        assertShowControlRefreshesTracks(resolveSideTv(findLeanbackJavaPath(), activity),
+                "private void showControl(View view)");
     }
 
-    private static void assertShowControlRefreshesTracks(Path javaRoot, String signature) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertShowControlRefreshesTracks(Path sourcePath, String signature) throws Exception {
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String showBody = section(source, signature, "private void hideControl()");
 
@@ -544,7 +552,8 @@ public class LiveActivityLayoutTest {
     @Test
     public void mobilePortraitLivePlayerReservesTheStatusBarArea() throws Exception {
         Path resPath = findMobileJavaPath().getParent().resolve("res");
-        Path layoutPath = resPath.resolve(Path.of("layout", "activity_live.xml"));
+        // c4 池化后手机版布局带 _phone 后缀。
+        Path layoutPath = resPath.resolve(Path.of("layout", "activity_live_phone.xml"));
         String layout = new String(Files.readAllBytes(layoutPath), StandardCharsets.UTF_8);
         int spacer = layout.indexOf("android:id=\"@+id/statusBar\"");
         int video = layout.indexOf("android:id=\"@+id/video\"");

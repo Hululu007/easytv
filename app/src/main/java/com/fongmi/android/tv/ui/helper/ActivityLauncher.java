@@ -87,4 +87,36 @@ public final class ActivityLauncher {
         }
     }
 
+    /**
+     * 调用 {@code CollectActivity.startFromHistory(Activity, History, String, int)}。
+     */
+    public static boolean startCollectFromHistory(Activity activity, com.fongmi.android.tv.bean.History history,
+                                                  String keyword, int targetCid) {
+        try {
+            Class<?> type = Class.forName("com.fongmi.android.tv.ui.activity.CollectActivity");
+            type.getMethod("startFromHistory", Activity.class, com.fongmi.android.tv.bean.History.class,
+                            String.class, int.class)
+                    .invoke(null, activity, history, keyword, targetCid);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * 调用 {@code CollectActivity.start(Activity, String, String, String, String, String)}。
+     */
+    public static boolean startCollectFull(Activity activity, String keyword, String siteKey,
+                                           String scopeGroup, String pic, String wallPic) {
+        try {
+            Class<?> type = Class.forName("com.fongmi.android.tv.ui.activity.CollectActivity");
+            type.getMethod("start", Activity.class, String.class, String.class, String.class,
+                            String.class, String.class)
+                    .invoke(null, activity, keyword, siteKey, scopeGroup, pic, wallPic);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
 }

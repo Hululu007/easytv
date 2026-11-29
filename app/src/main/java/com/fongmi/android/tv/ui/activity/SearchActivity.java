@@ -27,7 +27,8 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Word;
-import com.fongmi.android.tv.databinding.ActivitySearchBinding;
+import com.fongmi.android.tv.databinding.ActivitySearchPhoneBinding;
+import com.fongmi.android.tv.databinding.ActivitySearchTvBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteGroupOrderStore;
@@ -35,6 +36,8 @@ import com.fongmi.android.tv.ui.adapter.HotWordAdapter;
 import com.fongmi.android.tv.ui.adapter.RecordAdapter;
 import com.fongmi.android.tv.ui.adapter.WordAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.fragment.SearchFragment;
+import com.fongmi.android.tv.ui.fragment.phone.CollectFragmentPhone;
 import com.fongmi.android.tv.ui.custom.CustomKeyboard;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.fongmi.android.tv.ui.dialog.tv.SiteDialogTv;
@@ -66,7 +69,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     private static final int SCOPE_POPUP_MIN_WIDTH_DP = 184;
     private static final int SCOPE_POPUP_PADDING_DP = 8;
 
-    private ActivitySearchBinding mBinding;
+    private ActivitySearchTvBinding mBinding;
     private RecordAdapter mRecordAdapter;
     private WordAdapter mWordAdapter;
     private HotWordAdapter mHotTvAdapter;
@@ -108,7 +111,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     public static void directFromHistory(Activity activity, History history, String keyword, int targetCid) {
-        CollectActivity.startFromHistory(activity, history, keyword, targetCid);
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startCollectFromHistory(activity, history, keyword, targetCid);
     }
 
     public static void direct(Activity activity, String keyword) {
@@ -116,7 +119,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     public static void direct(Activity activity, String keyword, String siteKey, String pic, String wallPic) {
-        CollectActivity.start(activity, keyword, siteKey, null, pic, wallPic);
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startCollectFull(activity, keyword, siteKey, null, pic, wallPic);
     }
 
     private String getKeyword() {
@@ -145,13 +148,58 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         return mBinding.keyword.getText().toString().trim().isEmpty();
     }
 
+    /**
+     * 触屏分支：把搜索/结果显示委托给 Fragment，本 Activity 只做容器。
+     *
+     * <p>{@code SearchFragment} 与 {@code CollectFragmentPhone} 都已在 {@code main}，
+     * 这里可以直接引用。
+     */
+    private void initPhoneView(Bundle savedInstanceState) {
+        if (savedInstanceState != null) return;
+        if (isDirect()) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.container, CollectFragmentPhone.newInstance(getKeyword(), getSiteKey(), "",
+                                    getPic(), getWallPic(), getHistoryResumeCid(),
+                                    getHistoryResumeKey(), getHistoryResumeTargetCid()),
+                            CollectFragmentPhone.class.getSimpleName())
+                    .commit();
+        } else {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.container, SearchFragment.newInstance(getKeyword(), getSiteKey(), getPic(), getWallPic()),
+                            SearchFragment.class.getSimpleName())
+                    .commit();
+        }
+    }
+
+    private boolean isDirect() {
+        return getIntent().getBooleanExtra("direct", false);
+    }
+
+    private int getHistoryResumeCid() {
+        return getIntent().getIntExtra("historyResumeCid", -1);
+    }
+
+    private String getHistoryResumeKey() {
+        return getIntent().getStringExtra("historyResumeKey");
+    }
+
+    private int getHistoryResumeTargetCid() {
+        return getIntent().getIntExtra("historyResumeTargetCid", -1);
+    }
+
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivitySearchBinding.inflate(getLayoutInflater());
+        // TV 是完整自定义键盘页；触屏只是 Fragment 容器（SearchFragment / CollectFragment）。
+        if (isTv()) return mBinding = ActivitySearchTvBinding.inflate(getLayoutInflater());
+        return ActivitySearchPhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        if (!isTv()) {
+            initPhoneView(savedInstanceState);
+            return;
+        }
         mCurrentSite = !TextUtils.isEmpty(getSiteKey());
         CustomKeyboard.init(this, mBinding);
         setRecyclerView();
@@ -162,6 +210,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
 
     @Override
     protected void initEvent() {
+        if (!isTv()) return;
         mBinding.keyword.setOnEditorActionListener((textView, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) onSearch();
             return true;
@@ -316,7 +365,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         String keyword = mBinding.keyword.getText().toString().trim();
         App.post(() -> mRecordAdapter.add(keyword), 250);
         Util.hideKeyboard(mBinding.keyword);
-        CollectActivity.start(this, keyword, getSearchSiteKey(), mScopeGroup, getPic(), getWallPic());
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startCollectFull(this, keyword, getSearchSiteKey(), mScopeGroup, getPic(), getWallPic());
     }
 
     private String getSearchSiteKey() {
@@ -601,12 +650,14 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
 
     @Override
     protected void onPause() {
+        if (!isTv()) { super.onPause(); return; }
         super.onPause();
         mBinding.mic.setFocusable(false);
     }
 
     @Override
     protected void onResume() {
+        if (!isTv()) { super.onResume(); return; }
         super.onResume();
         mBinding.mic.setFocusable(true);
         mBinding.keyword.requestFocus();
@@ -614,6 +665,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
 
     @Override
     protected void onDestroy() {
+        if (!isTv()) { super.onDestroy(); return; }
         super.onDestroy();
         mBinding.mic.destroy();
     }

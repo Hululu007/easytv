@@ -225,6 +225,22 @@
    "batch": "4.6-c6-fragments",
    "reason": "FolderFragment / TypeFragment / CollectFragment 三对同名类迁入 app/src/main/.../ui/fragment/{tv,phone}（另把 VodFragment 的对侧引用改为反射），com.fongmi.android.tv.ui.fragment 包行数因此增加约 1,900。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 1600,
+   "batch": "4.6-c6-searchactivity",
+   "reason": "SearchActivity 两版合并为 main 里的单个运行期分派类（TV 620 行 + 触屏 132 行），同时把 CustomKeyboard / KeyboardAdapter / CustomSearchView / CustomMic / SearchFragment / PushActivity 从 flavour 源集迁入 main（它们原先只被搜索页使用）。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.bean_history_files",
+   "increment": 2,
+   "batch": "4.6-c6-searchactivity",
+   "reason": "SearchActivity 两版合并为 main 里的单个运行期分派类（TV 620 行 + 触屏 132 行），同时把 CustomKeyboard / KeyboardAdapter / CustomSearchView / CustomMic / SearchFragment / PushActivity 从 flavour 源集迁入 main（它们原先只被搜索页使用）。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

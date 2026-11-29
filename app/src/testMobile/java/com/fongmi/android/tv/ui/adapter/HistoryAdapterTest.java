@@ -25,13 +25,13 @@ public class HistoryAdapterTest {
     public void historyCardsShowPlaybackProgressAndTime() throws Exception {
         String layout = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_vod.xml")));
         String mobileLayout = read(findMobileResPath().resolve(Path.of("layout", "adapter_vod.xml")));
-        String adapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapter.java")));
-        String mobileAdapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapter.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterTv.java")));
+        String mobileAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterPhone.java")));
         String presenter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "presenter", "HistoryPresenter.java")));
-        String keepAdapter = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "KeepAdapter.java")));
-        String mobileKeepAdapter = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "KeepAdapter.java")));
-        String mobileHistoryActivity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java")));
-        String mobileKeepActivity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "KeepActivity.java")));
+        String keepAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "KeepAdapterTv.java")));
+        String mobileKeepAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "KeepAdapterPhone.java")));
+        String mobileHistoryActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java")));
+        String mobileKeepActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "KeepActivity.java")));
         String historyBean = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "bean", "History.java")));
         String tmdbDetailActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
 
@@ -209,7 +209,7 @@ public class HistoryAdapterTest {
     public void mobileHistoryCardDoesNotRepeatWatchedTimeBelowThePoster() throws Exception {
         assertMobileHistoryDoesNotRenderBelowPosterTime(
                 read(findMobileResPath().resolve(Path.of("layout", "adapter_vod.xml"))),
-                read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapter.java"))));
+                read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterPhone.java"))));
     }
 
     @Test
@@ -217,8 +217,8 @@ public class HistoryAdapterTest {
         Path mainJava = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "utils", "HistoryProgressFormatter.java"));
         assertFalse("mobile-only below-poster time formatter must be gone once its last caller is removed",
                 Files.exists(mainJava));
-        String source = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapter.java")))
-                + read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapter.java")))
+        String source = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterPhone.java")))
+                + read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterTv.java")))
                 + read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "presenter", "HistoryPresenter.java")));
         assertFalse("no history view may keep the removed below-poster time label",
                 source.contains("historyProgress") || source.contains("history_watched_time"));

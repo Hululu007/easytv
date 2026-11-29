@@ -29,7 +29,7 @@ public class PlayerDisplaySettingSyncTest {
         for (String flavor : new String[]{"leanback", "mobile"}) {
             // 4.4：该布局两侧逐字节相同，已合并进 main；java 侧仍按 flavor 各有一份。
             String layout = read(Path.of("src", "main", "res", "layout", "adapter_player_osd.xml"));
-            String dialog = read(sourcePath(flavor, "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "PlayerOsdDialog.java")));
+            String dialog = read(sourcePath("main", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", ("leanback".equals(flavor) ? "tv" : "phone"), ("leanback".equals(flavor) ? "PlayerOsdDialogTv.java" : "PlayerOsdDialogPhone.java"))));
             assertTrue(flavor + " 屏显行必须使用主题化行背景", layout.contains("@drawable/selector_player_settings_row"));
             assertTrue(flavor + " 屏显眼睛按钮必须使用主题化按钮背景", layout.contains("@drawable/selector_player_settings_switch"));
             assertTrue(flavor + " 屏显眼睛图标必须使用主题化前景", layout.contains("@color/player_settings_icon_tint"));

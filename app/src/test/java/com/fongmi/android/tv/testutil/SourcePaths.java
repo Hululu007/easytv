@@ -39,9 +39,21 @@ public final class SourcePaths {
         if (normalised.startsWith("app/")) normalised = normalised.substring(4);
 
         List<String> candidates = new ArrayList<>();
-        // 段式调用把源集名当第一个参数，main 不是 flavour 但同样要补 src/ 前缀。
-        if (normalised.startsWith("main/")) {
-            candidates.add("src/main/" + normalised.substring("main/".length()));
+        // c4 池化 / c6 拆名后裸名可能不存在（activity_home.xml -> _tv/_phone），
+        // 而调用点无从得知要哪一侧，所以两种后缀都试一遍，命中即可。
+        String bare = null;
+        if (normalised.startsWith("main/")) bare = "src/main/" + normalised.substring("main/".length());
+        else if (normalised.startsWith("src/main/")) bare = normalised;
+        if (bare != null) {
+            int d = bare.lastIndexOf('.');
+            if (d > 0) {
+                String stem = bare.substring(0, d);
+                String ext = bare.substring(d);
+                for (String suffix : new String[]{"_tv", "_phone", "Tv", "Phone"}) {
+                    candidates.add(stem + suffix + ext);
+                }
+            }
+            candidates.add(bare);
         }
         // 先按 src/<flavour>/... 匹配；段式调用（source("leanback", "java", ...)
         // join 之后没有 src/ 前缀）再用宽松模式匹配 <flavour>/(java|res)/...

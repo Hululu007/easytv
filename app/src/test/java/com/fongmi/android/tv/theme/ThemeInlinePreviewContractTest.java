@@ -12,8 +12,8 @@ public class ThemeInlinePreviewContractTest {
 
     @Test
     public void bothFlavoursOwnALocalSnapshotAndPutPresetsFirst() throws Exception {
-        String mobile = read("mobile/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java");
-        String tv = read("leanback/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java");
+        String mobile = read("main/java/com/fongmi/android/tv/ui/dialog/phone/ThemeDialog.java");
+        String tv = read("main/java/com/fongmi/android/tv/ui/dialog/tv/ThemeDialog.java");
         assertNotEquals("TV mode persistence must remain an explicit TV-only contract", mobile, tv);
         for (String source : new String[]{mobile, tv}) {
             assertTrue(source.contains("editor.preview(dark, wallpaperColor)"));
@@ -39,7 +39,7 @@ public class ThemeInlinePreviewContractTest {
         String editor = read("main/java/com/fongmi/android/tv/theme/ThemeEditor.java");
         assertTrue(editor.contains("return replace(ThemeProfile.defaultProfile())"));
         assertFalse(editor.contains("ThemeProfileStore.reset()"));
-        String dialog = read("mobile/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java");
+        String dialog = read("main/java/com/fongmi/android/tv/ui/dialog/phone/ThemeDialog.java");
         assertTrue(dialog.contains("resetButton.setOnClickListener(view -> { editor.reset(); render(); })"));
         assertFalse(dialog.contains(".setPositiveButton("));
         int apply = dialog.indexOf("private void applyDraft()");

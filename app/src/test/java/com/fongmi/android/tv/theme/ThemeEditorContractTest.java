@@ -222,8 +222,8 @@ public class ThemeEditorContractTest {
                 .compile("(?:([A-Za-z_][\\w]*)\\s*=\\s*)?new\\s+(?:android\\.widget\\.)?(TextView|EditText|Button)\\(");
         for (String path : new String[]{
                 "src/main/java/com/fongmi/android/tv/theme/ThemeColorPickerDialog.java",
-                "src/mobile/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java",
-                "src/leanback/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java"}) {
+                "src/main/java/com/fongmi/android/tv/ui/dialog/phone/ThemeDialog.java",
+                "src/main/java/com/fongmi/android/tv/ui/dialog/tv/ThemeDialog.java"}) {
             String source = read(path);
             java.util.regex.Matcher m = construction.matcher(source);
             while (m.find()) {

@@ -115,7 +115,7 @@ public class ThemeBinderContractTest {
     @Test
     public void everyActivityBindsTheThemeTreeTwice() throws Exception {
         for (String flavour : new String[]{"mobile", "leanback"}) {
-            String source = read("src/" + flavour + "/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+            String source = read("src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
             int content = source.indexOf("View content = getBinding().getRoot();");
             int setContent = source.indexOf("setContentView(content);", content);
             int first = source.indexOf("ThemeController.bindTheme(content);", setContent);
@@ -528,7 +528,7 @@ public class ThemeBinderContractTest {
      */
     @Test
     public void scrimOpacityKeepsTheDialogOwnColourAndOnlyMovesAlphaWhenSet() throws Exception {
-        String episode = read("src/mobile/java/com/fongmi/android/tv/ui/dialog/EpisodeDetailDialog.java");
+        String episode = read("src/main/java/com/fongmi/android/tv/ui/dialog/phone/EpisodeDetailDialog.java");
         String person = read("src/main/java/com/fongmi/android/tv/ui/dialog/TmdbPersonDialog.java");
         String controller = read("src/main/java/com/fongmi/android/tv/theme/ThemeController.java");
         for (String source : new String[]{episode, person}) {

@@ -52,8 +52,8 @@ public class ThemeControllerContractTest {
 
     @Test
     public void everyActivityAppliesThePersistedThemeSnapshot() throws Exception {
-        String mobile = read("src/mobile/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+        String mobile = read("src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
         assertTrue(mobile.contains("ThemeController.applyFromPreferences(this);"));
         assertTrue(leanback.contains("ThemeController.applyFromPreferences(this);"));
     }

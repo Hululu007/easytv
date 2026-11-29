@@ -72,7 +72,8 @@ public class StateSurfaceScrimContractTest {
      */
     @Test
     public void descriptionStaysBodySizedSoTheScrimMathHolds() throws Exception {
-        String layout = read("app/src/main/res/layout/view_empty.xml");
+        // c6 后 TV 版空态布局在 layout-television/。
+        String layout = read("app/src/main/res/layout-television/view_empty.xml");
         int at = layout.indexOf("@+id/description");
         assertTrue("空态必须有 description 槽位", at > 0);
         String block = layout.substring(at, Math.min(layout.length(), at + 600));

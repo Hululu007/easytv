@@ -46,7 +46,8 @@ import static org.junit.Assert.assertTrue;
 public class TvSettingsHierarchyTest {
 
     private static final String SETTING = "app/src/main/res/layout/activity_setting.xml";
-    private static final String LEANBACK_STYLES = "app/src/main/res/values/styles.xml";
+    // c6 后 TV 侧样式在 values-television/。
+    private static final String LEANBACK_STYLES = "app/src/main/res/values-television/styles.xml";
     private static final String STRINGS = "app/src/main/res/values/strings.xml";
     private static final String STRINGS_CN = "app/src/main/res/values-zh-rCN/strings.xml";
     private static final String VIDEO_ACTIVITY =

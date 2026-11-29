@@ -17,7 +17,7 @@ public class UpdateDialogChannelVisibilityTest {
     }
 
     private static void assertDualChannelSelectionStartsCollapsed(String flavor) throws Exception {
-        String source = read(findFlavorJavaPath(flavor).resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "UpdateDialog.java")));
+        String source = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "UpdateDialogPhone.java")));
         String method = between(source, "public UpdateDialog selected", "public UpdateDialog listener");
 
         assertTrue(flavor + " should detect whether the beta channel is available before choosing the initial expansion state",
@@ -36,6 +36,14 @@ public class UpdateDialogChannelVisibilityTest {
 
     private static String read(Path path) throws Exception {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+
+    /** 4.6-c6 之后 UpdateDialog 在 main 的 phone 子包里。 */
+    private static Path mainSrcDir() {
+        Path moduleRelative = Path.of("src", "main", "java");
+        if (Files.exists(moduleRelative)) return moduleRelative;
+        return Path.of("app", "src", "main", "java");
     }
 
     private static Path findFlavorJavaPath(String flavor) {

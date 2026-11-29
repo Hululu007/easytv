@@ -72,7 +72,7 @@ public class DialogSafeAreaTest {
         }
 
         for (String flavor : new String[]{"mobile", "leanback"}) {
-            String source = read("src/" + flavor + "/java/com/fongmi/android/tv/ui/dialog/AdBlockStatsDialog.java");
+            String source = read("src/main/java/com/fongmi/android/tv/ui/dialog/" + ("leanback".equals(flavor) ? "tv" : "phone") + "/" + ("leanback".equals(flavor) ? "AdBlockStatsDialogTv.java" : "AdBlockStatsDialogPhone.java"));
             assertTrue(flavor + " ad-block statistics dialog must size from the bar-safe area",
                     source.contains("DialogSafeArea.width(activity, window)")
                             && source.contains("DialogSafeArea.height(activity, window)"));

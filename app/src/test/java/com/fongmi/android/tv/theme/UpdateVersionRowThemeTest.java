@@ -133,7 +133,7 @@ public class UpdateVersionRowThemeTest {
         // The state list only reaches the text because the card nodes propagate the row
         // state; without these declarations the focused branch would never be selected.
         for (String flavour : new String[]{"mobile", "leanback"}) {
-            String layout = read("src/" + flavour + "/res/layout/dialog_update.xml");
+            String layout = read("src/main/res/layout/dialog_update_phone.xml");
             int declarations = layout.split("duplicateParentState", -1).length - 1;
             assertTrue(flavour + ": every card text node must propagate the row focus state", declarations >= 8);
         }
@@ -178,7 +178,7 @@ public class UpdateVersionRowThemeTest {
     @Test
     public void bothFlavoursRouteTheCardsThroughTheSharedPalette() throws Exception {
         for (String flavour : new String[]{"mobile", "leanback"}) {
-            String dialog = codeOnly(read("src/" + flavour + "/java/com/fongmi/android/tv/ui/dialog/UpdateDialog.java"));
+            String dialog = codeOnly(read("src/main/java/com/fongmi/android/tv/ui/dialog/phone/UpdateDialogPhone.java"));
             assertTrue(flavour + " must paint the card from the active palette",
                     dialog.contains("UpdateVersionRowTheme.apply(binding.stableItem, binding.stableName, binding.stableVersion, binding.stableStatus, binding.stableExpand, binding.stableDesc, expanded, tokens);"));
             assertTrue(flavour + " must paint the beta card too",

@@ -33,7 +33,7 @@ public class VodAdapterLayoutTest {
 
     @Test
     public void mobileRectRemarkIsFullWidthAndCentredOnThePoster() throws Exception {
-        Element remark = findById(parseLayout(read(findMobileResPath().resolve(Path.of("layout", "adapter_vod_rect.xml")))), "@+id/remark");
+        Element remark = findById(parseLayout(read(findMainResPath().resolve(Path.of("layout", "adapter_vod_rect_phone.xml")))), "@+id/remark");
 
         assertEquals("rect remark must start at the poster's start edge", "@+id/image", androidAttribute(remark, "layout_alignStart"));
         assertEquals("rect remark must end at the poster's end edge", "@+id/image", androidAttribute(remark, "layout_alignEnd"));
@@ -44,7 +44,7 @@ public class VodAdapterLayoutTest {
 
     @Test
     public void mobileRectSiteTagSpansThePosterWidth() throws Exception {
-        Element site = findById(parseLayout(read(findMobileResPath().resolve(Path.of("layout", "adapter_vod_rect.xml")))), "@+id/site");
+        Element site = findById(parseLayout(read(findMainResPath().resolve(Path.of("layout", "adapter_vod_rect_phone.xml")))), "@+id/site");
 
         assertEquals("rect source tag must fill the card width so its edges line up with the poster",
                 "match_parent", androidAttribute(site, "layout_width"));
@@ -94,8 +94,14 @@ public class VodAdapterLayoutTest {
     }
 
     private static void assertTitleMarquee(String style, String layoutName, String holderName) throws Exception {
-        Element name = findById(parseLayout(read(findMobileResPath().resolve(Path.of("layout", layoutName)))), "@+id/name");
-        String holder = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", holderName)));
+        // 4.6-c6: layouts pooled into main and split into _tv/_phone; this test only covers the
+        // mobile side, so resolve the _phone variant.
+        String split = layoutName.endsWith(".xml")
+                ? layoutName.substring(0, layoutName.length() - 4) + "_phone.xml" : layoutName + "_phone";
+        Element name = findById(parseLayout(read(findMainResPath().resolve(Path.of("layout", split)))), "@+id/name");
+        String holderName2 = holderName.endsWith(".java")
+                ? holderName.substring(0, holderName.length() - 5) + "Phone.java" : holderName + "Phone.java";
+        String holder = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", holderName2)));
 
         assertTrue(style + " category title must marquee only when its text overflows",
                 "marquee".equals(androidAttribute(name, "ellipsize"))
@@ -133,11 +139,11 @@ public class VodAdapterLayoutTest {
     }
 
     private static Element rectRemark() throws Exception {
-        return findById(parseLayout(read(findMobileResPath().resolve(Path.of("layout", "adapter_vod_rect.xml")))), "@+id/remark");
+        return findById(parseLayout(read(findMainResPath().resolve(Path.of("layout", "adapter_vod_rect_phone.xml")))), "@+id/remark");
     }
 
     private static Element rectScrim() throws Exception {
-        return parseLayout(read(findMobileResPath().resolve(Path.of("drawable", "shape_vod_remark_full.xml"))));
+        return parseLayout(read(findMainResPath().resolve(Path.of("drawable", "shape_vod_remark_full.xml"))));
     }
 
     /**
@@ -188,6 +194,14 @@ public class VodAdapterLayoutTest {
 
     private static String read(Path path) throws Exception {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+
+    /** holder 类已迁入 main（holder/phone 等子包）。 */
+    private static Path mainSrcDir() {
+        Path moduleRelative = Path.of("src", "main", "java");
+        if (Files.exists(moduleRelative)) return moduleRelative;
+        return Path.of("app", "src", "main", "java");
     }
 
     private static Path findMobileJavaPath() {

@@ -1,5 +1,48 @@
 <resources>
 
+    <!--
+        默认（非 television）主题族。c6 合并两个 flavour 的 res 时，两侧的
+        app/src/{leanback,mobile}/res/values/styles.xml 同名，按同名资源只留一份的规则
+        合并后只保留了 leanback 那份，于是 Theme.Base / Theme.App / Theme.Splash /
+        Theme.Crash 全部只剩 `values-television/` 的配置。
+
+        后果不是「测试环境问题」而是发布缺陷：手机设备（UI_MODE_TYPE 非 TELEVISION）
+        解析 android:theme="@style/Theme.App" 时，唯一可用的配置是 (v27) 那条，
+        而它的 parent Theme.Base 同样只有 (television) 配置，整条主题链断掉。
+        AndroidManifest 的 <application> 就是 @style/Theme.App，所以是启动即崩。
+
+        这里补回 mobile 那份作为默认配置；TV 版继续由 values-television/ 覆盖，
+        两条链路各自完整。取值逐字取自 866176e:app/src/mobile/res/values/styles.xml。
+    -->
+    <style name="Theme.Base" parent="Theme.WebHTV.Mobile">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.WebHTV.Dialog</item>
+        <!--
+            与 leanback 共用 selector_episode_card.xml，必须绑定同一组焦点语义属性，
+            否则手机端解析 ?attr/tvFocusRing 会因属性缺失而拿不到描边；
+            取值落在 Theme.WebHTV 里，自定义主题可覆写。
+        -->
+        <item name="tvFocusRing">@color/tv_item_focus_ring</item>
+        <item name="tvCurrentRing">@color/tv_item_current_ring</item>
+        <item name="tvNormalStroke">@color/tv_item_normal_stroke</item>
+        <!-- 与 leanback 共用同一批 drawable，必须绑定同一组属性（见 attrs.xml）。 -->
+        <item name="tvPlayerRing">@color/tv_player_focus_ring</item>
+        <item name="tvPlayerCurrentRing">@color/tv_player_current_ring</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+
+    <style name="Theme.Splash" parent="Theme.Base">
+        <item name="android:windowBackground">@drawable/mobile_startup_window_background</item>
+    </style>
+
+    <style name="Theme.App" parent="Theme.Base" />
+
+    <style name="Theme.Crash" parent="Theme.Base">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@color/grey_700</item>
+    </style>
+
     <style name="Vod">
         <item name="cornerFamily">rounded</item>
     </style>

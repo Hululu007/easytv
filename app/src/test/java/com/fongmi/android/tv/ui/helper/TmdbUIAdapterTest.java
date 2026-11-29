@@ -35,6 +35,7 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 // Text-only assertions (plan §2.9.4): see SourceTextAssertion for why this is tagged.
 @Category(SourceTextAssertion.class)
@@ -628,7 +629,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackDirectTmdbPlaybackStartsBeforeFullCachedDetailBind() throws Exception {
-        Path sourcePath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int method = source.indexOf("private boolean setCachedTmdbDetail()");
         int fastBranch = source.indexOf("if (tryStartFastTmdbPlayback(cached))", method);
@@ -685,7 +686,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackDirectTmdbPlaybackReusesCachedDetailForMetadataBind() throws Exception {
-        Path videoPath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path videoPath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         Path adapterPath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "helper", "TmdbUIAdapter.java"));
         String video = new String(Files.readAllBytes(videoPath), StandardCharsets.UTF_8);
         String adapter = new String(Files.readAllBytes(adapterPath), StandardCharsets.UTF_8);
@@ -714,7 +715,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackDirectTmdbPlaybackKeepsDetailPageTextStableDuringTmdbBind() throws Exception {
-        Path sourcePath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int apply = source.indexOf("private void applyTmdbDetailFields()");
         int applyEnd = source.indexOf("private void updateTmdbOverviewButton()", apply);
@@ -744,7 +745,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackDirectTmdbPlaybackHydratesSynopsisWithoutFullDetailBind() throws Exception {
-        Path sourcePath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int startPending = source.indexOf("private void startPendingFastTmdbPlayback()");
         int prepareItem = source.indexOf("prepareFastTmdbPlaybackItem(item);", startPending);
@@ -793,7 +794,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackVideoActivityReusesBackdropSlideshowForSamePhotos() throws Exception {
-        Path sourcePath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int field = source.indexOf("private String mBackdropSignature");
         int method = source.indexOf("private void setupBackdropSlideshow");
@@ -810,7 +811,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackVideoActivityDefersInitialTmdbBindUntilContentReveal() throws Exception {
-        Path sourcePath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int revealDelay = source.indexOf("TMDB_BIND_AFTER_REVEAL_DELAY_MS");
         int pending = source.indexOf("private final Runnable mPendingTmdbBind");
@@ -1020,7 +1021,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void detailSwitchInvalidatesTmdbBeforeCachedDetailCanApply() throws Exception {
-        Path leanbackPath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path leanbackPath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String leanback = new String(Files.readAllBytes(leanbackPath), StandardCharsets.UTF_8);
         int leanbackNewIntent = leanback.indexOf("protected void onNewIntent(Intent intent)");
         int leanbackResetCall = leanback.indexOf("resetDetailForNewIntent();", leanbackNewIntent);
@@ -1029,7 +1030,7 @@ public class TmdbUIAdapterTest {
         int leanbackInvalidate = leanback.indexOf("mTmdbUIAdapter.beginDetailRequest();", leanbackReset);
         int leanbackResetEnd = leanback.indexOf("private void clearDetailAdapters()", leanbackReset);
 
-        Path mobilePath = findFlavorJavaPath("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path mobilePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "mobile");
         String mobile = new String(Files.readAllBytes(mobilePath), StandardCharsets.UTF_8);
         int mobileNewIntent = mobile.indexOf("protected void onNewIntent(Intent intent)");
         int mobileOldKey = mobile.indexOf("String oldKey = getKey();", mobileNewIntent);
@@ -1051,7 +1052,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void mobileDropsStaleVodEventsBeforeUpdatingCurrentPage() throws Exception {
-        Path sourcePath = findFlavorJavaPath("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "mobile");
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int observer = source.indexOf("public void onRefreshEvent(RefreshEvent event)");
         int vodBranch = source.indexOf("event.getType() == RefreshEvent.Type.VOD", observer);
@@ -1068,7 +1069,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void leanbackGuardsTmdbEventsWithNavigationAndLoadedVodIdentities() throws Exception {
-        Path sourcePath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String source = Files.readString(sourcePath, StandardCharsets.UTF_8);
         int helper = source.indexOf("private boolean isCurrentVodEvent(Vod item)");
         int sharedGuard = source.indexOf("VodEventGuard.matches(item, getKey(), getId(), mVod == null ? \"\" : mVod.getId())", helper);
@@ -1079,7 +1080,7 @@ public class TmdbUIAdapterTest {
 
     @Test
     public void mobileVideoActivityUsesFineGrainedTmdbRefreshHandlers() throws Exception {
-        Path activityPath = findFlavorJavaPath("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path activityPath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "mobile");
         String activity = Files.readString(activityPath, StandardCharsets.UTF_8);
         int observer = activity.indexOf("public void onRefreshEvent(RefreshEvent event)");
         int coreBranch = activity.indexOf("event.getType() == RefreshEvent.Type.VOD_CORE", observer);
@@ -1166,7 +1167,7 @@ public class TmdbUIAdapterTest {
     }
 
     private static void assertDirectTmdbPrefetchOrder(String flavor) throws Exception {
-        Path sourcePath = findFlavorJavaPath(flavor).resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), flavor);
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int getDetail = source.indexOf("private void getDetail(boolean refresh)");
         String crawlerCall = "mViewModel.detailContent(getKey(), getId(), refresh);";
@@ -1239,7 +1240,7 @@ public class TmdbUIAdapterTest {
         assertFalse("header ratings must not create one OkHttp client per request",
                 header.contains("new okhttp3.OkHttpClient.Builder()"));
 
-        Path leanbackPath = findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path leanbackPath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback");
         String leanback = Files.readString(leanbackPath, StandardCharsets.UTF_8);
         int fetch = leanback.indexOf("private void fetchTmdbOmdbRatings");
         int next = leanback.indexOf("private void hideTmdbRatingChips", fetch);
@@ -1251,7 +1252,7 @@ public class TmdbUIAdapterTest {
                 fetchBody.contains("new okhttp3.OkHttpClient.Builder()"));
 
         for (String flavor : List.of("mobile", "leanback")) {
-            Path sourcePath = findFlavorJavaPath(flavor).resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+            Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), flavor);
             String source = Files.readString(sourcePath, StandardCharsets.UTF_8);
             assertTrue(sourcePath + " must destroy TMDB header background work on exit",
                     source.contains("mTmdbHeaderView.onDestroy();"));
@@ -1260,7 +1261,7 @@ public class TmdbUIAdapterTest {
     @Test
     public void videoActivitiesCancelNativeRecommendationsOnSwitchAndExit() throws Exception {
         for (String flavor : List.of("mobile", "leanback")) {
-            Path sourcePath = findFlavorJavaPath(flavor).resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+            Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), flavor);
             String source = Files.readString(sourcePath, StandardCharsets.UTF_8);
             assertTrue(sourcePath + " must own a cancellable recommendation scope", source.contains("Task.Scope mPersonalRecommendationTasks"));
             assertTrue(sourcePath + " must cancel old recommendation work before a new detail", source.contains("mPersonalRecommendationTasks.cancelAll();"));
@@ -1291,14 +1292,13 @@ public class TmdbUIAdapterTest {
         return Path.of("app", "src", "main", "java");
     }
 
+    /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
     private static Path findFlavorJavaPath(String flavor) {
-        Path moduleRelative = Path.of("src", flavor, "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", flavor, "java");
+        return Path.of("src", "main", "java");
     }
 
     private static void assertEpisodeMetadataEventMerge(String flavor) throws Exception {
-        Path sourcePath = findFlavorJavaPath(flavor).resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), flavor);
         String source = Files.readString(sourcePath, StandardCharsets.UTF_8);
         int observer = source.indexOf("public void onRefreshEvent(RefreshEvent event)");
         int branch = source.indexOf("event.getType() == RefreshEvent.Type.VOD_EPISODE_TITLES", observer);
@@ -1311,7 +1311,7 @@ public class TmdbUIAdapterTest {
                 observer >= 0 && branch > observer && merge > branch && refresh > merge && helper >= 0 && mergeEpisodes > helper);
     }
     private static void assertVideoActivityDefersCachedDetail(String flavor) throws Exception {
-        Path sourcePath = findFlavorJavaPath(flavor).resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), flavor);
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         int method = source.indexOf("private boolean setCachedTmdbDetail()");
         int take = source.indexOf("VodDetailCache.take(getTmdbVodCacheKey())", method);

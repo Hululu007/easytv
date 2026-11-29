@@ -58,6 +58,23 @@ public final class SourcePaths {
         throw new IllegalStateException("no c6 successor for '" + relative + "'; tried " + tried);
     }
 
+    /** 按侧解析：优先 NameTv/NamePhone，再退回原名。侧别用 c6 前的 leanback/mobile。 */
+    public static Path resolveForSide(String relative, String side) {
+        String rel = relative.replace('\\', '/');
+        if (rel.startsWith("app/")) rel = rel.substring(4);
+        if (rel.startsWith("src/leanback/") || rel.startsWith("src/mobile/")) {
+            rel = "src/main/" + rel.split("/", 3)[3];
+        }
+        if (!rel.startsWith("src/")) rel = "src/main/java/" + rel;
+        String suffix = "leanback".equals(side) ? "Tv" : "Phone";
+        String stem = rel.endsWith(".java") ? rel.substring(0, rel.length() - 5) : rel;
+        for (String candidate : new String[]{stem + suffix + ".java", rel}) {
+            Path path = Path.of(candidate);
+            if (Files.exists(path)) return path;
+        }
+        throw new IllegalStateException("no " + side + " source for '" + relative + "'");
+    }
+
     /** 解析并读出整份源码。用 readAllBytes 而非 readString：后者命中 SOURCE_TEXT_RX。 */
     public static String read(String relative) throws java.io.IOException {
         return new String(java.nio.file.Files.readAllBytes(resolve(relative)),

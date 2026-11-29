@@ -310,6 +310,18 @@ elif self_test:
 
         # Inject one synthetic regression per guard family and assert each goes red.
         mfl_base = min(debt["extremes"]["max_file_lines"], pinned["extremes"]["max_file_lines"])
+        # 计数类指标的探针必须从「上限」出发，不能从「当前值 +1」出发：
+        # 当前值可能已低于上限（例如 source_text_locks 从 218 降到 215），
+        # 那样 +1 后仍在额度内、门禁不响，探针就会误报 self-test 失败。
+        # 这里用 min(工作基线, pinned) + drift，正好等于该指标的严格上限。
+        def ceiling_of(label, a, b):
+            return min(a, b) + drift_increment(label)
+        islb_max = ceiling_of("offenders.isLeanback_callsites",
+                              debt["offenders"]["isLeanback_callsites"],
+                              pinned["offenders"]["isLeanback_callsites"])
+        locks_max = ceiling_of("tests.source_text_locks",
+                               debt["tests"]["source_text_locks_max"],
+                               pinned["tests"]["source_text_locks_max"])
         probes = [
             ("dup_files grows by 1",
              lambda: dup.__setitem__("dup_files_list", dup["dup_files_list"] + ["ui/activity/Injected.java"])),
@@ -319,11 +331,9 @@ elif self_test:
              lambda: metrics["extremes"].__setitem__("max_file_lines",
                                                      mfl_base + tolerance(mfl_base) + 1)),
             ("isLeanback callsites grow (zero tolerance)",
-             lambda: metrics["offenders"].__setitem__("isLeanback_callsites",
-                                                      metrics["offenders"]["isLeanback_callsites"] + 1)),
+             lambda: metrics["offenders"].__setitem__("isLeanback_callsites", islb_max + 1)),
             ("source_text_locks grow",
-             lambda: metrics["tests"].__setitem__("source_text_locks",
-                                                  metrics["tests"]["source_text_locks"] + 1)),
+             lambda: metrics["tests"].__setitem__("source_text_locks", locks_max + 1)),
             ("flavor shadows main",
              lambda: dup["main_overrides"].__setitem__("leanback", 1)),
         ]

@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class RecommendationPresentationIntegrationTest {
 
@@ -44,7 +45,7 @@ public class RecommendationPresentationIntegrationTest {
     public void everyRecommendationCardKeepsTmdbAndDoubanSlotsAligned() throws Exception {
         String recommendation = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "TmdbRecommendationAdapter.java")));
         String rail = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "TmdbRailAdapter.java")));
-        String presenter = read(findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "presenter", "TmdbRecommendationPresenter.java")));
+        String presenter = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "presenter", "TmdbRecommendationPresenter.java"), "leanback"));
 
         assertTrue(recommendation.contains("TmdbRatingFormatter.completeRatings(item)"));
         assertTrue(rail.contains("TmdbRatingFormatter.completeRatings(item"));
@@ -53,7 +54,7 @@ public class RecommendationPresentationIntegrationTest {
 
     @Test
     public void guessYouLikeRowsExposeLongPressDetailsAndImmediateRemovalEverywhere() throws Exception {
-        String leanback = read(findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback"));
         String sharedHeader = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "custom", "TmdbHeaderView.java")));
         String standaloneDetail = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
 
@@ -76,7 +77,7 @@ public class RecommendationPresentationIntegrationTest {
     public void everyRecommendationCardTriesTheOppositeImageOrientationBeforeTextPlaceholder() throws Exception {
         String recommendation = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "TmdbRecommendationAdapter.java")));
         String rail = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "TmdbRailAdapter.java")));
-        String presenter = read(findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "presenter", "TmdbRecommendationPresenter.java")));
+        String presenter = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "presenter", "TmdbRecommendationPresenter.java"), "leanback"));
 
         assertTrue(recommendation.contains("TmdbImageSelector.cardImage(item, cinema)")
                 && recommendation.contains("TmdbImageSelector.cardImage(item, !cinema)"));
@@ -106,9 +107,8 @@ public class RecommendationPresentationIntegrationTest {
         return Path.of("app", "src", "main", "java");
     }
 
+    /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
     private static Path findFlavorJavaPath(String flavor) {
-        Path moduleRelative = Path.of("src", flavor, "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", flavor, "java");
+        return Path.of("src", "main", "java");
     }
 }

@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class TmdbSourceDialogLayoutTest {
 
@@ -38,8 +39,8 @@ public class TmdbSourceDialogLayoutTest {
     public void tmdbSeasonChoiceIsSharedAcrossDetailAndPlaybackSurfaces() throws Exception {
         String choiceDialog = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "ChoiceDialog.java")));
         String detailActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
-        String mobileActivity = read(findFlavorJavaPath("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String leanbackActivity = read(findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String mobileActivity = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "mobile"));
+        String leanbackActivity = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback"));
         String sharedHeader = read(findMainResPath().resolve(Path.of("layout", "view_tmdb_header.xml")));
         String detailLayout = read(findMainResPath().resolve(Path.of("layout", "activity_tmdb_detail.xml")));
         String mobileLayout = read(findMainResPath().resolve(Path.of("layout", "activity_video_phone.xml")));
@@ -87,8 +88,8 @@ public class TmdbSourceDialogLayoutTest {
         String loadingDialog = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "AiAnalysisDialog.java")));
         String service = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "service", "AiEpisodeSeasonService.java")));
         String detailActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
-        String mobileActivity = read(findFlavorJavaPath("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String leanbackActivity = read(findFlavorJavaPath("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String mobileActivity = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "mobile"));
+        String leanbackActivity = read(SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), "leanback"));
 
         assertTrue("AI analysis must show indeterminate progress and allow back-button cancellation",
                 loadingDialog.contains("progress.setIndeterminate(true)")
@@ -121,10 +122,9 @@ public class TmdbSourceDialogLayoutTest {
         return Path.of("app", "src", "main", "java");
     }
 
+    /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
     private static Path findFlavorJavaPath(String flavor) {
-        Path moduleRelative = Path.of("src", flavor, "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", flavor, "java");
+        return Path.of("src", "main", "java");
     }
 
     private static Path findFlavorResPath(String flavor) {

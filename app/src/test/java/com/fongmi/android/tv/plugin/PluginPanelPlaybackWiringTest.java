@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 /**
  * 面板的播放态接线守卫（纯 JVM，读源码文本）。
@@ -161,7 +162,6 @@ public class PluginPanelPlaybackWiringTest {
     }
 
     private static String read(String... parts) throws Exception {
-        Path root = Files.exists(Path.of("src", "main")) ? Path.of("") : Path.of("app");
-        return Files.readString(root.resolve(Path.of("", parts)), StandardCharsets.UTF_8);
+        return SourcePaths.read(String.join("/", parts));
     }
 }

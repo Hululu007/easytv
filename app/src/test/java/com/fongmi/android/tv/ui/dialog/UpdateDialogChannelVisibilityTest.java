@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class UpdateDialogChannelVisibilityTest {
 
@@ -46,9 +47,8 @@ public class UpdateDialogChannelVisibilityTest {
         return Path.of("app", "src", "main", "java");
     }
 
+    /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
     private static Path findFlavorJavaPath(String flavor) {
-        Path moduleRelative = Path.of("src", flavor, "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", flavor, "java");
+        return Path.of("src", "main", "java");
     }
 }

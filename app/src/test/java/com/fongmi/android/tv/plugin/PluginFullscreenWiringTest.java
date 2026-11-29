@@ -10,6 +10,7 @@ import java.util.Set;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 /**
  * 全屏/沉浸态接线的守卫（纯 JVM，读源码文本 + 真实能力门禁调用）。
@@ -208,7 +209,6 @@ public class PluginFullscreenWiringTest {
     }
 
     private static String read(String... parts) throws Exception {
-        Path root = Files.exists(Path.of("src", "main")) ? Path.of("") : Path.of("app");
-        return Files.readString(root.resolve(Path.of("", parts)), StandardCharsets.UTF_8);
+        return SourcePaths.read(String.join("/", parts));
     }
 }

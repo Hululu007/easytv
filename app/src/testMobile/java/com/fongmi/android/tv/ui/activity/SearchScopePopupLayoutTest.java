@@ -24,10 +24,10 @@ public class SearchScopePopupLayoutTest {
 
     @Test
     public void tvScopeMenusShareGlassChromeAndFocusStates() throws Exception {
-        String search = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SearchActivity.java")));
+        String search = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "SearchActivity.java")));
         String collect = read(findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java")));
-        String popup = read(findLeanbackResPath().resolve(Path.of("drawable", "shape_search_scope_popup.xml")));
-        String item = read(findLeanbackResPath().resolve(Path.of("drawable", "selector_search_scope_item.xml")));
+        String popup = read(findMainResPath().resolve(Path.of("drawable", "shape_search_scope_popup.xml")));
+        String item = read(findMainResPath().resolve(Path.of("drawable", "selector_search_scope_item.xml")));
 
         assertTrue("search input menu must use the shared popup surface", search.contains("R.drawable.shape_search_scope_popup"));
         assertTrue("search result menu must use the shared popup surface", collect.contains("R.drawable.shape_search_scope_popup"));
@@ -42,7 +42,7 @@ public class SearchScopePopupLayoutTest {
 
     @Test
     public void scopeTriggersExposeDropdownAffordanceOnBothTvPages() throws Exception {
-        String search = read(findLeanbackResPath().resolve(Path.of("layout", "activity_search.xml")));
+        String search = read(findMainResPath().resolve(Path.of("layout", "activity_search_tv.xml")));
         String collect = read(findLeanbackResPath().resolve(Path.of("layout", "activity_collect.xml")));
         String searchTrigger = viewTag(search, "@+id/searchScope");
         String collectTrigger = viewTag(collect, "@+id/searchGroup");
@@ -63,8 +63,8 @@ public class SearchScopePopupLayoutTest {
      */
     @Test
     public void mobileScopePopupsTakeTheirSurfaceFromThePalette() throws Exception {
-        String search = read(findJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "SearchFragment.java")));
-        String collect = read(findJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "CollectFragment.java")));
+        String search = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "SearchFragment.java")));
+        String collect = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "phone", "CollectFragmentPhone.java")));
 
         for (String source : new String[]{search, collect}) {
             assertFalse("search scope popups must not paint an opaque white panel",
@@ -156,5 +156,11 @@ public class SearchScopePopupLayoutTest {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "main", "res");
+    }
+
+    private static Path mainSrcDir() {
+        Path moduleRelative = Path.of("src", "main", "java");
+        if (Files.exists(moduleRelative)) return moduleRelative;
+        return Path.of("app", "src", "main", "java");
     }
 }

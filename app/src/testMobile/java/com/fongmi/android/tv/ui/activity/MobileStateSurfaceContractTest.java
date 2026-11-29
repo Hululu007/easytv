@@ -30,7 +30,7 @@ public class MobileStateSurfaceContractTest {
 
     private static final String EMPTY = "app/src/mobile/res/layout/view_empty.xml";
     private static final String PROGRESS = "app/src/mobile/res/layout/view_progress.xml";
-    private static final String KEEP = "app/src/mobile/java/com/fongmi/android/tv/ui/activity/KeepActivity.java";
+    private static final String KEEP = "app/src/main/java/com/fongmi/android/tv/ui/activity/KeepActivity.java";
     private static final String STRINGS = "app/src/main/res/values/strings.xml";
     private static final String STRINGS_CN = "app/src/main/res/values-zh-rCN/strings.xml";
 
@@ -96,9 +96,9 @@ public class MobileStateSurfaceContractTest {
 
     /** 已接入空态的宿主：源文件、三件套字符串前缀、删除回调签名。 */
     private static final String[][] EMPTY_HOSTS = {
-            {"app/src/mobile/java/com/fongmi/android/tv/ui/activity/KeepActivity.java",
+            {"app/src/main/java/com/fongmi/android/tv/ui/activity/KeepActivity.java",
                     "keep_empty", "public void onItemDelete(Keep item)"},
-            {"app/src/mobile/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java",
+            {"app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java",
                     "history_empty", "public void onItemDelete(History item)"},
     };
 

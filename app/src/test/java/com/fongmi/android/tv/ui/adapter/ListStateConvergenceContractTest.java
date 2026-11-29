@@ -36,10 +36,10 @@ public class ListStateConvergenceContractTest {
 
     /** 已接入该收敛的宿主：源文件（相对 app/src）。 */
     private static final String[] HOSTS = {
-            "app/src/leanback/java/com/fongmi/android/tv/ui/activity/KeepActivity.java",
-            "app/src/leanback/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java",
-            "app/src/mobile/java/com/fongmi/android/tv/ui/activity/KeepActivity.java",
-            "app/src/mobile/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java",
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/KeepActivity.java",
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java",
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/KeepActivity.java",
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java",
     };
 
     @Test

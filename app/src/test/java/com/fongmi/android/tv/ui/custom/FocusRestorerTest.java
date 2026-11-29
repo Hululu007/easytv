@@ -123,7 +123,7 @@ public class FocusRestorerTest {
     @Test
     public void leanbackHistoryAdapterPassesTheBoundPositionOnDelete() throws Exception {
         String source = read(findLeanbackJavaPath().resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapter.java")));
+                "com", "fongmi", "android", "tv", "ui", "adapter", "HistoryAdapterTv.java")));
         assertTrue("删除回调必须带上 holder 的绑定下标",
                 source.contains("void onItemDelete(History item, int position);")
                         && source.contains("listener.onItemDelete(item, holder.getBindingAdapterPosition());"));
@@ -139,9 +139,13 @@ public class FocusRestorerTest {
         return Path.of("app", "src", "main", "java");
     }
 
+    /**
+     * 4.6-c6 把 HistoryActivity 合并成 {@code app/src/main} 里的单个运行期分派类，
+     * 所以这里解析 main 而不是 leanback 源集。
+     */
     private static Path findLeanbackJavaPath() {
-        Path moduleRelative = Path.of("src", "leanback", "java");
+        Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "java");
+        return Path.of("app", "src", "main", "java");
     }
 }

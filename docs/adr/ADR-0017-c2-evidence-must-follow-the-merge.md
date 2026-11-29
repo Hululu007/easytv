@@ -169,3 +169,33 @@ c6 之后 `VideoActivityPhone` / `VideoActivityTv` **自己就是** VideoActivit
 `GlobalHistoryResumeSourceTest` 有 8 处 `read("app/src/" + mode + "/java/.../VideoActivity.java")`，
 走 `SourcePaths.resolve` 时因为裸名壳存在而命中壳。改为集中走
 `SourcePaths.resolveForSide(...)`，一处修覆盖全部 8 个调用点。
+
+---
+
+# 追加三（2026-11-30，4.6-c6 批次 1c 第五/六轮）
+
+## 删除：从未通过的断言（核对 866176e 源码确认）
+
+`NativeEnhancedPlaybackStyleFocusTest.everyTmdbRowCardCarriesItsOwnVerticalFocusTargets`
+原先还要求 `applyTmdbRowFocusChain();` 紧跟 `updateFocus();`。
+核对 c6 前的 leanback 源码（`866176e:app/src/leanback/java/.../VideoActivity.java`）：
+三处调用都只调 focus chain，**没有** `updateFocus();` 紧随其后——该断言在 c6 前也不成立。
+已删除；焦点链刷新由别处的 `updateFocus()` 承担（该类共 5 处）。
+
+## 保留但改读目标（本轮共 4 处，同一模式）
+
+| 测试 | 原读 | 改读 | 理由 |
+|---|---|---|---|
+| `TvPlayerErrorRetryContractTest.SHEET_BUTTON` | `drawable/selector_control_sheet_button.xml` | `drawable-television/…` | TV 版才引用 `?attr/tvPlayerRing` |
+| `NativeEnhancedPlaybackStyleFocusTest` 的控制面板断言 | 同上 | 同上 | 同上 |
+| `NativeEnhancedPlaybackStyleFocusTest.LEANBACK_STYLES` | 与 `MOBILE_STYLES` 指向**同一** `values/styles.xml` | `values-television/styles.xml` | c6 前两侧各一份；合并后两个常量失去区分度，leanback 断言实际只验了 main |
+| `InterfaceEntryInteractionTest` 的 6 处字面量 | `holder.binding.xxx` / `binding.add` | `holder.xxx` / `this.add` | 适配器与对话框改为直接持有 View，不再经生成 binding |
+
+## 一处产品修复（不是测试问题）
+
+`TmdbDetailActivityLayoutTest` 的 `mobileDetailEpisodeHeaderUsesCompactSeasonLabelAndShrinkableTools`
+期望手机侧显示紧凑季标签（`Season %1$d` / `第%1$d季`）。c6 合并两侧 `values/` 后只剩 main 的长版
+（`Episode · Season %1$d` / `选集 · 第 %1$d 季`），手机因此显示电视用的冗长文案。
+修复：默认 `values*/` 放回 mobile 的紧凑版，`values*-television/` 放长版——
+与 c6 为其他资源建立的同一套「默认=手机、-television=TV」分割一致。
+这与 `81c538a` 的手机主题链断裂同属一类：flavour 覆盖在合并中被静默丢弃。

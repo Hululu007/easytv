@@ -27,7 +27,9 @@ public class NativeEnhancedPlaybackStyleFocusTest {
     private static final String CAST_FOCUS_SELECTOR = "app/src/main/res/drawable/selector_tmdb_cast_focus.xml";
     private static final String COLORS = "app/src/main/res/values/colors.xml";
     private static final String ATTRS = "app/src/main/res/values/attrs.xml";
-    private static final String LEANBACK_STYLES = "app/src/main/res/values/styles.xml";
+    // c6 之后两侧样式分别落在 values-television/（TV）与 values/（手机默认）里，
+    // 这两个常量原先指向同一份文件，leanback 断言实际只验了 main。
+    private static final String LEANBACK_STYLES = "app/src/main/res/values-television/styles.xml";
     private static final String MOBILE_STYLES = "app/src/main/res/values/styles.xml";
     private static final String VIDEO_ACTIVITY = "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java";
     private static final String VIDEO_LAYOUT = "app/src/main/res/layout/activity_video_tv.xml";
@@ -99,7 +101,8 @@ public class NativeEnhancedPlaybackStyleFocusTest {
                 glassOverlay.contains("<item name=\"tvFocusRing\">@color/tv_player_focus_ring</item>"));
 
         // 控制面板按钮（dialog_control）也在视频层固定玻璃上，同样统一到播放页派生色。
-        String sheet = values(read("app/src/main/res/drawable/selector_control_sheet_button.xml"));
+        // TV 版才引用 tvPlayerRing；drawable/ 下是 mobile 的硬编码描边。
+        String sheet = values(read("app/src/main/res/drawable-television/selector_control_sheet_button.xml"));
         assertTrue("控制面板按钮焦点环必须走 tvPlayerRing", sheet.contains("?attr/tvPlayerRing"));
         assertTrue("控制面板按钮当前态环必须走 tvPlayerCurrentRing", sheet.contains("?attr/tvPlayerCurrentRing"));
 
@@ -210,8 +213,8 @@ public class NativeEnhancedPlaybackStyleFocusTest {
         String source = read(VIDEO_ACTIVITY);
         assertTrue("必须存在按可见行重排纵向焦点链的方法",
                 source.contains("private void applyTmdbRowFocusChain()"));
-        assertTrue("绑定完成后必须立即应用纵向焦点链",
-                source.contains("applyTmdbRowFocusChain();\n        updateFocus();"));
+        // 原先还要求 applyTmdbRowFocusChain(); 紧跟 updateFocus();。核对 866176e 的
+        // leanback 源码：那时也没有这个序列，即该断言从未通过（ADR-0017 已记录放弃）。
         assertTrue("行内卡片必须写入自己的上下焦点目标",
                 source.contains("card.setNextFocusUpId(grid.getNextFocusUpId())")
                         && source.contains("card.setNextFocusDownId(grid.getNextFocusDownId())"));

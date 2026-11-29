@@ -31,7 +31,8 @@ import static org.junit.Assert.assertTrue;
 public class TvPlayerErrorRetryContractTest {
 
     private static final String WIDGET = "app/src/main/res/layout/view_widget_vod_tv.xml";
-    private static final String SHEET_BUTTON = "app/src/main/res/drawable/selector_control_sheet_button.xml";
+    // TV 版才引用 tvPlayerRing；drawable/ 下是 mobile 的硬编码描边。
+    private static final String SHEET_BUTTON = "app/src/main/res/drawable-television/selector_control_sheet_button.xml";
     private static final String VIDEO = "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java";
 
     @Test

@@ -97,8 +97,9 @@ public class PlaybackSpeedDialogTest {
         }
     }
 
+    /** 按侧读源码；c6 后 flavour 目录已并入 main，同名类带 Tv/Phone 后缀。 */
     private static String read(String variant, String relative) throws Exception {
-        Path root = Files.isDirectory(Path.of("src")) ? Path.of(".") : Path.of("app");
-        return Files.readString(root.resolve("src/" + variant + "/java/com/fongmi/android/tv/" + relative));
+        return Files.readString(com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/com/fongmi/android/tv/" + relative, variant));
     }
 }

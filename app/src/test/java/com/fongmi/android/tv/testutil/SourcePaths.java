@@ -89,17 +89,28 @@ public final class SourcePaths {
         throw new IllegalStateException("no c6 successor for '" + relative + "'; tried " + tried);
     }
 
-    /** 按侧解析：优先 NameTv/NamePhone，再退回原名。侧别用 c6 前的 leanback/mobile。 */
+    /** 按侧解析：NameTv/NamePhone（含 phone|tv 子包）优先，再退回原名。 */
     public static Path resolveForSide(String relative, String side) {
         String rel = relative.replace('\\', '/');
         if (rel.startsWith("app/")) rel = rel.substring(4);
         if (rel.startsWith("src/leanback/") || rel.startsWith("src/mobile/")) {
             rel = "src/main/" + rel.split("/", 3)[3];
         }
-        if (!rel.startsWith("src/")) rel = "src/main/java/" + rel;
+        if (!rel.startsWith("src/")) rel = "src/main/" + rel;
         String suffix = "leanback".equals(side) ? "Tv" : "Phone";
-        String stem = rel.endsWith(".java") ? rel.substring(0, rel.length() - 5) : rel;
-        for (String candidate : new String[]{stem + suffix + ".java", rel}) {
+        String sub = "leanback".equals(side) ? "tv" : "phone";
+        int dot = rel.lastIndexOf('.');
+        String stem = dot > 0 ? rel.substring(0, dot) : rel;
+        String ext = dot > 0 ? rel.substring(dot) : "";
+        int slash = stem.lastIndexOf('/');
+        String dir = stem.substring(0, slash);
+        String name = stem.substring(slash + 1);
+        for (String candidate : new String[]{
+                stem + suffix + ext,
+                stem + "_" + sub + ext,
+                rel,
+                dir + "/" + sub + "/" + name + suffix + ext,
+                dir + "/" + sub + "/" + name + ext}) {
             Path path = Path.of(candidate);
             if (Files.exists(path)) return path;
         }

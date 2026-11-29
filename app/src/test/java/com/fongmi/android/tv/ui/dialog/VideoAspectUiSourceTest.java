@@ -144,11 +144,15 @@ public class VideoAspectUiSourceTest {
         return source("main", "res", folder, file);
     }
 
+    /** 段式定位：main 直接落 src/main，mobile/leanback 走 resolveForSide。 */
     private static Path source(String... parts) {
-        Path root = Path.of("").toAbsolutePath();
-        Path path = Files.isDirectory(root.resolve("src")) ? root.resolve("src") : root.resolve(Path.of("app", "src"));
-        for (String part : parts) path = path.resolve(part);
-        return path;
+        String first = parts[0];
+        String rest = String.join("/", java.util.Arrays.copyOfRange(parts, 1, parts.length));
+        if ("main".equals(first)) {
+            return com.fongmi.android.tv.testutil.SourcePaths.resolve("src/main/" + rest);
+        }
+        // rest 已含 java/ 或 res/ 段。
+        return com.fongmi.android.tv.testutil.SourcePaths.resolveForSide("src/main/" + rest, first);
     }
 
     private static String read(Path path) throws Exception {

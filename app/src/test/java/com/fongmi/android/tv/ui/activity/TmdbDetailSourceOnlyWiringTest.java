@@ -83,11 +83,14 @@ public class TmdbDetailSourceOnlyWiringTest {
     }
 
     private static String readMain(Path relative) throws Exception {
-        return Files.readString(root().resolve("app").resolve("src").resolve("main").resolve("java").resolve(relative), StandardCharsets.UTF_8);
+        // cwd 是 <repo>/app，不能再补 app/ 段。
+        return Files.readString(Path.of("src", "main", "java").resolve(relative), StandardCharsets.UTF_8);
     }
 
+    /** 按侧读源码；c6 后 flavour 目录并入 main，同名类带 Tv/Phone 后缀。 */
     private static String read(String flavor, Path relative) throws Exception {
-        return Files.readString(root().resolve("app").resolve("src").resolve(flavor).resolve("java").resolve(relative), StandardCharsets.UTF_8);
+        return Files.readString(com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/" + relative.toString().replace('\\', '/'), flavor), StandardCharsets.UTF_8);
     }
 
     private static Path root() {

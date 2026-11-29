@@ -222,10 +222,10 @@ public class VideoActivityHistoryTitleTest {
                 && source.contains("seasonResolution.getSelectedSeason()"));
         assertTrue("TMDB adapter must not hard-code season 1 for every source", !source.contains("tmdbService.season(item, 1,"));
     }
+    /** 按侧定位 VideoActivity 实现；c6 后裸名是转发壳。 */
     private static Path videoActivity(String sourceSet) {
-        Path moduleRelative = Path.of("src", sourceSet, "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app").resolve(moduleRelative);
+        return com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/com/fongmi/android/tv/ui/activity/VideoActivity.java", sourceSet);
     }
 
     private static Path mainJava() {

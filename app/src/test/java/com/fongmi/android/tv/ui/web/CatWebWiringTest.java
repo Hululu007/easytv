@@ -440,8 +440,10 @@ public class CatWebWiringTest {
         return text(mainJava().resolve(path(relative)));
     }
 
+    /** 按侧读源码；c6 后 flavour 目录并入 main，同名类带 Tv/Phone 后缀。 */
     private static String readFlavor(String flavor, String relative) throws IOException {
-        return text(srcRoot().resolve(Paths.get(flavor, "java")).resolve(path(relative)));
+        return text(com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/" + relative.replace('\\', '/'), flavor));
     }
 
     private static Path path(String relative) {

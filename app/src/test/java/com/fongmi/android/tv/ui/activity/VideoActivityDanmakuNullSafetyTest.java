@@ -47,8 +47,10 @@ public class VideoActivityDanmakuNullSafetyTest {
     }
 
     private static String readVideoActivity(String flavor) throws Exception {
-        Path relative = Path.of("src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
-        Path path = Files.exists(relative) ? relative : Path.of("app").resolve(relative);
-        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        // c6 后 flavour 源集并入 main，同名类是转发壳；按侧解析拿 _Tv/_Phone 那份。
+        return new String(Files.readAllBytes(
+                com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                        "src/main/java/com/fongmi/android/tv/ui/activity/VideoActivity.java", flavor)),
+                StandardCharsets.UTF_8);
     }
 }

@@ -38,7 +38,8 @@ public class EpisodeCardImagePolicyTest {
     @Test
     public void landscapeSlotFallsBackToIntentWallOnlyWithoutTmdbEntry() throws IOException {
         for (String flavor : new String[]{"leanback", "mobile"}) {
-            String source = readActivity(flavorJava(flavor), "VideoActivity.java");
+            // c6 后 flavour 目录已删；按侧解析拿 _Tv/_Phone 实现。
+            String source = readSideActivity(flavor, "VideoActivity.java");
             String body = code(methodBody(source, "private String getEpisodeFallbackBackdropUrl()"));
 
             assertTrue(flavor + " 无 TMDB 条目时必须退 intent 的 wallPic，否则宽卡片只能吃竖海报",
@@ -71,6 +72,14 @@ public class EpisodeCardImagePolicyTest {
         int end = source.indexOf("\n    }", start);
         assertTrue("方法未闭合：" + signature, end > start);
         return source.substring(start, end);
+    }
+
+
+    /** 按侧读 activity 实现；裸名在 c6 后是转发壳。 */
+    private static String readSideActivity(String flavor, String fileName) throws IOException {
+        return new String(Files.readAllBytes(com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/com/fongmi/android/tv/ui/activity/" + fileName, flavor)),
+                StandardCharsets.UTF_8);
     }
 
     private static String readActivity(Path javaRoot, String fileName) throws IOException {

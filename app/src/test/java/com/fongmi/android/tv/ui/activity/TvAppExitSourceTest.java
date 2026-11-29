@@ -108,13 +108,9 @@ public class TvAppExitSourceTest {
         assertTrue(app.contains("NsdDeviceDiscovery.unregister()"));
     }
 
+    /** 段式读源码；flavour 段与 Tv/Phone 后缀由 SourcePaths 统一处理。 */
     private static String read(String... parts) throws Exception {
-        Path path = Path.of("src");
-        for (String part : parts) path = path.resolve(part);
-        if (!Files.exists(path)) {
-            path = Path.of("app", "src");
-            for (String part : parts) path = path.resolve(part);
-        }
+        Path path = com.fongmi.android.tv.testutil.SourcePaths.resolve(String.join("/", parts));
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 }

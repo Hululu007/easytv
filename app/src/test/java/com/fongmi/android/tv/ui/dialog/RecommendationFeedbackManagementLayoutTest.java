@@ -20,7 +20,8 @@ public class RecommendationFeedbackManagementLayoutTest {
                 && layout.contains("@+id/recommendationFeedbackText")
                 && layout.contains("@string/setting_recommendation_feedback"));
         assertTrue(activity.contains("mBinding.recommendationFeedback.setOnClickListener(this::manageRecommendationFeedback)")
-                && activity.contains("RecommendationFeedbackDialog.create()")
+                // c6 后按侧拆名，TV 侧带 Tv 后缀。
+                && activity.contains("RecommendationFeedbackDialogTv.create()")
                 && activity.contains("RecommendationFeedbackStore.size()"));
     }
 
@@ -28,8 +29,8 @@ public class RecommendationFeedbackManagementLayoutTest {
     public void managementDialogSupportsRemoteRestoreClearAndClose() throws Exception {
         String dialog = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "RecommendationFeedbackDialog.java")));
         String adapter = read(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "RecommendationFeedbackAdapter.java")));
-        String layout = read(findLeanbackResPath().resolve(Path.of("layout", "dialog_recommendation_feedback.xml")));
-        String item = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_recommendation_feedback.xml")));
+        String layout = read(findLeanbackResPath().resolve(Path.of("layout", "dialog_recommendation_feedback_tv.xml")));
+        String item = read(findLeanbackResPath().resolve(Path.of("layout", "adapter_recommendation_feedback_tv.xml")));
 
         assertTrue(layout.contains("@+id/recycler")
                 && layout.contains("@+id/empty")
@@ -50,14 +51,14 @@ public class RecommendationFeedbackManagementLayoutTest {
         String fragment = read(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "SettingAiFragment.java")));
         String layout = read(findMobileResPath().resolve(Path.of("layout", "fragment_setting_ai.xml")));
         String dialog = read(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "RecommendationFeedbackDialog.java")));
-        String dialogLayout = read(findMobileResPath().resolve(Path.of("layout", "dialog_recommendation_feedback.xml")));
-        String item = read(findMobileResPath().resolve(Path.of("layout", "adapter_recommendation_feedback.xml")));
+        String dialogLayout = read(findMobileResPath().resolve(Path.of("layout", "dialog_recommendation_feedback_phone.xml")));
+        String item = read(findMobileResPath().resolve(Path.of("layout", "adapter_recommendation_feedback_phone.xml")));
 
         assertTrue(layout.contains("@+id/recommendationFeedback")
                 && layout.contains("@+id/recommendationFeedbackText"));
         assertTrue(fragment.contains("mBinding.recommendationFeedback.setOnClickListener(this::manageRecommendationFeedback)")
                 && fragment.contains("RecommendationFeedbackStore.size()")
-                && fragment.contains("RecommendationFeedbackDialog.create(requireActivity())"));
+                && fragment.contains("RecommendationFeedbackDialogPhone.create(requireActivity())"));
         assertTrue(dialogLayout.contains("@+id/recycler")
                 && dialogLayout.contains("@+id/empty"));
         assertTrue(item.contains("@+id/title") && item.contains("@+id/meta"));

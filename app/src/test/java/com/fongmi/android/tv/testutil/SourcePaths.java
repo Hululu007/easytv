@@ -49,8 +49,17 @@ public final class SourcePaths {
             if (d > 0) {
                 String stem = bare.substring(0, d);
                 String ext = bare.substring(d);
+                int slash = stem.lastIndexOf('/');
+                String dir = stem.substring(0, slash);
+                String name = stem.substring(slash + 1);
                 for (String suffix : new String[]{"_tv", "_phone", "Tv", "Phone"}) {
                     candidates.add(stem + suffix + ext);
+                }
+                // 部分类型拆进了 tv/ 与 phone/ 子包，同目录探测找不到。
+                for (String sub : new String[]{"tv", "phone"}) {
+                    for (String suffix : new String[]{"Tv", "Phone", ""}) {
+                        candidates.add(dir + "/" + sub + "/" + name + suffix + ext);
+                    }
                 }
             }
             candidates.add(bare);

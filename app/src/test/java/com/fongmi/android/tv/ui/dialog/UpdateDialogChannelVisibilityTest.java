@@ -19,7 +19,8 @@ public class UpdateDialogChannelVisibilityTest {
 
     private static void assertDualChannelSelectionStartsCollapsed(String flavor) throws Exception {
         String source = read(mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "UpdateDialogPhone.java")));
-        String method = between(source, "public UpdateDialog selected", "public UpdateDialog listener");
+        String method = // c6 后类名带 Phone 后缀，返回类型随之变化。
+        between(source, "public UpdateDialogPhone selected", "public UpdateDialogPhone listener");
 
         assertTrue(flavor + " should detect whether the beta channel is available before choosing the initial expansion state",
                 method.contains("boolean betaAvailable = hasBeta();"));

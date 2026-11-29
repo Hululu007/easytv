@@ -75,8 +75,12 @@ public class ControlDialogOsdSettingsTest {
 
     private static void assertControlDialogEmbedsOsdSettings(String flavor) throws Exception {
         Path root = moduleRoot();
-        String layout = read(root.resolve(Path.of("src",  flavor, "main", "res", "layout", "dialog_control_phone.xml")));
-        String source = read(root.resolve(Path.of("src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java")));
+        // c6 后 res/java 只有 main 一份；实现类拆进 tv|phone 子包并带后缀。
+        String layout = read(root.resolve(Path.of("src", "main", "res", "layout", "dialog_control_phone.xml")));
+        String source = new String(Files.readAllBytes(
+                com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                        "src/main/java/com/fongmi/android/tv/ui/dialog/ControlDialog.java", flavor)),
+                StandardCharsets.UTF_8);
 
         assertTrue(flavor + " control dialog must label the embedded section as player OSD settings",
                 layout.contains("android:text=\"@string/player_osd\""));
@@ -150,7 +154,7 @@ public class ControlDialogOsdSettingsTest {
         assertTrue("leanback live controls must label the action as player OSD settings", layout.contains("android:text=\"@string/player_osd\""));
         assertMethodContains(activity, "protected void initEvent()", "mBinding.control.action.osdSettings.setOnClickListener(view -> onOsd());");
         assertMethodContains(activity, "private void onOsd()",
-                "R.array.select_live_player_osd", "PlayerOsdDialog.show", "PlayerSetting.getLiveDisplayChecked()", "PlayerSetting.putLiveDisplayChecked(checked)",
+                "R.array.select_live_player_osd", "PlayerOsdDialogTv.show", "PlayerSetting.getLiveDisplayChecked()", "PlayerSetting.putLiveDisplayChecked(checked)",
                 "mOsd.setDiagnosticsVisible(PlayerSetting.isOsdDiagnostics());", "mOsd.start();");
     }
 

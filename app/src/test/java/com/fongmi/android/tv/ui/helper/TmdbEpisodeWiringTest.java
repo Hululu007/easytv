@@ -49,8 +49,8 @@ public class TmdbEpisodeWiringTest {
 
     @Test
     public void bothVideoActivitiesAppendCompactEpisodeInfoToExistingOsdTitle() throws Exception {
-        String leanback = read(flavorJava("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(flavorJava("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideVideo("leanback");
+        String mobile = readSideVideo("mobile");
 
         assertTrue(leanback.contains("String episodeInfo = tmdbEpisodeCompactText();"));
         assertTrue(leanback.contains("setText(mBinding.remark, 0, episodeInfo);"));
@@ -59,8 +59,8 @@ public class TmdbEpisodeWiringTest {
 
     @Test
     public void detailDirectPlaybackConsumesPreloadedTmdbEpisodeRemarkInBothVideoActivities() throws Exception {
-        String leanback = read(flavorJava("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(flavorJava("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideVideo("leanback");
+        String mobile = readSideVideo("mobile");
 
         assertTrue(leanback.contains("private String getTmdbVodRemark()"));
         assertTrue(leanback.contains("applyIntentTmdbVodRemark(item);"));
@@ -74,7 +74,7 @@ public class TmdbEpisodeWiringTest {
 
     @Test
     public void leanbackNativeEnhancedKeepsEpisodeInfoVisibleAfterPlayerRefresh() throws Exception {
-        String leanback = read(flavorJava("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideVideo("leanback");
 
         assertTrue(leanback.contains("mBinding.remark.setVisibility(shouldShowVideoDetailRemark(visible) ? View.VISIBLE : View.GONE);"));
         assertTrue(leanback.contains("private boolean shouldShowVideoDetailRemark(boolean visible)"));
@@ -86,8 +86,8 @@ public class TmdbEpisodeWiringTest {
     public void manualSeasonChangesInvalidateStaleMetadataAndRefreshCardsImmediately() throws Exception {
         String adapter = read(mainJava().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "helper", "TmdbUIAdapter.java")));
         String detail = read(mainJava().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
-        String leanback = read(flavorJava("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(flavorJava("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideVideo("leanback");
+        String mobile = readSideVideo("mobile");
 
         assertTrue(adapter.contains("private volatile int episodeMetadataGeneration;"));
         assertTrue(adapter.contains("discard removed season source=%s tmdb=%d season=%s"));
@@ -111,7 +111,7 @@ public class TmdbEpisodeWiringTest {
 
     @Test
     public void leanbackSeasonSelectorParticipatesInRemoteFocusNavigation() throws Exception {
-        String leanback = read(flavorJava("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideVideo("leanback");
 
         int focusOrders = leanback.indexOf("private List<Integer> getEpisodeFocusOrders()");
         int focusUpdate = leanback.indexOf("private void updateFocus()", focusOrders);
@@ -139,8 +139,8 @@ public class TmdbEpisodeWiringTest {
     @Test
     public void pushSourcesUseConservativeTmdbSeasonResolution() throws Exception {
         String adapter = read(mainJava().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "helper", "TmdbUIAdapter.java")));
-        String leanback = read(flavorJava("leanback").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(flavorJava("mobile").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideVideo("leanback");
+        String mobile = readSideVideo("mobile");
 
         assertTrue(adapter.contains("!SiteApi.PUSH.equals(cacheSiteKey(sourceVod))"));
         assertTrue(adapter.contains("TmdbSeasonResolver.resolve("));
@@ -148,6 +148,14 @@ public class TmdbEpisodeWiringTest {
         assertTrue(adapter.contains("EpisodeSeasonPolicy.resolveExplicitSourceSeason("));
         assertTrue(leanback.contains("SiteApi.PUSH.equals(getKey())"));
         assertTrue(mobile.contains("SiteApi.PUSH.equals(getKey())"));
+    }
+
+
+    /** 按侧读 VideoActivity 实现；c6 后裸名是转发壳，实现带 Tv/Phone 后缀。 */
+    private static String readSideVideo(String flavor) throws Exception {
+        return Files.readString(com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/com/fongmi/android/tv/ui/activity/VideoActivity.java", flavor),
+                StandardCharsets.UTF_8);
     }
 
     private static String read(Path path) throws Exception {

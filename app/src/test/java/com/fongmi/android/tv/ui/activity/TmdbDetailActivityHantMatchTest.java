@@ -95,7 +95,8 @@ public class TmdbDetailActivityHantMatchTest {
 
     private static String readSource(Path relative) {
         try {
-            return Files.readString(root().resolve("app").resolve("src").resolve("main").resolve("java").resolve(relative), StandardCharsets.UTF_8);
+            // cwd 是 <repo>/app，不能再补 app/ 段。
+            return Files.readString(Path.of("src", "main", "java").resolve(relative), StandardCharsets.UTF_8);
         } catch (Exception e) {
             throw new AssertionError("cannot read " + relative, e);
         }

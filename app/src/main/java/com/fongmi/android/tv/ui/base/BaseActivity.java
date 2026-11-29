@@ -93,6 +93,11 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         boolean tv = isTv();
+        // 4.6-c6：清单不能再按 flavor 声明 android:screenOrientation（同一个 Activity 只能有一份
+        // 声明，而 TV 要 sensorLandscape、触屏要 fullUser）。清单统一声明为 fullUser，再由这里按
+        // 设备形态在运行期锁定——TV 上等效于原先的清单值；触屏保持 fullUser，交给各自的
+        // setRequestedOrientation 逻辑（VideoActivityPhone / LiveActivityPhone / TmdbDetailActivity 都有）。
+        if (tv) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         if (!tv) {
             enableEdgeToEdge();
             enableDynamicColor();

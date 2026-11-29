@@ -27,9 +27,12 @@ import static org.junit.Assert.assertTrue;
  */
 public class FileBrowserEmptyStateContractTest {
 
+    /**
+     * 4.6-c6 把两侧 FileActivity 合并成 main 里的单个运行期分派类，
+     * 因此只剩一个实现要检查（原先按 flavour 各查一遍）。
+     */
     private static final String[] HOSTS = {
-            "app/src/leanback/java/com/fongmi/android/tv/ui/activity/FileActivity.java",
-            "app/src/mobile/java/com/fongmi/android/tv/ui/activity/FileActivity.java",
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/FileActivity.java",
     };
     private static final String STRINGS = "app/src/main/res/values/strings.xml";
     private static final String STRINGS_CN = "app/src/main/res/values-zh-rCN/strings.xml";
@@ -39,7 +42,7 @@ public class FileBrowserEmptyStateContractTest {
     public void bothFlavoursWireTheThreeParts() throws Exception {
         for (String host : HOSTS) {
             String source = read(host);
-            assertTrue(host + " 必须接入空态内容", source.contains("mBinding.progressLayout.setEmptyContent("));
+            assertTrue(host + " 必须接入空态内容", source.contains("progressLayout.setEmptyContent("));
             for (String string : new String[]{
                     "file_empty_title", "file_empty_description", "file_empty_action"}) {
                 assertTrue(host + " 必须引用 " + string, source.contains(string));

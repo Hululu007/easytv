@@ -32,8 +32,9 @@ public class GlobalHistoryResumeSourceTest {
 
     @Test
     public void allNativeHistoryEntriesUseTheSharedCoordinator() throws Exception {
-        assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java", "HistoryResumeCoordinator.open(this, item)");
-        assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java", "HistoryResumeCoordinator.open(this, item)");
+        // 4.6-c6 把两侧 HistoryActivity 合并成 main 里的单个运行期分派类，
+        // 所以这里只需要断言一次，而不是按 flavour 各断言一遍。
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java", "HistoryResumeCoordinator.open(this, item)");
         assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java", "HistoryResumeCoordinator.open(this, item)");
     }
 
@@ -82,11 +83,12 @@ public class GlobalHistoryResumeSourceTest {
         assertTrue(history.contains("if (VodConfig.get().getSites().isEmpty()) return \"\";"));
         assertTrue(history.contains("ResUtil.getString(R.string.history_source_unavailable)"));
 
-        for (String mode : new String[]{"mobile", "leanback"}) {
-            String activity = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java");
-            assertTrue(mode + " history page must observe VOD config completion", activity.contains("public void onConfigEvent(ConfigEvent event)"));
-            assertTrue(mode + " history page must refresh labels only after VOD config events", activity.contains("if (event.isVod() && mAdapter != null) {") && activity.contains("mAdapter.notifyDataSetChanged();"));
-        }
+        // HistoryActivity 合并成单类后不再有 per-flavour 副本，只需断言一次。
+        String activity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java");
+        assertTrue("history page must observe VOD config completion", activity.contains("public void onConfigEvent(ConfigEvent event)"));
+        // 合并后的单类把守卫与刷新写在同一行（原先两侧是带花括号的块）。语义相同，按行断言。
+        assertTrue("history page must refresh labels only after VOD config events",
+                activity.contains("if (event.isVod() && mAdapter != null) mAdapter.notifyDataSetChanged();"));
 
         String defaults = read("app/src/main/res/values/strings.xml");
         String chinese = read("app/src/main/res/values-zh-rCN/strings.xml");

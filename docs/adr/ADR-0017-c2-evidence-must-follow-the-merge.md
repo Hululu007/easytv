@@ -245,3 +245,41 @@ c6 之后 `VideoActivityPhone` / `VideoActivityTv` **自己就是** VideoActivit
 `MpvFontConfigTest.writeIfChanged_...` 单跑三次全部失败，判定为**稳定失败**（Windows 临时文件
 提交语义），不是 flaky，保留在 `known_failures`、不进 `flaky-tests.md` 的待办区。
 判定过程与结论见 `docs/tasks/flaky-tests.md`。
+
+---
+
+# 追加五（2026-11-30，4.6-c6 批次 1c 第十一/十二轮）
+
+## MERGE：`ThemeBinderContractTest.nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor`
+
+- **原断言**：所有 `extends AppCompatActivity` 的 Activity 必须调用 `ThemeController.bindTheme`。
+- **新事实**：c6 的三个转发壳 `HomeActivity` / `LiveActivity` / `VideoActivity` 继承
+  `AppCompatActivity` 而非 `BaseActivity`，因此不绑定主题。
+- **为什么是 MERGE 而不是改代码**：这三个壳只做 `isTv()` 分派然后
+  `startActivity(...)` + `finish()`，从不渲染任何 View——绑主题既无对象也无收益。
+  真正的实现在 `HomeActivityTv/Phone`、`LiveActivityTv/Phone`、`VideoActivityTv/Phone`，
+  它们都继承 `BaseActivity` 并正常绑定。
+- **合并形态**：把三个壳加入既有的 `exempt` 集合，并在注释里写明理由。
+  断言本身（"每个渲染原生视图的 Activity 都要绑主题"）保持不变。
+
+## KEEP + 改读 / 修正字面量
+
+| 测试 | 改成 | 理由 |
+|---|---|---|
+| `ThemeBaseWiringTest.flavourBaseThemesInheritTheWebhtvSemanticTheme` | leanback 读 `values-television/styles.xml` | 原先与 mobile 读同一份 `values/styles.xml`，`Theme.WebHTV.TV` 只存在于 television 覆盖层 |
+| `ThemeBinderContractTest.binderRewritesTheMaterialButtonAndBackgroundTintChannels` | `?attr/colorPrimary` → `@color/following_button_primary_bg` | c6 后主按钮走 following token 而非主题角色 |
+| `ThemeBinderItemOverlayTest.overlayExcludedDrawablesAreNotRewritten` | 编译期取值断言改读 `drawable-television/shape_vod_name.xml` | Robolectric 不加载 `-television`（ADR-0022），`fillOf()` 拿到的是 mobile 版 `black_20`；直接读 TV XML 验证"未被 binder 改写"这个内核 |
+
+## 本轮清理的其他类型
+
+- `ControlDialogOsdSettingsTest`：`PlayerOsdDialog` → `PlayerOsdDialogTv`，helper 里
+  `Path.of("src", flavor, "main", "res", …)` 与 `src/<flavor>/java` 均改 main
+- `RecommendationFeedbackManagementLayoutTest`：`RecommendationFeedbackDialog` →
+  `…DialogTv/Phone`，布局名加 `_tv`/`_phone`
+- `UpdateDialogChannelVisibilityTest`：`between()` 的 marker 补 `Phone` 后缀
+  （builder 方法返回类型带后缀，原来 `substring(-1,-1)` 抛 IndexOOB）
+
+## `SourcePaths.resolve` 的跨子包查找
+
+无侧别版 `resolve` 也补上了 `tv/` 与 `phone/` 子包探测，与 `resolveForSide` 对齐。
+两处 "other" 失败（`ControlDialog` / `RecommendationFeedbackDialog`）就是它解决的。

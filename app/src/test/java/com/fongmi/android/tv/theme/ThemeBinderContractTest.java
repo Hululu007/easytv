@@ -336,7 +336,12 @@ public class ThemeBinderContractTest {
                 // 但这是有意的：activity_crash.xml（两侧各一份）对 ?attr/ 的引用数为 0，
                 // 全部用固定色（dialog_primary_button_text / grey_200），因此绑定主题没有意义，
                 // 而崩溃现场再跑主题控制器只会多一条失败路径。
-                "CrashActivity");
+                "CrashActivity",
+                // c6 的转发壳：只做 isTv() 分派然后 startActivity + finish(),
+                // 从不渲染任何 View，绑主题既无对象也无收益。真正的实现在
+                // HomeActivityTv/Phone、LiveActivityTv/Phone、VideoActivityTv/Phone，
+                // 它们都继承 BaseActivity 并正常绑定。
+                "HomeActivity", "LiveActivity", "VideoActivity");
         java.util.List<String> unbound = new java.util.ArrayList<>();
         try (java.util.stream.Stream<Path> paths = Files.walk(root.resolve("src/main/java/com/fongmi/android/tv"))) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {
@@ -361,7 +366,8 @@ public class ThemeBinderContractTest {
         // The visible contract behind this: native pages fill their primary
         // buttons through app:backgroundTint, not through a GradientDrawable.
         String following = read("src/main/res/layout/activity_following.xml");
-        assertTrue(following.contains("app:backgroundTint=\"?attr/colorPrimary\""));
+        // 原生页通过 app:backgroundTint 给主按钮上色；c6 后该槽位走 following token。
+        assertTrue(following.contains("app:backgroundTint=\"@color/following_button_primary_bg\""));
     }
 
     @Test

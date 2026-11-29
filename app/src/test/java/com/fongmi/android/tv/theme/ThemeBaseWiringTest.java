@@ -252,7 +252,8 @@ public class ThemeBaseWiringTest {
         assertTrue(mobile.contains("<item name=\"materialAlertDialogTheme\">@style/ThemeOverlay.WebHTV.Dialog</item>"));
         assertTrue(mobile.contains("<item name=\"android:statusBarColor\">@color/transparent</item>"));
 
-        String leanback = read("src/main/res/values/styles.xml");
+        // c6 后两侧样式分居 values/（手机默认）与 values-television/（TV 覆盖）。
+        String leanback = read("src/main/res/values-television/styles.xml");
         assertTrue(leanback.contains("<style name=\"Theme.Base\" parent=\"Theme.WebHTV.TV\">"));
         assertFalse(leanback, leanback.contains("<item name=\"colorPrimary\">@color/white</item>"));
     }

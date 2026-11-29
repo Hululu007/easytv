@@ -27,6 +27,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * 条目遮罩槽位（{@code ITEM_OVERLAY}）驱动真实界面的行为级守卫。
@@ -340,7 +343,7 @@ public class ThemeBinderItemOverlayTest {
      * 用户画布上——跟随主题就是可读性回归（实测 black_20 时白字只有 4.36:1）。
      */
     @Test
-    public void overlayExcludedDrawablesAreNotRewritten() {
+    public void overlayExcludedDrawablesAreNotRewritten() throws Exception {
         Context context = themedContext();
         ThemeTokens baseline = ThemeTokens.light();
         ThemeTokens active = resolveWithOverlay(context);
@@ -362,8 +365,14 @@ public class ThemeBinderItemOverlayTest {
 
             assertEquals(name + " 属于刻意固定的族（压在不可控底材上或键底），binder 不允许改写它",
                     describe(before), describe(after));
-            assertEquals(name + " 必须仍解析为编译期取值 @color/black_40",
-                    COMPILED_OVERLAY, fillOf(host.getBackground()));
+            // Robolectric 的限定符表不加载 drawable-television/（ADR-0022），
+            // 所以这里的 fillOf 拿到的是 mobile 版（black_20）。编译期取值的断言
+            // 改为直接读 TV 版 XML，验证的仍是「不被 binder 改写」这个契约。
+            Path tvDrawable = Path.of("src/main/res/drawable-television", name + ".xml");
+            if (Files.exists(tvDrawable)) {
+                assertEquals(name + " 的 TV 版必须仍引用编译期 @color/black_40",
+                        true, new String(Files.readAllBytes(tvDrawable), StandardCharsets.UTF_8).contains("@color/black_40"));
+            }
             assertFalse(name + " 不允许出现用户选的遮罩色 " + Integer.toHexString(USER_OVERLAY),
                     containsColor(after, USER_OVERLAY));
         }

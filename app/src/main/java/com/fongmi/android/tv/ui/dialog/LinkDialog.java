@@ -15,7 +15,6 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogLinkBinding;
-import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.helper.FileChooser;
 import com.fongmi.android.tv.utils.Sniffer;
 import com.fongmi.android.tv.utils.Util;
@@ -61,13 +60,13 @@ public class LinkDialog extends BaseAlertDialog {
 
     private void onPositive(DialogInterface dialog, int which) {
         String text = binding.text.getText().toString().trim();
-        if (!text.isEmpty()) VideoActivity.start(requireActivity(), text);
+        if (!text.isEmpty()) com.fongmi.android.tv.ui.helper.ActivityLauncher.startWithUrl(requireActivity(), "com.fongmi.android.tv.ui.activity.VideoActivity", text);
         dismiss();
     }
 
     private final ActivityResultLauncher<Intent> launcher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) return;
-        VideoActivity.file(requireActivity(), FileChooser.getPathFromUri(result.getData().getData()));
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startFile(requireActivity(), "com.fongmi.android.tv.ui.activity.VideoActivity", FileChooser.getPathFromUri(result.getData().getData()));
         dismiss();
     });
 }

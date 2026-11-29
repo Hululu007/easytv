@@ -18,7 +18,7 @@ final class AppExitCoordinator {
     private AppExitCoordinator() {
     }
 
-    static void exit(HomeActivity activity) {
+    static void exit(HomeActivityTv activity) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         SpiderDebug.log("app-exit", "full exit requested playback=%s", PlaybackService.isRunning());
         PlaybackService service = Server.get().getService();
@@ -31,7 +31,7 @@ final class AppExitCoordinator {
         removeAppTasks(activity);
     }
 
-    private static void removeAppTasks(HomeActivity activity) {
+    private static void removeAppTasks(HomeActivityTv activity) {
         try {
             ActivityManager manager = (ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE);
             List<ActivityManager.AppTask> tasks = manager == null ? List.of() : manager.getAppTasks();

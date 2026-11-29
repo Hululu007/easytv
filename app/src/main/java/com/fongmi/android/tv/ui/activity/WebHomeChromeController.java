@@ -14,7 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.ActivityHomeBinding;
+import com.fongmi.android.tv.databinding.ActivityHomePhoneBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.utils.Util;
@@ -37,8 +37,8 @@ final class WebHomeChromeController {
         void onWebHomeViewportChanged(WebHomeViewport viewport);
     }
 
-    private final HomeActivity activity;
-    private final ActivityHomeBinding binding;
+    private final HomeActivityPhone activity;
+    private final ActivityHomePhoneBinding binding;
     private final Host host;
     private final int navigationBaseHeight;
     private WindowInsetsCompat insets;
@@ -48,7 +48,7 @@ final class WebHomeChromeController {
     private String previousMode;
     private int safeBottomMax;
 
-    WebHomeChromeController(HomeActivity activity, ActivityHomeBinding binding, Host host, Bundle savedInstanceState, JsonObject startupChrome) {
+    WebHomeChromeController(HomeActivityPhone activity, ActivityHomePhoneBinding binding, Host host, Bundle savedInstanceState, JsonObject startupChrome) {
         this.activity = activity;
         this.binding = binding;
         this.host = host;

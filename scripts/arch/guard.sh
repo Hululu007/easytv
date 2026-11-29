@@ -216,8 +216,13 @@ def guard(metrics, deps, dup, debt):
     check_subset("large_files", large.keys(), debt["large_files"].keys(),
                  pinned["large_files"].keys())
     for path, lines in large.items():
+        # A file that moved to a new path (allowed through approved-drift's
+        # new_item channel) has no per-file ceiling yet. Fall back to the global
+        # max_file_lines ceiling instead of raising KeyError -- check_subset above
+        # has already reported the path as new, so this is not a silent pass.
         check_at_most("large_file:%s" % path.split("/")[-1], lines,
-                      debt["large_files"][path], pinned["large_files"].get(path),
+                      debt["large_files"].get(path, debt["extremes"]["max_file_lines"]),
+                      pinned["large_files"].get(path),
                       tolerant=True)
 
     check_at_most("flavor.dup_files", metrics["flavor"]["dup_files"],

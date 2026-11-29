@@ -27,7 +27,7 @@ import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.activity.HomeActivityPhone;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.AboutDialog;
 import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
@@ -76,8 +76,8 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         return list.toArray(new String[0]);
     }
 
-    private HomeActivity getRoot() {
-        return (HomeActivity) requireActivity();
+    private HomeActivityPhone getRoot() {
+        return (HomeActivityPhone) requireActivity();
     }
 
     @Override

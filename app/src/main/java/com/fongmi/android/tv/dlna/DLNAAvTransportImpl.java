@@ -7,7 +7,6 @@ import androidx.media3.common.Player;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.ui.activity.CastActivity;
 import com.google.gson.reflect.TypeToken;
 
 import org.jupnp.model.types.UnsignedIntegerFourBytes;
@@ -34,6 +33,9 @@ import java.util.Locale;
 import java.util.Map;
 
 public class DLNAAvTransportImpl extends AbstractAVTransportService {
+
+    private static final String CAST_ACTIVITY = "com.fongmi.android.tv.ui.activity.CastActivity";
+
 
     private final Context context;
 
@@ -234,8 +236,13 @@ public class DLNAAvTransportImpl extends AbstractAVTransportService {
         };
     }
 
+    /**
+     * CastActivity 是 leanback 独占的 Manifest 组件，类名不能改也不能搬进 main；
+     * 这里按类名构造 Intent，让本类可以随 DLNA 服务一起进 main 而不绑死一侧。
+     * 触屏包不声明该组件，startActivity 会抛 ActivityNotFoundException —— 由调用方决定降级。
+     */
     private void startCastActivity(CastAction action) {
-        Intent intent = new Intent(context, CastActivity.class);
+        Intent intent = new Intent().setClassName(context, CAST_ACTIVITY);
         intent.putExtra(CastAction.KEY_EXTRA, action);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         context.startActivity(intent);

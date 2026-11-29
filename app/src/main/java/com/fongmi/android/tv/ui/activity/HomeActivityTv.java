@@ -40,7 +40,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.ActivityHomeBinding;
+import com.fongmi.android.tv.databinding.ActivityHomeTvBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.setting.ConfigSyncPolicy;
 import com.fongmi.android.tv.event.CastEvent;
@@ -107,7 +107,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public class HomeActivity extends BaseActivity implements ExitConfirmDialog.Listener, CustomTitleView.Listener, VodPresenter.OnClickListener, FuncPresenter.OnClickListener, HistoryPresenter.OnClickListener, TypeAdapterTv.OnClickListener, HomeWebController.Listener, ConfigListener, HomeMenuDialog.Listener, FolderFragmentTv.FilterHost, FolderFragmentTv.ScrollHeaderHost, FolderFragmentTv.CategoryEdgeHost {
+public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Listener, CustomTitleView.Listener, VodPresenter.OnClickListener, FuncPresenter.OnClickListener, HistoryPresenter.OnClickListener, TypeAdapterTv.OnClickListener, HomeWebController.Listener, ConfigListener, HomeMenuDialog.Listener, FolderFragmentTv.FilterHost, FolderFragmentTv.ScrollHeaderHost, FolderFragmentTv.CategoryEdgeHost {
 
     private static final String TV_NORMAL = "tv-normal";
     private static final String TV_TOOLBAR_HIDDEN = "tv-toolbar-hidden";
@@ -116,7 +116,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
     private static final long TYPE_SWITCH_DELAY_MS = 100;
     private static final long CONFIRM_LONG_PRESS_MS = 550;
 
-    private ActivityHomeBinding mBinding;
+    private ActivityHomeTvBinding mBinding;
     private ArrayObjectAdapter mHistoryAdapter;
     private ArrayObjectAdapter mFuncAdapter;
     private ArrayObjectAdapter mAdapter;
@@ -170,7 +170,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityHomeBinding.inflate(getLayoutInflater());
+        return mBinding = ActivityHomeTvBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -1207,7 +1207,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
         else if (item.getResId() == R.string.home_following) FollowingActivity.start(this, null);
         else if (item.getResId() == R.string.home_push) PushActivity.start(this);
         else if (item.getResId() == R.string.home_search) SearchActivity.start(this);
-        else if (item.getResId() == R.string.home_setting) SettingActivity.start(this);
+        else if (item.getResId() == R.string.home_setting) com.fongmi.android.tv.ui.helper.ActivityLauncher.startByClass(this, "com.fongmi.android.tv.ui.activity.SettingActivity");
         else if (item.getResId() == R.string.home_cast) PushActivity.start(this, 3);
         else if (item.getResId() == R.string.home_history_button) HistoryActivity.start(this);
         else if (item.getResId() == R.string.home_custom_csp) openCustomCsp();
@@ -1274,7 +1274,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
             }
         }
         Result result = mHomeResult == null || mHomeResult.getTypes().isEmpty() ? mResult : mHomeResult;
-        VodActivity.start(this, getHome().getKey(), result, result.getTypes().indexOf(item));
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startVodWithIndex(this, "com.fongmi.android.tv.ui.activity.VodActivity", getHome().getKey(), result, result.getTypes().indexOf(item));
     }
 
     @Override
@@ -1303,14 +1303,14 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
     @Override
     public void onItemClick(Vod item) {
         if (item.isAction()) com.fongmi.android.tv.content.ActionCardHelper.handleAction(this, getHome().getKey(), item.getAction());
-        else if (getHome().isIndex()) CollectActivity.start(this, item.getName());
+        else if (getHome().isIndex()) com.fongmi.android.tv.ui.helper.ActivityLauncher.startCollectFull(this, item.getName(), null, null, null, null);
         else VideoActivity.start(this, getHome().getKey(), item.getId(), item.getName(), item.getPic());
     }
 
     @Override
     public boolean onLongClick(Vod item) {
         if (item.isAction()) return false;
-        CollectActivity.start(this, item.getName());
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startCollectFull(this, item.getName(), null, null, null, null);
         return true;
     }
 
@@ -1362,7 +1362,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
             case 6 -> PushActivity.start(this);
             case 7 -> PushActivity.start(this, 3);
             case 8 -> KeepActivity.start(this);
-            case 9 -> SettingActivity.start(this);
+            case 9 -> com.fongmi.android.tv.ui.helper.ActivityLauncher.startByClass(this, "com.fongmi.android.tv.ui.activity.SettingActivity");
             case 10 -> FollowingActivity.start(this, null);
             case 11 -> openCustomCsp();
         }
@@ -1722,7 +1722,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
 
     @Override
     public void openSetting() {
-        SettingActivity.start(this);
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startByClass(this, "com.fongmi.android.tv.ui.activity.SettingActivity");
     }
 
     private void applyTvChrome(String mode) {

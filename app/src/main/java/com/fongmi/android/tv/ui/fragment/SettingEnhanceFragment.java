@@ -29,7 +29,7 @@ import com.fongmi.android.tv.setting.ProxySetting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.SiteNameStore;
 import com.fongmi.android.tv.ui.activity.FileActivity;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.activity.HomeActivityPhone;
 import com.fongmi.android.tv.ui.activity.PluginManagerActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.AudioSourceDialog;
@@ -334,7 +334,7 @@ public class SettingEnhanceFragment extends BaseFragment {
     private void setWebHomeFullscreen(View view) {
         Setting.putWebHomeFullscreen(!Setting.isWebHomeFullscreen());
         setSummary(mBinding.webHomeFullscreenText, getSwitch(Setting.isWebHomeFullscreen()));
-        if (requireActivity() instanceof HomeActivity activity) {
+        if (requireActivity() instanceof HomeActivityPhone activity) {
             if (!Setting.isWebHomeFullscreen()) {
                 JsonObject object = new JsonObject();
                 object.addProperty("mode", "normal");

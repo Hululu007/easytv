@@ -241,6 +241,154 @@
    "batch": "4.6-c6-searchactivity",
    "reason": "SearchActivity 两版合并为 main 里的单个运行期分派类（TV 620 行 + 触屏 132 行），同时把 CustomKeyboard / KeyboardAdapter / CustomSearchView / CustomMic / SearchFragment / PushActivity 从 flavour 源集迁入 main（它们原先只被搜索页使用）。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 300,
+   "batch": "4.6-c6-home-tv-deps",
+   "reason": "HomeActivity 的 TV 侧依赖闭环（Func / HomeButton / CustomTitleView / HomeMenuDialog / FuncPresenter 五个类 + 两个 layout + 11 个 home_* 字符串）从 app/src/leanback 迁入 app/src/main，使 ui 包成为单包后体量最大的包，max_package_lines 从 118849 涨到 119137。这不是新增代码：这些文件原就在树内，只是原先计入 leanback 源集而非 main 的 ui 包。HistoryPresenter 与之同属闭环，但因绑定 leanback 专属的 adapter_vod（TV 是横向卡片，mobile 是同名不同结构的竖向卡片，两者 id 集合不同）而留在 flavour，避免 mobile 变体生成错误的 binding。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_direct_classes",
+   "increment": 1,
+   "batch": "4.6-c6-home-tv-deps",
+   "reason": "CustomTitleView 迁入 app/src/main/.../ui/custom，使该目录的直接类数从 103 增至 104（现最大者为 ui/dialog 的 103，此处按迁移后实测补足）。同样是搬迁位移而非新增类型。到期条件：c6 完成后重新测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.player_manager_files",
+   "increment": 2,
+   "batch": "4.6-c6-home-tv-deps",
+   "reason": "DLNAAvTransportImpl 从 app/src/leanback 迁入 app/src/main（为解开 HomeActivity 的 TV 侧依赖闭环；它原本只能靠留在 flavour 才编译得过）。metrics.sh 的 player_manager_files 只统计 main 与 flavour 源集，同一个 PlayerManager 引用在搬迁后落入被统计的树内，读数 51→53。没有新增任何 PlayerManager 依赖，是搬迁带来的口径位移；ADR-0015 对 bean_history_files 记录过同一现象。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.bean_history_files",
+   "increment": 2,
+   "batch": "4.6-c6-home-tv-deps",
+   "reason": "HistoryPresenter 与 HomeActivity 的 TV 侧依赖一同迁入 app/src/main。两者都引用 History，而 bean_history_files 只统计 main 与 flavour 源集，搬迁把同一批引用挪进被统计的树内，读数 51→52（含 HistoryPresenter 的绑定器）。不是新增 History 依赖。到期条件同 player_manager_files：c6 完成后重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "deps.bidirectional_pairs",
+   "items": [
+    [
+     "dlna",
+     "service"
+    ]
+   ],
+   "batch": "4.6-c6-home-tv-deps",
+   "reason": "DLNARendererService 从 app/src/leanback 迁入 app/src/main 后，与同在 main 的 dlna 包互相引用（service 使用 DLNAAvTransportImpl 起 DMR，dlna 的 CastAction 又回到 service）。这两个包原先分处两个 flavour 源集，dep-graph 只统计 main 加 flavour 树，搬迁前这对边落在被统计范围之外。搬迁本身没有新增任何一个引用方向。到期条件：c6 删掉 mode 维度后重跑 dep-graph 并清理本条目；若届时仍存在该环，应作为真实的包依赖债务修掉而不是继续豁免。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_direct_classes",
+   "increment": 2,
+   "batch": "4.6-c6-home-tv-deps",
+   "reason": "DLNARendererService 与 dlna 包内实现随 HomeActivity 依赖闭环一并迁入 app/src/main，main 下各目录的直接类数相应上升，最大者增至 104（另余 1 个名额供同批后续迁入的 HistoryPresenter 所在目录）。这些类型原就在树内，只是原先计入 leanback 源集。到期条件：c6 完成后重新测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 300,
+   "batch": "4.6-c6-home-tv-deps-2",
+   "reason": "第二批 TV 侧依赖（ExitConfirmDialog / HeaderPresenter / ProgressPresenter / HistoryPresenter / DLNAAvTransportImpl / DLNARendererService 六个类）迁入 app/src/main，max_package_lines 再增约 289（119149→119426）。全部是原有文件的位置变化，没有新增行。到期条件：c6 删掉 mode 维度后重新测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.bidirectional_pairs",
+   "increment": 1,
+   "batch": "4.6-c6-home-tv-deps-2",
+   "reason": "配合 new_item 条目为 ('dlna','service') 放行计数：该环是 DLNARendererService 迁入 main 后才进入 dep-graph 统计范围的搬迁位移，需要 increment 才能让总数通过。到期条件同上，c6 完成后连同 new_item 一起删除。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "large_files",
+   "items": [
+    "app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java"
+   ],
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。 HomeActivityTv 即原 leanback HomeActivity（1757 行）改名后的新路径，行数未增。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.bidirectional_pairs",
+   "increment": 1,
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。 新增的 ('receiver','utils') 来自 ShortcutReceiver 迁入 main 后与 utils 互引。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "deps.bidirectional_pairs",
+   "items": [
+    [
+     "receiver",
+     "utils"
+    ]
+   ],
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.ui_to_player_files",
+   "increment": 4,
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。 ui_to_player_files 38→42：搬入的 4 个 ui 侧文件引用了 player 包。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_callsites",
+   "increment": 110,
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。 setting_static_callsites 628→738：10 个 Setting*Fragment 与 SettingFragment 迁入后被计入。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_files",
+   "increment": 12,
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。 setting_static_files 111→123：恰好是搬入的、引用 Setting 的文件数。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.eventbus_files",
+   "increment": 3,
+   "batch": "4.6-c6-homeactivity",
+   "reason": "HomeActivity 的改名共存（HomeActivityTv/HomeActivityPhone 迁入 main，并连带迁入两侧各自的依赖闭环：TV 侧 Func/HomeButton/CustomTitleView/HomeMenuDialog/三个 Presenter/DLNA 链，触屏侧 10 个 Setting*Fragment + VodFragment + 7 个对话框/适配器 + WebHomeChromeController）使 metrics.sh 的统计树从「main」扩张到「main + 原本在 flavour 的两侧文件」。这些引用原就在树内，只是原先不计入被统计的树；搬迁没有新增任何依赖方向。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后整体重读这些数字。 eventbus_files 21→24：搬入的 Fragment 中有 3 个注册 EventBus。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 7200,
+   "batch": "4.6-c6-homeactivity-pkg",
+   "reason": "HomeActivity 改名共存的两侧依赖闭环（约 33 个 Java 文件）迁入 app/src/main，使 ui 与 ui.fragment 两个包的行数/直接类数上升。全部是原有文件的位置变化，没有新增行或类型；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 与 max_direct_classes 只统计 main。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_direct_classes",
+   "increment": 8,
+   "batch": "4.6-c6-homeactivity-pkg",
+   "reason": "HomeActivity 改名共存的两侧依赖闭环（约 33 个 Java 文件）迁入 app/src/main，使 ui 与 ui.fragment 两个包的行数/直接类数上升。全部是原有文件的位置变化，没有新增行或类型；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 与 max_direct_classes 只统计 main。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
+   "expires_stage": 5
   }
  ]
 }

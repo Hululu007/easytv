@@ -42,7 +42,7 @@ import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.AppBranding;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.activity.HomeActivityPhone;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.ui.activity.KeepActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
@@ -636,7 +636,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity != null) activity.setWebHomeLegacyToolbar(visible);
         else applyWebHomeChrome(visible ? WebHomeChrome.NORMAL : WebHomeChrome.IMMERSIVE);
     }
@@ -647,7 +647,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity != null) activity.applyWebHomeDefaultChrome(site);
     }
 
@@ -657,7 +657,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity != null) activity.setWebHomeChrome(payload);
     }
 
@@ -667,19 +667,19 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity != null) activity.restoreWebHomeChrome();
     }
 
     @Override
     public WebHomeViewport getViewport() {
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         return activity == null ? WebHomeViewport.EMPTY : activity.getWebHomeViewport();
     }
 
     @Override
     public void openVod() {
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity != null) activity.openVod();
     }
 
@@ -690,7 +690,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     @Override
     public void openSetting() {
-        if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).change(1);
+        if (getActivity() instanceof HomeActivityPhone) ((HomeActivityPhone) getActivity()).change(1);
     }
 
     private void hideNativeContent() {
@@ -746,7 +746,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     private void requestNormalChrome() {
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity != null) activity.setWebHomeLegacyToolbar(true);
         else applyWebHomeChrome(WebHomeChrome.NORMAL);
     }
@@ -756,14 +756,14 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     private void syncWebHomeChrome() {
-        HomeActivity activity = homeActivity();
+        HomeActivityPhone activity = homeActivity();
         if (activity == null) return;
         applyWebHomeChrome(activity.getWebHomeChromeMode());
         applyWebHomeViewport(activity.getWebHomeViewport());
     }
 
-    private HomeActivity homeActivity() {
-        return getActivity() instanceof HomeActivity ? (HomeActivity) getActivity() : null;
+    private HomeActivityPhone homeActivity() {
+        return getActivity() instanceof HomeActivityPhone ? (HomeActivityPhone) getActivity() : null;
     }
 
 

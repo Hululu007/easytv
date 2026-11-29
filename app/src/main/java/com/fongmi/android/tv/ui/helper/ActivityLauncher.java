@@ -119,4 +119,60 @@ public final class ActivityLauncher {
         }
     }
 
+    /**
+     * 调用 {@code className.start(Activity, String)} 的 URL 语义版本。
+     */
+    public static boolean startWithUrl(Activity activity, String className, String url) {
+        return startWithKeyword(activity, className, url);
+    }
+
+    /**
+     * 调用 {@code className.file(FragmentActivity, String)}。
+     *
+     * <p>参数类型是 {@code FragmentActivity} 而不是 {@code Activity}：{@code VideoActivity.file}
+     * 的签名如此，反射必须精确匹配。
+     */
+    public static boolean startFile(Activity activity, String className, String path) {
+        if (activity == null || className == null) return false;
+        try {
+            Class.forName(className)
+                    .getMethod("file", androidx.fragment.app.FragmentActivity.class, String.class)
+                    .invoke(null, activity, path);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * 调用 {@code className.start(Activity)}。
+     */
+    public static boolean startByClass(Activity activity, String className) {
+        if (activity == null || className == null) return false;
+        try {
+            Class.forName(className).getMethod("start", Activity.class).invoke(null, activity);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * 调用 {@code className.start(Activity, String, Result, int)}（点播列表带选中下标）。
+     */
+    public static boolean startVodWithIndex(Activity activity, String className, String key,
+                                            com.fongmi.android.tv.bean.Result result, int position) {
+        if (activity == null || className == null || result == null) return false;
+        try {
+            Class.forName(className)
+                    .getMethod("start", Activity.class, String.class,
+                            com.fongmi.android.tv.bean.Result.class, int.class)
+                    .invoke(null, activity, key, result, position);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
 }
+

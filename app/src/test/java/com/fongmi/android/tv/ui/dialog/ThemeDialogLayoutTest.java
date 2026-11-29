@@ -152,7 +152,7 @@ public class ThemeDialogLayoutTest {
     @Test
     public void bothFlavoursApplyTheSharedSizingContract() throws Exception {
         for (String flavour : new String[]{"mobile", "leanback"}) {
-            String dialog = read("src/" + flavour + "/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java");
+            String dialog = read("src/main/java/com/fongmi/android/tv/ui/dialog/" + ("leanback".equals(flavour) ? "tv" : "phone") + "/ThemeDialog.java");
             assertTrue(flavour + " must size the window from the shared helper",
                     dialog.contains("ThemeDialogLayout.marginDp("));
             // Regression guard: sizing from the raw display bounds pushed the footer's

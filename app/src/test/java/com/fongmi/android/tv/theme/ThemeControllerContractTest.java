@@ -101,7 +101,7 @@ public class ThemeControllerContractTest {
     @Test
     public void snapshotIsResolvedBeforeTheFirstContentView() throws Exception {
         for (String flavour : new String[]{"mobile", "leanback"}) {
-            String source = read("src/" + flavour + "/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+            String source = read("src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
             int apply = source.indexOf("ThemeController.applyFromPreferences(this);");
             int content = source.indexOf("setContentView(");
             assertTrue(flavour + " must apply the persisted snapshot", apply > 0);

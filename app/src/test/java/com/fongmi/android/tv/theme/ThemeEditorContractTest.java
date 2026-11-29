@@ -175,7 +175,7 @@ public class ThemeEditorContractTest {
     @Test
     public void dialogsExposeTheSharedEditorWithoutLegacyColorOnlyPath() throws Exception {
         for (String flavour : new String[]{"mobile", "leanback"}) {
-            String dialog = read("src/" + flavour + "/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java");
+            String dialog = read("src/main/java/com/fongmi/android/tv/ui/dialog/" + ("leanback".equals(flavour) ? "tv" : "phone") + "/ThemeDialog.java");
             assertTrue(flavour, dialog.contains("ThemeEditor.load()"));
             assertTrue(flavour, dialog.contains("ThemePreviewView.createPanel"));
             assertTrue(flavour, dialog.contains("ThemeColorPickerDialog.create"));

@@ -396,9 +396,14 @@
     "class": "LeanbackForegroundContrastTest",
     "test": "constantLightForegroundsStayOnDarkSurfacesInDayMode",
     "category": "c6 合并后遗症（布局审计输入集合被污染，ADR-0017 追加六）"
+   },
+   {
+    "class": "DanmakuSearchOrderTest",
+    "test": "remoteUpFromKeywordFocusesOrderWithoutChangingSearchText",
+    "category": "Robolectric 焦点几何限制（ADR-0022 扩展）"
    }
   ],
-  "_known_failures_total": 26,
+  "_known_failures_total": 27,
   "baseline": {
    "task": ":app:testMobileArm64_v8aDebugUnitTest",
    "flavor": "mobileArm64_v8aDebug",

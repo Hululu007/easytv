@@ -130,3 +130,53 @@ Robolectric 4.16 未支持 `UI_MODE_TYPE_TELEVISION` 作为限定符字符串。
 ```
 python -I scripts/arch/triage_failures.py    # 56 条 Inflate，根因全部为 layout_width
 ```
+
+---
+
+# 追加（2026-11-30）：Robolectric 的焦点几何计算同样不可靠
+
+批次 1c 收尾阶段剩下的最后一条非结构性失败是
+`DanmakuSearchOrderTest.remoteUpFromKeywordFocusesOrderWithoutChangingSearchText`：
+
+```
+open();
+publish(item("tencent", "尚公主", "第1集"));
+ReflectionHelpers.callInstanceMethod(dialog, "bindEvents");
+keyword.requestFocus();
+keyword.dispatchKeyEvent(new KeyEvent(ACTION_DOWN, KEYCODE_DPAD_UP));
+assertTrue(orderButton().isFocused());   // ← 失败
+```
+
+## 排查结论
+
+产品侧的接线是完整的，**不是产品缺陷**：
+
+- `DanmakuSearchDialog` 第 262 行显式写了
+  `keywordView.setNextFocusUpId(orderView.getId())`；
+- `orderView` 在 `onSuccess` 之后由第 450 行设为 `VISIBLE`，因此不是「不可见控件不能聚焦」；
+- `keyword.requestFocus()` 返回 true，说明输入框本身获得了焦点。
+
+失败点在 `dispatchKeyEvent(KEYCODE_DPAD_UP)` 之后：Robolectric 不做真实的
+measure/layout，所有 View 的宽高都是 0，系统在解析 `nextFocusUp` 之前会先走
+焦点几何搜索（`FocusFinder`），而它依赖实际边界矩形。这与 ADR-0022 主文记录的
+资源限定符问题是**同一个根因的两面**：Robolectric 提供的是骨架，不是布局后的视图树。
+
+## Decision
+
+**登记为 `known_failures`，不删断言、不改产品代码。**
+
+- 删断言会丢掉一条真实的遥控器可达性覆盖；
+- 改产品代码（比如强行在 `orderView` 上补 `requestFocus` 逻辑）是为了迁就测试环境，
+  属于把测试的局限写进产品；
+- 单跑两次均失败，**不是 flaky**，因此不进 `flaky-tests.md`。
+
+## 覆盖缺口
+
+「搜索框按 UP 键能否把焦点交给排序按钮」这条遥控器可达性契约，**在单元测试里
+无法验证**。只能靠真机/模拟器（`android-emulator` 插件）手工确认。
+
+## 与主文的关系
+
+主文记录的是 Robolectric 选不中 `-television` 资源；本条记录的是它也不算布局。
+两者合起来界定了 Robolectric 在本项目里的能力边界：
+**可以验证代码结构与纯逻辑，不能验证「资源选择」与「焦点/几何」这两类运行期行为。**

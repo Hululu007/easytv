@@ -96,8 +96,8 @@ public class FullscreenMenuKeyTest {
     }
 
     private static Path leanback(String... rest) {
-        return root().resolve(Path.of("src", "leanback", String.join("/", rest)));
-    }
+        return root().resolve(Path.of("src", "main", String.join("/", rest)));
+}
 
     private static String read(Path path) throws Exception {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);

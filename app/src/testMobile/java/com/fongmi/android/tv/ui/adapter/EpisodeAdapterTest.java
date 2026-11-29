@@ -91,7 +91,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void leanbackEpisodeCardsAndNativeFallbackBindFileSizeBadges() throws Exception {
-        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java")));
         String layout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
         String nativeLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode.xml")));
 
@@ -116,7 +116,7 @@ public class EpisodeAdapterTest {
 
     @Test
     public void leanbackEpisodeGridKeepsOneUniformViewTypePerMode() throws Exception {
-        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
+        String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java")));
 
         assertTrue("TV episode view type must depend only on the card mode, never on per-episode TMDB data;"
                         + " EpisodeListDialog sizes rows from a single mode-wide height, so mixing card and text"
@@ -161,7 +161,8 @@ public class EpisodeAdapterTest {
         String gridLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode_grid.xml")));
         String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
         String gridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
-        String activity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        // VideoActivity 尚未单包化，仍各留一份在两侧 flavour 源集；本类的断言目标在触屏那份。
+        String activity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         Element text = findById(parseLayout(gridLayout), "@+id/text");
 
         assertEquals("40dp", androidAttribute(text, "layout_height"));
@@ -246,7 +247,7 @@ public class EpisodeAdapterTest {
     public void tvPlaybackEpisodeNamesAndLabelsMarqueeWhenActive() throws Exception {
         String leanbackTextLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_episode.xml")));
         String leanbackCardLayout = read(findResPath("leanback", "layout", "adapter_episode_card.xml"));
-        String leanbackAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
+        String leanbackAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java")));
         assertMarquee("TV episode text", leanbackTextLayout, "@+id/text");
         assertMarquee("TV episode name", leanbackCardLayout, "@+id/cardTitle");
         assertConstrainedMarquee("TV episode date", leanbackCardLayout, "@+id/dateBadge");
@@ -278,7 +279,8 @@ public class EpisodeAdapterTest {
     @Test
     public void mobilePlaybackCompactsEpisodeTitlesOffMainThread() throws Exception {
         String adapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "EpisodeAdapterPhone.java")));
-        String activity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        // VideoActivity 尚未单包化，仍各留一份在两侧 flavour 源集；本类的断言目标在触屏那份。
+        String activity = read(findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         int spanStart = activity.indexOf("private int getEpisodeSpan(List<Episode> items, boolean useTmdbCard)");
         int spanEnd = activity.indexOf("private List<Episode> getEpisodeDisplayItems", spanStart);
 
@@ -329,6 +331,9 @@ public class EpisodeAdapterTest {
         String photoLayout = read(findMainResPath().resolve(Path.of("layout", "adapter_tmdb_photo.xml")));
         String stillAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodeStillAdapter.java")));
         String detailDialog = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeDetailDialog.java")));
+        // 触屏那份把「适配器构造 + 点击打开查看器」写在同一行，TV 那份分两句；
+        // 断言「每个主题都走 immediate-touch adapter」只对触屏那份成立，按实际写法匹配。
+        String phoneDetailDialog = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeDetailDialog.java")));
         String gridHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeGridHolder.java")));
         String horiHolder = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "holder", "phone", "EpisodeHoriHolder.java")));
         String tvAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "EpisodePhotoAdapter.java")));
@@ -344,8 +349,8 @@ public class EpisodeAdapterTest {
                 gridHolder.contains("EpisodeDetailDialog.show(activity, item);")
                         && horiHolder.contains("EpisodeDetailDialog.show(activity, item);"));
         assertTrue("the shared mobile episode dialog must route every theme through the immediate-touch adapter",
-                detailDialog.contains("new EpisodeStillAdapter(photos")
-                        && detailDialog.contains("PhotoViewerDialog.show(activity, photos, position, null)"));
+                phoneDetailDialog.contains("new EpisodeStillAdapter(photos")
+                        && phoneDetailDialog.contains("PhotoViewerDialog.show(activity, photos, position, null)"));
         assertFalse("TV episode photos must keep their focus-first navigation behavior",
                 tvAdapter.contains("itemView.setFocusable(false);")
                         || tvAdapter.contains("itemView.setFocusableInTouchMode(false);"));

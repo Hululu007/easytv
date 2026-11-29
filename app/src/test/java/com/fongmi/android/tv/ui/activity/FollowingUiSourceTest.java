@@ -64,7 +64,7 @@ public class FollowingUiSourceTest {
 
     @Test
     public void mobileBottomNavigationPlacesFollowingBetweenLiveAndSettings() throws Exception {
-        String menu = read("app/src/mobile/res/menu/menu_nav.xml");
+        String menu = read("app/src/main/res/menu/menu_nav.xml");
         String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
 
         assertTrue(menu.indexOf("@+id/live") < menu.indexOf("@+id/following"));
@@ -277,10 +277,12 @@ public class FollowingUiSourceTest {
         String detailLf = detail.replace("\r\n", "\n");
         String store = read("app/src/main/java/com/fongmi/android/tv/following/FollowingStore.java");
         String header = read("app/src/main/res/layout/view_tmdb_header.xml");
+        // 4.6-c6 只把基础 layout 池化并按侧拆名；layout-land / layout-sw600dp*
+        // 的 activity_video 仍留在触屏源集且未拆名，限定符变体按原路径读取。
         String mobile = read("app/src/main/res/layout/activity_video_phone.xml")
-                + read("app/src/main/res/layout-land/activity_video_phone.xml")
-                + read("app/src/main/res/layout-sw600dp/activity_video_phone.xml")
-                + read("app/src/main/res/layout-sw600dp-land/activity_video_phone.xml");
+                + read("app/src/mobile/res/layout-land/activity_video.xml")
+                + read("app/src/mobile/res/layout-sw600dp/activity_video.xml")
+                + read("app/src/mobile/res/layout-sw600dp-land/activity_video.xml");
         String leanback = read("app/src/main/res/layout/activity_video_tv.xml");
         String mobileActivity = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
         String leanbackActivity = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
@@ -300,9 +302,9 @@ public class FollowingUiSourceTest {
         assertTrue(mobile.contains("@+id/following"));
         assertTrue(leanback.contains("@+id/following"));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/main/res/layout-land/activity_video_phone.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/main/res/layout-sw600dp/activity_video_phone.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/main/res/layout-sw600dp-land/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-land/activity_video.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-sw600dp/activity_video.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-sw600dp-land/activity_video.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_tv.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/view_tmdb_header.xml")));
         assertTrue(mobileActivity.contains("onFollowing()"));

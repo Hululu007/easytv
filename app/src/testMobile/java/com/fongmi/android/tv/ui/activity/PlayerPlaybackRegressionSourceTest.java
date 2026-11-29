@@ -407,8 +407,9 @@ public class PlayerPlaybackRegressionSourceTest {
         String mobile = readMobileJava("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
         String leanback = readLeanbackJava("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
         String tmdb = readMainJava("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java");
-        String mobileSheet = readMobileJava("com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java");
-        String leanbackSheet = readLeanbackJava("com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java");
+        // ControlDialog 已按侧拆成 dialog/{tv,phone}/ControlDialog{Tv,Phone}.java。
+        String mobileSheet = readMainJava("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java");
+        String leanbackSheet = readMainJava("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "ControlDialogTv.java");
 
         assertTrue("PlayerButtonSetting must expose the single visibility judge",
                 setting.contains("public static void apply(View view, String id, boolean available) {"));

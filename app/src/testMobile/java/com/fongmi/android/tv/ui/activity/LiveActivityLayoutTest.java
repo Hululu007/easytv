@@ -73,7 +73,8 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveControlSheetMirrorsTheCurrentLiveSourceName() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        // LiveControlDialog 已单包化迁入 main（未按侧拆名，两侧共用一个实现）。
+        Path sourcePath = mainSrcDir().resolve(Path.of(
                 "com", "fongmi", "android", "tv", "ui", "dialog", "LiveControlDialog.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String initViewBody = section(source, "protected void initView()", "protected void initEvent()");
@@ -496,7 +497,8 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveControlSheetMirrorsConfiguredButtons() throws Exception {
-        Path sourcePath = findMobileJavaPath().resolve(Path.of(
+        // LiveControlDialog 已单包化迁入 main（未按侧拆名，两侧共用一个实现）。
+        Path sourcePath = mainSrcDir().resolve(Path.of(
                 "com", "fongmi", "android", "tv", "ui", "dialog", "LiveControlDialog.java"));
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String initViewBody = section(source, "protected void initView()", "protected void initEvent()");
@@ -602,5 +604,11 @@ public class LiveActivityLayoutTest {
         Path moduleRelative = Path.of("src", "mobile", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "mobile", "java");
+    }
+
+    private static Path mainSrcDir() {
+        Path moduleRelative = Path.of("src", "main", "java");
+        if (Files.exists(moduleRelative)) return moduleRelative;
+        return Path.of("app", "src", "main", "java");
     }
 }

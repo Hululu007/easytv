@@ -42,7 +42,9 @@ public class DanmakuBundleEndpointSourceTest {
         // 输入框回填若用 getEffectiveApiUrl()，用户不改直接确定，putApiUrl 会把运行时的本机
         // 回环地址固化进 prefs——换包后就是一个死地址，且再也不回退。
         for (String flavor : new String[]{"leanback", "mobile"}) {
-            String source = read(sourcePath(flavor, "java", "com", "fongmi", "android", "tv", "ui", "dialog", "DanmakuApiDialog.java"));
+            String source = read(sourcePath("main", "java", "com", "fongmi", "android", "tv", "ui", "dialog",
+                    "tv".equals(flavor) ? "tv" : "phone",
+                    "tv".equals(flavor) ? "DanmakuApiDialogTv.java" : "DanmakuApiDialogPhone.java"));
             String initView = methodBody(source, "protected void initView()", "protected void initEvent()");
             // 只看真正回填的那一行；方法体里的注释会提到被排除的方法名。
             String prefill = initView.lines().filter(line -> line.contains("binding.text.setText(")).findFirst().orElse("");

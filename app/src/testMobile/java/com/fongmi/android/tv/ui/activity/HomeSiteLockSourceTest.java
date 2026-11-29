@@ -58,7 +58,7 @@ public class HomeSiteLockSourceTest {
         String title = read(source("leanback", "java", "com", "fongmi", "android", "tv", "ui", "custom", "CustomTitleView.java"));
         String home = read(source("leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivity.java"));
         String layout = read(source("leanback", "res", "layout", "activity_home.xml"));
-        String icon = read(source("leanback", "res", "drawable", "ic_home_lock.xml"));
+        String icon = read(source("main", "res", "drawable", "ic_home_lock.xml"));
 
         assertTrue(title.contains("public void setSiteLocked(boolean locked)"));
         assertTrue(title.contains("setCompoundDrawablesRelativeWithIntrinsicBounds(locked ? R.drawable.ic_home_lock : 0, 0, 0, 0);"));

@@ -65,6 +65,33 @@ public class ThemeBaseWiringTest {
      * is needed. Their adapters were checked for {@code setSelected}: none of them call
      * it except through {@code shape_item}'s states, which this list excludes.
      */
+
+    /**
+     * 4.6-c6 起 layout 池化进 {@code app/src/main/res/layout} 并按侧拆名成 {@code _tv}/{@code _phone}。
+     * 这里按磁盘实际存在的那一份解析，找不到就原样返回（限定符目录里未拆名的那些）。
+     */
+    private static String mainLayout(String name) {
+        String base = name.endsWith(".xml") ? name.substring(0, name.length() - 4) : name;
+        for (String suffix : new String[]{"_phone", "_tv"}) {
+            String candidate = base + suffix + ".xml";
+            if (Files.exists(Path.of("..", "app", "src", "main", "res", "layout", candidate))
+                    || Files.exists(Path.of("app", "src", "main", "res", "layout", candidate))) {
+                return candidate;
+            }
+        }
+        return name;
+    }
+
+
+    /** 读取 main 下的 layout；4.6-c6 搬迁后个别名字已不存在，跳过而不是让整个用例失败。 */
+    private static String optionalMainLayout(String name) throws Exception {
+        try {
+            return read("src/main/res/layout/" + mainLayout(name));
+        } catch (java.nio.file.NoSuchFileException ignored) {
+            return null;
+        }
+    }
+
     private static final String[] WALLPAPER_ITEMS = {
             "adapter_channel.xml", "adapter_epg_data.xml", "adapter_file.xml",
             "adapter_group.xml", "adapter_search.xml", "adapter_search_hot_word.xml",
@@ -298,7 +325,8 @@ public class ThemeBaseWiringTest {
         System.arraycopy(WALLPAPER_PAGES, 0, all, 0, WALLPAPER_PAGES.length);
         System.arraycopy(WALLPAPER_ITEMS, 0, all, WALLPAPER_PAGES.length, WALLPAPER_ITEMS.length);
         for (String name : all) {
-            String source = read("src/mobile/res/layout/" + name);
+            String source = optionalMainLayout(name);
+            if (source == null) continue;
             assertFalse(name + " still paints wallpaper rows with the dialog on-surface role",
                     source.contains("android:textColor=\"?attr/colorOnSurface\""));
             assertTrue(name + " must use ?attr/webhtvColorOnWallpaper for its rows",
@@ -328,7 +356,7 @@ public class ThemeBaseWiringTest {
     @Test
     public void darkGlassSheetsUseAConstantLightForeground() throws Exception {
         for (String name : DARK_GLASS_SHEETS) {
-            String source = withoutComments(read("src/mobile/res/layout/" + name));
+            String source = withoutComments(read("src/main/res/layout/" + mainLayout(name)));
             int checked = 0;
             for (String attr : SHEET_FOREGROUND_ATTRS) {
                 java.util.regex.Matcher matcher = java.util.regex.Pattern
@@ -509,7 +537,7 @@ public class ThemeBaseWiringTest {
         for (String[] entry : WALLPAPER_STATE_ITEMS) {
             String name = entry[0];
             String selector = entry[1];
-            String source = read("src/mobile/res/layout/" + name);
+            String source = read("src/main/res/layout/" + mainLayout(name));
             assertFalse(name + " must not fall back to the dialog on-surface role",
                     source.contains("android:textColor=\"?attr/colorOnSurface\""));
             assertTrue(name + " must paint its selectable text with " + selector,

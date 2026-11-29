@@ -13,8 +13,8 @@ public class MultiThreadProxyPlayerUiSourceTest {
 
     @Test
     public void mobileAndLeanbackPlayersExposeConfigurableMultiThreadButton() throws Exception {
-        String mobileLayout = read("mobile", "res", "layout", "view_control_vod_action.xml");
-        String leanbackLayout = read("leanback", "res", "layout", "view_control_vod_action.xml");
+        String mobileLayout = read("main", "res", "layout", "view_control_vod_action_phone.xml");
+        String leanbackLayout = read("main", "res", "layout", "view_control_vod_action_tv.xml");
         String mobile = read("mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
         String leanback = read("leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
         String fusionLayout = read("main", "res", "layout", "activity_tmdb_detail.xml");

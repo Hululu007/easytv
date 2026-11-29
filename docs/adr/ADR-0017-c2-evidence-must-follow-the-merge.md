@@ -199,3 +199,49 @@ c6 之后 `VideoActivityPhone` / `VideoActivityTv` **自己就是** VideoActivit
 修复：默认 `values*/` 放回 mobile 的紧凑版，`values*-television/` 放长版——
 与 c6 为其他资源建立的同一套「默认=手机、-television=TV」分割一致。
 这与 `81c538a` 的手机主题链断裂同属一类：flavour 覆盖在合并中被静默丢弃。
+
+---
+
+# 追加四（2026-11-30，4.6-c6 批次 1c 第七至十轮）
+
+## 产品修复（不是测试问题）
+
+### TV banner 丢失（`cd186bb`）
+
+`AppBrandingContractTest.tvBannerIsProvidedPerDensityAtFullResolution` 要求清单里有 **2 个**
+`android:banner`：`<application>` 一个、启动器 alias 一个。c5 合并两侧清单时只保留了 alias 的，
+`<application android:banner>` 丢失。
+
+后果：alias 覆盖启动器磁贴，但 `<application android:banner>` 是 TV 桌面在 alias 之外的**回退图**，
+缺了它会让应用条目本身没有横幅。已在 `<application>` 上恢复 `@mipmap/ic_banner`，并复验
+`badging-gate` 仍全绿（banner 不影响 `uses-feature`）。
+
+这是本轮第三处同源缺陷——与手机主题链（`81c538a`）、手机季标签（`1ad0428`）一样，
+都是 **flavour 覆盖在 res/manifest 合并中被静默丢弃**。
+
+## 删除 / 合并的对比锁
+
+### MERGE：`ProductContractTest.deviceTypeIsZeroOnTvBuilds`
+
+- **原断言**：TV 构建下 `Product.getDeviceType()` 恒为 0。
+- **为什么不能保留**：c6 后同一个 APK 覆盖两种设备，`getDeviceType()` 读的是运行期
+  `DeviceModePolicy`，编译期 flavour 已不存在，"TV 构建"这个前提消失。
+- **合并形态**：改为断言**映射契约**——`DeviceModePolicy.isTv()` 为真时 0、否则 1。
+  这仍是 `bean/Device.java` 持久化语义的有效锁，只是不再绑定构建期。
+
+### DELETE：无（本轮没有需要整条删除的对比锁）
+
+## 保留但改读目标 / 修正字面量
+
+| 测试 | 改成 | 理由 |
+|---|---|---|
+| `FullscreenMenuKeyTest` | `leanback(...)` 走 `resolveForSide` | 原先拼 `src/main/java/.../VideoActivity.java`（壳） |
+| `VodActivityCategoryEdgeTest` | `FolderFragment.CategoryEdgeHost` → `FolderFragmentTv.CategoryEdgeHost` | fragment 按侧拆名 |
+| `TrackDialogTest` × 2 方法 | `binding.<view>` → `this.<view>` | TrackDialog 合并为单实现后直接持有 View 字段 |
+| `AppBrandingContractTest` × 3 方法 | 读 `app/src/main/AndroidManifest.xml` | c5 后只有一份清单；`app_name` label 期望 2 → 3（application + 两个 alias）|
+
+## 关于 flaky（批次 1d）
+
+`MpvFontConfigTest.writeIfChanged_...` 单跑三次全部失败，判定为**稳定失败**（Windows 临时文件
+提交语义），不是 flaky，保留在 `known_failures`、不进 `flaky-tests.md` 的待办区。
+判定过程与结论见 `docs/tasks/flaky-tests.md`。

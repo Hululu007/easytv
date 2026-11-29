@@ -168,13 +168,13 @@ public class VideoWallPlaybackCostTest {
         Path app = Files.exists(Path.of("src", "main")) ? Path.of(".") : Path.of("app");
         Path direct = app.resolve(Path.of("src", sourceSet, "java", "com", "fongmi", "android", "tv", file));
         if (Files.exists(direct)) return new String(Files.readAllBytes(direct), StandardCharsets.UTF_8);
-        // Most flavour classes moved into main without a rename; only the ones that
-        // were split into Tv/Phone twins gained a suffix. Try the plain name first.
-        Path plain = app.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", file));
-        if (Files.exists(plain)) return new String(Files.readAllBytes(plain), StandardCharsets.UTF_8);
+        // 后缀优先：裸名在 c6 之后是只做分派的转发壳，它真实存在，先试裸名会
+        // 永远命中壳。没被拆分的类则回退到裸名。
         String side = "mobile".equals(sourceSet) ? "Phone" : "Tv";
         String suffixed = file.endsWith(".java") ? file.replace(".java", side + ".java") : file;
         Path moved = app.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", suffixed));
-        return new String(Files.readAllBytes(moved), StandardCharsets.UTF_8);
+        if (Files.exists(moved)) return new String(Files.readAllBytes(moved), StandardCharsets.UTF_8);
+        Path plain = app.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", file));
+        return new String(Files.readAllBytes(plain), StandardCharsets.UTF_8);
     }
 }

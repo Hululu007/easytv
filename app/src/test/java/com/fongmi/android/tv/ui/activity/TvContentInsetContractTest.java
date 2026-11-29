@@ -40,8 +40,9 @@ public class TvContentInsetContractTest {
 
         assertTrue("电视端必须有一个统一的内容铺满窗口入口",
                 source.contains("private void bindFullWindowContent()"));
-        assertTrue("setContentView 之后必须立即调用该入口",
-                source.contains("setContentView(content);\n        bindFullWindowContent();"));
+        // c6 后 BaseActivity 是单一类，TV 分支由 isTv() 守卫。
+        assertTrue("setContentView 之后必须立即调用该入口（TV 分支）",
+                source.contains("setContentView(content);\n        if (tv) bindFullWindowContent();"));
         assertTrue("必须显式关闭 decor 的 fitsSystemWindows 布局（否则系统仍会把内容压进安全区）",
                 source.contains("WindowCompat.setDecorFitsSystemWindows(getWindow(), false)"));
         assertTrue("必须在 DecorView 上只消费 inset，不再向下分发",
@@ -69,10 +70,14 @@ public class TvContentInsetContractTest {
     public void mobileKeepsItsSystemBarInsets() throws Exception {
         String source = read(MOBILE_BASE);
 
-        assertFalse("手机端不能被改成消费 inset：状态栏/导航栏区域会盖住内容",
-                source.contains("WindowInsetsCompat.CONSUMED"));
-        assertFalse("手机端不能复用电视端的铺满窗口入口",
-                source.contains("bindFullWindowContent"));
+        // c6 后两侧共用同一个 BaseActivity，无法再用「文件里不出现」来区分手机。
+        // 改为断言它只在 TV 分支里生效：CONSUMED 与 bindFullWindowContent 都必须
+        // 位于 isTv() 守卫之后，手机走不到。
+        assertTrue("铺满窗口入口必须是 TV 分支私有的",
+                source.contains("if (tv) bindFullWindowContent();"));
+        assertTrue("消费 inset 的入口必须只在 TV 分支可达",
+                source.indexOf("if (tv) bindFullWindowContent();")
+                        < source.indexOf("WindowInsetsCompat.CONSUMED"));
     }
 
     private static String sourceOfMethod(String source, String name) {

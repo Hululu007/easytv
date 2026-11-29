@@ -175,8 +175,8 @@ public class SiteHealthReportSourceTest {
 
     @Test
     public void playbackHealthCountsSuccessOnlyAfterFirstFrame() throws Exception {
-        String leanback = read(sourcePath("leanback", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(sourcePath("mobile", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideJava("leanback", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
+        String mobile = readSideJava("mobile", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
 
         for (String source : new String[] {leanback, mobile}) {
             String firstFrame = methodBody(source, "protected void onFirstFrameRendered()");
@@ -188,8 +188,8 @@ public class SiteHealthReportSourceTest {
 
     @Test
     public void playbackHealthRecordsTerminalErrorsAndReloadFailures() throws Exception {
-        String leanback = read(sourcePath("leanback", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(sourcePath("mobile", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideJava("leanback", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
+        String mobile = readSideJava("mobile", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
 
         for (String source : new String[] {leanback, mobile}) {
             String error = methodBody(source, "protected void onError(String msg)");
@@ -214,8 +214,8 @@ public class SiteHealthReportSourceTest {
     public void playbackAttemptsUseIndependentCounterForAdBlockRatio() throws Exception {
         String store = read(mainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "setting", "SiteHealthStore.java")));
         String dialog = read(mainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "SiteHealthReportDialog.java")));
-        String leanback = read(sourcePath("leanback", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobile = read(sourcePath("mobile", "java").resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
+        String leanback = readSideJava("leanback", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
+        String mobile = readSideJava("mobile", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
 
         assertTrue(store.contains("public static void recordPlayAttempt(String key)"));
         assertTrue(store.contains("public final int playAttempts"));
@@ -268,6 +268,14 @@ public class SiteHealthReportSourceTest {
     private static String read(Path path) throws Exception {
         if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+
+    /** 按侧读 Java 源码；c6 后同名类是转发壳，实现带 Tv/Phone 后缀。 */
+    private static String readSideJava(String flavor, String... parts) throws Exception {
+        return new String(Files.readAllBytes(
+                SourcePaths.resolveForSide("src/main/java/" + String.join("/", parts), flavor)),
+                StandardCharsets.UTF_8);
     }
 
     private static Path mainJavaPath() {

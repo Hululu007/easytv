@@ -189,8 +189,9 @@ public class BrightnessPolicyTest {
         assertTrue("CustomKeyDown must expose release()", release >= 0);
         assertTrue("release must hand brightness back to the system",
                 gesture.indexOf("applyWindowBrightness(BrightnessPolicy.FOLLOW_SYSTEM);", release) > release);
-        for (String activity : new String[]{"VideoActivity", "LiveActivity"}) {
-            String source = readMobileSource("ui/activity/" + activity + ".java");
+        // c6 后裸名是转发壳，实现在 XxxPhone；release 调用写在实现里。
+        for (String activity : new String[]{"VideoActivityPhone", "LiveActivityPhone"}) {
+            String source = readMainSource("ui/activity/" + activity + ".java");
             assertTrue(activity + " must release the gesture controller on destroy",
                     source.contains("if (mKeyDown != null) mKeyDown.release();"));
         }

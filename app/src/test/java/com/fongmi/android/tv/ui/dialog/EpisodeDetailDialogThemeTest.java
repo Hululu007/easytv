@@ -32,8 +32,8 @@ public class EpisodeDetailDialogThemeTest {
         assertTrue("TV episode detail must resolve the configured TMDB detail theme",
                 source.contains("Setting.resolveTmdbDetailLightTheme(Setting.getTmdbDetailTheme()"));
 
-        int firstLayout = source.indexOf("View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail, null);");
-        int secondLayout = source.indexOf("View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail, null);", firstLayout + 1);
+        int firstLayout = source.indexOf("View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail_tv, null);");
+        int secondLayout = source.indexOf("View view = LayoutInflater.from(activity).inflate(R.layout.dialog_episode_detail_tv, null);", firstLayout + 1);
         assertThemeAppliedBeforeShow(source, firstLayout, secondLayout, "episode detail");
         assertThemeAppliedBeforeShow(source, secondLayout, source.indexOf("private static void showSimpleDialog", secondLayout), "movie detail");
     }

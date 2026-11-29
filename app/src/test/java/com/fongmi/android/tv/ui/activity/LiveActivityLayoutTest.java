@@ -28,13 +28,12 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveControlSourceButtonShowsTheCurrentLiveSourceName() throws Exception {
-        assertLiveSourceLabelFollowsHome(findMobileJavaPath());
-        assertLiveSourceLabelFollowsHome(findLeanbackJavaPath());
+        assertLiveSourceLabelFollowsHome(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertLiveSourceLabelFollowsHome(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertLiveSourceLabelFollowsHome(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertLiveSourceLabelFollowsHome(Path sourcePath) throws Exception {
+
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String getLiveBody = section(source, "private void getLive()", "private void setSource(Live live)");
         String setSourceBody = section(source, "private void setSource(Live live)", "private void renderLive(Live live)");
@@ -246,13 +245,12 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveConfigInitializationUsesRuntimeStateForMobileAndLeanback() throws Exception {
-        assertLiveConfigInitializationUsesRuntimeState(findMobileJavaPath());
-        assertLiveConfigInitializationUsesRuntimeState(findLeanbackJavaPath());
+        assertLiveConfigInitializationUsesRuntimeState(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertLiveConfigInitializationUsesRuntimeState(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertLiveConfigInitializationUsesRuntimeState(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertLiveConfigInitializationUsesRuntimeState(Path sourcePath) throws Exception {
+
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String checkLiveBody = section(source, "private void checkLive()", "private Callback getCallback()");
 
@@ -269,13 +267,12 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveParseFailureUsesSourceFallbackForMobileAndLeanback() throws Exception {
-        assertLiveParseFailureUsesSourceFallback(findMobileJavaPath());
-        assertLiveParseFailureUsesSourceFallback(findLeanbackJavaPath());
+        assertLiveParseFailureUsesSourceFallback(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertLiveParseFailureUsesSourceFallback(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertLiveParseFailureUsesSourceFallback(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertLiveParseFailureUsesSourceFallback(Path sourcePath) throws Exception {
+
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String renderLiveBody = section(source, "private void renderLive(Live live)", "private void setGroup(Live live)");
 
@@ -293,13 +290,11 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void sourceHttpErrorBypassesPlayerRetriesWhenFallbackIsEnabledForMobileAndLeanback() throws Exception {
-        assertSourceHttpErrorBypassesPlayerRetries(findMobileJavaPath());
-        assertSourceHttpErrorBypassesPlayerRetries(findLeanbackJavaPath());
+        assertSourceHttpErrorBypassesPlayerRetries(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertSourceHttpErrorBypassesPlayerRetries(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertSourceHttpErrorBypassesPlayerRetries(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertSourceHttpErrorBypassesPlayerRetries(Path sourcePath) throws Exception {
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String method = section(source, "protected boolean onSourceHttpError(int statusCode, String msg)", "protected void onError(String msg)");
 
@@ -314,13 +309,16 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void playbackErrorCancelsStaleBufferingFallbackForMobileAndLeanback() throws Exception {
-        assertPlaybackErrorCancelsStaleBufferingFallback(findMobileJavaPath());
-        assertPlaybackErrorCancelsStaleBufferingFallback(findLeanbackJavaPath());
+        // c6 之后同名 LiveActivity.java 只剩转发壳，实现分别在 LiveActivityPhone/Tv。
+        assertPlaybackErrorCancelsStaleBufferingFallback(
+                resolveSidePhone(findMobileJavaPath(),
+                        Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertPlaybackErrorCancelsStaleBufferingFallback(
+                resolveSideTv(findLeanbackJavaPath(),
+                        Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertPlaybackErrorCancelsStaleBufferingFallback(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertPlaybackErrorCancelsStaleBufferingFallback(Path sourcePath) throws Exception {
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String onErrorBody = section(source, "protected void onError(String msg)", "protected void onReload(String msg)");
 
@@ -333,13 +331,12 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void lineFallbackExhaustionKeepsErrorFeedbackForMobileAndLeanback() throws Exception {
-        assertLineFallbackExhaustionKeepsErrorFeedback(findMobileJavaPath());
-        assertLineFallbackExhaustionKeepsErrorFeedback(findLeanbackJavaPath());
+        assertLineFallbackExhaustionKeepsErrorFeedback(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertLineFallbackExhaustionKeepsErrorFeedback(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
-    private static void assertLineFallbackExhaustionKeepsErrorFeedback(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertLineFallbackExhaustionKeepsErrorFeedback(Path sourcePath) throws Exception {
+
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
 
         String advanceBody = section(source, "private boolean advanceLineForFallback()", "private boolean isLineFallbackExhausted()");
@@ -381,12 +378,11 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void playbackEndStaysOnCurrentChannelForMobileAndLeanback() throws Exception {
-        assertPlaybackEndStaysOnCurrentChannel(findMobileJavaPath());
-        assertPlaybackEndStaysOnCurrentChannel(findLeanbackJavaPath());
+        assertPlaybackEndStaysOnCurrentChannel(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertPlaybackEndStaysOnCurrentChannel(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
-    private static void assertPlaybackEndStaysOnCurrentChannel(Path javaRoot) throws Exception {
-        Path sourcePath = javaRoot.resolve(Path.of(
-                "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java"));
+    private static void assertPlaybackEndStaysOnCurrentChannel(Path sourcePath) throws Exception {
+
         String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
         String checkEndedBody = section(source, "private void checkEnded()", "private void setTrackVisible()");
 
@@ -416,8 +412,8 @@ public class LiveActivityLayoutTest {
 
     @Test
     public void liveActionBarFollowsPlayerButtonSettings() throws Exception {
-        assertLiveActionBarFollowsPlayerButtonSettings(findMobileJavaPath());
-        assertLiveActionBarFollowsPlayerButtonSettings(findLeanbackJavaPath());
+        assertLiveActionBarFollowsPlayerButtonSettings(resolveSidePhone(findMobileJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        assertLiveActionBarFollowsPlayerButtonSettings(resolveSideTv(findLeanbackJavaPath(), Path.of("com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
     }
 
     private static void assertLiveActionBarFollowsPlayerButtonSettings(Path javaRoot) throws Exception {

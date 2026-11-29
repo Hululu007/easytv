@@ -414,11 +414,11 @@ public class DialogGlassChipStyleTest {
     }
 
     private static String readLeanbackResource(String type, String file) throws Exception {
-        return read(findAppPath().resolve(Path.of("src", "leanback", "res", type, file)));
+        return read(findAppPath().resolve(Path.of("src", "main", "res", type, file)));
     }
 
     private static String readMobileResource(String type, String file) throws Exception {
-        return read(findAppPath().resolve(Path.of("src", "mobile", "res", type, file)));
+        return read(findAppPath().resolve(Path.of("src", "main", "res", type, file)));
     }
 
     private static Path findAppPath() {

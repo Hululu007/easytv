@@ -120,7 +120,7 @@ public class SiteDialogLayoutTest {
 
 
     private static Path findLeanbackLayoutPath() {
-        Path moduleRelative = Path.of("src", "leanback", "res", "layout");
+        Path moduleRelative = Path.of("src", "main", "res", "layout");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "leanback", "res", "layout");
     }

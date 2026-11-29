@@ -86,7 +86,7 @@ public class SettingPlaybackDefaultsTest {
         String mobileHome = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivityPhone.java")));
         String mobileSetting = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java")));
         String leanbackSetting = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java")));
-        String leanbackManifest = read(root.resolve(Path.of("src", "leanback", "AndroidManifest.xml")));
+        String leanbackManifest = read(root.resolve(Path.of("src", "main", "AndroidManifest.xml")));
 
         assertTrue(mobileHome.contains("case 7 -> SettingTmdbFragment.newInstance()"));
         assertTrue(mobileHome.contains("case 8 -> SettingAiFragment.newInstance()"));
@@ -191,7 +191,7 @@ public class SettingPlaybackDefaultsTest {
         String mobileHome = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivityPhone.java")));
         String mobileSetting = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java")));
         String leanbackSetting = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java")));
-        String leanbackManifest = read(root.resolve(Path.of("src", "leanback", "AndroidManifest.xml")));
+        String leanbackManifest = read(root.resolve(Path.of("src", "main", "AndroidManifest.xml")));
 
         assertTrue(mobileHome.contains("case 9 -> SettingAdFragment.newInstance()"));
         assertTrue(mobileHome.contains("mManager.isVisible(9)"));

@@ -93,7 +93,7 @@ public class RecommendationFeedbackManagementLayoutTest {
 
 
     private static Path findMobileResPath() {
-        Path moduleRelative = Path.of("src", "mobile", "res");
+        Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "mobile", "res");
     }
@@ -122,7 +122,7 @@ public class RecommendationFeedbackManagementLayoutTest {
 
 
     private static Path findLeanbackResPath() {
-        Path moduleRelative = Path.of("src", "leanback", "res");
+        Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "leanback", "res");
     }

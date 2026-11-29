@@ -262,7 +262,7 @@ public class EpisodeDetailDialogThemeTest {
 
 
     private static Path findLeanbackResPath() {
-        Path moduleRelative = Path.of("src", "leanback", "res");
+        Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "leanback", "res");
     }

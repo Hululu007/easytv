@@ -40,7 +40,7 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void mobileNativePlayerRemovesTheSeparateDisplayEntry() throws Exception {
         Path root = moduleRoot();
-        String controls = read(root.resolve(Path.of("src",  "mobile", "main", "res", "layout", "view_control_vod_phone.xml")));
+        String controls = read(root.resolve(Path.of("src", "main", "main", "res", "layout", "view_control_vod_phone.xml")));
         String activity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
 
         assertFalse("the player toolbar must not keep a duplicate screen-display button", controls.contains("@+id/display"));

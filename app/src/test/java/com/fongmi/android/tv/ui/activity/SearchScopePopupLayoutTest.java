@@ -111,13 +111,13 @@ public class SearchScopePopupLayoutTest {
 
 
     private static Path findLeanbackResPath() {
-        Path moduleRelative = Path.of("src", "leanback", "res");
+        Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "leanback", "res");
     }
 
     private static Path findJavaPath() {
-        Path moduleRelative = Path.of("src", "mobile", "java");
+        Path moduleRelative = Path.of("src", "main", "java");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "mobile", "java");
     }

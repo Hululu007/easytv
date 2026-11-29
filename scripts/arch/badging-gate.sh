@@ -100,6 +100,34 @@ for apk in "${apks[@]}"; do
   fi
 done
 
+
+# 组件清单断言（2026-11-29 新增，起因见 docs/tasks/T6-4.6-c6-remaining-strongly-connected.md §18）
+#
+# 背景：一次 Manifest 合并（commit 35a42d9）用 tools:node="remove" 把 16 个组件从
+# 最终 APK 里彻底删掉了，而 guard.sh / 双变体 assemble / 本脚本的 uses-feature 断言
+# **全部是绿的**。装上这样的包，点播放直接 ActivityNotFoundException。
+#
+# 所以这里补一层「组件必须在场」的断言：核心 Activity 一个都不能少。
+REQUIRED_ACTIVITIES=(
+  "com.fongmi.android.tv.ui.activity.HomeActivity"
+  "com.fongmi.android.tv.ui.activity.VideoActivity"
+  "com.fongmi.android.tv.ui.activity.LiveActivity"
+  "com.fongmi.android.tv.ui.activity.SearchActivity"
+)
+
+for apk in "${apks[@]}"; do
+  xmltree="$("$AAPT" dump xmltree "$apk" AndroidManifest.xml 2>/dev/null)"
+  echo "    -- 组件清单"
+  for activity in "${REQUIRED_ACTIVITIES[@]}"; do
+    if grep -q "android:name([^)]*)=\"$activity\"" <<<"$xmltree"; then
+      echo "    OK    ${activity##*.} 在场"
+    else
+      echo "    FAIL  ${activity##*.} 缺失 ← 组件从 APK 里消失了" >&2
+      problems=$((problems + 1))
+    fi
+  done
+done
+
 if [[ $problems -gt 0 ]]; then
   echo "" >&2
   echo "BADGING GATE FAILED: $problems 项" >&2

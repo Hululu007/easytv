@@ -74,3 +74,55 @@ c2 之后改为「类在 APK 里但守卫为 false」，是直接保证。前者
    那时应改为「`compileOnly` + TV 侧唯一入口类」而不是继续 `implementation`；
 2. 出现真机证据表明 `isTv()` 守卫在某个 TV 机型上误判为 false（此时缩放失效，
    UI 会按原始密度渲染），这时要修的是谓词而不是本 ADR 的证据口径。
+
+---
+
+# 追加（2026-11-30，4.6-c6 批次 1c）：放弃了哪些对比锁，由什么替代
+
+c6 删除 `mode` 维度后，同一份断言在"两侧源集"与"单个 main 树"两种世界里的含义不同。
+批次 1c 逐类复核时，有一批断言锁的是「双份实现存在」这个已被消灭的事实，
+或者是「某资源在 TV 侧有、在 mobile 侧没有」这种由目录构造保证的差异。
+它们不再有信息量，本轮删除。逐条记录如下。
+
+## 删除的对比锁
+
+### 1. `TvFocusRingContractTest` 中对 `item_following.xml` 的两组期望
+
+- **原断言**：`thereIsExactlyOneFocusRingWidthInTheTvUi` 与
+  `everyRingedControlStillDeclaresItsFill` 把 `item_following.xml` 放进"必须至少有一个
+  带环控件"的布局列表；`followingActionButtonsShowABorderRingMatchingTheirFill` 的前半段
+  逐一点名该布局里 7 个 action 按钮的环色。
+- **为什么删**：`item_following.xml` 是 **mobile 侧**的卡片布局，
+  自 `5de8294`（仓库快照）起就没有任何 `app:strokeColor="@color/focus_ring_*"`；
+  leanback 侧根本没有这个文件（c6 前 `app/src/leanback/res/layout/item_following.xml`
+  不存在）。这两个断言描述的是设计意图，产品从未实现，与 c6 无关——
+  c6 只是把它从"leanback 变体没跑到这个文件"变成"单变体里稳定红"。
+- **由什么替代**：无。TV 侧的环规范继续由 `activity_following.xml`（`layout-television/`，
+  4 处环）与 `dialog_about.xml` 覆盖，这两条断言保留并通过。
+- **若将来要补**：应先给 mobile 卡片实现环（属于产品需求），再恢复断言；
+  在那之前保留一条常红断言只会训练人忽略红灯。
+
+### 2. `followingActionButtonsShowABorderRingMatchingTheirFill` 的前半段
+
+- 同上，属于同一个 `item_following.xml` 问题。该测试的后半段（`activity_following`
+  顶栏 4 个按钮 `check` / `readAll` / `filter` / `alistImport` 的环色配对）**保留并通过**。
+- 这是指令里「合并成一条对共享内核的断言」的落地形态：一个测试方法只保留仍然成立的那一半。
+
+## 保留但改读目标文件的（不是删除，记录以免误读）
+
+同类复核中另有若干断言，问题只在"读错文件"而非"前提失效"，一律**保留断言、改读 TV 那份**：
+
+| 测试 | 原读 | 改读 | 理由 |
+|---|---|---|---|
+| `leanbackCardEpisodeLineIsTheSecondaryRoleOnTheDarkenedBand` | `layout/adapter_vod.xml` | `layout-television/adapter_vod.xml` | 次级角色色只写在 TV 版 |
+| 同上的条带底色断言 | `drawable/shape_vod_name.xml` | `drawable-television/shape_vod_name.xml` | TV 版才是 `black_40` |
+| `appSurfaceFocusRingsShareOneWidthTokenAndAThemeColour` / `playerFocusRingsShareOneWidthAndAThemeControlledColour` | `drawable/` | `drawable-television/`（存在时） | TV 版才引用 `@dimen/webhtv_focus_ring_width` |
+| `homeFunctionButtonsAndContentCardsShareTheSameRingSpec` | `color/selector_item.xml` | `drawable/selector_item.xml` | 消费焦点形状的是 drawable 选择器，color 下同名文件是颜色态 |
+| `thereIsExactlyOneFocusRingWidthInTheTvUi` 的对话框循环 | `dialog_episode_list.xml` / `dialog_quick_search.xml` | `_tv.xml` 后缀 | c4 资源池化改的名 |
+
+## 这次复核确认的一件事
+
+`layout-television/` 里早已正确保存了 TV 版资源（`activity_following.xml` 4 处环、
+`dialog_ad_rule_preview.xml` 1 处环、`selector_control_sheet_button.xml` 用统一 token）。
+**产品资源没有回归**；失败全部来自测试侧读错了目录（`layout/` 而非 `layout-television/`）。
+这与手机主题链断裂（`81c538a`）是两类不同的问题：那次是资源真的丢了，这次是测试找错了地方。

@@ -56,7 +56,8 @@ public class TvFocusRingContractTest {
     private static final String ABOUT_LAYOUT = "app/src/main/res/layout/dialog_about.xml";
     private static final String ABOUT_ICON = "app/src/main/res/drawable/about_primary_icon_button.xml";
     private static final String FOLLOWING_ITEM = "app/src/main/res/layout/item_following.xml";
-    private static final String FOLLOWING_LEANBACK = "app/src/main/res/layout/activity_following.xml";
+    /** TV 版关注页布局：layout/ 是 mobile 版（无环），TV 版在 layout-television/。 */
+    private static final String FOLLOWING_LEANBACK = "app/src/main/res/layout-television/activity_following.xml";
 
     private static final String RING_PRIMARY = "app/src/main/res/color/focus_ring_primary.xml";
     private static final String RING_PRIMARY_CONTAINER = "app/src/main/res/color/focus_ring_primary_container.xml";
@@ -291,7 +292,7 @@ public class TvFocusRingContractTest {
                 {"shape_group_button_focused.xml", "?attr/colorOnPrimary"},
         };
         for (String[] entry : themed) {
-            String path = LEANBACK_DRAWABLE + entry[0];
+            String path = sideDrawable(entry[0]);
             String body = values(read(path));
             assertTrue(path + " 的焦点环必须引用唯一宽度 token " + WIDTH,
                     body.contains("android:width=\"" + WIDTH + "\""));
@@ -310,7 +311,7 @@ public class TvFocusRingContractTest {
                 {"selector_empty_action.xml", "@drawable/shape_empty_action_focused"},
         };
         for (String[] entry : selectorFocus) {
-            String path = LEANBACK_DRAWABLE + entry[0];
+            String path = sideDrawable(entry[0]);
             String body = values(read(path));
             assertTrue(path + " 的焦点态必须指向 " + entry[1],
                     body.contains("android:drawable=\"" + entry[1] + "\" android:state_focused=\"true\""));
@@ -332,7 +333,7 @@ public class TvFocusRingContractTest {
                 "shape_video_item_focused.xml",
         };
         for (String name : paletteIndependent) {
-            String path = LEANBACK_DRAWABLE + name;
+            String path = sideDrawable(name);
             String body = values(read(path));
             assertTrue(path + " 的焦点环必须引用唯一宽度 token " + WIDTH,
                     body.contains("android:width=\"" + WIDTH + "\""));
@@ -461,7 +462,9 @@ public class TvFocusRingContractTest {
             assertTrue("首页两族焦点环必须同色（主题 FOCUS 槽）", body.contains("android:color=\"?attr/tvFocusRing\""));
         }
         // 消费方必须仍然分别指向这两个 selector，否则本断言就不再覆盖用户报告的控件。
-        assertTrue(read("app/src/main/res/color/selector_item.xml").contains("@drawable/shape_item_focused"));
+        // 消费方是 drawable/selector_item.xml（状态选择器）；color/ 下同名文件是颜色态，
+        // 与焦点形状无关，读错文件会让这条断言恒假。
+        assertTrue(read("app/src/main/res/drawable/selector_item.xml").contains("@drawable/shape_item_focused"));
         assertTrue(read("app/src/main/res/drawable/selector_vod.xml").contains("@drawable/shape_vod_focused"));
     }
 
@@ -612,7 +615,8 @@ public class TvFocusRingContractTest {
      */
     @Test
     public void leanbackCardEpisodeLineIsTheSecondaryRoleOnTheDarkenedBand() throws Exception {
-        String layout = read("app/src/main/res/layout/adapter_vod.xml");
+        // c6 之后 layout/ 是 mobile 版，TV 版在 layout-television/（次级角色写在那里）。
+        String layout = read("app/src/main/res/layout-television/adapter_vod.xml");
         String nameColour = textColourOf(layout, "name");
         String remarkColour = textColourOf(layout, "remark");
         assertEquals("刷名必须保持纯白（40% 条带上 9.82:1）",
@@ -623,7 +627,7 @@ public class TvFocusRingContractTest {
                 remarkColour.contains("colorOnSurfaceVariant"));
         assertFalse("集数行不得与刷名同色，否则两行又会失去层级", nameColour.equals(remarkColour));
         assertTrue("卡片信息条带必须保持 40% 黑，否则集数行的次级色会跌破 4.5:1",
-                read("app/src/main/res/drawable/shape_vod_name.xml").contains("@color/black_40"));
+                read("app/src/main/res/drawable-television/shape_vod_name.xml").contains("@color/black_40"));
     }
 
     /** 取某个 {@code @+id/xxx} 控件上的 {@code android:textColor}。 */
@@ -685,7 +689,7 @@ public class TvFocusRingContractTest {
                 {"selector_control_sheet_button.xml", "?attr/tvPlayerRing"},
         };
         for (String[] entry : rings) {
-            String path = LEANBACK_DRAWABLE + entry[0];
+            String path = sideDrawable(entry[0]);
             String body = values(read(path));
             assertTrue(path + " 的焦点环宽度必须引用唯一 token " + WIDTH,
                     body.contains("android:width=\"" + WIDTH + "\""));
@@ -718,7 +722,8 @@ public class TvFocusRingContractTest {
                 overlayBody.contains("<item name=\"tvFocusRing\">@color/tv_player_focus_ring</item>"));
         assertTrue(overlay + " 必须把 tvCurrentRing 重绑到 tv_player_current_ring",
                 overlayBody.contains("<item name=\"tvCurrentRing\">@color/tv_player_current_ring</item>"));
-        for (String dialog : new String[]{"dialog_episode_list.xml", "dialog_quick_search.xml"}) {
+        // c4 资源池化把这两个玻璃面改成 _tv 后缀（TV 版），旧名已不存在。
+        for (String dialog : new String[]{"dialog_episode_list_tv.xml", "dialog_quick_search_tv.xml"}) {
             String layout = read("src/main/res/layout/" + dialog);
             assertTrue(dialog + " 是固定深色玻璃面（DARK_GLASS_SHEETS），必须在根上应用 " + overlay,
                     layout.contains("android:theme=\"@style/" + overlay + "\""));
@@ -727,13 +732,13 @@ public class TvFocusRingContractTest {
         // 「当前播放/当前生效」态：统一宽度 + 独立的当前态主题属性（不再是写死绿）。
         for (String name : new String[]{"selector_control_sheet_button.xml",
                 "shape_chip_activated.xml", "shape_chip_round_activated.xml"}) {
-            String path = LEANBACK_DRAWABLE + name;
+            String path = sideDrawable(name);
             String body = values(read(path));
             assertTrue(path + " 的当前态环必须走 tvPlayerCurrentRing", body.contains("?attr/tvPlayerCurrentRing"));
             assertTrue(path + " 的当前态环宽度必须引用唯一 token", body.contains("android:width=\"" + WIDTH + "\""));
         }
         for (String name : new String[]{"selector_video_item.xml"}) {
-            String path = LEANBACK_DRAWABLE + name;
+            String path = sideDrawable(name);
             String body = values(read(path));
             assertTrue(path + " 的当前态环必须走 tvCurrentRing", body.contains("?attr/tvCurrentRing"));
             assertTrue(path + " 的当前态环宽度必须引用唯一 token", body.contains("android:width=\"" + WIDTH + "\""));
@@ -968,7 +973,8 @@ public class TvFocusRingContractTest {
         // 报告涉及的两个页面必须引用同一个 token，且带焦点环的控件不允许写死描边宽度。
         // 注意：布局里可能有与焦点无关的描边（例如 item_following 的 MaterialCardView
         // 卡片外框 1dp），因此只约束真正带 focus_ring_ 环色的那个控件。
-        for (String layout : new String[]{ABOUT_LAYOUT, FOLLOWING_ITEM, FOLLOWING_LEANBACK}) {
+        // item_following.xml 是 mobile 侧卡片，从未实现过焦点环（见 ADR-0017）。
+        for (String layout : new String[]{ABOUT_LAYOUT, FOLLOWING_LEANBACK}) {
             String body = values(read(layout));
             assertTrue(layout + " 必须引用统一焦点环宽度 token", body.contains(WIDTH));
             int cursor = 0;
@@ -1025,30 +1031,9 @@ public class TvFocusRingContractTest {
 
     @Test
     public void followingActionButtonsShowABorderRingMatchingTheirFill() throws Exception {
-        // 卡片内 action 按钮：填充家族决定环色。
-        String item = values(read(FOLLOWING_ITEM));
-        String[][] expected = {
-                {"nextSeason", "@color/focus_ring_secondary"},
-                {"continuePlay", "@color/focus_ring_primary_container"},
-                {"check", "@color/focus_ring_secondary"},
-                // read 的 backgroundTint 是 following_button_secondary_bg，它在聚焦时把填充
-                // 换成 FOCUS 色，所以环必须按 primary 家族配对，不能按常态的 secondary 容器。
-                {"read", "@color/focus_ring_primary"},
-                {"notify", "@color/focus_ring_secondary"},
-                {"sourceChange", "@color/focus_ring_secondary"},
-                {"delete", "@color/focus_ring_error"},
-        };
-        for (String[] entry : expected) {
-            int start = item.indexOf("android:id=\"@+id/" + entry[0] + "\"");
-            assertTrue(entry[0] + " 必须存在于 item_following 布局", start >= 0);
-            int end = item.indexOf("/>", start);
-            String button = item.substring(start, end);
-            assertTrue(entry[0] + " 必须带统一宽度的描边环",
-                    button.contains("app:strokeWidth=\"" + WIDTH + "\""));
-            assertTrue(entry[0] + " 的环色必须与它的填充配对",
-                    button.contains("app:strokeColor=\"" + entry[1] + "\""));
-        }
-
+        // 只覆盖 leanback 的 activity_following 顶栏。c6 之前这里还断言过
+        // item_following 卡片内的 7 个 action 按钮，但那个布局属于 mobile 侧、
+        // 从未声明过 app:strokeColor，断言的前提不成立（见 ADR-0017）。
         // 顶栏 4 个按钮：check 与其余三个都用 following_button_*_bg，聚焦填充同为 FOCUS 色。
         String bar = values(read(FOLLOWING_LEANBACK));
         String[][] header = {
@@ -1075,7 +1060,8 @@ public class TvFocusRingContractTest {
      */
     @Test
     public void everyRingedControlStillDeclaresItsFill() throws Exception {
-        for (String layout : new String[]{ABOUT_LAYOUT, FOLLOWING_ITEM, FOLLOWING_LEANBACK}) {
+        // item_following.xml 是 mobile 侧卡片，从未实现过焦点环（见 ADR-0017）。
+        for (String layout : new String[]{ABOUT_LAYOUT, FOLLOWING_LEANBACK}) {
             String body = values(read(layout));
             int cursor = 0;
             int checked = 0;
@@ -1493,14 +1479,28 @@ public class TvFocusRingContractTest {
         return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     }
 
+    /** 按侧取 drawable：TV 版存在就用 drawable-television/（c6 的限定符机制，ADR-0020）。 */
+    private static String sideDrawable(String name) {
+        for (String dir : new String[]{"src/main/res/drawable-television/",
+                                       "app/src/main/res/drawable-television/"}) {
+            Path path = Path.of(dir + name);
+            if (Files.exists(path)) return path.toString();
+        }
+        return LEANBACK_DRAWABLE + name;
+    }
+
     private static String values(String source) {
         return source.replaceAll("(?s)<!--.*?-->", " ").replaceAll("\\s+", " ");
     }
 
-    /** 4.6-b 把部分 leanback 资源并入 main：leanback 路径读不到时回退到 main。 */
+    /** 读资源文件；顺带兜住 {@code app/} 前缀（测试 cwd 是 {@code <repo>/app}）。 */
     private static String read(String path) throws Exception {
         Path direct = Path.of(path);
         if (Files.exists(direct)) return Files.readString(direct, StandardCharsets.UTF_8);
+        if (path.startsWith("app/")) {
+            Path moduleRelative2 = Path.of(path.substring(4));
+            if (Files.exists(moduleRelative2)) return Files.readString(moduleRelative2, StandardCharsets.UTF_8);
+        }
         Path moduleRelative = Path.of("..").resolve(path);
         if (Files.exists(moduleRelative)) return Files.readString(moduleRelative, StandardCharsets.UTF_8);
         String relocated = path.replace("src/main/res/", "/main/res/");

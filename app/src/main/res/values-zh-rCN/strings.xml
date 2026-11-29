@@ -3185,4 +3185,5 @@
     <string name="apk_push_method_title">推送 APK</string>
     <string name="apk_push_method_local">选择本地 APK</string>
     <string name="apk_push_method_link">通过链接推送</string>
+    <string name="live_program_empty">暂无节目预告</string>
 </resources>

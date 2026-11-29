@@ -389,6 +389,65 @@
    "batch": "4.6-c6-homeactivity-pkg",
    "reason": "HomeActivity 改名共存的两侧依赖闭环（约 33 个 Java 文件）迁入 app/src/main，使 ui 与 ui.fragment 两个包的行数/直接类数上升。全部是原有文件的位置变化，没有新增行或类型；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 与 max_direct_classes 只统计 main。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "large_files",
+   "items": [
+    "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java",
+    "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java"
+   ],
+   "batch": "4.6-c6-liveactivity",
+   "reason": "LiveActivity 的改名共存（LiveActivityTv 2468 行 / LiveActivityPhone 1479 行迁入 main，并连带把 view_control_live / view_control_live_action / view_widget_live 三对 layout 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读。 两个文件即原 leanback/mobile 的 LiveActivity（2468/1479 行）改名后的新路径，行数未增。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.ui_to_player_files",
+   "increment": 2,
+   "batch": "4.6-c6-liveactivity",
+   "reason": "LiveActivity 的改名共存（LiveActivityTv 2468 行 / LiveActivityPhone 1479 行迁入 main，并连带把 view_control_live / view_control_live_action / view_widget_live 三对 layout 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_callsites",
+   "increment": 2,
+   "batch": "4.6-c6-liveactivity",
+   "reason": "LiveActivity 的改名共存（LiveActivityTv 2468 行 / LiveActivityPhone 1479 行迁入 main，并连带把 view_control_live / view_control_live_action / view_widget_live 三对 layout 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_files",
+   "increment": 2,
+   "batch": "4.6-c6-liveactivity",
+   "reason": "LiveActivity 的改名共存（LiveActivityTv 2468 行 / LiveActivityPhone 1479 行迁入 main，并连带把 view_control_live / view_control_live_action / view_widget_live 三对 layout 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.player_manager_files",
+   "increment": 2,
+   "batch": "4.6-c6-liveactivity",
+   "reason": "LiveActivity 的改名共存（LiveActivityTv 2468 行 / LiveActivityPhone 1479 行迁入 main，并连带把 view_control_live / view_control_live_action / view_widget_live 三对 layout 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.eventbus_files",
+   "increment": 1,
+   "batch": "4.6-c6-liveactivity",
+   "reason": "LiveActivity 的改名共存（LiveActivityTv 2468 行 / LiveActivityPhone 1479 行迁入 main，并连带把 view_control_live / view_control_live_action / view_widget_live 三对 layout 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 4000,
+   "batch": "4.6-c6-liveactivity-pkg",
+   "reason": "LiveActivityTv（2,468 行）与 LiveActivityPhone（1,479 行）迁入 app/src/main/.../ui/activity，使该包行数上升约 3,947。全部是原有文件的位置变化，没有新增行；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 只统计 main。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
+   "expires_stage": 5
   }
  ]
 }

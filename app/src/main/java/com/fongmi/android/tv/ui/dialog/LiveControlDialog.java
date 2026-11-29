@@ -18,7 +18,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.ActivityLiveBinding;
+import com.fongmi.android.tv.databinding.ActivityLivePhoneBinding;
 import com.fongmi.android.tv.databinding.DialogLiveControlBinding;
 import com.fongmi.android.tv.setting.LiveSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
@@ -33,7 +33,7 @@ public class LiveControlDialog extends BaseBottomSheetDialog {
 
     private final String[] scale;
     private DialogLiveControlBinding binding;
-    private ActivityLiveBinding parent;
+    private ActivityLivePhoneBinding parent;
     private List<TextView> displays;
 
     public LiveControlDialog() {
@@ -44,7 +44,7 @@ public class LiveControlDialog extends BaseBottomSheetDialog {
         return new LiveControlDialog();
     }
 
-    public LiveControlDialog parent(ActivityLiveBinding parent) {
+    public LiveControlDialog parent(ActivityLivePhoneBinding parent) {
         this.parent = parent;
         return this;
     }

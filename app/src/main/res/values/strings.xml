@@ -3214,4 +3214,5 @@
     <string name="apk_push_method_title">Push APK</string>
     <string name="apk_push_method_local">Choose local APK</string>
     <string name="apk_push_method_link">Push by link</string>
+    <string name="live_program_empty">No program guide</string>
 </resources>

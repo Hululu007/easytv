@@ -860,7 +860,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
         LiveConfig.load(Config.find(url, 1), new Callback() {
             @Override
             public void success() {
-                LiveActivity.start(getActivity());
+                LiveActivityTv.start(getActivity());
             }
         });
     }
@@ -1109,7 +1109,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
                 setFunc();
                 break;
             case BOOT:
-                LiveActivity.start(this);
+                LiveActivityTv.start(this);
                 break;
         }
     }
@@ -1202,7 +1202,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
                 // 内容已加载，进入第一个分类
                 openCategory(homeResult.getTypes().get(0));
             }
-        } else if (item.getResId() == R.string.home_live) LiveActivity.start(this);
+        } else if (item.getResId() == R.string.home_live) LiveActivityTv.start(this);
         else if (item.getResId() == R.string.home_keep) KeepActivity.start(this);
         else if (item.getResId() == R.string.home_following) FollowingActivity.start(this, null);
         else if (item.getResId() == R.string.home_push) PushActivity.start(this);
@@ -1356,7 +1356,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
         switch (index) {
             case 1 -> SiteDialogTv.create().action().show(this);
             case 2 -> HistoryDialog.create().vod().show(this);
-            case 3 -> LiveActivity.start(this);
+            case 3 -> LiveActivityTv.start(this);
             case 4 -> HistoryActivity.start(this);
             case 5 -> SearchActivity.start(this);
             case 6 -> PushActivity.start(this);

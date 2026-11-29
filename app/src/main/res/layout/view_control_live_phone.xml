@@ -148,7 +148,7 @@
 
         <include
             android:id="@+id/action"
-            layout="@layout/view_control_live_action"
+            layout="@layout/view_control_live_action_phone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 

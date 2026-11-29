@@ -37,7 +37,7 @@ import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Track;
-import com.fongmi.android.tv.databinding.ActivityLiveBinding;
+import com.fongmi.android.tv.databinding.ActivityLiveTvBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
@@ -87,7 +87,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnClickListener, ChannelAdapterTv.OnClickListener, EpgDataAdapterTv.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, TrackDialog.Listener, PassListener, ConfigListener, LiveListener {
+public class LiveActivityTv extends PlaybackActivity implements GroupAdapterTv.OnClickListener, ChannelAdapterTv.OnClickListener, EpgDataAdapterTv.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, TrackDialog.Listener, PassListener, ConfigListener, LiveListener {
 
     private static final long PLAYBACK_END_RETRY_DELAY = 500;
     private static final long LIVE_BUFFERING_TIMEOUT = 15000;
@@ -97,7 +97,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
         return true;
     }
 
-    private ActivityLiveBinding mBinding;
+    private ActivityLiveTvBinding mBinding;
     private ChannelAdapterTv mChannelAdapter;
     private EpgDataAdapterTv mEpgDataAdapter;
     private GroupAdapterTv mGroupAdapter;
@@ -135,7 +135,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
     private boolean mLineFallbackExhausted;
 
     public static void start(Context context) {
-        context.startActivity(new Intent(context, LiveActivity.class).putExtra("empty", LiveConfig.isEmpty()));
+        context.startActivity(new Intent(context, LiveActivityTv.class).putExtra("empty", LiveConfig.isEmpty()));
     }
 
     private boolean isEmpty() {
@@ -162,7 +162,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapterTv.OnC
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityLiveBinding.inflate(getLayoutInflater());
+        return mBinding = ActivityLiveTvBinding.inflate(getLayoutInflater());
     }
 
     @Override

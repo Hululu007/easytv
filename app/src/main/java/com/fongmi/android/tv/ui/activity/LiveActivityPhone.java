@@ -54,7 +54,7 @@ import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Track;
-import com.fongmi.android.tv.databinding.ActivityLiveBinding;
+import com.fongmi.android.tv.databinding.ActivityLivePhoneBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
@@ -114,7 +114,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapterPhone.OnClickListener, ChannelAdapterPhone.OnClickListener, EpgDataAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveControlDialog.Listener, LiveEpgDialog.Listener {
+public class LiveActivityPhone extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapterPhone.OnClickListener, ChannelAdapterPhone.OnClickListener, EpgDataAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveControlDialog.Listener, LiveEpgDialog.Listener {
 
     private static final int LIVE_PIP_WIDTH = 16;
     private static final int LIVE_PIP_HEIGHT = 9;
@@ -122,7 +122,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private static final long LIVE_BUFFERING_TIMEOUT = 15000;
     private static final String ORIENTATION_TAG = "LiveOrientation";
 
-    private ActivityLiveBinding mBinding;
+    private ActivityLivePhoneBinding mBinding;
     private ChannelAdapterPhone mChannelAdapter;
     private EpgDataAdapterPhone mEpgDataAdapter;
     private Observer<Result> mObserveUrl;
@@ -180,7 +180,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private int statusBarInset;
 
     public static void start(Context context) {
-        context.startActivity(new Intent(context, LiveActivity.class).putExtra("empty", LiveConfig.isEmpty()));
+        context.startActivity(new Intent(context, LiveActivityPhone.class).putExtra("empty", LiveConfig.isEmpty()));
     }
 
     private boolean isEmpty() {
@@ -212,7 +212,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityLiveBinding.inflate(getLayoutInflater());
+        return mBinding = ActivityLivePhoneBinding.inflate(getLayoutInflater());
     }
 
     @Override
@@ -2300,13 +2300,13 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         if (mBinding.recycler.getParent() == mBinding.getRoot()) return;
         ViewGroup parent = (ViewGroup) mBinding.recycler.getParent();
         if (parent != null) parent.removeView(mBinding.recycler);
-        if (mBinding.getRoot() instanceof LinearLayoutCompat root) {
-            LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0);
-            params.weight = 14;
-            root.addView(mBinding.recycler, Math.min(root.indexOfChild(mBinding.video) + 1, root.getChildCount()), params);
-        } else if (mBinding.getRoot() instanceof FrameLayout root) {
-            root.addView(mBinding.recycler, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
-        }
+        // ActivityLivePhoneBinding.getRoot() 的静态类型就是 LinearLayoutCompat，所以这里
+        // 不再需要 instanceof 双分支：原先的 FrameLayout 分支是给「另一种布局形态」留的，
+        // 而布局拆名后每种形态各自绑定自己那份，分支已不可能到达（javac 直接判定转型非法）。
+        LinearLayoutCompat root = mBinding.getRoot();
+        LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0);
+        params.weight = 14;
+        root.addView(mBinding.recycler, Math.min(root.indexOfChild(mBinding.video) + 1, root.getChildCount()), params);
     }
 
     private void setLiveListContainerOverlay() {

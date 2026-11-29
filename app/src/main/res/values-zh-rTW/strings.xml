@@ -3088,4 +3088,5 @@
     <string name="apk_push_method_title">推送 APK</string>
     <string name="apk_push_method_local">選擇本機 APK</string>
     <string name="apk_push_method_link">透過連結推送</string>
+    <string name="live_program_empty">暫無節目預告</string>
 </resources>

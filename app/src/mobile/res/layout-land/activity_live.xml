@@ -23,13 +23,13 @@
 
         <include
             android:id="@+id/widget"
-            layout="@layout/view_widget_live"
+            layout="@layout/view_widget_live_phone"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
         <include
             android:id="@+id/control"
-            layout="@layout/view_control_live"
+            layout="@layout/view_control_live_phone"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone" />

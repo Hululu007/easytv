@@ -261,12 +261,12 @@ public class HomeActivityPhone extends BaseActivity implements NavigationBarView
     }
 
     private boolean openLive() {
-        LiveActivity.start(this);
+        LiveActivityPhone.start(this);
         return false;
     }
 
     private boolean addShortcut(View view) {
-        ShortcutInfoCompat info = new ShortcutInfoCompat.Builder(this, getString(R.string.nav_live)).setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher)).setIntent(new Intent(Intent.ACTION_VIEW, null, this, LiveActivity.class)).setShortLabel(getString(R.string.nav_live)).build();
+        ShortcutInfoCompat info = new ShortcutInfoCompat.Builder(this, getString(R.string.nav_live)).setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher)).setIntent(new Intent(Intent.ACTION_VIEW, null, this, LiveActivityPhone.class)).setShortLabel(getString(R.string.nav_live)).build();
         PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, new Intent(this, ShortcutReceiver.class).setAction(ShortcutReceiver.ACTION), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         ShortcutManagerCompat.requestPinShortcut(this, info, pendingIntent.getIntentSender());
         return true;
@@ -302,7 +302,7 @@ public class HomeActivityPhone extends BaseActivity implements NavigationBarView
                 setNavigation();
                 break;
             case BOOT:
-                LiveActivity.start(this);
+                LiveActivityPhone.start(this);
                 break;
         }
     }

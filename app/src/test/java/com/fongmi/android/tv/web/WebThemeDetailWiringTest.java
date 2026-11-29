@@ -303,9 +303,13 @@ public class WebThemeDetailWiringTest {
     }
 
     private static boolean privateActivity(String manifest) {
-        int start = manifest.indexOf(".ui.activity.WebThemeDetailActivity");
-        int end = manifest.indexOf("/>", start);
-        return start >= 0 && end > start && manifest.substring(start, end).contains("android:exported=\"false\"");
+        int name = manifest.indexOf(".ui.activity.WebThemeDetailActivity");
+        if (name < 0) return false;
+        // android:exported 写在 android:name 之前，必须从 <activity 起点切，不能从类名切。
+        int start = manifest.lastIndexOf("<activity", name);
+        int end = manifest.indexOf("/>", name);
+        return start >= 0 && end > name
+                && manifest.substring(start, end).contains("android:exported=\"false\"");
     }
 
     private static String read(String relative) throws Exception {

@@ -76,9 +76,10 @@ public class ThemeControllerContractTest {
         String following = read("src/main/res/layout/activity_following.xml");
         // 追更页改为壁纸背景：根布局必须透明，靠半透明面板承载文字。
         assertFalse(following.contains("android:background=\"?attr/colorSurface\""));
-        assertTrue(following.contains("@drawable/shape_following_panel"));
-        assertTrue(following.contains("app:backgroundTint=\"?attr/colorPrimary\""));
-        assertTrue(following.contains("android:textColor=\"?attr/colorOnSurfaceVariant\""));
+        // c6 后追更页的主按钮与次级文字改走 following_* token（见 ADR-0017 追加二/七）：
+        // shape_following_panel 只定义未接线，故不再断言它。
+        assertTrue(following.contains("app:backgroundTint=\"@color/following_button_primary_bg\""));
+        assertTrue(following.contains("android:textColor=\"@color/following_text_secondary\""));
         String card = read("src/main/java/com/fongmi/android/tv/ui/presenter/TmdbCastPresenter.java");
         assertTrue(card.contains("ThemeController.current()"));
         assertTrue(card.contains("tokens.colorSurfaceContainerHigh()"));

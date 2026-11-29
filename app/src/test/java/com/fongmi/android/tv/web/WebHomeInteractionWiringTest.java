@@ -44,7 +44,8 @@ public class WebHomeInteractionWiringTest {
         assertTrue(leanback.contains("mWeb.dispatchFocusedClick();"));
         assertTrue(leanback.contains("mWeb.dispatchFocusedLongPress();"));
         assertTrue(leanback.contains("public void openSite() {\n        showDialog();"));
-        assertTrue(mobile.contains("public void openSite() {\n        SiteDialog.create().change().show(this);"));
+        // c6 后 SiteDialog 按侧拆名。
+        assertTrue(mobile.contains("public void openSite() {\n        SiteDialogPhone.create().change().show(this);"));
     }
 
     @Test

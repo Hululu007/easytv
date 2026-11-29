@@ -31,7 +31,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class TvStateSurfaceContractTest {
 
-    private static final String LEANBACK_EMPTY = "app/src/main/res/layout/view_empty.xml";
+    // c6 之后 layout/ 是 mobile 版，TV 版由 layout-television/ 覆盖。
+    private static final String LEANBACK_EMPTY = "app/src/main/res/layout-television/view_empty.xml";
+    // view_progress 没有 TV 变体（只有 view_empty 有），仍读 layout/。
     private static final String LEANBACK_PROGRESS = "app/src/main/res/layout/view_progress.xml";
     private static final String PROGRESS_LAYOUT =
             "app/src/main/java/com/fongmi/android/tv/ui/custom/ProgressLayout.java";
@@ -162,7 +164,7 @@ public class TvStateSurfaceContractTest {
         for (String source : new String[]{KEEP_ACTIVITY,
                 "app/src/main/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java"}) {
             assertTrue(source + " 必须注册 OnCountChanged 钩子（删除路径靠它驱动状态机）",
-                    read(source).contains("mAdapter.setOnCountChanged(count -> mBinding.progressLayout.showContent(true, count))"));
+                    read(source).contains("mAdapter.setOnCountChanged(count -> progressLayout.showContent(true, count))"));
         }
     }
 

@@ -40,8 +40,10 @@ public class TvCardBadgeContrastTest {
 
     private static final String TOKENS = "app/src/main/res/values/webhtv_tokens.xml";
     private static final String TOKENS_NIGHT = "app/src/main/res/values-night/webhtv_tokens.xml";
-    private static final String ADAPTER = "app/src/main/res/layout/adapter_vod.xml";
-    private static final String LEANBACK_COLOR = "src/main/res/color/";
+    // 角标文字色只写在 TV 版布局里（mobile 版用的是 colorOnSurfaceVariant）。
+    private static final String ADAPTER = "app/src/main/res/layout-television/adapter_vod.xml";
+    // TV 版角标底色在 color-television/（main 里是 mobile 的 0.8 透明版本）。
+    private static final String LEANBACK_COLOR = "src/main/res/color-television/";
 
     /** 角标上的文字恒为纯白（{@code ?attr/webhtvColorOnWallpaper} 两张表同值）。 */
     private static final String BADGE_FOREGROUND = "#FFFFFF";

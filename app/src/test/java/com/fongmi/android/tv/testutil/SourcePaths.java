@@ -35,11 +35,14 @@ public final class SourcePaths {
      */
     public static Path resolve(String relative) {
         String normalised = relative.replace('\\', '/');
-        // 调用点会把 ./ ../ 或 app/ 前缀混进来；先归一到仓库相对形式。
         while (normalised.startsWith("./")) normalised = normalised.substring(2);
         if (normalised.startsWith("app/")) normalised = normalised.substring(4);
 
         List<String> candidates = new ArrayList<>();
+        // 段式调用把源集名当第一个参数，main 不是 flavour 但同样要补 src/ 前缀。
+        if (normalised.startsWith("main/")) {
+            candidates.add("src/main/" + normalised.substring("main/".length()));
+        }
         // 先按 src/<flavour>/... 匹配；段式调用（source("leanback", "java", ...)
         // join 之后没有 src/ 前缀）再用宽松模式匹配 <flavour>/(java|res)/...
         Matcher matcher = FLAVOUR.matcher(normalised);

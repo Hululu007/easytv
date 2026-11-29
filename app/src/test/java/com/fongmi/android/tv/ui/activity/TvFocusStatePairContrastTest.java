@@ -126,20 +126,20 @@ public class TvFocusStatePairContrastTest {
     static {
         // F1：TV 搜索页/搜索结果页的范围下拉（宿主 = 固定深色玻璃，压在三档壁纸上）。
         PAIRS.add(new Pair("tv.searchScope.default",
-                "leanback/drawable/selector_search_scope_item", states(),
-                "leanback/color/selector_search_scope_text", states(), Host.SCOPE_GLASS, MIN_TEXT, true));
+                "main/drawable/selector_search_scope_item", states(),
+                "main/color/selector_search_scope_text", states(), Host.SCOPE_GLASS, MIN_TEXT, true));
         PAIRS.add(new Pair("tv.searchScope.focused",
-                "leanback/drawable/selector_search_scope_item", states("focused"),
-                "leanback/color/selector_search_scope_text", states("focused"), Host.SCOPE_GLASS, MIN_TEXT, true));
+                "main/drawable/selector_search_scope_item", states("focused"),
+                "main/color/selector_search_scope_text", states("focused"), Host.SCOPE_GLASS, MIN_TEXT, true));
         PAIRS.add(new Pair("tv.searchScope.focusedSelected",
-                "leanback/drawable/selector_search_scope_item", states("focused", "selected"),
-                "leanback/color/selector_search_scope_text", states("focused"), Host.SCOPE_GLASS, MIN_TEXT, true));
+                "main/drawable/selector_search_scope_item", states("focused", "selected"),
+                "main/color/selector_search_scope_text", states("focused"), Host.SCOPE_GLASS, MIN_TEXT, true));
         PAIRS.add(new Pair("tv.searchScope.selected",
-                "leanback/drawable/selector_search_scope_item", states("selected"),
-                "leanback/color/selector_search_scope_text", states("selected"), Host.SCOPE_GLASS, MIN_TEXT, true));
+                "main/drawable/selector_search_scope_item", states("selected"),
+                "main/color/selector_search_scope_text", states("selected"), Host.SCOPE_GLASS, MIN_TEXT, true));
         PAIRS.add(new Pair("tv.searchScope.pressed",
-                "leanback/drawable/selector_search_scope_item", states("pressed"),
-                "leanback/color/selector_search_scope_text", states("pressed"), Host.SCOPE_GLASS, MIN_TEXT, true));
+                "main/drawable/selector_search_scope_item", states("pressed"),
+                "main/color/selector_search_scope_text", states("pressed"), Host.SCOPE_GLASS, MIN_TEXT, true));
 
         // F2：屏显弹窗芯片（宿主 = 播放层暗幕压在画面上）。
         PAIRS.add(new Pair("tv.displayOption.default",
@@ -159,23 +159,41 @@ public class TvFocusStatePairContrastTest {
                 "main/color/display_option_text", states("pressed"), Host.PLAYER_SCRIM, MIN_TEXT, false));
 
         // 恒定浅色前景中不是「文字压填充」的家族。
-        EXEMPT_FOREGROUNDS.put("leanback/color/selector_control_sheet_text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/selector_control_sheet_text.xml",
                 "播放层按钮文字：填充 selector_control_sheet_button 自带亮化层与 ?attr/tvPlayerRing，属视频层分区（审计 §9.8）");
+        // c6 合并两侧 res 后，以下 mobile 资产首次进入本审计；它们都叠在视频画面或
+        // 固定深色玻璃上，恒定浅色前景是设计要求。
+        EXEMPT_FOREGROUNDS.put("main/color/selector_live_action_icon.xml",
+                "直播控制层图标：宿主固定在视频画面上，恒白是设计意图");
+        EXEMPT_FOREGROUNDS.put("main/color/selector_live_classic.xml",
+                "直播经典版图标底：宿主固定在视频画面上");
+        EXEMPT_FOREGROUNDS.put("main/color/selector_live_text.xml",
+                "直播控制层文字：宿主固定在视频画面上");
+        EXEMPT_FOREGROUNDS.put("main/color/selector_live_text_classic.xml",
+                "直播经典版文字：宿主固定在视频画面上");
+        EXEMPT_FOREGROUNDS.put("main/color/selector_nav.xml",
+                "底部导航图标：宿主是固定深色导航条");
+        EXEMPT_FOREGROUNDS.put("main/color/yellow.xml",
+                "评分星标：宿主是固定深色详情面板");
+        EXEMPT_FOREGROUNDS.put("main/color/selector_tmdb_flag_text_dark.xml",
+                "TMDB 线路标签：宿主是固定深色标签底");
+        EXEMPT_FOREGROUNDS.put("main/color/selector_episode_card_stroke.xml",
+                "选集卡描边：focused/pressed 的白是描边不是文字前景，配对填充见 shape_episode_card");
         EXEMPT_FOREGROUNDS.put("main/color/player_control_text.xml",
                 "播控条文字：宿主是固定深靛玻璃 shape_dialog_control_glass_panel，配套填充见 selector_control_sheet_button");
         EXEMPT_FOREGROUNDS.put("main/color/selector_dialog_glass_chip_text.xml",
                 "深色玻璃芯片文字：宿主 shape_dialog_glass_chip 固定深色（两张表相同）");
-        EXEMPT_FOREGROUNDS.put("leanback/color/home_menu_text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/home_menu_text.xml",
                 "焦点/按下取 ?attr/colorOnPrimary，落在 primary 填充上；默认态取 ?attr/colorOnSurface，由色板门禁保证");
-        EXEMPT_FOREGROUNDS.put("leanback/color/site_item_text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/site_item_text.xml",
                 "焦点取 ?attr/colorOnPrimary 配 primary 填充，选中取 ?attr/colorPrimary 配 surface，属语义配对");
-        EXEMPT_FOREGROUNDS.put("leanback/color/text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/text.xml",
                 "焦点/选中一律 ?attr/colorPrimary，落在应用表面？attr 填充上，由 LeanbackForegroundContrastTest 覆盖");
-        EXEMPT_FOREGROUNDS.put("leanback/color/site_item_check.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/site_item_check.xml",
                 "勾选图标 tint，不是文字；配对由站点条目选中态契约覆盖");
-        EXEMPT_FOREGROUNDS.put("leanback/color/site_action_icon.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/site_action_icon.xml",
                 "站点操作图标 tint，不是文字；落位在 ?attr/colorSurface* 面板");
-        EXEMPT_FOREGROUNDS.put("leanback/color/config_history_icon.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/config_history_icon.xml",
                 "配置历史图标 tint，不是文字；落位在 ?attr/colorSurface* 面板");
         EXEMPT_FOREGROUNDS.put("main/color/player_settings_icon_tint.xml",
                 "屏显/播放设置图标 tint，配套填充 selector_player_settings_row（?attr/colorPrimaryContainer 随表变）");
@@ -217,11 +235,11 @@ public class TvFocusStatePairContrastTest {
                 "版本条目次要文字：落位在对话框玻璃面板");
         EXEMPT_FOREGROUNDS.put("main/color/update_version_item_accent.xml",
                 "版本条目强调文字：落位在对话框玻璃面板");
-        EXEMPT_FOREGROUNDS.put("leanback/color/exit_confirm_secondary_text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/exit_confirm_secondary_text.xml",
                 "退出确认次要按钮文字：焦点色 #174EA6 为深色，配浅色填充 selector_exit_confirm_secondary");
-        EXEMPT_FOREGROUNDS.put("leanback/color/config_history_text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/config_history_text.xml",
                 "配置历史文字：焦点取 ?attr/colorPrimary（深色），填充 selector_config_history_item");
-        EXEMPT_FOREGROUNDS.put("leanback/color/selector_group_text.xml",
+        EXEMPT_FOREGROUNDS.put("main/color/selector_group_text.xml",
                 "分组文字：焦点取 ?attr/colorPrimary，填充 selector_group 随表变");
         EXEMPT_FOREGROUNDS.put("main/color/selector_video_text.xml",
                 "视频条目文字：焦点/选中取 ?attr/colorPrimary，填充 selector_video_item 随表变");
@@ -285,7 +303,7 @@ public class TvFocusStatePairContrastTest {
                 "手机端快捷搜索条目文字：填充随表变，由手机端契约覆盖");
 
         // 浅色焦点填充 + 恒定浅色环：宿主与配对已由别处契约覆盖。
-        EXEMPT_FILLS.put("leanback/drawable/selector_ad_stats_item.xml",
+        EXEMPT_FILLS.put("main/drawable/selector_ad_stats_item.xml",
                 "焦点填充 #E8F0FE 是固定浅色、环 #1A73E8 为固定深蓝；配对的文字取 ?attr/colorPrimary，"
                         + "由 TvTabFocusRingPaletteContractTest 与 PlayerSettingsContrastTest 覆盖");
     }
@@ -631,8 +649,8 @@ public class TvFocusStatePairContrastTest {
     }
 
     private static String keyOf(Path root, String sub, String file) {
-        String sourceSet = root.equals(ROOT_MAIN) ? "main" : "leanback";
-        return sourceSet + "/" + sub + "/" + file;
+        // c6 后两侧 res 只剩一份，按 root 区分源集会让同一文件得到两个 key。
+        return "main/" + sub + "/" + file;
     }
 
     private static Path findRoot(String relative) {
@@ -640,14 +658,21 @@ public class TvFocusStatePairContrastTest {
         if (Files.isDirectory(direct)) return direct;
         Path up = Path.of("..").resolve(relative);
         if (Files.isDirectory(up)) return up;
+        // c6 后 flavour res 并入 src/main/res；换掉 flavour 段再找一次。
+        String collapsed = relative.replaceAll("(app/)?src/(leanback|mobile)/res", "$1src/main/res");
+        if (!collapsed.equals(relative)) {
+            Path main = Path.of(collapsed);
+            if (Files.isDirectory(main)) return main;
+            Path mainUp = Path.of("..").resolve(collapsed);
+            if (Files.isDirectory(mainUp)) return mainUp;
+        }
         throw new IllegalStateException("无法定位资源目录：" + relative);
     }
 
     private static Path javaFile(String sourceSet, String relative) {
-        String path = "app/src/" + sourceSet + "/java/com/fongmi/android/tv/" + relative;
-        Path direct = Path.of(path);
-        if (Files.isRegularFile(direct)) return direct;
-        return Path.of("..").resolve(path);
+        // c6 之后 flavour 源集已并入 main，同名类带 Tv/Phone 后缀，统一交给 SourcePaths。
+        return com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/java/com/fongmi/android/tv/" + relative, sourceSet);
     }
 
     private static String read(Path path) {

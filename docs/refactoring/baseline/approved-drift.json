@@ -16,13 +16,13 @@
   {
    "kind": "increment",
    "metric": "totals.java_lines",
-   "increment": 1600,
+   "increment": 1700,
    "batch": "4.6-c6-single-package",
    "supersedes": [
     "4.6-c1",
     "4.6-c6-dispatch"
    ],
-   "reason": "单包化的调度壳与门面方法是净新增代码，且这部分不是口径变化：metrics.sh 的 java_file_metrics 用 walk_files(root) 遍历全仓，flavour 源集一直在计量内，所以 c6 对 java_lines 是行数中性的搬迁。实测浏览器基线 577,365 -> 578,832，净增 1,467，构成为：①三个转发壳 HomeActivity/LiveActivity/VideoActivity + ActivityLauncher 反射门面 + DeviceModePolicy.flavorName 过渡方法约 1,110 行；②测试树 c6 路径解析的共享工具类 SourcePaths 约 88 行（它替代的是 11 个测试类各抄一份 c6 解析器——那版方案净增 262 行、把本指标顶出过上限，收敛成一份后净减 338 行）；③其余为路径重指时不可避免的行内调整。原两条增量 (4.6-c1 +250、4.6-c6-dispatch +1,200 = 1,450) 合并为本条 +1,600，实测 1,467，占基线 0.28%，远低于合并上限 10%。到期条件：阶段 5 模块抽取时三个壳随 :feature:* 拆分消失、SourcePaths 随源码文本断言清理一并删除（主方案 §7 要求阶段 5 结束时 source_text_locks = 0），本条必须被删除；届时 java_lines 地板回到 577,365 或更低。",
+   "reason": "单包化的调度壳与门面方法是净新增代码，且这部分不是口径变化：metrics.sh 的 java_file_metrics 用 walk_files(root) 遍历全仓，flavour 源集一直在计量内，所以 c6 对 java_lines 是行数中性的搬迁。实测 577,365 -> 579,037，净增 1,672，构成：①三个转发壳 HomeActivity/LiveActivity/VideoActivity + ActivityLauncher 反射门面 + DeviceModePolicy.flavorName 过渡方法约 1,110 行；②测试侧 c6 路径解析的共享工具 SourcePaths 约 95 行——它替代的是 11 个测试类各抄一份解析器（那版净增 262 行、把本指标顶出过上限），收敛成一份后净减；③批次 1c 逐条复核时新增的豁免理由条目（TvFocusStatePairContrastTest 的 8 条，每条带一句为什么恒定浅色前景是对的）。原两条增量 (4.6-c1 +250、4.6-c6-dispatch +1,200 = 1,450) 合并后本为 +1,600，因③再上调 100 到 +1,700；实测 1,672，占基线 0.29%，远低于合并上限 10%。到期条件：阶段 5 模块抽取时三个壳随 :feature:* 拆分消失、SourcePaths 与源码文本断言一并清理（主方案 §7 要求阶段 5 结束时 source_text_locks = 0），本条必须被删除。",
    "expires_stage": 5
   }
  ]

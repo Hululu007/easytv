@@ -155,8 +155,8 @@ public class FocusRestorerTest {
      * 只用于测试读取源码，两个候选都基于 app/src/main/java。
      */
     private static Path resolveSideTv(Path dir, Path relative) {
+        // c6 之后裸名可能是只做分派的转发壳，后缀版才是实现；先试后缀。
         Path direct = dir.resolve(relative);
-        if (Files.exists(direct)) return direct;
         String name = relative.getFileName().toString();
         if (name.endsWith(".java")) {
             String stem = name.substring(0, name.length() - 5);

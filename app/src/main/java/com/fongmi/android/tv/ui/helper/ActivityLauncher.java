@@ -158,6 +158,25 @@ public final class ActivityLauncher {
     }
 
     /**
+     * 调用 {@code className.start(Activity, String, Result)}（点播列表，不带选中下标）。
+     *
+     * <p>{@code VodActivity} 与 {@code FolderActivity} 都有这个签名，所以一条方法可以服务两者。
+     */
+    public static boolean startWithResult(Activity activity, String className, String key,
+                                          com.fongmi.android.tv.bean.Result result) {
+        if (activity == null || className == null || result == null) return false;
+        try {
+            Class.forName(className)
+                    .getMethod("start", Activity.class, String.class,
+                            com.fongmi.android.tv.bean.Result.class)
+                    .invoke(null, activity, key, result);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
      * 调用 {@code className.start(Activity, String, Result, int)}（点播列表带选中下标）。
      */
     public static boolean startVodWithIndex(Activity activity, String className, String key,

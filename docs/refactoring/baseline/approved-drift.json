@@ -448,6 +448,81 @@
    "batch": "4.6-c6-liveactivity-pkg",
    "reason": "LiveActivityTv（2,468 行）与 LiveActivityPhone（1,479 行）迁入 app/src/main/.../ui/activity，使该包行数上升约 3,947。全部是原有文件的位置变化，没有新增行；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 只统计 main。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "large_files",
+   "items": [
+    "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java",
+    "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java"
+   ],
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。 两个文件即原 leanback/mobile 的 VideoActivity（13,245/11,948 行）改名后的新路径，行数未增。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.ui_to_player_files",
+   "increment": 2,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_callsites",
+   "increment": 145,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。 setting_static_callsites 740→882：两份 VideoActivity 里的 Setting.* 调用迁入后被计入。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_files",
+   "increment": 2,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.app_get_files",
+   "increment": 1,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。 app_get_files 4→5：其中一份 VideoActivity 引用 App.get()。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.player_manager_files",
+   "increment": 2,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.bean_history_files",
+   "increment": 3,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。 bean_history_files 53→56：两份 VideoActivity 与 TmdbPresenter 都引用 History。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.eventbus_files",
+   "increment": 1,
+   "batch": "4.6-c6-videoactivity",
+   "reason": "VideoActivity 的改名共存（VideoActivityTv 13,245 行 / VideoActivityPhone 11,948 行迁入 main，连带 4 个 Tmdb*Presenter 与 view_widget_vod 按侧拆名）使 metrics.sh 的统计树扩张：这些引用原在 leanback/mobile 源集，不计入 main 侧指标。搬迁没有新增任何依赖方向或代码行。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重读这些数字。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 26000,
+   "batch": "4.6-c6-videoactivity-pkg",
+   "reason": "VideoActivityTv（13,245 行）与 VideoActivityPhone（11,948 行）迁入 app/src/main/.../ui/activity，使该包行数从 130,560 升至 156,460。全部是原有文件的位置变化，没有新增行；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 只统计 main。这是 4.6-c6 里单次最大的一次包体量位移，也是 dup_files 归零的最后一步。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
+   "expires_stage": 5
   }
  ]
 }

@@ -268,7 +268,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.Listener, TrackDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapterTv.OnClickListener, EpisodeAdapterTv.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterTv.OnClickListener, ParseAdapterTv.OnClickListener, Clock.Callback, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.host.TmdbDetailHost, ControlDialogTv.Listener, CastDialog.Listener, com.fongmi.android.tv.ui.novel.NovelReaderHost {
+public class VideoActivityTv extends PlaybackActivity implements CustomKeyDownVod.Listener, TrackDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapterTv.OnClickListener, EpisodeAdapterTv.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterTv.OnClickListener, ParseAdapterTv.OnClickListener, Clock.Callback, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.host.TmdbDetailHost, ControlDialogTv.Listener, CastDialog.Listener, com.fongmi.android.tv.ui.novel.NovelReaderHost {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -721,7 +721,7 @@ private boolean runtimeSourceOnly;
 
     @Override
     public com.google.gson.JsonObject getMatchedTmdbDetail() {
-        // leanback VideoActivity 不持有 detail JSON，只有 TmdbItem
+        // leanback VideoActivityTv 不持有 detail JSON，只有 TmdbItem
         return null;
     }
 
@@ -787,7 +787,7 @@ private boolean runtimeSourceOnly;
 
     public static void startDirectResolved(Activity activity, Vod vod) {
         if (activity == null || vod == null) return;
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityTv.class);
         intent.putExtra("detail_mode", Setting.DETAIL_OPEN_DIRECT);
         intent.putExtra(EXTRA_DETAIL_RUNTIME_MODE, Setting.DETAIL_OPEN_DIRECT);
         intent.putExtra("scan", false);
@@ -902,7 +902,7 @@ private boolean runtimeSourceOnly;
             TmdbDetailActivity.start(activity, key, id, name, pic, mark, null, Setting.getDetailOpenMode(), searchKeyword);
             return;
         }
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityTv.class);
         intent.putExtra("launchTime", launch);
         if (!TextUtils.isEmpty(searchKeyword)) intent.putExtra(EXTRA_SEARCH_KEYWORD, searchKeyword);
         intent.putExtra("tmdbMode", tmdbItem != null);
@@ -934,7 +934,7 @@ private boolean runtimeSourceOnly;
      * 只有数据来源换成原配置 worker。intent 只带原 cid／historyKey／payload，不带大 JSON。
      */
     public static Intent originHistoryIntent(Context context, History origin) {
-        Intent intent = new Intent(context, VideoActivity.class);
+        Intent intent = new Intent(context, VideoActivityTv.class);
         intent.putExtra("collect", false);
         intent.putExtra("cast", false);
         intent.putExtra("key", origin.getSiteKey());
@@ -994,7 +994,7 @@ private boolean runtimeSourceOnly;
             TmdbDetailActivity.startFromResolvedHistory(activity, source, target, flag, episode);
             return;
         }
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityTv.class);
         intent.putExtra("collect", false);
         intent.putExtra("cast", false);
         intent.putExtra("mark", episode.getName());
@@ -1048,8 +1048,8 @@ private boolean runtimeSourceOnly;
     private static void startDirect(Activity activity, String key, String id, String name, String pic, String mark,
                                     String playFlag, String playFlagKey, String playEpisodeName, String playEpisodeUrl,
                                     boolean resumeFromHistory, History resumeHistory) {
-        if (AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
-        Intent intent = new Intent(activity, VideoActivity.class);
+        if (com.fongmi.android.tv.ui.activity.AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
+        Intent intent = new Intent(activity, VideoActivityTv.class);
         intent.putExtra("collect", false);
         intent.putExtra("cast", false);
         intent.putExtra("mark", mark);
@@ -1090,7 +1090,7 @@ private boolean runtimeSourceOnly;
         if (!TextUtils.isEmpty(pic)) ImgUtil.preload(activity, pic);
         String cacheKey = resolved.getSiteKey() + AppDatabase.SYMBOL + resolved.getVodId() + AppDatabase.SYMBOL + System.nanoTime();
         IMMERSIVE_AUDIO_LAUNCHES.put(cacheKey, resolved);
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityTv.class);
         intent.putExtra("collect", false);
         intent.putExtra("cast", false);
         intent.putExtra("mark", mark);
@@ -1130,8 +1130,8 @@ private boolean runtimeSourceOnly;
     }
 
     public static void startDirectTmdb(Activity activity, String key, String id, String name, String pic, String mark, ArrayList<String> episodeTitles, TmdbItem item, Vod tmdbVod, Vod detailVod, String tmdbDetailCacheKey, String playFlag, String playFlagKey, String playEpisodeName, String playEpisodeUrl, int playSeasonNumber, int playEpisodeNumber, History resumeHistory) {
-        if (AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
-        Intent intent = new Intent(activity, VideoActivity.class);
+        if (com.fongmi.android.tv.ui.activity.AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
+        Intent intent = new Intent(activity, VideoActivityTv.class);
         intent.putExtra("tmdbMode", item != null);
         intent.putExtra("tmdbItem", item);
         intent.putExtra("collect", false);
@@ -1752,7 +1752,7 @@ private boolean runtimeSourceOnly;
         mPlayerUi = new VodPlayerUiController(new VodPlayerUiHost() {
             @Override
             public PlayerManager player() {
-                return service() == null ? null : VideoActivity.this.player();
+                return service() == null ? null : VideoActivityTv.this.player();
             }
 
             @Override
@@ -1762,7 +1762,7 @@ private boolean runtimeSourceOnly;
 
             @Override
             public boolean isFullscreen() {
-                return VideoActivity.this.isFullscreen();
+                return VideoActivityTv.this.isFullscreen();
             }
         }, VodPlayerChrome.fromVideo(mBinding.osd, mBinding.widget.clock, 14f), this);
         mClock = mPlayerUi.clock();
@@ -2505,7 +2505,7 @@ private boolean runtimeSourceOnly;
                 ViewTreeObserver live = root.getViewTreeObserver();
                 if (live.isAlive()) live.removeOnPreDrawListener(this);
                 SpiderDebug.log("video-flow", "initView first frame drawn sinceLaunch=%dms stages=%d", getLaunchCost(System.currentTimeMillis()), mInitViewStages.size());
-                root.post(VideoActivity.this::pumpInitViewStage);
+                root.post(VideoActivityTv.this::pumpInitViewStage);
                 return true;
             }
         });
@@ -2557,7 +2557,7 @@ private boolean runtimeSourceOnly;
         }
         // Two frame callbacks leave at least two drawn frames between stages; the looper post then puts the
         // next stage after that frame's traversal instead of before it.
-        root.postOnAnimation(() -> root.postOnAnimation(() -> root.post(VideoActivity.this::pumpInitViewStage)));
+        root.postOnAnimation(() -> root.postOnAnimation(() -> root.post(VideoActivityTv.this::pumpInitViewStage)));
     }
 
     private void registerFlagSelectionListener() {
@@ -3427,7 +3427,7 @@ private boolean runtimeSourceOnly;
         return new ClickableSpan() {
             @Override
             public void onClick(@NonNull View view) {
-                VodActivity.start(getActivity(), getKey(), result);
+                com.fongmi.android.tv.ui.helper.ActivityLauncher.startWithResult(getActivity(), "com.fongmi.android.tv.ui.activity.VodActivity", getKey(), result);
                 setRedirect(true);
             }
         };
@@ -6440,7 +6440,7 @@ private boolean runtimeSourceOnly;
 
     private void saveHistory(boolean exit) {
         if (isOriginSession()) { persistOriginProgress(exit); return; }
-        android.util.Log.d("VideoActivity", "saveHistory: exit=" + exit + " mHistory=" + (mHistory != null) +
+        android.util.Log.d("VideoActivityTv", "saveHistory: exit=" + exit + " mHistory=" + (mHistory != null) +
             " canSave=" + (mHistory != null ? mHistory.canSave() : "null") +
             " incognito=" + Setting.isIncognito());
         if (mHistory == null || Setting.isIncognito()) return;
@@ -6468,7 +6468,7 @@ private boolean runtimeSourceOnly;
         Task.execute(() -> {
             if (history.getDuration() > 0) history.merge().save();
             else history.save();
-            android.util.Log.d("VideoActivity", "saveHistory: saved! key=" + history.getKey());
+            android.util.Log.d("VideoActivityTv", "saveHistory: saved! key=" + history.getKey());
             // 持久化集数位置缓存
             EpisodePositionCache.get().save();
             if (exit) RefreshEvent.history();
@@ -6863,7 +6863,7 @@ private boolean runtimeSourceOnly;
 
         @Override
         public void onReplay() {
-            VideoActivity.this.onReplay();
+            VideoActivityTv.this.onReplay();
         }
     };
 
@@ -6885,7 +6885,7 @@ private boolean runtimeSourceOnly;
                             ? "，将按全局历史续播设置匹配当前源" : "，全局历史续播已关闭"));
                     App.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
-                        HistoryResumeCoordinator.fallbackToCurrent(VideoActivity.this, history, () -> {
+                        HistoryResumeCoordinator.fallbackToCurrent(VideoActivityTv.this, history, () -> {
                             mOriginFallbackPending = false;
                             markPlaybackExiting();
                             finish();
@@ -6939,7 +6939,7 @@ private boolean runtimeSourceOnly;
 
     @Override
     protected void onPrepare() {
-        android.util.Log.d("VideoActivity", "onPrepare: setting Clock callback");
+        android.util.Log.d("VideoActivityTv", "onPrepare: setting Clock callback");
         setPlayerKernel();
         setDecode();
         setLut();
@@ -7195,7 +7195,7 @@ private boolean runtimeSourceOnly;
 
     @Override
     public void onTimeChanged(long time) {
-        android.util.Log.d("VideoActivity", "onTimeChanged: isOwner=" + isOwner() + " mHistory=" + (mHistory != null));
+        android.util.Log.d("VideoActivityTv", "onTimeChanged: isOwner=" + isOwner() + " mHistory=" + (mHistory != null));
         if (!isOwner() || mHistory == null) return;
         long position, duration;
         mHistory.setCreateTime(time);
@@ -7209,7 +7209,7 @@ private boolean runtimeSourceOnly;
         if (mKaraoke != null) mKaraoke.update(player(), mLyrics == null ? null : mLyrics.getLines());
         position = mHistory.getPosition();
         duration = mHistory.getDuration();
-        android.util.Log.d("VideoActivity", "onTimeChanged: position=" + position + " duration=" + duration + " canSave=" + mHistory.canSave());
+        android.util.Log.d("VideoActivityTv", "onTimeChanged: position=" + position + " duration=" + duration + " canSave=" + mHistory.canSave());
         PlaybackEventCollector.get().onProgress(mHistory, player());
         if (mHistory.canSave() && mHistory.canSync()) syncHistory();
         if (applyAutoIntroSkip()) return;

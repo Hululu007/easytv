@@ -269,7 +269,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class VideoActivity extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialogPhone.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
+public class VideoActivityPhone extends PlaybackActivity implements Clock.Callback, CustomKeyDown.Listener, TrackDialog.Listener, ControlDialogPhone.Listener, DanmakuDialog.Host, FlagAdapterPhone.OnClickListener, EpisodeAdapterPhone.OnClickListener, EpisodeGroupAdapter.OnClickListener, QualityAdapter.OnClickListener, QuickAdapterPhone.OnClickListener, ParseAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, SubtitlePlaybackSession.Host, com.fongmi.android.tv.ui.novel.NovelReaderHost, com.fongmi.android.tv.plugin.PluginSurface.ImmersiveAware {
     /**
      * 用户拖拽 seek 时加载圈的最小可见时长。
      *
@@ -774,7 +774,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     public static void startDirectResolved(Activity activity, Vod vod) {
         if (activity == null || vod == null) return;
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityPhone.class);
         intent.putExtra("detail_mode", Setting.DETAIL_OPEN_DIRECT);
         intent.putExtra(EXTRA_DETAIL_RUNTIME_MODE, Setting.DETAIL_OPEN_DIRECT);
         intent.putExtra("scan", false);
@@ -868,7 +868,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             TmdbDetailActivity.start(activity, key, id, name, pic, mark, null, Setting.getDetailOpenMode(), searchKeyword);
             return;
         }
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityPhone.class);
         if (!TextUtils.isEmpty(searchKeyword)) intent.putExtra(EXTRA_SEARCH_KEYWORD, searchKeyword);
         intent.putExtra("tmdbMode", tmdbItem != null);
         intent.putExtra("tmdbItem", tmdbItem);
@@ -897,7 +897,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
      * 只有数据来源换成原配置 worker。intent 只带原 cid／historyKey／payload，不带大 JSON。
      */
     public static Intent originHistoryIntent(Context context, History origin) {
-        Intent intent = new Intent(context, VideoActivity.class);
+        Intent intent = new Intent(context, VideoActivityPhone.class);
         intent.putExtra("collect", false);
         intent.putExtra("key", origin.getSiteKey());
         intent.putExtra("id", origin.getVodId());
@@ -956,7 +956,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             TmdbDetailActivity.startFromResolvedHistory(activity, source, target, flag, episode);
             return;
         }
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityPhone.class);
         intent.putExtra("collect", false);
         intent.putExtra("mark", episode.getName());
         intent.putExtra("name", target.getName());
@@ -1007,7 +1007,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (!TextUtils.isEmpty(pic)) ImgUtil.preload(activity, pic);
         String cacheKey = resolved.getSiteKey() + AppDatabase.SYMBOL + resolved.getVodId() + AppDatabase.SYMBOL + System.nanoTime();
         IMMERSIVE_AUDIO_LAUNCHES.put(cacheKey, resolved);
-        Intent intent = new Intent(activity, VideoActivity.class);
+        Intent intent = new Intent(activity, VideoActivityPhone.class);
         intent.putExtra("collect", false);
         intent.putExtra("mark", mark);
         intent.putExtra("name", vod.getName());
@@ -1045,8 +1045,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     private static void startDirect(Activity activity, String key, String id, String name, String pic, String mark,
             String playFlag, String playFlagKey, String playEpisodeName, String playEpisodeUrl,
             boolean resumeFromHistory, History resumeHistory) {
-        if (AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
-        Intent intent = new Intent(activity, VideoActivity.class);
+        if (com.fongmi.android.tv.ui.activity.AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
+        Intent intent = new Intent(activity, VideoActivityPhone.class);
         intent.putExtra("collect", false);
         intent.putExtra("mark", mark);
         intent.putExtra("name", name);
@@ -1089,8 +1089,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     public static void startDirectTmdb(Activity activity, String key, String id, String name, String pic, String mark, ArrayList<String> episodeTitles, TmdbItem item, Vod tmdbVod, Vod detailVod, String tmdbDetailCacheKey, String playFlag, String playFlagKey, String playEpisodeName, String playEpisodeUrl, int playSeasonNumber, int playEpisodeNumber, History resumeHistory) {
-        if (AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
-        Intent intent = new Intent(activity, VideoActivity.class);
+        if (com.fongmi.android.tv.ui.activity.AudioActivity.startSite(activity, key, id, name, pic, mark)) return;
+        Intent intent = new Intent(activity, VideoActivityPhone.class);
         intent.putExtra("tmdbMode", item != null);
         intent.putExtra(EXTRA_TMDB_DETAIL_THEME, Setting.getTmdbDetailTheme());
         intent.putExtra("tmdbItem", item);
@@ -1791,7 +1791,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mPlayerUi = new VodPlayerUiController(new VodPlayerUiHost() {
             @Override
             public PlayerManager player() {
-                return service() == null ? null : VideoActivity.this.player();
+                return service() == null ? null : VideoActivityPhone.this.player();
             }
 
             @Override
@@ -1801,7 +1801,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
             @Override
             public boolean isFullscreen() {
-                return VideoActivity.this.isFullscreen();
+                return VideoActivityPhone.this.isFullscreen();
             }
 
         }, VodPlayerChrome.fromVideo(mBinding.osd, null, 12f), this);
@@ -1809,7 +1809,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mOsd = mPlayerUi.osd();
         mPiP = mPlayerUi.pip();
         setupAudioStageOverlay();
-        android.util.Log.d("VideoActivity", "Clock started in initView");
+        android.util.Log.d("VideoActivityPhone", "Clock started in initView");
         mR1 = this::hideControl;
         mR2 = this::setTraffic;
         mR3 = this::setOrient;
@@ -2735,7 +2735,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             setNativeDetailInfoVisible(true);
             mBinding.search.setVisibility(View.VISIBLE);
             if (mBinding.videoShadow != null) mBinding.videoShadow.setVisibility(View.VISIBLE);
-            android.util.Log.d("VideoActivity", "setDetail - 调用 showContent()");
+            android.util.Log.d("VideoActivityPhone", "setDetail - 调用 showContent()");
             mBinding.progressLayout.showContent();
         }
 
@@ -2932,7 +2932,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         return new ClickableSpan() {
             @Override
             public void onClick(@NonNull View view) {
-                FolderActivity.start(getActivity(), getKey(), result);
+                com.fongmi.android.tv.ui.helper.ActivityLauncher.startWithResult(getActivity(), "com.fongmi.android.tv.ui.activity.FolderActivity", getKey(), result);
                 ((TextView) view).setMaxLines(Integer.MAX_VALUE);
                 setRedirect(true);
             }
@@ -2964,7 +2964,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             }
         }
         // 原来每集打一行日志，一部几十集的剧就是几十行主线程 logcat；合并成一行。
-        if (applied > 0) Log.d("VideoActivity", "applyTmdbEpisodeTitles applied=" + applied + "/" + titles.size());
+        if (applied > 0) Log.d("VideoActivityPhone", "applyTmdbEpisodeTitles applied=" + applied + "/" + titles.size());
     }
 
     /**
@@ -3639,11 +3639,11 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (!showViewMode) mEpisodeGridMode = true;
         updateEpisodeViewModeButton();
         updateEpisodeFileNameButton();
-        android.util.Log.d("VideoActivity", "setEpisodeAdapter - showViewMode=" + showViewMode + ", useTmdbCard=" + useTmdbCard + ", size=" + size);
+        android.util.Log.d("VideoActivityPhone", "setEpisodeAdapter - showViewMode=" + showViewMode + ", useTmdbCard=" + useTmdbCard + ", size=" + size);
         if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
         if (mBinding.episodeFileName != null) {
             mBinding.episodeFileName.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
-            android.util.Log.d("VideoActivity", "episodeFileName visibility set to " + (showViewMode ? "VISIBLE" : "GONE"));
+            android.util.Log.d("VideoActivityPhone", "episodeFileName visibility set to " + (showViewMode ? "VISIBLE" : "GONE"));
         }
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
@@ -4048,16 +4048,16 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             return;
         }
         boolean showScraped = !Setting.getTmdbEpisodeShowScrapedName();
-        android.util.Log.d("VideoActivity", "toggleEpisodeFileName - showScraped=" + showScraped + ", mTmdbControlsMoved=" + mTmdbControlsMoved);
+        android.util.Log.d("VideoActivityPhone", "toggleEpisodeFileName - showScraped=" + showScraped + ", mTmdbControlsMoved=" + mTmdbControlsMoved);
         Setting.putTmdbEpisodeShowScrapedName(showScraped);
         updateEpisodeFileNameButton();
         // Fusion 模式 reparent 后 RecyclerView 刷新失效，强制重建 adapter
         if (mTmdbControlsMoved && mEpisodeAdapter != null) {
-            android.util.Log.d("VideoActivity", "Fusion mode detected, recreating adapter. Item count=" + mEpisodeAdapter.getItemCount());
+            android.util.Log.d("VideoActivityPhone", "Fusion mode detected, recreating adapter. Item count=" + mEpisodeAdapter.getItemCount());
             int position = mEpisodeAdapter.getPosition();
             boolean useTmdbCard = mEpisodeAdapter.isUsingTmdbCard();
             ArrayList<Episode> items = new ArrayList<>(getCurrentEpisodeItems());
-            android.util.Log.d("VideoActivity", "First episode tmdbEpisode=" + (items.isEmpty() ? "empty" : (items.get(0).getTmdbEpisode() != null ? "not null" : "null")));
+            android.util.Log.d("VideoActivityPhone", "First episode tmdbEpisode=" + (items.isEmpty() ? "empty" : (items.get(0).getTmdbEpisode() != null ? "not null" : "null")));
             int viewType = !mEpisodeGridMode ? ViewType.HORI : ViewType.GRID;
             mEpisodeAdapter = new EpisodeAdapterPhone(this, viewType, items);
             mEpisodeAdapter.setOnTitleReadyListener(this::onEpisodeTitlesReady);
@@ -4067,7 +4067,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             mBinding.episode.setAdapter(mEpisodeAdapter);
             scrollToPosition(mBinding.episode, position);
         } else {
-            android.util.Log.d("VideoActivity", "Normal mode, calling setEpisodeItems");
+            android.util.Log.d("VideoActivityPhone", "Normal mode, calling setEpisodeItems");
             setEpisodeItems(getCurrentEpisodeItems());
             scrollToPosition(mBinding.episode, mEpisodeAdapter.getPosition());
         }
@@ -5899,7 +5899,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void onTmdbContentReady() {
-        android.util.Log.d("VideoActivity", "TMDB 内容加载完成");
+        android.util.Log.d("VideoActivityPhone", "TMDB 内容加载完成");
         cancelTmdbDetailFallback();
         if (shouldUseTmdbBackdropSurface() && mTmdbHeaderView != null) {
             mTmdbHeaderView.hideNativeHeroBackdrop();
@@ -6171,10 +6171,10 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             return;
         }
         if (Objects.equals(mContextWallUrl, wall)) {
-            android.util.Log.d("VideoActivity", "setContextWall: URL 相同，跳过（wall=" + wall + ")");
+            android.util.Log.d("VideoActivityPhone", "setContextWall: URL 相同，跳过（wall=" + wall + ")");
             return;
         }
-        android.util.Log.d("VideoActivity", "setContextWall: 切换背景 wall=" + wall);
+        android.util.Log.d("VideoActivityPhone", "setContextWall: 切换背景 wall=" + wall);
         mContextWallUrl = wall;
         resetContextWallAlpha();
         if (isGone(mBinding.contextWall)) {
@@ -6189,7 +6189,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                 mBinding.contextWall.setBackgroundColor(0x00000000);
                 mBinding.contextWall.setImageDrawable(resource);
                 mBinding.contextWall.setVisibility(View.VISIBLE);
-                android.util.Log.d("VideoActivity", "setContextWall: 图片加载完成");
+                android.util.Log.d("VideoActivityPhone", "setContextWall: 图片加载完成");
             }
 
             @Override
@@ -6197,7 +6197,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                 if (!Objects.equals(mContextWallUrl, wall)) return;
                 mContextWallUrl = "";
                 hideContextWall();
-                android.util.Log.w("VideoActivity", "setContextWall: 图片加载失败");
+                android.util.Log.w("VideoActivityPhone", "setContextWall: 图片加载失败");
             }
         });
     }
@@ -6736,11 +6736,11 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // TMDB 模式：数据加载完成后填充头部面板
         if (mTmdbHeaderView != null) {
             boolean loaded = mTmdbUIAdapter != null && mTmdbUIAdapter.isLoaded();
-            android.util.Log.d("VideoActivity", "updateVod - TMDB isLoaded=" + loaded);
+            android.util.Log.d("VideoActivityPhone", "updateVod - TMDB isLoaded=" + loaded);
             if (loaded) {
                 bindLoadedTmdbDetail();
             } else {
-                android.util.Log.d("VideoActivity", "TMDB 加载失败，回退到原生详情");
+                android.util.Log.d("VideoActivityPhone", "TMDB 加载失败，回退到原生详情");
                 showNativeDetailFallback(item);
                 if (shouldShowAutoTmdbMatchDialog(item)) showManualTmdbMatchDialog();
             }
@@ -6945,7 +6945,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
         @Override
         public void onReplay() {
-            VideoActivity.this.onReplay();
+            VideoActivityPhone.this.onReplay();
         }
 
         @Override
@@ -6973,7 +6973,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                     mOriginFallbackHistory = history;
                     showOriginError("原源播放失败：" + reason + (mOriginFallbackPending
                             ? "，将按全局历史续播设置匹配当前源" : "，全局历史续播已关闭"));
-                    App.post(VideoActivity.this::dispatchOriginFallback, 2000);
+                    App.post(VideoActivityPhone.this::dispatchOriginFallback, 2000);
                 }
                 @Override public void onOriginError(String message) {
                     showOriginError(message);
@@ -6989,7 +6989,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     /**
      * 原源起播前失败后的全局续播派发：错误文案先留 2 秒再匹配，避免用户还没看到失败就被换页。
-     * 目标入口启动成功后才结束本页：同 key/id 的 VideoActivity 是 singleTop，先结束会把新入口变成 onNewIntent。
+     * 目标入口启动成功后才结束本页：同 key/id 的 VideoActivityPhone 是 singleTop，先结束会把新入口变成 onNewIntent。
      */
     private void dispatchOriginFallback() {
         if (isFinishing() || isDestroyed()) return;
@@ -7042,7 +7042,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     @Override
     protected void onPrepare() {
-        android.util.Log.d("VideoActivity", "onPrepare: setting Clock callback");
+        android.util.Log.d("VideoActivityPhone", "onPrepare: setting Clock callback");
         setPlayerKernel();
         setDecode();
         setLut();
@@ -8393,7 +8393,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     @Override
     public void onTimeChanged(long time) {
-        android.util.Log.d("VideoActivity", "onTimeChanged: isOwner=" + isOwner() + " mHistory=" + (mHistory != null));
+        android.util.Log.d("VideoActivityPhone", "onTimeChanged: isOwner=" + isOwner() + " mHistory=" + (mHistory != null));
         // 控制栏可见时每秒刷新一次电量与时间（与沉浸融合模式刷新内联时间的节奏一致）。
         if (isVisible(mBinding.control.getRoot())) updateBatteryInfo();
         if (!isOwner() || mHistory == null) return;
@@ -8410,7 +8410,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (mKaraoke != null) mKaraoke.update(player(), mLyrics == null ? null : mLyrics.getLines());
         position = mHistory.getPosition();
         duration = mHistory.getDuration();
-        android.util.Log.d("VideoActivity", "onTimeChanged: position=" + position + " duration=" + duration + " canSave=" + mHistory.canSave());
+        android.util.Log.d("VideoActivityPhone", "onTimeChanged: position=" + position + " duration=" + duration + " canSave=" + mHistory.canSave());
         PlaybackEventCollector.get().onProgress(mHistory, player());
         if (mHistory.canSave() && mHistory.canSync()) syncHistory();
         if (applyAutoIntroSkip()) return;
@@ -8968,12 +8968,12 @@ private void checkOrientation() {
 
             @Override
             public void onKeep() {
-                VideoActivity.this.onKeep();
+                VideoActivityPhone.this.onKeep();
             }
 
             @Override
             public void onFollowing() {
-                VideoActivity.this.onFollowing();
+                VideoActivityPhone.this.onFollowing();
             }
         });
 
@@ -8991,7 +8991,7 @@ private void checkOrientation() {
                 @Override
                 public void onBackdropChanged(String imageUrl) {
                     // 将轮播的图片同步到全屏背景（跳过锁定，允许切换）
-                    android.util.Log.d("VideoActivity", "接收到 backdrop 变化通知，URL=" + imageUrl);
+                    android.util.Log.d("VideoActivityPhone", "接收到 backdrop 变化通知，URL=" + imageUrl);
                     setContextWall(imageUrl, true);
                 }
             });
@@ -10400,7 +10400,7 @@ private void checkOrientation() {
     @Override
     protected void onStart() {
         super.onStart();
-        android.util.Log.d("VideoActivity", "onStart: calling mClock.stop().start()");
+        android.util.Log.d("VideoActivityPhone", "onStart: calling mClock.stop().start()");
         mClock.stop().start();
         mPlayerUi.onStart();
         setAudioOnly(false);
@@ -10438,7 +10438,7 @@ private void checkOrientation() {
             markPlaybackExiting();
             saveHistory(true);
             stopPlayback();
-            if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            if (isTaskRoot()) startActivity(new Intent(this, HomeActivityPhone.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             super.onBackInvoked();
         }
     }
@@ -11926,7 +11926,7 @@ private void finishVideoPlaybackFromSystemBack() {
         markPlaybackExiting();
         saveHistory(true);
         stopPlayback();
-        if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        if (isTaskRoot()) startActivity(new Intent(this, HomeActivityPhone.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         super.onBackInvoked();
     }
 

@@ -13,7 +13,7 @@ public class SiteDialogSelectionScrollSourceTest {
 
     @Test
     public void groupChangesScrollToTheSelectedSite() throws Exception {
-        String source = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java");
+        String source = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/SiteDialogPhone.java");
         int methodStart = source.indexOf("private void onGroupClick(String group, View view)");
         int methodEnd = source.indexOf("private void updateGroupView()", methodStart);
         String method = source.substring(methodStart, methodEnd);

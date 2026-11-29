@@ -11,7 +11,7 @@ import java.nio.file.Path;
 
 public class ConfigHistoryCurrentSourceGuardTest {
 
-    private static final String MOBILE = "src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java";
+    private static final String MOBILE = "src/main/java/com/fongmi/android/tv/ui/adapter/phone/ConfigAdapterPhone.java";
     private static final String LEANBACK = "src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java";
 
     @Test

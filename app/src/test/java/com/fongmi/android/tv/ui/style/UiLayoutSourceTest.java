@@ -45,7 +45,7 @@ public class UiLayoutSourceTest {
                 card.matches("(?s).*layout_marginEnd=\"[0-9]+dp\".*"));
         for (String presenter : new String[]{
                 "src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java",
-                "src/leanback/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java",
+                "src/main/java/com/fongmi/android/tv/ui/fragment/tv/TypeFragmentTv.java",
                 "src/leanback/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java"
         }) {
             assertTrue(presenter + " must build its card row gap from the shared token",

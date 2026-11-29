@@ -22,7 +22,7 @@ public class MobileAdRuleManageDialogTest {
 
     @Test
     public void everyRuleTypeOpensConcreteDetails() throws Exception {
-        String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java");
+        String dialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/AdRuleManageDialogPhone.java");
 
         assertTrue(dialog.contains("showRuleDetail(item.getName(), item.getSummary(), item.getHosts(), item.getRegex(), item.getExclude(), editAction)"));
         assertTrue(dialog.contains("showRuleDetail(rule.getName(), \"\", rule.getHosts(), rule.getRegex(), rule.getExclude(), null)"));
@@ -32,7 +32,7 @@ public class MobileAdRuleManageDialogTest {
 
     @Test
     public void legacyFallbackShowsConcreteCriteriaAndRemainsToggleable() throws Exception {
-        String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java");
+        String dialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/AdRuleManageDialogPhone.java");
         String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterPhone.java");
 
         assertTrue(dialog.contains("HlsRuleConfig.LEGACY_FALLBACK_DETAIL"));
@@ -53,7 +53,7 @@ public class MobileAdRuleManageDialogTest {
 
     @Test
     public void candidateImportOffersBatchSelectionAndExplicitActivation() throws Exception {
-        String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java");
+        String dialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/AdRuleManageDialogPhone.java");
         String layout = read("app/src/mobile/res/layout/dialog_ad_rule_manage.xml");
 
         assertTrue(dialog.contains("R.string.ad_rule_select_low_risk")
@@ -70,7 +70,7 @@ public class MobileAdRuleManageDialogTest {
 
     @Test
     public void committedToggleRefreshesOnlyItsCurrentRow() throws Exception {
-        String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AdRuleManageDialog.java");
+        String dialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/AdRuleManageDialogPhone.java");
         String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/AdRuleAdapterPhone.java");
 
         assertTrue(dialog.contains("adapter.refreshUserEnabled(item)")

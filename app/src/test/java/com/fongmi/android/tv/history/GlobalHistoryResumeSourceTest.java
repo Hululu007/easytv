@@ -151,7 +151,7 @@ public class GlobalHistoryResumeSourceTest {
 
         for (String path : new String[]{
                 "app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java",
-                "app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/TypeFragmentPhone.java",
                 "app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java",
                 "app/src/leanback/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java"}) {
             String source = read(path);
@@ -179,7 +179,7 @@ public class GlobalHistoryResumeSourceTest {
     public void manualSearchPreservesHistoryContextThroughFolders() throws Exception {
         assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/activity/FolderActivity.java", "historyResumeCid");
         assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/FolderFragment.java", "historyResumeKey");
-        assertContains("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java", "HistoryResumeCoordinator.openSelected");
+        assertContains("app/src/main/java/com/fongmi/android/tv/ui/fragment/phone/TypeFragmentPhone.java", "HistoryResumeCoordinator.openSelected");
         assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VodActivity.java", "historyResumeCid");
         assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/fragment/FolderFragment.java", "historyResumeKey");
         assertContains("app/src/leanback/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java", "HistoryResumeCoordinator.openSelected");

@@ -32,7 +32,7 @@ public class SiteNameIntegrationSourceTest {
     @Test
     public void searchAndCollectionSurfacesDisplayCustomNames() throws Exception {
         assertTrue(read("app/src/main/java/com/fongmi/android/tv/ui/adapter/phone/CollectAdapterPhone.java").contains("getDisplayName()"));
-        assertTrue(read("app/src/leanback/java/com/fongmi/android/tv/ui/adapter/CollectAdapter.java").contains("getDisplayName()"));
+        assertTrue(read("app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/CollectAdapterTv.java").contains("getDisplayName()"));
         assertTrue(read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SearchFragment.java").contains("site.getDisplayName()"));
         assertTrue(read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/SearchActivity.java").contains("site.getDisplayName()"));
     }

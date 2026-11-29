@@ -69,7 +69,7 @@ public class TouchOptimizationHelperSourceTest {
 
     @Test
     public void activityAppliesOptimizationToNewContentAndRegistersFragmentsEarly() throws Exception {
-        String source = read("app/src/leanback/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+        String source = read("app/src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
         int register = source.indexOf("registerFragmentLifecycleCallbacks();");
         // The activity resolves one inflated binding and passes that instance to
         // setContentView (see "keep one inflated binding per activity"), so the

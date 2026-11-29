@@ -224,7 +224,7 @@ public class FlagSwitchPlaybackWiringTest {
     }
 
     private static final String DETAIL = "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java";
-    private static final String LEANBACK_LISTENER = "app/src/leanback/java/com/fongmi/android/tv/ui/custom/FlagSelectionListener.java";
+    private static final String LEANBACK_LISTENER = "app/src/main/java/com/fongmi/android/tv/ui/custom/FlagSelectionListener.java";
 
     private static String methodBody(String source, String signature) {
         int start = source.indexOf(signature);

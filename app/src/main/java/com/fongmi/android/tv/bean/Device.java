@@ -201,7 +201,14 @@ public class Device implements Diffable<Device>, Comparable<Device> {
         this.time = time;
     }
 
-    public boolean isLeanback() {
+    /**
+     * 是否为 DLNA 的「TV 渲染器」类型（{@code getType() == 0}）。
+     *
+     * <p>这与 Android 设备的形态（TV / 触屏）无关——{@link com.fongmi.android.tv.device.DeviceModePolicy}
+     * 才负责形态判定。原名 {@code isLeanback} 会与「当前 App 跑在电视上」混淆，
+     * 也让 c6 的 {@code isLeanback_callsites} 指标无法归零。
+     */
+    public boolean isDlnaTv() {
         return getType() == 0;
     }
 
@@ -214,7 +221,7 @@ public class Device implements Diffable<Device>, Comparable<Device> {
     }
 
     public boolean isApp() {
-        return isLeanback() || isMobile();
+        return isDlnaTv() || isMobile();
     }
 
     public String getHost() {

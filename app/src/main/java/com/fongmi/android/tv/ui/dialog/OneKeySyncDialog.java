@@ -275,7 +275,7 @@ public class OneKeySyncDialog extends BaseBottomSheetDialog implements SyncDevic
     private void updateDevice(TextView name, TextView host, ImageView icon, Device device) {
         name.setText(device.getName());
         host.setText(device.getHost());
-        icon.setImageResource(device.isLeanback() ? R.drawable.ic_sync_tv : R.drawable.ic_sync_phone);
+        icon.setImageResource(device.isDlnaTv() ? R.drawable.ic_sync_tv : R.drawable.ic_sync_phone);
     }
 
     private void updateDirection() {

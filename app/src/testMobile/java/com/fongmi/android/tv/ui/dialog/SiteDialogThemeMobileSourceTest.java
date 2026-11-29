@@ -12,7 +12,7 @@ import static org.junit.Assert.assertTrue;
 public class SiteDialogThemeMobileSourceTest {
     @Test
     public void siteDialogSharesOnePaletteAcrossSearchSitesAndGroups() throws Exception {
-        String dialog = read("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java");
+        String dialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/phone/SiteDialogPhone.java");
         assertFalse("site selection must not force the static light dialog theme", dialog.contains("ThemeOverlay_WebHTV_LightDialog"));
         assertTrue("site selection should use the theme-aware dialog base", dialog.contains("return builder().setView(getBinding().getRoot());"));
         assertTrue(dialog.contains("SiteDialogThemePhone.resolve(binding.getRoot().getContext(), Setting.getDynamicColor())"));
@@ -42,8 +42,8 @@ public class SiteDialogThemeMobileSourceTest {
 
     @Test
     public void controlsDoNotUseTheLegacyFixedLightPalette() throws Exception {
-        String site = read("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java");
-        String group = read("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteGroupAdapter.java");
+        String site = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/phone/SiteAdapterPhone.java");
+        String group = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/SiteGroupAdapter.java");
         assertTrue(site.contains("theme.apply(binding.text)"));
         assertTrue(site.contains("theme.tint(binding.search)"));
         assertTrue(site.contains("theme.tint(binding.change)"));
@@ -61,7 +61,7 @@ public class SiteDialogThemeMobileSourceTest {
 
     @Test
     public void leanbackThemeChoicesAreDpadFocusable() throws Exception {
-        String layout = read("app/src/leanback/res/layout/adapter_theme.xml");
+        String layout = read("app/src/main/res/layout/adapter_theme_tv.xml");
         assertTrue(layout.contains("android:background=\"@drawable/selector_item\""));
         assertTrue(layout.contains("android:focusable=\"true\""));
         assertTrue(layout.contains("android:focusableInTouchMode=\"true\""));
@@ -69,12 +69,12 @@ public class SiteDialogThemeMobileSourceTest {
 
     @Test
     public void everyActivityAppliesThemeChangesImmediately() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
         assertTrue(mobile.contains("event.getType() == RefreshEvent.Type.LANGUAGE"));
         assertTrue(mobile.contains("event.getType() == RefreshEvent.Type.THEME"));
         assertTrue(mobile.contains("recreate()"));
 
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/base/BaseActivity.java");
         assertTrue(leanback.contains("event.getType() == RefreshEvent.Type.LANGUAGE"));
         assertTrue(leanback.contains("event.getType() == RefreshEvent.Type.UI_SCALE"));
         assertTrue(leanback.contains("event.getType() == RefreshEvent.Type.THEME"));

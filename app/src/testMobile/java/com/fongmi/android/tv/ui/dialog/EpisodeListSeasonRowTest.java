@@ -17,8 +17,8 @@ public class EpisodeListSeasonRowTest {
 
     @Test
     public void seasonRowIsWiredIntoBothFocusMechanisms() throws IOException {
-        String dialog = read(findLeanbackJavaPath().resolve(
-                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java")));
+        String dialog = read(mainSrcDir().resolve(
+                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java")));
 
         assertTrue("季度行必须有独立的按键处理，否则上下键会被吞掉",
                 dialog.contains("private boolean onSeasonKey(KeyEvent event)")
@@ -40,8 +40,8 @@ public class EpisodeListSeasonRowTest {
 
     @Test
     public void seasonRowReusesSegmentLabelsAndGlobalEpisodeNumbers() throws IOException {
-        String dialog = read(findLeanbackJavaPath().resolve(
-                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java")));
+        String dialog = read(mainSrcDir().resolve(
+                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java")));
 
         assertTrue("分段标签必须加季偏移，与详情页的全局集号一致",
                 dialog.contains("int offset = seasonOffset();")
@@ -64,14 +64,20 @@ public class EpisodeListSeasonRowTest {
         return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "mobile", "java");
     }
 
+    /** EpisodeListDialog 已按侧拆名并迁入 main。 */
+    private static Path mainSrcDir() {
+        Path moduleRelative = Path.of("src", "main", "java");
+        return Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", "main", "java");
+    }
+
     /**
      * 手机版分段标签加季偏移时必须区分正/倒序。EpisodeRangePolicy 在 reverse 下用 size-start
      * 口径生成倒序标签，若偏移换算只按正向 start+1 计算，会把倒序标签覆盖成错误的正序编号。
      */
     @Test
     public void mobileSeasonOffsetLabelsRespectReverseOrder() throws IOException {
-        String dialog = read(findMobileJavaPath().resolve(
-                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java")));
+        String dialog = read(mainSrcDir().resolve(
+                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeListDialogPhone.java")));
 
         assertTrue("季偏移标签必须按 reverse 分别换算，且需要 size 参与倒序计算",
                 dialog.contains("int labelStart = offset + (reverse ? size - group.start : group.start + 1);")
@@ -86,10 +92,10 @@ public class EpisodeListSeasonRowTest {
      */
     @Test
     public void fallbackToFullListAlsoClearsSelectedSeason() throws IOException {
-        String mobile = read(findMobileJavaPath().resolve(
-                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java")));
-        String leanback = read(findLeanbackJavaPath().resolve(
-                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "EpisodeListDialog.java")));
+        String mobile = read(mainSrcDir().resolve(
+                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "phone", "EpisodeListDialogPhone.java")));
+        String leanback = read(mainSrcDir().resolve(
+                Path.of("com", "fongmi", "android", "tv", "ui", "dialog", "tv", "EpisodeListDialogTv.java")));
 
         for (String source : new String[]{mobile, leanback}) {
             assertTrue("回退完整列表时必须重置选中季，避免偏移与内容错位",

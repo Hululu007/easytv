@@ -93,7 +93,7 @@ public class ControlDialogOsdSettingsTest {
         Path root = moduleRoot();
         String mobileActivity = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
         String leanbackActivity = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String mobileDialog = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java")));
+        String mobileDialog = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java")));
         String tmdbActivity = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
 
         assertTrue("mobile native playback must restart the OSD renderer", mobileActivity.contains("public void onDisplayChanged()") && mobileActivity.contains("mOsd.start();"));
@@ -119,8 +119,8 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void mobileLivePlayerSettingsEmbedOsdSettingsAndRefreshTheRenderer() throws Exception {
         Path root = moduleRoot();
-        String layout = read(root.resolve(Path.of("src", "mobile", "res", "layout", "dialog_live_control.xml")));
-        String dialog = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "LiveControlDialog.java")));
+        String layout = read(root.resolve(Path.of("src", "main", "res", "layout", "dialog_live_control.xml")));
+        String dialog = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "LiveControlDialog.java")));
         String activity = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
 
         assertTrue("live player settings must label the embedded section as player OSD settings",

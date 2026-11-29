@@ -14,7 +14,7 @@ public class MobileSiteAdapterStyleTest {
     @Test
     public void siteLabelsKeepSelectionDialogContrastAcrossModes() throws Exception {
         Path moduleRoot = findModuleRoot();
-        String adapter = read(moduleRoot.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "adapter", "SiteAdapter.java")));
+        String adapter = read(moduleRoot.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "adapter", "phone", "SiteAdapterPhone.java")));
         String theme = read(moduleRoot.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "helper", "SiteDialogThemePhone.java")));
 
         assertTrue("Site labels should stay fully opaque in block mode",

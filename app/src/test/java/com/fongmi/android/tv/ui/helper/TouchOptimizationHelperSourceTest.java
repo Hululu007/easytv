@@ -140,7 +140,7 @@ public class TouchOptimizationHelperSourceTest {
     public void highFrequencyDirectDialogsAndPlaybackSheetsAreSynchronized() throws Exception {
         String helper = read("app/src/main/java/com/fongmi/android/tv/ui/helper/TouchOptimizationHelper.java");
         String lightDialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java");
-        String siteDialog = read("app/src/leanback/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java");
+        String siteDialog = read("app/src/main/java/com/fongmi/android/tv/ui/dialog/tv/SiteDialogTv.java");
         String videoActivity = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
 
         assertTrue(helper.contains("public static void sync(Dialog dialog)"));

@@ -66,9 +66,9 @@ public class InterfaceEntryInteractionTest {
     public void leanbackConfigActionsKeepTheirColumnAndVisibleFocusBorder() throws Exception {
         String source = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java");
         String layout = read("app/src/main/res/layout/adapter_config_tv.xml");
-        String icon = read("app/src/leanback/res/color/config_history_icon.xml");
-        String normal = read("app/src/leanback/res/drawable/shape_config_history_item_normal.xml");
-        String focused = read("app/src/leanback/res/drawable/shape_config_history_item_focused.xml");
+        String icon = read("app/src/main/res/color/config_history_icon.xml");
+        String normal = read("app/src/main/res/drawable/shape_config_history_item_normal.xml");
+        String focused = read("app/src/main/res/drawable/shape_config_history_item_focused.xml");
 
         assertTrue(source.contains("requestFocus(recycler, position, source.getId())"));
         assertTrue(source.contains("holder.itemView.findViewById(targetId)"));

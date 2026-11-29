@@ -46,7 +46,7 @@ public class UiLayoutSourceTest {
         for (String presenter : new String[]{
                 "src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java",
                 "src/main/java/com/fongmi/android/tv/ui/fragment/tv/TypeFragmentTv.java",
-                "src/leanback/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java"
+                "src/main/java/com/fongmi/android/tv/ui/fragment/tv/CollectFragmentTv.java"
         }) {
             assertTrue(presenter + " must build its card row gap from the shared token",
                     Files.readString(Path.of(presenter), StandardCharsets.UTF_8)

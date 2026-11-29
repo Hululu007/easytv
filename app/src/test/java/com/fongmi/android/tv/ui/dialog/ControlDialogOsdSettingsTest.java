@@ -9,6 +9,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class ControlDialogOsdSettingsTest {
 
@@ -179,7 +180,9 @@ public class ControlDialogOsdSettingsTest {
                 "putOsdDiagnostics(valueAt(checked, 4, isOsdDiagnostics()));");
     }
 
+    /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
     private static String read(Path path) throws Exception {
+        if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 

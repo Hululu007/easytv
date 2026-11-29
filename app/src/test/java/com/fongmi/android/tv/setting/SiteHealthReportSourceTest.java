@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class SiteHealthReportSourceTest {
 
@@ -263,7 +264,9 @@ public class SiteHealthReportSourceTest {
         throw new AssertionError(signature + " is not closed");
     }
 
+    /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
     private static String read(Path path) throws Exception {
+        if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 
@@ -275,9 +278,13 @@ public class SiteHealthReportSourceTest {
         return sourcePath("main", "res");
     }
 
+    /**
+     * 源集根。c6 之后只有 {@code main} 存在；{@code mobile}/{@code leanback} 的调用点
+     * 统一落到 main，再靠 {@link #read(Path)} 里的 SourcePaths 回退补上 Tv/Phone 后缀。
+     */
     private static Path sourcePath(String sourceSet, String kind) {
-        Path moduleRelative = Path.of("src", sourceSet, kind);
+        Path moduleRelative = Path.of("src", "main", kind);
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", sourceSet, kind);
+        return Path.of("app", "src", "main", kind);
     }
 }

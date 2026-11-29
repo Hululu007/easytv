@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class SettingTmdbEpisodeFileSizeTest {
 
@@ -17,7 +18,9 @@ public class SettingTmdbEpisodeFileSizeTest {
         assertTrue(source.contains("Prefers.getBoolean(\"tmdb_episode_file_size\", false)"));
     }
 
+    /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
     private static String read(Path path) throws Exception {
+        if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 

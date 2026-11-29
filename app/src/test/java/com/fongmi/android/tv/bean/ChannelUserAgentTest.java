@@ -8,6 +8,7 @@ import org.junit.Test;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class ChannelUserAgentTest {
 
@@ -20,7 +21,9 @@ public class ChannelUserAgentTest {
         assertFalse(source.contains("PlayerHelper.resolveUa(Setting.getUa()"));
     }
 
+    /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
     private static String read(Path path) throws Exception {
+        if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 

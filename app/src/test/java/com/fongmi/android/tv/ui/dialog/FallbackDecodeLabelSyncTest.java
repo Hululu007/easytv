@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 /**
  * 播放失败回退（软解后切核心）只发 onPlayerRebuild，不走 onPrepare。三条播放链路的
@@ -136,7 +137,9 @@ public class FallbackDecodeLabelSyncTest {
                 "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
     }
 
+    /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
     private static String read(Path path) throws Exception {
+        if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 

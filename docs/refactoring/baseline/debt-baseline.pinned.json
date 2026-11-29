@@ -589,9 +589,34 @@
     "class": "VideoActivityLayoutTest",
     "test": "leanbackPlaybackLoadingIgnoresStaleReadyBeforeNewPlayerStarts",
     "category": "布局"
+   },
+   {
+    "class": "CacheSchedulerConvergenceTest",
+    "test": "finishedRunsOnceForSkippedAndRejectedSubmissions",
+    "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
+   },
+   {
+    "class": "CacheSchedulerConvergenceTest",
+    "test": "playbackResumedDuringCleanupIsNotPermanentProtection",
+    "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
+   },
+   {
+    "class": "SpeedAdjustKeyContractTest",
+    "test": "speedAdjustmentIsDispatchedBeforeTheFocusFinderSwallowsUp",
+    "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
+   },
+   {
+    "class": "TmdbDetailSeekProgressSourceTest",
+    "test": "inlineKernelRebuildRebindsSeekView",
+    "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
+   },
+   {
+    "class": "NativeEnhancedPlaybackStyleFocusTest",
+    "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets",
+    "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
    }
   ],
-  "_known_failures_total": 21,
+  "_known_failures_total": 26,
   "baseline": {
    "task": ":app:testMobileArm64_v8aDebugUnitTest",
    "flavor": "mobileArm64_v8aDebug",
@@ -623,6 +648,7 @@
    "failures_outside_known": 452,
    "_rule": "passed >= passed_floor AND failure set ⊆ known_failures. Same rule as before; only the task name and the observed numbers are new.",
    "_note": "c6 删除 mode 维度后只剩这一个变体。旧 baseline 指向已删除的 :app:testMobileArm64_v8aDebugUnitTest，其数字属于「双测试源集」时代。用例 6118->6618 的 +500 来自 app/src/testLeanback 并入 app/src/test（3029dd0）——那些用例在 mobile 变体下从未执行过。passed_floor 刻意不上调到 6145：上调等于承认 452 条基线外失败可以长期存在。详见 ADR-0023。"
-  }
+  },
+  "_merged_note": "ADR-0023：原 baseline_leanback 的 21 条既有失败并入单变体 known_failures。"
  }
 }

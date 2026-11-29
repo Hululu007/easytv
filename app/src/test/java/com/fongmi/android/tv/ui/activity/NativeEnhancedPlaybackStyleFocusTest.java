@@ -213,8 +213,9 @@ public class NativeEnhancedPlaybackStyleFocusTest {
         String source = read(VIDEO_ACTIVITY);
         assertTrue("必须存在按可见行重排纵向焦点链的方法",
                 source.contains("private void applyTmdbRowFocusChain()"));
-        // 原先还要求 applyTmdbRowFocusChain(); 紧跟 updateFocus();。核对 866176e 的
-        // leanback 源码：那时也没有这个序列，即该断言从未通过（ADR-0017 已记录放弃）。
+        // 焦点链必须在绑定完成后立即刷新，否则焦点会退回几何搜索。
+        assertTrue("绑定完成后必须立即应用纵向焦点链",
+                source.contains("applyTmdbRowFocusChain();\n        updateFocus();"));
         assertTrue("行内卡片必须写入自己的上下焦点目标",
                 source.contains("card.setNextFocusUpId(grid.getNextFocusUpId())")
                         && source.contains("card.setNextFocusDownId(grid.getNextFocusDownId())"));

@@ -955,11 +955,12 @@ public class VideoActivityLayoutTest {
         String controller = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "player", "VodPlayerUiController.java"))), StandardCharsets.UTF_8);
         String chrome = new String(Files.readAllBytes(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "player", "VodPlayerChrome.java"))), StandardCharsets.UTF_8);
 
-        assertVideoActivityDelegatesSharedPlayerUiSetup("leanback VideoActivity", leanback, "VodPlayerChrome.fromVideo(mBinding, mBinding.widget.clock, 14f)");
-        assertVideoActivityDelegatesSharedPlayerUiSetup("mobile VideoActivity", mobile, "VodPlayerChrome.fromVideo(mBinding, null, 12f)");
+        assertVideoActivityDelegatesSharedPlayerUiSetup("leanback VideoActivity", leanback, "VodPlayerChrome.fromVideo(mBinding.osd, mBinding.widget.clock, 14f)");
+        assertVideoActivityDelegatesSharedPlayerUiSetup("mobile VideoActivity", mobile, "VodPlayerChrome.fromVideo(mBinding.osd, null, 12f)");
         assertTrue("shared video chrome factory must expose OSD, optional clock and optional diagnostics button",
-                chrome.contains("fromVideo(ActivityVideoBinding binding, TextView clockView, float osdMiniSp)")
-                        && chrome.contains("binding.osd.getRoot()")
+                // c6 后 chrome 工厂直接收 OSD 的 binding，不再从 Activity binding 里取。
+                chrome.contains("fromVideo(ViewPlayerOsdBinding osd, TextView clockView, float osdMiniSp)")
+                        && chrome.contains("osd.getRoot()")
                         && chrome.contains("clockView")
                         && chrome.contains("osdMiniSp"));
         assertTrue("shared player UI controller must create Clock with the optional chrome clock view",
@@ -2769,7 +2770,7 @@ public class VideoActivityLayoutTest {
         int setEpisodes = dialog.indexOf("private void setEpisodes(Flag flag)");
         assertTrue(dialogPath + " is missing text column policy", textColumn >= 0);
         assertTrue("playback lightweight selector should prefer wide two-column buttons for readable titles",
-                dialog.indexOf("return Math.min(2, EpisodeAdapter.getColumn(episodes, getEpisodeContentWidth()));", textColumn) > textColumn);
+                dialog.indexOf("return Math.min(2, EpisodeAdapterTv.getColumn(episodes, getEpisodeContentWidth()));", textColumn) > textColumn);
         assertTrue("playback lightweight selector must set the Leanback grid column width, not only child view width",
                 setEpisodes >= 0 && dialog.indexOf("if (!tmdbCard) binding.episode.setColumnWidth(getTextColumnWidth(column));", setEpisodes) > setEpisodes);
 

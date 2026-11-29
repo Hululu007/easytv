@@ -25,4 +25,5 @@
     <string name="control_episode_column_double">雙列</string>
     <string name="control_episode_column">長標題列數</string>
     <string name="control_compact_episode_title">精簡標題</string>
+    <string name="detail_episode_season_context">選集 · 第 %1$d 季</string>
 </resources>

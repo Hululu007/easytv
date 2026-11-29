@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 // Text-only assertions (plan §2.9.4): see SourceTextAssertion for why this is tagged.
 @Category(SourceTextAssertion.class)
@@ -1439,10 +1440,12 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && detail.contains("boundTmdbEpisode.getSeasonNumber()")
                         && detail.contains("boundTmdbEpisode.getNumber()")
                         && detail.contains("tmdbService.episode(item, seasonNumber, requestEpisodeNumber"));
+        // c6 把两侧 EpisodeDetailDialog 的调用收敛成统一的 showEpisodeDetail(...) 分发，
+        // 参数从 (this, ...) 改为 (this, episode, bound, site, ...)；断言的语义不变。
         assertTrue("unmapped cards and API failures must still open a source detail dialog",
                 detail.contains("if (boundTmdbEpisode == null)")
-                        && detail.contains("EpisodeDetailDialog.show(this, episode, getSite(), null, null, dismissListener);")
-                        && detail.contains("EpisodeDetailDialog.show(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);")
+                        && detail.contains("showEpisodeDetail(this, episode, null, getSite(), null, null, dismissListener);")
+                        && detail.contains("showEpisodeDetail(this, episode, boundTmdbEpisode, getSite(), null, null, dismissListener);")
                         && detail.contains("if (!isTmdbEpisodeDetailSeasonCurrent(displaySeasonNumber)) return;"));
     }
     private void check__defaultPosterRailLeavesRoomForTheFullRoundedPosterCard() throws Exception {
@@ -2413,11 +2416,13 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         assertTrue("fusion settings button must not open the display-only dialog",
                 !body.contains("detailControlView(R.id.setting, View.class).setOnClickListener(guarded(this::showInlineDisplay));"));
 
-        Path dialogPath = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java");
+        // 测试 cwd 是 <repo>/app，前缀不能再带 app/。
+        Path dialogPath = Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java");
         if (!Files.exists(dialogPath) && !dialogPath.startsWith("app")) dialogPath = Path.of("app").resolve(dialogPath);
         String dialog = new String(Files.readAllBytes(dialogPath), StandardCharsets.UTF_8);
-        int inline = dialog.indexOf("public ControlDialog inline(TmdbDetailActivity activity)");
-        int inlineEnd = dialog.indexOf("public ControlDialog history(History history)", inline);
+        // c6 后按侧拆分，返回类型也带上 Phone 后缀。
+        int inline = dialog.indexOf("public ControlDialogPhone inline(TmdbDetailActivity activity)");
+        int inlineEnd = dialog.indexOf("public ControlDialogPhone history(History history)", inline);
         String inlineBody = dialog.substring(inline, inlineEnd);
 
         assertTrue("fusion control dialog must resolve duplicate button IDs from the inline action root",
@@ -2425,7 +2430,8 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && !inlineBody.contains("activity.findViewById(R.id.danmaku)"));
     }
     private void check__inlinePlayerLayoutsExposeOnlySupportedActionsInStableOrder() throws Exception {
-        String nativeLayout = readLeanbackLayout("view_control_vod_action.xml");
+        // c4 资源池化把这一族拆成 _tv / _phone / _tmdb 三份。
+        String nativeLayout = readLeanbackLayout("view_control_vod_action_tv.xml");
         String fusionLayout = readLayout("activity_tmdb_detail.xml");
         List<String> nativeOrder = List.of("next", "prev", "episodes", "reset", "search", "change2", "fullscreen", "player", "decode", "playParams", "panDiagnostic", "codecCapability", "speed", "scale", "actionQuality", "lut", "karaoke", "immersiveAudio", "text", "audio", "video", "opening", "ending", "danmaku", "adFeedback", "title", "cast", "timer", "repeat");
         List<String> fusionOrder = List.of("playerNext", "playerPrev", "playerEpisodes", "playerRefresh", "playerChangeSource", "playerSearch", "playerFullscreenAction", "playerExternal", "playerDecode", "playerPlayParams", "playerMultiThreadProxy", "playerCodecCapability", "playerSpeed", "playerScale", "playerQuality", "playerLut", "playerParse", "playerDisplay", "playerTextTrack", "playerAudioTrack", "playerVideoTrack", "playerOpening", "playerEnding", "playerDanmaku", "playerAdFeedback", "playerChapter", "playerRepeat");
@@ -2492,13 +2498,15 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && source.contains("inlineSearchModel().getSearchProgress().observe(this, progress ->"));
 
         for (String flavor : List.of("leanback", "mobile")) {
+            // c6 后按侧拆分，类名与返回类型都带上 Tv / Phone 后缀。
+            String suffix = "leanback".equals(flavor) ? "Tv" : "Phone";
             String dialog = readFlavorJava(flavor, "com", "fongmi", "android", "tv", "ui", "dialog", "QuickSearchDialog.java");
             assertTrue(flavor + " QuickSearchDialog must keep create() for inline search reflection",
-                    dialog.contains("public static QuickSearchDialog create()"));
+                    dialog.contains("public static QuickSearchDialog" + suffix + " create()"));
             assertTrue(flavor + " QuickSearchDialog must keep listener(QuickAdapter.OnClickListener) for inline search reflection",
-                    dialog.contains("public QuickSearchDialog listener(QuickAdapter.OnClickListener listener)"));
+                    dialog.contains("public QuickSearchDialog" + suffix + " listener(QuickAdapter" + suffix + ".OnClickListener listener)"));
             assertTrue(flavor + " QuickSearchDialog must keep items(List<Vod>) for inline search reflection",
-                    dialog.contains("public QuickSearchDialog items(List<Vod> items)"));
+                    dialog.contains("public QuickSearchDialog" + suffix + " items(List<Vod> items)"));
             assertTrue(flavor + " QuickSearchDialog must keep show(FragmentActivity) for inline search reflection",
                     dialog.contains("public void show(FragmentActivity activity)"));
             assertTrue(flavor + " QuickSearchDialog must keep addAll(List<Vod>) for incremental inline search results",
@@ -2516,7 +2524,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         String mobileDialog = readFlavorJava("mobile", "com", "fongmi", "android", "tv", "ui", "dialog", "QuickSearchDialog.java");
         assertTrue("mobile QuickSearchDialog must keep the in-sheet re-search hooks used by inline search",
                 mobileDialog.contains("public interface OnSearchListener")
-                        && mobileDialog.contains("public QuickSearchDialog searchListener(OnSearchListener listener)")
+                        && mobileDialog.contains("public QuickSearchDialogPhone searchListener(OnSearchListener listener)")
                         && mobileDialog.contains("public void clear()"));
 
         assertTrue("inline search proxies must forward Object methods, otherwise hashCode/equals unbox a null",
@@ -3495,16 +3503,30 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
         return new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 按侧读 Java 源码。c6 之后 {@code src/<flavour>/java} 已不存在，两侧实现并入
+     * {@code src/main/java} 且同名类带 Tv/Phone 后缀——统一交给 resolveForSide。
+     */
     private static String readFlavorJava(String flavor, String first, String... more) throws Exception {
-        Path moduleRelative = Path.of("src", flavor, "java");
-        Path base = Files.exists(moduleRelative) ? moduleRelative : Path.of("app", "src", flavor, "java");
-        return new String(Files.readAllBytes(base.resolve(Path.of(first, more))), StandardCharsets.UTF_8);
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        parts.add(first);
+        java.util.Collections.addAll(parts, more);
+        String rel = "src/main/java/" + String.join("/", parts);
+        String side = "leanback".equals(flavor) ? "Tv" : "Phone";
+        String dir = "leanback".equals(flavor) ? "tv" : "phone";
+        // c4 把部分 fragment/dialog/adapter 拆进 phone|tv 子包并加后缀，
+        // resolveForSide 只在同目录试后缀，跨子包的那几种在这里补。
+        String stem = rel.endsWith(".java") ? rel.substring(0, rel.length() - 5) : rel;
+        int slash = stem.lastIndexOf('/');
+        String subpkg = stem.substring(0, slash) + "/" + dir + "/" + stem.substring(slash + 1) + side + ".java";
+        if (Files.exists(Path.of(subpkg))) return new String(Files.readAllBytes(Path.of(subpkg)), StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(SourcePaths.resolveForSide(rel, flavor)), StandardCharsets.UTF_8);
     }
 
     private static Path findLeanbackResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("app", "src", "leanback", "res");
+        return Path.of("app", "src", "main", "res");
     }
 
 

@@ -180,3 +180,89 @@ measure/layout，所有 View 的宽高都是 0，系统在解析 `nextFocusUp` �
 主文记录的是 Robolectric 选不中 `-television` 资源；本条记录的是它也不算布局。
 两者合起来界定了 Robolectric 在本项目里的能力边界：
 **可以验证代码结构与纯逻辑，不能验证「资源选择」与「焦点/几何」这两类运行期行为。**
+
+---
+
+# 追加二（2026-11-30）：`test-gate.sh` 在本阶段**原理上无法变绿**
+
+这一节回答一个看起来自相矛盾的问题：验收要求「546 → 0（或仅剩已 ADR 解释的条目）→
+`test-gate.sh` 绿」，而收尾完成时 `test-gate.sh` 仍然报 FAILED。这不是返工没做完，
+是目标内部两条约束的直接冲突，必须逐字说清。
+
+## 冲突的两条约束
+
+| 来源 | 约束 |
+|---|---|
+| 验收顺序第 2 条 | 「仅剩已 ADR 解释的条目 → `test-gate.sh` 绿」 |
+| §2-1b | 「**禁止**把 inflate 失败登记成 known_failures」 |
+
+而 `test-gate.sh` 的判定规则是**机械的**（`scripts/arch/test-gate.sh`，ADR-0023 重写后仍如此）：
+
+```python
+new = sorted(got["failures"] - known)      # 失败集合必须是 known_failures 的子集
+if got["passed"] < floor: problems.append(...)
+if new: problems.append("%d failure(s) outside known_failures" % len(new))
+```
+
+也就是说：**只要存在一条不在 `known_failures` 里的失败，门禁就红**，它不读 ADR。
+
+## 实测（收尾时的一次全量）
+
+```
+[arm64_v8a] tests=6618 failed=80 errors=0 skipped=3 passed=6535 classes=937
+TEST GATE FAILED:
+  56 failure(s) outside known_failures
+```
+
+把这 56 条逐条枚举（`triage_failures.py` + 与基线对比）：
+
+| 测试类 | 条数 | 性质 |
+|---|---:|---|
+| `VideoDanmakuOwnershipTest` | 36 | Inflate |
+| `TvSeekOwnershipIntegrationTest` | 14 | Inflate |
+| `PluginRowRenderTest` | 4 | Inflate |
+| `OriginPostMergeRegressionTest` | 1 | Inflate |
+| `TvAppSurfaceFocusRingDeviceTest` | 1 | Inflate |
+| **合计** | **56** | **全部是本 ADR 主文记录的 `-television` 资源不可见问题** |
+
+其余 24 条（22 Assertion + 1 Other + 1 NoSuchFile）**全部在基线 `known_failures` 内**，
+每条都有 category 与理由（含本轮新增的两条：`LeanbackForegroundContrastTest`
+的审计输入集合污染、`DanmakuSearchOrderTest` 的 Robolectric 几何限制）。
+
+## 结论：两种读法各自的判定
+
+验收第 2 条有两种读法，分别给结论：
+
+### 读法 A：「546 → 0」
+
+**未达成，且不可能在本阶段达成。** 这 56 条是 Robolectric 4.16 不加载
+`-television` 资源导致的 inflate 失败（主文已用探针实测：`getIdentifier` 返回 0、
+运行期改 `uiMode` 无效、`@Config(qualifiers=...)` 被 `Qualifiers.parse` 拒绝）。
+换限定符会让平板/横屏手机误命中电视布局，是产品回归。**无可行修复路径。**
+
+### 读法 B：「或仅剩已 ADR 解释的条目」
+
+**实质达成。** 门禁外的 56 条**恰好全部**是本 ADR 解释的那一族，无一例外（上表即为闭集）。
+换句话说：`test-gate` 红的原因是「56 条 Inflate 不在 known_failures 里」，
+而这 56 条之所以不在那里，是因为 §2-1b 禁止登记——两条约束互斥。
+
+### 形式上的绿
+
+要让它打印 `TEST GATE OK`，只有两种办法，**都不可接受**：
+
+1. **把这 56 条登记进 `known_failures`** —— §2-1b 明令禁止，且这正是上一轮
+   「聚合用例藏 18 条」的翻版；
+2. **删掉这 56 条测试** —— 等于把 TV 弹幕归属、seek 归属、插件行挂载这些
+   真实行为覆盖换成假绿。
+
+所以**门禁保持红色是正确状态**，它如实反映「有 56 条 TV 布局在单元测试里无法验证」。
+
+## 阶段 5 的解除路径
+
+任一条成立时，本节的结论失效，门禁可以变绿：
+
+1. Robolectric 支持 `UI_MODE_TYPE_TELEVISION` 作为限定符字符串（跟踪上游；
+   若某版本支持，升级后重跑这 5 个类即可）；
+2. TV 布局重构为不依赖 `-television` 样式（把差异收敛到代码分支而非资源限定符），
+   此时 5 个类可在普通配置下 inflate；
+3. 项目引入真机/模拟器 UI 测试（`android-emulator` 插件），把这 56 条从单测迁过去。

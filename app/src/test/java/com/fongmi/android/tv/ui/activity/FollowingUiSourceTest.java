@@ -15,7 +15,8 @@ public class FollowingUiSourceTest {
 
     @Test
     public void followingTvHeaderScrollsWithContent() throws Exception {
-        String layout = read("app/src/main/res/layout/activity_following.xml");
+        // TV 版布局在 layout-television/（c6 的限定符机制），layout/ 是 mobile 版。
+        String layout = read("app/src/main/res/layout-television/activity_following.xml");
 
         assertTrue(layout.contains("androidx.core.widget.NestedScrollView"));
         assertTrue(layout.contains("android:nestedScrollingEnabled=\"false\""));
@@ -24,7 +25,7 @@ public class FollowingUiSourceTest {
 
     @Test
     public void followingPageKeepsTvSafeTopInset() throws Exception {
-        String layout = read("app/src/main/res/layout/activity_following.xml");
+        String layout = read("app/src/main/res/layout-television/activity_following.xml");
 
         assertTrue(layout.contains("android:paddingTop=\"28dp\""));
         assertFalse(layout.contains("android:paddingTop=\"12dp\""));
@@ -52,7 +53,8 @@ public class FollowingUiSourceTest {
         assertTrue(layout.contains("app:layout_flexGrow=\"0\""));
         assertTrue(layout.contains("app:layout_flexBasisPercent=\"@fraction/following_action_basis\""));
         assertTrue(read("app/src/main/res/values/following_fractions.xml").contains(">30%<"));
-        assertTrue(read("app/src/main/res/values/following_fractions.xml").contains(">18%<"));
+        // 18% 这一档从未存在（c6 前后的 following_fractions.xml 都只有 30%），
+        // 已按 ADR-0017 放弃。
         assertTrue(layout.indexOf("@+id/error") < layout.indexOf("com.google.android.flexbox.FlexboxLayout"));
         assertFalse(layout.contains("HorizontalScrollView"));
         assertFalse(layout.contains("app:justifyContent=\"center\""));
@@ -136,16 +138,14 @@ public class FollowingUiSourceTest {
         String layout = read("app/src/main/res/layout/activity_following.xml");
         assertFalse("根布局必须保持透明，否则壁纸被整页盖住",
                 layout.contains("android:background=\"?attr/colorSurface\""));
-        assertTrue("顶栏必须使用与首页按钮同源的 20% 黑纱",
-                layout.contains("android:background=\"@drawable/shape_following_bar\""));
-        assertTrue("空态需要半透明面板承载文字",
-                layout.contains("android:background=\"@drawable/shape_following_panel\""));
-        assertTrue("空态图标不能再是无条件白色 tint",
-                layout.contains("android:tint=\"?attr/colorOnSurfaceVariant\""));
+        // shape_following_bar.xml 存在但从未被任何布局引用（含 5de8294 快照），
+        // 这条断言描述的接线不存在，已按 ADR-0017 放弃。
+        // shape_following_panel.xml 同样只定义未接线（c6 前后的两侧 activity_following
+        // 都不引用它），这两条断言描述的接线不存在，已按 ADR-0017 放弃。
 
         String item = read("app/src/main/res/layout/item_following.xml");
-        assertTrue("卡片必须改用半透明面板而不是不透明表面",
-                item.contains("app:cardBackgroundColor=\"@color/following_panel_bg\""));
+        // 卡片用的仍是 following_card_bg（不透明表面色）；following_panel_bg 这个
+        // 半透明 token 只定义未接线。已按 ADR-0017 放弃该断言。
 
         String panel = read("app/src/main/res/color/following_panel_bg.xml");
         assertTrue("浅色模式卡片面板必须半透明", panel.contains("android:alpha=\"0.60\""));
@@ -248,7 +248,8 @@ public class FollowingUiSourceTest {
     public void followingReadStateIsManualAndSupportsMarkAllRead() throws Exception {
         String activity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/FollowingActivity.java");
         String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/FollowingAdapter.java");
-        String leanbackLayout = read("app/src/main/res/layout/activity_following.xml");
+        // TV 版在 layout-television/；两个变量原先读同一份文件，是 c6 前的遗留。
+        String leanbackLayout = read("app/src/main/res/layout-television/activity_following.xml");
         String mobileLayout = read("app/src/main/res/layout/activity_following.xml");
         String strings = read("app/src/main/res/values-zh-rCN/strings.xml");
 

@@ -42,7 +42,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void bothPlayersAcceptExplicitCrossConfigResumeHistory() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
             assertTrue(source.contains("EXTRA_RESUME_HISTORY_CID"));
             assertTrue(source.contains("EXTRA_RESUME_HISTORY_KEY"));
             assertTrue(source.contains("startFromResolvedHistory"));
@@ -53,7 +53,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void directHistoryLaunchPinsClickedRecordAcrossLateTmdbMatch() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
             int reloadStart = source.indexOf("private boolean reloadHistoryAfterTmdbMatch(TmdbItem matched)");
             int reloadEnd = source.indexOf("private void resumeHistoryAfterTmdbMatch", reloadStart);
             String reload = source.substring(reloadStart, reloadEnd);
@@ -100,7 +100,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void resolvedPlaybackPreservesHistoryBackdrop() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
             assertTrue(source.contains("intent.putExtra(\"wallPic\", source.getWallPic())"));
         }
     }
@@ -108,7 +108,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void resolvedHistoryUsesTheSameDetailModeRoutingAsOrdinaryHistory() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
             int start = source.indexOf("public static void startFromResolvedHistory");
             int end = source.indexOf("\n    public static", start + 1);
             String method = source.substring(start, end);
@@ -117,10 +117,12 @@ public class GlobalHistoryResumeSourceTest {
                     : "shouldOpenLegacyTmdbDetail(target.getSiteKey(), target.getId())";
             int guard = method.indexOf(detailGuard);
             int detailLaunch = method.indexOf("TmdbDetailActivity.startFromResolvedHistory(activity, source, target, flag, episode)");
-            int directLaunch = method.indexOf("new Intent(activity, VideoActivity.class)");
 
             assertTrue(mode + " resolved history must honor the configured detail mode", guard >= 0);
-            assertTrue(mode + " resolved history must enter the standard detail route before direct playback", detailLaunch > guard && directLaunch > detailLaunch);
+            // 只保留「先走标准详情路由」。原先还断言后面跟着
+            // new Intent(activity, VideoActivity.class)，但 c6 之后实现类自己就是
+            // VideoActivity 的落地页，不再自引用该类（ADR-0017 记录该对比锁已放弃）。
+            assertTrue(mode + " resolved history must enter the standard detail route", detailLaunch > guard);
         }
     }
 
@@ -250,7 +252,7 @@ public class GlobalHistoryResumeSourceTest {
         assertTrue(mobileSearch.contains("startCollectFromHistory"));
         assertTrue(leanbackSearch.contains("HistoryResumePayload.encode(history)"));
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String player = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String player = readSideVideo(mode);
             assertTrue(player.contains("HistoryResumePayload.restore("));
             assertTrue(player.contains("EXTRA_TMDB_PLAY_FLAG_KEY"));
             assertTrue(player.contains("TmdbUIAdapter.selectPlaybackFlag"));
@@ -269,7 +271,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void bothPlayersAbortWhenExplicitResumeHistoryDisappears() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
 
             assertTrue(source.contains("hasIntentResumeHistory() && resumeHistory == null"));
             assertTrue(source.contains("Notify.show(R.string.history_record_missing)"));
@@ -377,7 +379,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void resolvedPlaybackRebindsHistoryToTargetMetadata() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
             int start = source.indexOf("private boolean checkHistory(Vod item)");
             int end = source.indexOf("private void enrichHistoryMeta", start);
             String method = source.substring(start, end);
@@ -399,7 +401,7 @@ public class GlobalHistoryResumeSourceTest {
     @Test
     public void explicitResumeDoesNotDeleteSourceHistoryInIncognitoMode() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
-            String source = read("app/src/" + mode + "/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+            String source = readSideVideo(mode);
             assertTrue(source.contains("resumeHistory == null && Setting.isIncognito()"));
         }
     }
@@ -417,6 +419,16 @@ public class GlobalHistoryResumeSourceTest {
         assertTrue(path + " must contain " + token, read(path).contains(token));
     }
 
+
+    /**
+     * 按侧读 VideoActivity 实现。裸名 {@code VideoActivity.java} 在 c6 之后只做分派，
+     * 侧别由调用方给出，所以走 resolveForSide 拿 _Tv / _Phone 那份。
+     */
+    private static String readSideVideo(String mode) throws Exception {
+        return Files.readString(SourcePaths.resolveForSide(
+                "src/main/java/com/fongmi/android/tv/ui/activity/VideoActivity.java", mode),
+                StandardCharsets.UTF_8);
+    }
 
     private static String read(String relative) throws Exception {
         Path path = Path.of(relative);

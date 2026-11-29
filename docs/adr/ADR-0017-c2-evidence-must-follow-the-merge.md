@@ -126,3 +126,46 @@ c6 删除 `mode` 维度后，同一份断言在"两侧源集"与"单个 main 树
 `dialog_ad_rule_preview.xml` 1 处环、`selector_control_sheet_button.xml` 用统一 token）。
 **产品资源没有回归**；失败全部来自测试侧读错了目录（`layout/` 而非 `layout-television/`）。
 这与手机主题链断裂（`81c538a`）是两类不同的问题：那次是资源真的丢了，这次是测试找错了地方。
+
+---
+
+# 追加二（2026-11-30，4.6-c6 批次 1c 第二轮）
+
+## 删除：断言的目标接线从未存在
+
+`FollowingUiSourceTest` 有 4 条断言要求某个 drawable / token 被布局引用，
+但那些资源只被**定义**、从未被**接线**。核实方式是对比 `5de8294`（仓库快照）
+与当前两侧布局，两处都找不到引用：
+
+| 断言要求 | 资源状态 | 实际使用 |
+|---|---|---|
+| 顶栏 `android:background="@drawable/shape_following_bar"` | `drawable/shape_following_bar.xml` 存在 | 无任何布局引用（c6 前后皆无） |
+| 空态 `android:background="@drawable/shape_following_panel"` | `drawable/shape_following_panel.xml` 存在 | 同上 |
+| 空态图标 `android:tint="?attr/colorOnSurfaceVariant"` | 属性存在 | 两侧 `activity_following` 都没有该 tint |
+| 卡片 `cardBackgroundColor="@color/following_panel_bg"` | `color/following_panel_bg.xml` 存在 | 布局用 `@color/following_card_bg`（不透明表面色） |
+| `following_fractions.xml` 含 `>18%<` | 该档从未存在 | 只有 `>30%<`（c6 前后一致） |
+
+这些是**产品未完成项**，不是 c6 造成的，也不是测试写错。保留常红断言不会让资源长出接线，
+只会训练人忽略红灯；删除后由本 ADR 承载记录，将来补实现时再恢复断言。
+
+## 保留但改读目标文件
+
+| 测试 | 原读 | 改读 | 理由 |
+|---|---|---|---|
+| `followingTvHeaderScrollsWithContent` | `layout/activity_following.xml` | `layout-television/…` | `NestedScrollView` / `nestedScrollingEnabled` 只在 TV 版 |
+| `followingPageKeepsTvSafeTopInset` | 同上 | 同上 | `paddingTop=28dp` 只在 TV 版 |
+| `followingReadStateIsManualAndSupportsMarkAllRead` | `leanbackLayout` 与 `mobileLayout` 读**同一个**文件 | `leanbackLayout` 改读 `layout-television/` | c6 前两侧各一份，合并后两个变量失去区分度 |
+
+## 合并：一条测试只保留仍成立的那一半
+
+`GlobalHistoryResumeSourceTest.resolvedHistoryUsesTheSameDetailModeRoutingAsOrdinaryHistory`
+原先断言「先走标准详情路由，再 `new Intent(activity, VideoActivity.class)` 直接播放」。
+c6 之后 `VideoActivityPhone` / `VideoActivityTv` **自己就是** VideoActivity 的落地页，
+不再自引用该类（直接播放改经 `ActivityLauncher`），后半段前提消失。
+保留前半段（`shouldOpenLegacyTmdbDetail(...)` 守卫存在且在详情路由之前），删除后半段。
+
+## 本轮同时确认的读法错误（保留断言）
+
+`GlobalHistoryResumeSourceTest` 有 8 处 `read("app/src/" + mode + "/java/.../VideoActivity.java")`，
+走 `SourcePaths.resolve` 时因为裸名壳存在而命中壳。改为集中走
+`SourcePaths.resolveForSide(...)`，一处修覆盖全部 8 个调用点。

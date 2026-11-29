@@ -35,19 +35,21 @@ public final class SourcePaths {
         if (normalised.startsWith("app/")) normalised = normalised.substring(4);
 
         List<String> candidates = new ArrayList<>();
-        candidates.add(relative);
-        candidates.add(normalised);
-
         Matcher matcher = FLAVOUR.matcher(normalised);
         if (matcher.find()) {
+            // 含 flavour 段的调用点明确表达了「某侧的实现」这一意图，而 src/main 下的
+            // 裸名是只做 isTv() 分派的转发壳。所以带后缀的实现必须排在最前，否则
+            // 候选链第一次就命中壳，断言会去问「壳里有没有这个方法」。
             String side = "leanback".equals(matcher.group(1)) ? "Tv" : "Phone";
             String tail = matcher.group(2);
-            candidates.add("src/main/" + tail);
             int dot = tail.lastIndexOf('.');
             if (dot > 0) {
                 candidates.add("src/main/" + tail.substring(0, dot) + side + tail.substring(dot));
             }
+            candidates.add("src/main/" + tail);
         }
+        candidates.add(relative);
+        candidates.add(normalised);
 
         List<Path> tried = new ArrayList<>();
         for (String candidate : candidates) {

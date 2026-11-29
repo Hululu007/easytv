@@ -133,7 +133,7 @@ public class MobileStateSurfaceContractTest {
         for (String[] host : EMPTY_HOSTS) {
             String source = withoutJavaComments(read(host[0]));
             assertTrue(host[0] + " 必须注册 OnCountChanged 钩子（删除路径靠它驱动状态机）",
-                    source.contains("mAdapter.setOnCountChanged(count -> mBinding.progressLayout.showContent(true, count))"));
+                    source.contains("mAdapter.setOnCountChanged(count -> progressLayout.showContent(true, count))"));
         }
     }
 

@@ -73,7 +73,7 @@ public class ListStateConvergenceContractTest {
         for (String host : HOSTS) {
             String source = withoutJavaComments(read(host));
             assertTrue(host + " 必须注册 OnCountChanged 钩子",
-                    source.contains("mAdapter.setOnCountChanged(count -> mBinding.progressLayout.showContent(true, count))"));
+                    source.contains("mAdapter.setOnCountChanged(count -> progressLayout.showContent(true, count))"));
             // 唯一允许出现 showContent(true, ...) 的地方就是那行注册。
             assertEquals(host + " 不得再手写状态驱动（只允许注册钩子那一处）",
                     1, count(source, "showContent(true,"));

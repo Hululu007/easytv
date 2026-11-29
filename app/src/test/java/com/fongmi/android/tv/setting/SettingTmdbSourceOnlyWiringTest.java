@@ -56,11 +56,16 @@ public class SettingTmdbSourceOnlyWiringTest {
     }
 
     private static String readMain(Path relative) throws Exception {
-        return Files.readString(root().resolve("app").resolve("src").resolve("main").resolve("java").resolve(relative), StandardCharsets.UTF_8);
+        // cwd 是 <repo>/app，补 app/ 会变成 app/app/src；直接落 src/main。
+        return Files.readString(Path.of("src", "main", "java").resolve(relative), StandardCharsets.UTF_8);
     }
 
     private static String readFlavor(String flavor, Path relative) throws Exception {
-        return Files.readString(root().resolve("app").resolve("src").resolve(flavor).resolve("java").resolve(relative), StandardCharsets.UTF_8);
+        // c6 后 flavour 源集并入 main，同名类带 Tv/Phone 后缀。
+        return new String(java.nio.file.Files.readAllBytes(
+                com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                        "src/main/java/" + relative.toString().replace('\\', '/'), flavor)),
+                StandardCharsets.UTF_8);
     }
 
     private static Path root() {

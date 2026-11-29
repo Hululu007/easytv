@@ -96,7 +96,7 @@ public class AdBlockStatsDialogLayoutTest {
         Path root = findRepositoryRoot();
         for (String flavor : new String[] {"mobile", "leanback"}) {
             String layout = read(layout(flavor, "dialog_ad_block_stats"));
-            String dialog = read(root.resolve("tv".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
+            String dialog = read(root.resolve("leanback".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
 
             assertTrue(layout.contains("android:id=\"@+id/logPage\""));
             assertTrue(layout.contains("android:id=\"@+id/logRecycler\""));
@@ -117,7 +117,7 @@ public class AdBlockStatsDialogLayoutTest {
         for (String flavor : new String[] {"mobile", "leanback"}) {
             String dialogLayout = read(layout(flavor, "dialog_ad_block_stats"));
             String rowLayout = read(layout(flavor, "adapter_ad_block_log"));
-            String dialogSource = read(root.resolve("tv".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
+            String dialogSource = read(root.resolve("leanback".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
 
             assertTrue(dialogLayout.contains("android:id=\"@+id/logTableScroll\""));
             assertTrue(dialogLayout.contains("@string/ad_log_site_name"));
@@ -136,7 +136,8 @@ public class AdBlockStatsDialogLayoutTest {
             assertTrue(rowLayout.contains("android:id=\"@+id/segmentStart\""));
             assertTrue(rowLayout.contains("android:id=\"@+id/segmentEnd\""));
             assertTrue(rowLayout.contains("android:id=\"@+id/segmentDuration\""));
-            assertTrue(dialogSource.contains("AdapterAdBlockLogBinding.inflate"));
+            // c6 后 binding 类名带侧后缀。
+            assertTrue(dialogSource.contains("AdapterAdBlockLog" + ("leanback".equals(flavor) ? "Tv" : "Phone") + "Binding"));
             assertTrue(dialogSource.contains("getSegmentEndSeconds()"));
             assertTrue(dialogSource.contains("segmentDuration.setText(item.hasSegmentTiming()"));
         }
@@ -146,7 +147,7 @@ public class AdBlockStatsDialogLayoutTest {
     public void rankingTabsSupportExpandingGroupedBlockLogsForBothFlavors() throws Exception {
         Path root = findRepositoryRoot();
         for (String flavor : new String[] {"mobile", "leanback"}) {
-            String dialog = read(root.resolve("tv".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
+            String dialog = read(root.resolve("leanback".equals(flavor) ? Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","tv","AdBlockStatsDialogTv.java") : Path.of("src","main","java","com","fongmi","android","tv","ui","dialog","phone","AdBlockStatsDialogPhone.java")));
 
             assertTrue(dialog.contains("class ExpandableLogAdapter"));
             assertTrue(dialog.contains("getBlockLogsBySource"));
@@ -201,7 +202,7 @@ public class AdBlockStatsDialogLayoutTest {
     /** 4.6-c6 起 layout 池化进 main 并按侧改名成 {@code _tv}/{@code _phone}。 */
     private static Path layout(String flavor, String base) {
         return findRepositoryRoot().resolve(Path.of("src", "main", "res", "layout",
-                base + "_" + ("tv".equals(flavor) ? "tv" : "phone") + ".xml"));
+                base + "_" + ("leanback".equals(flavor) ? "tv" : "phone") + ".xml"));
     }
 
     private static Path findRepositoryRoot() {

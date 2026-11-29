@@ -68,7 +68,8 @@ public class AdRuleManageDialogLayoutTest {
     @Test
     public void leanbackRuleEditorAndPreviewUseLightDialogPalette() throws Exception {
         String edit = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_rule_edit_tv.xml"));
-        String preview = read(projectRoot().resolve("app/src/main/res/layout/dialog_ad_rule_preview.xml"));
+        // TV 版预览在 layout-television/。
+        String preview = read(projectRoot().resolve("app/src/main/res/layout-television/dialog_ad_rule_preview.xml"));
 
         assertFalse("rule editor must not render white labels or input text on its white panel",
                 edit.contains("android:textColor=\"@color/white")

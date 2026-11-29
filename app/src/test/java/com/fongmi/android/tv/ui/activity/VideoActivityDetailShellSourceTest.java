@@ -15,7 +15,7 @@ public class VideoActivityDetailShellSourceTest {
     @Test
     public void emptyDetailFromSearchKeepsPlaybackPageForRetry() throws Exception {
         Path path = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java");
-        if (!Files.isRegularFile(path)) path = Path.of("app").resolve(path);
+        if (!Files.exists(path) && !path.startsWith("app")) path = Path.of("app").resolve(path);
         String source = Files.readString(path, StandardCharsets.UTF_8);
         int start = source.indexOf("private void setEmpty(boolean finish) {");
         int end = source.indexOf("\n    private void showEmpty()", start);
@@ -34,7 +34,7 @@ public class VideoActivityDetailShellSourceTest {
     @Test
     public void directPlaybackKeepsSynopsisButtonVisibleByDefault() throws Exception {
         Path path = Path.of("app", "src", "leanback", "main", "res", "layout", "activity_video_tv.xml");
-        if (!Files.isRegularFile(path)) path = Path.of("app").resolve(path);
+        if (!Files.exists(path) && !path.startsWith("app")) path = Path.of("app").resolve(path);
         String xml = Files.readString(path, StandardCharsets.UTF_8);
         int id = xml.indexOf("@+id/content\"");
         int end = xml.indexOf(">", id);
@@ -46,7 +46,7 @@ public class VideoActivityDetailShellSourceTest {
                 block.contains("android:visibility=\"gone\""));
 
         Path source = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java");
-        if (!Files.isRegularFile(source)) source = Path.of("app").resolve(source);
+        if (!Files.exists(source) && !source.startsWith("app")) source = Path.of("app").resolve(source);
         String activity = Files.readString(source, StandardCharsets.UTF_8);
         int tag = activity.indexOf("mBinding.content.setTag(item.getContent());");
         assertTrue("setDetail must still feed the synopsis tag so the dialog can open", tag >= 0);
@@ -60,7 +60,7 @@ public class VideoActivityDetailShellSourceTest {
     @Test
     public void directPlaybackRendersInlineSynopsisPreview() throws Exception {
         Path source = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java");
-        if (!Files.isRegularFile(source)) source = Path.of("app").resolve(source);
+        if (!Files.exists(source) && !source.startsWith("app")) source = Path.of("app").resolve(source);
         String activity = Files.readString(source, StandardCharsets.UTF_8);
 
         int helper = activity.indexOf("private void updateOverviewPreview()");
@@ -94,7 +94,7 @@ public class VideoActivityDetailShellSourceTest {
     @Test
     public void directEpisodeChipsMarkThePlayingEpisode() throws Exception {
         Path source = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "adapter", "tv", "EpisodeAdapterTv.java");
-        if (!Files.isRegularFile(source)) source = Path.of("app").resolve(source);
+        if (!Files.exists(source) && !source.startsWith("app")) source = Path.of("app").resolve(source);
         String adapter = Files.readString(source, StandardCharsets.UTF_8);
 
         int bind = adapter.indexOf("private void bindTextView(@NonNull ViewHolder holder, Episode item, int position)");
@@ -115,7 +115,7 @@ public class VideoActivityDetailShellSourceTest {
     @Test
     public void synopsisPreviewIsAnchoredBelowTheActorRow() throws Exception {
         Path path = Path.of("app", "src", "leanback", "main", "res", "layout", "activity_video_tv.xml");
-        if (!Files.isRegularFile(path)) path = Path.of("app").resolve(path);
+        if (!Files.exists(path) && !path.startsWith("app")) path = Path.of("app").resolve(path);
         String xml = Files.readString(path, StandardCharsets.UTF_8);
         int id = xml.indexOf("@+id/tmdbOverview\"");
         int end = xml.indexOf("/>", id);
@@ -144,7 +144,7 @@ public class VideoActivityDetailShellSourceTest {
     @Test
     public void synopsisPreviewDoesNotUnhideTheDetailColumnWhileImmersiveAudioIsShown() throws Exception {
         Path source = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java");
-        if (!Files.isRegularFile(source)) source = Path.of("app").resolve(source);
+        if (!Files.exists(source) && !source.startsWith("app")) source = Path.of("app").resolve(source);
         String activity = Files.readString(source, StandardCharsets.UTF_8);
 
         int helper = activity.indexOf("private void updateOverviewPreview()");

@@ -114,9 +114,9 @@ public class TrackDialogTest {
                 source.contains("binding.aiRegenerate.setEnabled(!translating)")
                         && source.contains("binding.aiRegenerate.setAlpha(translating ? 0.5f : 1f)"));
         assertTrue("leanback track dialog must expose the regenerate button",
-                read(root.resolve(Path.of("app", "src", "leanback", "main", "res", "layout", "dialog_track_tv.xml"))).contains("@+id/aiRegenerate"));
+                read(root.resolve(Path.of("src",  "leanback", "main", "res", "layout", "dialog_track_tv.xml"))).contains("@+id/aiRegenerate"));
         assertTrue("mobile track dialog must expose the regenerate button",
-                read(root.resolve(Path.of("app", "src", "mobile", "main", "res", "layout", "dialog_track_phone.xml"))).contains("@+id/aiRegenerate"));
+                read(root.resolve(Path.of("src",  "mobile", "main", "res", "layout", "dialog_track_phone.xml"))).contains("@+id/aiRegenerate"));
     }
 
     @Test
@@ -124,8 +124,8 @@ public class TrackDialogTest {
         Path root = moduleRoot();
         String dialog = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "TrackDialog.java")));
         String controller = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "subtitle", "RealtimeSubtitleController.java")));
-        String mobileLayout = read(root.resolve(Path.of("app", "src", "mobile", "main", "res", "layout", "dialog_track_phone.xml")));
-        String leanbackLayout = read(root.resolve(Path.of("app", "src", "leanback", "main", "res", "layout", "dialog_track_tv.xml")));
+        String mobileLayout = read(root.resolve(Path.of("src",  "mobile", "main", "res", "layout", "dialog_track_phone.xml")));
+        String leanbackLayout = read(root.resolve(Path.of("src",  "leanback", "main", "res", "layout", "dialog_track_tv.xml")));
 
         assertTrue("track dialog must expose the realtime recognition language selector",
                 dialog.contains("binding.realtimeLanguage.setOnClickListener(this::onRealtimeLanguage")

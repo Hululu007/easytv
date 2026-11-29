@@ -2414,7 +2414,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                 !body.contains("detailControlView(R.id.setting, View.class).setOnClickListener(guarded(this::showInlineDisplay));"));
 
         Path dialogPath = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java");
-        if (!Files.exists(dialogPath)) dialogPath = Path.of("app").resolve(dialogPath);
+        if (!Files.exists(dialogPath) && !dialogPath.startsWith("app")) dialogPath = Path.of("app").resolve(dialogPath);
         String dialog = new String(Files.readAllBytes(dialogPath), StandardCharsets.UTF_8);
         int inline = dialog.indexOf("public ControlDialog inline(TmdbDetailActivity activity)");
         int inlineEnd = dialog.indexOf("public ControlDialog history(History history)", inline);

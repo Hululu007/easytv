@@ -40,8 +40,8 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void mobileNativePlayerRemovesTheSeparateDisplayEntry() throws Exception {
         Path root = moduleRoot();
-        String controls = read(root.resolve(Path.of("app", "src", "mobile", "main", "res", "layout", "view_control_vod_phone.xml")));
-        String activity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
+        String controls = read(root.resolve(Path.of("src",  "mobile", "main", "res", "layout", "view_control_vod_phone.xml")));
+        String activity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
 
         assertFalse("the player toolbar must not keep a duplicate screen-display button", controls.contains("@+id/display"));
         assertFalse("the player toolbar must no longer open the display-only dialog", activity.contains("DisplayDialog.showPlayerOsd"));
@@ -74,7 +74,7 @@ public class ControlDialogOsdSettingsTest {
 
     private static void assertControlDialogEmbedsOsdSettings(String flavor) throws Exception {
         Path root = moduleRoot();
-        String layout = read(root.resolve(Path.of("app", "src", flavor, "main", "res", "layout", "dialog_control_phone.xml")));
+        String layout = read(root.resolve(Path.of("src",  flavor, "main", "res", "layout", "dialog_control_phone.xml")));
         String source = read(root.resolve(Path.of("src", flavor, "java", "com", "fongmi", "android", "tv", "ui", "dialog", "ControlDialog.java")));
 
         assertTrue(flavor + " control dialog must label the embedded section as player OSD settings",
@@ -91,8 +91,8 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void nativeAndFusionPlayersRefreshOsdAfterASettingChanges() throws Exception {
         Path root = moduleRoot();
-        String mobileActivity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
-        String leanbackActivity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java")));
+        String mobileActivity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
+        String leanbackActivity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java")));
         String mobileDialog = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "phone", "ControlDialogPhone.java")));
         String tmdbActivity = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
 
@@ -105,8 +105,8 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void displayChangeCallbacksApplyThePlayParamsPreference() throws Exception {
         Path root = moduleRoot();
-        String mobileActivity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
-        String leanbackActivity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java")));
+        String mobileActivity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
+        String leanbackActivity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java")));
         String tmdbActivity = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
 
         assertMethodContains(mobileActivity, "public void onDisplayChanged()", "mOsd.setDiagnosticsVisible(PlayerSetting.isOsdDiagnostics());");
@@ -121,7 +121,7 @@ public class ControlDialogOsdSettingsTest {
         Path root = moduleRoot();
         String layout = read(root.resolve(Path.of("src", "main", "res", "layout", "dialog_live_control.xml")));
         String dialog = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "ui", "dialog", "LiveControlDialog.java")));
-        String activity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivityPhone.java")));
+        String activity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivityPhone.java")));
 
         assertTrue("live player settings must label the embedded section as player OSD settings",
                 layout.contains("android:text=\"@string/player_osd\""));
@@ -142,8 +142,8 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void leanbackLiveControlsExposeOsdSettingsAndRefreshTheRenderer() throws Exception {
         Path root = moduleRoot();
-        String layout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "view_control_live_action_tv.xml")));
-        String activity = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivityTv.java")));
+        String layout = read(root.resolve(Path.of("src",  "main", "res", "layout", "view_control_live_action_tv.xml")));
+        String activity = read(root.resolve(Path.of("src",  "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivityTv.java")));
 
         assertTrue("leanback live controls must expose an OSD settings action", layout.contains("android:id=\"@+id/osdSettings\""));
         assertTrue("leanback live controls must label the action as player OSD settings", layout.contains("android:text=\"@string/player_osd\""));
@@ -156,8 +156,8 @@ public class ControlDialogOsdSettingsTest {
     @Test
     public void leanbackLiveControlsDoNotShadowPlayerOsdContainer() throws Exception {
         Path root = moduleRoot();
-        String activityLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_live_tv.xml")));
-        String actionLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "view_control_live_action_tv.xml")));
+        String activityLayout = read(root.resolve(Path.of("src",  "main", "res", "layout", "activity_live_tv.xml")));
+        String actionLayout = read(root.resolve(Path.of("src",  "main", "res", "layout", "view_control_live_action_tv.xml")));
 
         assertTrue("leanback live activity must keep the player OSD container ID", activityLayout.contains("android:id=\"@+id/osd\""));
         assertFalse("leanback live controls must not shadow the player OSD container ID", actionLayout.contains("android:id=\"@+id/osd\""));

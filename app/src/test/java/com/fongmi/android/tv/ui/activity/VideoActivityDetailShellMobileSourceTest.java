@@ -78,7 +78,7 @@ public class VideoActivityDetailShellMobileSourceTest {
 
     private static String source() throws Exception {
         Path path = Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java");
-        if (!Files.isRegularFile(path)) path = Path.of("app").resolve(path);
+        if (!Files.exists(path) && !path.startsWith("app")) path = Path.of("app").resolve(path);
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 

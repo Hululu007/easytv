@@ -19,7 +19,7 @@ public class InterfaceEntryInteractionTest {
             String source = read(file);
             assertTrue(file, source.contains("public HistoryDialog manage()"));
             assertTrue(file, source.contains("protectCurrent(manage).addAll(type, getConfig())"));
-            assertTrue(file, source.contains("binding.add.setVisibility(manage ? View.VISIBLE : View.GONE)"));
+            assertTrue(file, source.contains("this.add.setVisibility(manage ? View.VISIBLE : View.GONE)"));
             assertTrue(file, source.contains("private void onAdd()"));
         }
     }
@@ -35,8 +35,8 @@ public class InterfaceEntryInteractionTest {
                 "app/src/main/java/com/fongmi/android/tv/ui/adapter/phone/ConfigAdapter.java",
                 "app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java"}) {
             String source = read(file);
-            assertTrue(file, source.contains("holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);"));
-            assertTrue(file, source.contains("holder.binding.delete.setAlpha(current ? 0.38f : 1f);"));
+            assertTrue(file, source.contains("holder.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);"));
+            assertTrue(file, source.contains("holder.delete.setAlpha(current ? 0.38f : 1f);"));
             assertTrue(file, source.contains("if (!current) listener.onTextClick(item);"));
         }
     }
@@ -45,10 +45,10 @@ public class InterfaceEntryInteractionTest {
     public void leanbackCurrentConfigRemainsFocusableWithoutAllowingReuse() throws Exception {
         String source = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java");
 
-        assertTrue(source.contains("holder.binding.text.setEnabled(true)"));
-        assertTrue(source.contains("holder.binding.text.setFocusable(true)"));
+        assertTrue(source.contains("holder.text.setEnabled(true)"));
+        assertTrue(source.contains("holder.text.setFocusable(true)"));
         assertTrue(source.contains("if (!current) listener.onTextClick(item);"));
-        assertTrue(source.contains("bindVerticalFocus(holder.binding.text, position)"));
+        assertTrue(source.contains("bindVerticalFocus(holder.text, position)"));
         assertTrue(source.contains("KEYCODE_DPAD_DOWN"));
         assertTrue(source.contains("recycler.stopScroll()"));
         assertTrue(source.contains("recycler.addOnChildAttachStateChangeListener(this)"));

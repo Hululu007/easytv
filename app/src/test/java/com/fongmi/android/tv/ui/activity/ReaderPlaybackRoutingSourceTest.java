@@ -150,8 +150,8 @@ public class ReaderPlaybackRoutingSourceTest {
     @Test
     public void readerDispatchKeepsHostPageInBackstack() throws Exception {
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java"
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java"
         }) {
             String source = read(path);
             int dispatch = source.indexOf("ContentDispatcher.dispatchResult(this");
@@ -169,8 +169,8 @@ public class ReaderPlaybackRoutingSourceTest {
     @Test
     public void reclaimedOrRepeatedPlayerResultsAreNotStartedTwice() throws Exception {
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java"
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java"
         }) {
             String source = read(path);
 

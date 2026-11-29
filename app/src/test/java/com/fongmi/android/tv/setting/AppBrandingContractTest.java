@@ -35,8 +35,8 @@ public class AppBrandingContractTest {
 
     @Test
     public void bothPersonalSettingsExposeAppBrandingEntry() throws Exception {
-        String mobile = read("app/src/mobile/res/layout/fragment_setting_personal.xml");
-        String leanback = read("app/src/leanback/res/layout/activity_setting_personal.xml");
+        String mobile = read("app/src/main/res/layout/fragment_setting_personal.xml");
+        String leanback = read("app/src/main/res/layout/activity_setting_personal.xml");
 
         assertTrue(mobile.contains("@+id/appBranding"));
         assertTrue(mobile.contains("@+id/appBrandingText"));
@@ -47,7 +47,7 @@ public class AppBrandingContractTest {
     @Test
     public void homeLogoAlwaysUsesSelectedBranding() throws Exception {
         String appBranding = read("app/src/main/java/com/fongmi/android/tv/setting/AppBranding.java");
-        String home = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String home = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
 
         assertTrue(appBranding.contains("public static void applyLogo(@NonNull ImageView view)"));
         assertTrue(appBranding.contains("view.setImageDrawable(logoDrawable(view.getContext()));"));
@@ -63,7 +63,7 @@ public class AppBrandingContractTest {
         assertTrue(home.contains("AppBranding.applyLogo(mBinding.logo);"));
         assertFalse(home.contains("ImgUtil.logo(mBinding.logo);"));
 
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
         assertTrue(mobile.contains("AppBranding.applyLogo(mBinding.logo);"));
         assertFalse(mobile.contains("ImgUtil.logo(mBinding.logo);"));
     }
@@ -79,8 +79,8 @@ public class AppBrandingContractTest {
 
     @Test
     public void homeLogoIsBrandedBeforeFirstFrame() throws Exception {
-        String layout = read("app/src/leanback/res/layout/activity_home.xml");
-        String home = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String layout = read("app/src/main/res/layout/activity_home_tv.xml");
+        String home = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
 
         assertFalse(layout.contains("android:src=\"@drawable/ic_logo\""));
 

@@ -38,7 +38,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class HomeTypeRecyclerLayoutGuardTest {
 
-    private static final String HOME = "app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java";
+    private static final String HOME = "app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java";
     /** 守卫的固定名字：它是本次修复的契约本体，不随重构变动。 */
     private static final String GUARD = "runTypeMutation";
 

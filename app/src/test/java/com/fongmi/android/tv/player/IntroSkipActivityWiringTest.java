@@ -13,8 +13,8 @@ public class IntroSkipActivityWiringTest {
     @Test
     public void everyPlaybackActivityInvalidatesIntroSkipOnDestroy() throws Exception {
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java",
                 "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java"
         }) {
             String source = read(path);
@@ -28,8 +28,8 @@ public class IntroSkipActivityWiringTest {
 
     @Test
     public void confirmationDialogsReportDismissalAndMobileHonorsReverseOrder() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
         String detail = read("app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java");
 
         assertTrue(mobile.contains("setOnDismissListener"));

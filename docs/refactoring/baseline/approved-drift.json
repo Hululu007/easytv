@@ -589,6 +589,19 @@
    "batch": "4.6-c6-remove-mode-pkg",
    "reason": "c6 删掉 mode 维度后，最后 19 个 flavor 独占类迁入 app/src/main/.../ui/activity，使该包行数 156,460→161,644、直接类数 112→116。文件本来就在树内，只是原先计入 leanback/mobile 源集而 max_package_lines / max_direct_classes 只统计 main。到期条件：c6 收尾时连同本批次所有增量豁免一起删除，并按收缩后的真实值重新冻结基线。",
    "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "large_files",
+   "items": [
+    "app/src/test/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java",
+    "app/src/test/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java",
+    "app/src/test/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java",
+    "app/src/test/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java"
+   ],
+   "batch": "4.6-c6-test-sourceset-merge",
+   "reason": "c6 删除 mode 维度后，app/src/testLeanback 与 app/src/testMobile 不再是任何变体的测试源集，48+51 个测试类全部并入 app/src/test。这 4 个是超过 1000 行的类，只是路径从 test{Leanback,Mobile}/java/... 变成了 test/java/...，行数未变。到期条件：c6 收尾时随所有 stage-5 豁免一起清除，并按合并后的真实值重新冻结基线。",
+   "expires_stage": 5
   }
  ]
 }

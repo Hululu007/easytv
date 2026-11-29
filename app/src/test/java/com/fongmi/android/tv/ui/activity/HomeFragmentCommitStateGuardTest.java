@@ -40,7 +40,7 @@ import static org.junit.Assert.assertTrue;
 public class HomeFragmentCommitStateGuardTest {
 
     private static final String HOME =
-            "app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java";
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java";
 
     @Test
     public void guardHelperRejectsFinishingDestroyedAndSavedState() throws Exception {

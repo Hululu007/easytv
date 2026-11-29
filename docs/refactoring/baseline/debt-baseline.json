@@ -38,8 +38,6 @@
   "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java": 14365,
   "app/src/main/java/com/fongmi/android/tv/player/PlayerManager.java": 9819,
   "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java": 6667,
-  "app/src/testMobile/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java": 4182,
-  "app/src/testMobile/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java": 3935,
   "app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java": 3515,
   "app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java": 2894,
   "app/src/main/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapter.java": 2742,
@@ -58,7 +56,6 @@
   "app/src/main/java/com/fongmi/android/tv/utils/LoginStateSync.java": 1557,
   "app/src/main/java/com/fongmi/android/tv/ui/custom/AudioPlayerBackgroundDrawable.java": 1544,
   "app/src/main/java/com/fongmi/android/tv/bean/History.java": 1501,
-  "app/src/testLeanback/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java": 1499,
   "app/src/main/java/com/fongmi/android/tv/ui/activity/AudioActivity.java": 1474,
   "app/src/main/java/com/fongmi/android/tv/player/karaoke/KaraokePitchTrackGenerator.java": 1468,
   "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java": 1448,
@@ -67,7 +64,6 @@
   "app/src/main/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicy.java": 1426,
   "app/src/main/java/com/fongmi/android/tv/setting/CustomCspSetting.java": 1416,
   "app/src/main/java/com/fongmi/android/tv/player/engine/ExoPlayerEngine.java": 1396,
-  "app/src/testMobile/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java": 1335,
   "app/src/main/java/com/fongmi/android/tv/service/TmdbService.java": 1325,
   "app/src/main/java/com/fongmi/android/tv/player/exo/PreCache.java": 1273,
   "app/src/main/java/com/fongmi/android/tv/player/ijk/IjkRuntimeProfileController.java": 1262,
@@ -87,7 +83,11 @@
   "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java": 1479,
   "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java": 2468,
   "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java": 13255,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java": 11976
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java": 11976,
+  "app/src/test/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java": 4182,
+  "app/src/test/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java": 3935,
+  "app/src/test/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java": 1499,
+  "app/src/test/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java": 1335
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",

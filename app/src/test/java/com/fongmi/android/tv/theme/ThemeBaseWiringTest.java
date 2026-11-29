@@ -229,7 +229,7 @@ public class ThemeBaseWiringTest {
      */
     @Test
     public void controlSheetButtonTextStaysPaletteIndependent() throws Exception {
-        String selector = withoutComments(read("src/mobile/res/color/selector_control_sheet_text.xml"));
+        String selector = withoutComments(read("src/main/res/color/selector_control_sheet_text.xml"));
         assertFalse("the sheet button text must not follow the palette",
                 selector.contains("?attr/"));
         assertTrue(selector.contains("@color/white"));
@@ -246,13 +246,13 @@ public class ThemeBaseWiringTest {
 
     @Test
     public void flavourBaseThemesInheritTheWebhtvSemanticTheme() throws Exception {
-        String mobile = read("src/mobile/res/values/styles.xml");
+        String mobile = read("src/main/res/values/styles.xml");
         assertTrue(mobile.contains("<style name=\"Theme.Base\" parent=\"Theme.WebHTV.Mobile\">"));
         assertFalse(mobile, mobile.contains("Theme.Material3.DynamicColors"));
         assertTrue(mobile.contains("<item name=\"materialAlertDialogTheme\">@style/ThemeOverlay.WebHTV.Dialog</item>"));
         assertTrue(mobile.contains("<item name=\"android:statusBarColor\">@color/transparent</item>"));
 
-        String leanback = read("src/leanback/res/values/styles.xml");
+        String leanback = read("src/main/res/values/styles.xml");
         assertTrue(leanback.contains("<style name=\"Theme.Base\" parent=\"Theme.WebHTV.TV\">"));
         assertFalse(leanback, leanback.contains("<item name=\"colorPrimary\">@color/white</item>"));
     }

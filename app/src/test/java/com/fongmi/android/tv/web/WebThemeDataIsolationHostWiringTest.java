@@ -13,7 +13,7 @@ public class WebThemeDataIsolationHostWiringTest {
 
     @Test
     public void mobileHostOnlyManipulatesTheControllersCurrentWebView() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
 
         assertFalse(mobile.contains("mBinding.homeWeb.setVisibility"));
         String margin = section(mobile, "private void setHomeWebTopMargin", "private void requestNormalChrome");

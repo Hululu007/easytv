@@ -25,8 +25,8 @@ public class SiteNameIntegrationSourceTest {
 
     @Test
     public void bothSettingPagesExposeSiteNameManagement() throws Exception {
-        assertTrue(read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingEnhanceFragment.java").contains("SiteNameDialog"));
-        assertTrue(read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingEnhanceActivity.java").contains("SiteNameDialog"));
+        assertTrue(read("app/src/main/java/com/fongmi/android/tv/ui/fragment/SettingEnhanceFragment.java").contains("SiteNameDialog"));
+        assertTrue(read("app/src/main/java/com/fongmi/android/tv/ui/activity/SettingEnhanceActivity.java").contains("SiteNameDialog"));
     }
 
     @Test

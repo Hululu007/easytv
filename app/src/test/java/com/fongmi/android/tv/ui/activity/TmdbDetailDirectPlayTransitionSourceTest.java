@@ -42,7 +42,7 @@ public class TmdbDetailDirectPlayTransitionSourceTest {
     @Test
     public void directPlaybackSnapshotUsesLanguageIdentityAndUnifiedOverviewPolicy() throws Exception {
         String source = Files.readString(
-                Paths.get("src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java"), StandardCharsets.UTF_8);
+                Paths.get("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java"), StandardCharsets.UTF_8);
 
         assertTrue(source.contains("TmdbDetailCache.take(getIntent().getStringExtra(TmdbDetailCache.EXTRA_KEY), getTmdbItem(), currentTmdbLanguage())"));
         assertFalse(source.contains("TmdbDetailCache.take(getIntent().getStringExtra(TmdbDetailCache.EXTRA_KEY), getTmdbItem())"));

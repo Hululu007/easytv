@@ -23,8 +23,8 @@ public class WebThemeDetailWiringTest {
     @Test
     public void detailPlaybackCanExplicitlyResumeHistoryInBothPlayerFlavors() throws Exception {
         String bridge = read("src/main/java/com/fongmi/android/tv/web/WebHomeThemeBridge.java");
-        String mobile = read("src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         assertTrue(bridge.contains("optionalBoolean(payload, \"resume\", false)"));
         assertTrue(bridge.contains("selection.getEpisodeUrl(), resume"));
@@ -174,14 +174,14 @@ public class WebThemeDetailWiringTest {
     @Test
     public void detailHostIsPrivateAndFallsBackToNativeDetail() throws Exception {
         String activity = read("src/main/java/com/fongmi/android/tv/ui/activity/WebThemeDetailActivity.java");
-        String mobile = read("src/mobile/AndroidManifest.xml");
-        String leanback = read("src/leanback/AndroidManifest.xml");
+        // 4.6-c6 删掉 mode 维度后只剩一份清单：原先分别断言 two flavours 都声明了 private，
+        // 现在只需要（也只能）断言合并后的 main 清单。
+        String manifest = read("src/main/AndroidManifest.xml");
 
         assertTrue(activity.contains("controller.loadThemePage(site, manifestUrl, WebThemePage.DETAIL"));
         assertTrue(activity.contains("TmdbDetailActivity.start(this"));
         assertTrue(activity.contains("public void onWebError()"));
-        assertTrue(privateActivity(mobile));
-        assertTrue(privateActivity(leanback));
+        assertTrue(privateActivity(manifest));
     }
 
     @Test

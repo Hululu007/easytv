@@ -25,9 +25,9 @@ import java.nio.file.Path;
 public class C47SeekLoadingProgressSourceTest {
 
     private static final String MOBILE =
-            "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java";
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java";
     private static final String LEANBACK =
-            "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java";
+            "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java";
     private static final String[] SOURCES = {MOBILE, LEANBACK};
 
     @Test

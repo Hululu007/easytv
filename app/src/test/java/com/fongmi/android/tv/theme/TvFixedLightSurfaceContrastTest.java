@@ -127,11 +127,11 @@ public class TvFixedLightSurfaceContrastTest {
         loaded = true;
         loadLiterals("src/main/res/values/webhtv_tokens.xml", DAY);
         loadLiterals("src/main/res/values/colors.xml", DAY);
-        loadLiterals("src/leanback/res/values/colors.xml", DAY);
+        loadLiterals("src/main/res/values/colors.xml", DAY);
         NIGHT.putAll(DAY);
         loadLiterals("src/main/res/values-night/webhtv_tokens.xml", NIGHT);
         loadLiterals("src/main/res/values-night/colors.xml", NIGHT);
-        loadLiterals("src/leanback/res/values-night/colors.xml", NIGHT);
+        loadLiterals("src/main/res/values/colors.xml", NIGHT);
         String styles = readIfExists("src/main/res/values/webhtv_styles.xml");
         if (styles == null) return;
         Matcher matcher = STYLE_COLOR_ENTRY.matcher(withoutComments(styles));
@@ -458,7 +458,7 @@ public class TvFixedLightSurfaceContrastTest {
     public void fixedLightPanelsKeepPaletteIndependentForegrounds() throws Exception {
         loadTables();
         String[][] expectations = {
-                {"src/leanback/res/layout/dialog_exit_confirm.xml", "@drawable/selector_exit_confirm_secondary",
+                {"src/main/res/layout/dialog_exit_confirm.xml", "@drawable/selector_exit_confirm_secondary",
                         "@color/exit_confirm_secondary_text"},
                 {"src/main/res/layout/adapter_ad_block_log_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
                 {"src/main/res/layout/adapter_ad_stats_item_tv.xml", "@drawable/selector_ad_stats_item", "@color/fixed_light_focus_text"},
@@ -477,12 +477,12 @@ public class TvFixedLightSurfaceContrastTest {
                 {"src/main/res/layout/dialog_mpv_config_create.xml", "@drawable/selector_mpv_icon_button", "@color/fixed_light_focus_icon"},
                 {"src/main/res/layout/dialog_mpv_config_manager.xml", "@drawable/selector_mpv_icon_button", "@color/fixed_light_focus_icon"},
                 {"src/main/res/layout/dialog_mpv_config_rename.xml", "@drawable/selector_mpv_icon_button", "@color/fixed_light_focus_icon"},
-                {"src/mobile/res/layout/adapter_github_proxy.xml", "@drawable/selector_custom_csp_item", "@color/fixed_light_focus_text"},
-                {"src/leanback/res/layout/adapter_ad_rule.xml", "@drawable/selector_dialog_switch", "@color/fixed_light_focus_icon"},
+                {"src/main/res/layout/adapter_github_proxy.xml", "@drawable/selector_custom_csp_item", "@color/fixed_light_focus_text"},
+                {"src/main/res/layout/adapter_ad_rule_tv.xml", "@drawable/selector_dialog_switch", "@color/fixed_light_focus_icon"},
                 {"src/main/res/layout/adapter_custom_csp.xml", "@drawable/selector_dialog_switch", "@color/fixed_light_focus_icon"},
                 {"src/main/res/layout/dialog_update_settings.xml", "@drawable/selector_dialog_step_button", "@color/fixed_light_focus_icon"},
-                {"src/leanback/res/layout/dialog_update.xml", "@drawable/selector_dialog_step_button", "@color/fixed_light_focus_icon"},
-                {"src/mobile/res/layout/adapter_github_proxy.xml", "@drawable/selector_dialog_switch", "@color/fixed_light_error"},
+                {"src/main/res/layout/dialog_update_tv.xml", "@drawable/selector_dialog_step_button", "@color/fixed_light_focus_icon"},
+                {"src/main/res/layout/adapter_github_proxy.xml", "@drawable/selector_dialog_switch", "@color/fixed_light_error"},
         };
         for (String[] expectation : expectations) {
             String source = readIfExists(expectation[0]);

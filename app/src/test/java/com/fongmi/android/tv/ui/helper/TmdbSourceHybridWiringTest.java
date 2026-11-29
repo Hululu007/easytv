@@ -39,8 +39,8 @@ public class TmdbSourceHybridWiringTest {
 
     @Test
     public void bothFlavorsPreferRenderableSourceBeforeNormalMatching() throws Exception {
-        String mobile = read("src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         for (String source : new String[]{mobile, leanback}) {
             int sourceFirst = source.indexOf("sourceState == TmdbSourceState.RENDERABLE && sourceBundle != null");

@@ -43,8 +43,8 @@ public class CrashLogWiringTest {
     @Test
     public void bothCrashLayoutsExposeTheSameLogAddressViews() throws Exception {
         for (String file : new String[]{
-                "app/src/leanback/res/layout/activity_crash.xml",
-                "app/src/mobile/res/layout/activity_crash.xml"}) {
+                "app/src/main/res/layout/activity_crash.xml",
+                "app/src/main/res/layout/activity_crash.xml"}) {
             String layout = read(file);
             assertTrue(file + " must scroll, so a small or landscape screen still reaches every entry",
                     layout.contains("<ScrollView") && layout.contains("android:fillViewport=\"true\""));

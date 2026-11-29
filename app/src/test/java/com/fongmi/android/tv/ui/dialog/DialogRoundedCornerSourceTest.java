@@ -23,8 +23,8 @@ public class DialogRoundedCornerSourceTest {
                 "src/main/res/drawable/shape_audio_playlist_panel.xml",
                 "src/main/res/drawable/shape_disc_menu_panel.xml",
                 "src/main/res/drawable/shape_exit_confirm_dialog.xml",
-                "src/mobile/res/drawable/selector_control_sheet_button.xml",
-                "src/mobile/res/drawable/selector_player_child_sheet_button.xml",
+                "src/main/res/drawable/selector_control_sheet_button.xml",
+                "src/main/res/drawable/selector_player_child_sheet_button.xml",
                 "src/main/res/drawable/selector_live_action_button.xml",
                 "src/main/res/drawable/selector_dialog_step_button.xml"
         };
@@ -54,8 +54,8 @@ public class DialogRoundedCornerSourceTest {
         assertTrue("The overlay must keep the rounded panel style scoped to alertDialogStyle",
                 overlay.contains("<item name=\"alertDialogStyle\">@style/MaterialAlertDialog.WebHTV.Rounded</item>"));
 
-        String mobileStyles = Files.readString(Path.of("src/mobile/res/values/styles.xml"), StandardCharsets.UTF_8);
-        String leanbackStyles = Files.readString(Path.of("src/leanback/res/values/styles.xml"), StandardCharsets.UTF_8);
+        String mobileStyles = Files.readString(Path.of("src/main/res/values/styles.xml"), StandardCharsets.UTF_8);
+        String leanbackStyles = Files.readString(Path.of("src/main/res/values/styles.xml"), StandardCharsets.UTF_8);
         assertTrue("Mobile theme should apply the unified rounded dialog overlay",
                 mobileStyles.contains("<item name=\"materialAlertDialogTheme\">@style/ThemeOverlay.WebHTV.Dialog</item>"));
         assertTrue("Leanback theme should apply the unified rounded dialog overlay",

@@ -35,8 +35,8 @@ public class WebHomeInteractionWiringTest {
 
     @Test
     public void leanbackConfirmKeyClicksFocusedWebNodeAndBothFlavorsOpenPicker() throws Exception {
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
-        String mobile = read("src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
+        String mobile = read("src/main/java/com/fongmi/android/tv/ui/fragment/VodFragment.java");
 
         assertTrue(ordered(leanback,
                 "if (KeyUtil.isEnterKey(event)) return dispatchWebConfirmKey(event);",
@@ -55,7 +55,7 @@ public class WebHomeInteractionWiringTest {
 
     @Test
     public void leanbackDoesNotRefreshNativeCardSizeOrRevealAnUnreadyWebHome() throws Exception {
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
 
         assertTrue(leanback.contains("case SIZE:\n                if (mWeb != null && mWeb.isVisible()) return;\n                getVideo();"));
         assertTrue(leanback.contains("if (mWeb.isReady()) {\n                mBinding.progressLayout.showContent();\n                showWebOverlay();\n            }"));
@@ -71,7 +71,7 @@ public class WebHomeInteractionWiringTest {
 
     @Test
     public void leanbackHidesStaleWebHomeUntilBridgeIsReady() throws Exception {
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
 
         assertTrue(leanback.contains("public void onWebLoading() {\n        cancelWebConfirmKey();\n        hideWebOverlay();\n        mBinding.progressLayout.showProgress();"));
         assertFalse(leanback.contains("public void onWebLoading() {\n        showWebOverlay();"));

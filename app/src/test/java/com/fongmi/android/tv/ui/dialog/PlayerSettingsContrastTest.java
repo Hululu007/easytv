@@ -69,7 +69,7 @@ public class PlayerSettingsContrastTest {
 
     @Test
     public void relatedTvRowsUseSemanticSurfacePairs() throws Exception {
-        assertContains("src/leanback/res/layout/adapter_vod.xml", "android:textColor=\"?attr/webhtvColorOnWallpaper\"", "TV history episode remarks must stay readable on the wallpaper-backed card");
+        assertContains("src/main/res/layout/adapter_vod.xml", "android:textColor=\"?attr/webhtvColorOnWallpaper\"", "TV history episode remarks must stay readable on the wallpaper-backed card");
         assertContains("src/main/res/drawable/shape_ad_rule_card.xml", "?attr/colorSurfaceContainerHigh", "ad-rule cards must use the active surface token");
         assertContains("src/main/res/drawable/selector_ad_stats_item.xml", "@dimen/webhtv_focus_ring_width", "ad-stat rows must use the unified focus-ring width");
         assertContains("src/main/res/drawable/selector_exit_confirm_secondary.xml", "@dimen/webhtv_focus_ring_width", "exit secondary controls must use the unified focus-ring width");

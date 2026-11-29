@@ -29,14 +29,14 @@ public class SettingPlaybackDefaultsTest {
     @Test
     public void tmdbSettingsLiveUnderDedicatedSettings() throws Exception {
         Path root = moduleRoot();
-        String mobileHome = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting.xml")));
-        String leanbackHome = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting.xml")));
-        String mobileLayout = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_tmdb.xml")));
-        String leanbackLayout = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_tmdb.xml")));
-        String mobilePersonal = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_personal.xml")));
-        String leanbackPersonal = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_personal.xml")));
-        String mobileEnhance = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_enhance.xml")));
-        String leanbackEnhance = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_enhance.xml")));
+        String mobileHome = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting.xml")));
+        String leanbackHome = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting.xml")));
+        String mobileLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_tmdb.xml")));
+        String leanbackLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_tmdb.xml")));
+        String mobilePersonal = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_personal.xml")));
+        String leanbackPersonal = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_personal.xml")));
+        String mobileEnhance = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_enhance.xml")));
+        String leanbackEnhance = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_enhance.xml")));
 
         assertTrue(mobileHome.contains("@+id/tmdb"));
         assertTrue(leanbackHome.contains("@+id/tmdb"));
@@ -55,16 +55,16 @@ public class SettingPlaybackDefaultsTest {
     @Test
     public void aiSettingsLiveUnderDedicatedSettings() throws Exception {
         Path root = moduleRoot();
-        String mobileHome = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting.xml")));
-        String leanbackHome = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting.xml")));
-        String mobileLayout = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_ai.xml")));
-        String leanbackLayout = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_ai.xml")));
-        String mobilePersonal = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_personal.xml")));
-        String leanbackPersonal = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_personal.xml")));
-        String mobileEnhance = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_enhance.xml")));
-        String leanbackEnhance = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_enhance.xml")));
-        String mobileSubtitle = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_subtitle.xml")));
-        String leanbackSubtitle = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_subtitle.xml")));
+        String mobileHome = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting.xml")));
+        String leanbackHome = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting.xml")));
+        String mobileLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_ai.xml")));
+        String leanbackLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_ai.xml")));
+        String mobilePersonal = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_personal.xml")));
+        String leanbackPersonal = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_personal.xml")));
+        String mobileEnhance = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_enhance.xml")));
+        String leanbackEnhance = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_enhance.xml")));
+        String mobileSubtitle = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_subtitle.xml")));
+        String leanbackSubtitle = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_subtitle.xml")));
 
         assertTrue(mobileHome.contains("@+id/ai"));
         assertTrue(leanbackHome.contains("@+id/ai"));
@@ -83,9 +83,9 @@ public class SettingPlaybackDefaultsTest {
     @Test
     public void dedicatedSettingsNavigationIsWired() throws Exception {
         Path root = moduleRoot();
-        String mobileHome = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivity.java")));
-        String mobileSetting = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java")));
-        String leanbackSetting = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java")));
+        String mobileHome = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivityPhone.java")));
+        String mobileSetting = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java")));
+        String leanbackSetting = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java")));
         String leanbackManifest = read(root.resolve(Path.of("src", "leanback", "AndroidManifest.xml")));
 
         assertTrue(mobileHome.contains("case 7 -> SettingTmdbFragment.newInstance()"));
@@ -127,10 +127,10 @@ public class SettingPlaybackDefaultsTest {
     @Test
     public void resetApp_isUnderPersonalSettings() throws Exception {
         Path root = moduleRoot();
-        String mobileLayout = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_personal.xml")));
-        String leanbackLayout = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_personal.xml")));
-        String mobileSource = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingPersonalFragment.java")));
-        String leanbackSource = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java")));
+        String mobileLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_personal.xml")));
+        String leanbackLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_personal.xml")));
+        String mobileSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingPersonalFragment.java")));
+        String leanbackSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java")));
         String utilSource = read(root.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", "utils", "Util.java")));
 
         assertTrue(mobileLayout.contains("@+id/resetApp"));
@@ -163,14 +163,14 @@ public class SettingPlaybackDefaultsTest {
     @Test
     public void adSettingsLiveUnderTheDedicatedAdPage() throws Exception {
         Path root = moduleRoot();
-        String mobileAd = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_ad.xml")));
-        String leanbackAd = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_ad.xml")));
-        String mobileEnhance = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_enhance.xml")));
-        String leanbackEnhance = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_enhance.xml")));
-        String mobileAi = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_ai.xml")));
-        String leanbackAi = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_ai.xml")));
-        String mobilePlayer = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_player.xml")));
-        String leanbackPlayer = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_player.xml")));
+        String mobileAd = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_ad.xml")));
+        String leanbackAd = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_ad.xml")));
+        String mobileEnhance = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_enhance.xml")));
+        String leanbackEnhance = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_enhance.xml")));
+        String mobileAi = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_ai.xml")));
+        String leanbackAi = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_ai.xml")));
+        String mobilePlayer = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_player.xml")));
+        String leanbackPlayer = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_player.xml")));
 
         for (String id : new String[]{"adblock", "aiAdDetection", "adRuleManage", "adBlockStats",
                 "autoSkipIntroOutro"}) {
@@ -188,9 +188,9 @@ public class SettingPlaybackDefaultsTest {
     @Test
     public void adSettingsNavigationIsWired() throws Exception {
         Path root = moduleRoot();
-        String mobileHome = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivity.java")));
-        String mobileSetting = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java")));
-        String leanbackSetting = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java")));
+        String mobileHome = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "HomeActivityPhone.java")));
+        String mobileSetting = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java")));
+        String leanbackSetting = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java")));
         String leanbackManifest = read(root.resolve(Path.of("src", "leanback", "AndroidManifest.xml")));
 
         assertTrue(mobileHome.contains("case 9 -> SettingAdFragment.newInstance()"));

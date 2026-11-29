@@ -12,7 +12,7 @@ public class HomeSiteSwitchClearsTypesTest {
 
     @Test
     public void siteSwitchClearsOldTypeButtonsBeforeHomeReload() throws Exception {
-        String home = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String home = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
         String config = read("app/src/main/java/com/fongmi/android/tv/api/config/VodConfig.java");
 
         int setSite = method(home, "public void setSite(Site item)");

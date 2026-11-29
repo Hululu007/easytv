@@ -14,15 +14,15 @@ public class LiveActivitySourceFallbackSourceTest {
 
     @Test
     public void eachFetchReplacesPreviousBufferingTimeout() throws Exception {
-        assertFetchTimeoutIsReplaced(Path.of("src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"));
-        assertFetchTimeoutIsReplaced(Path.of("src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"));
+        assertFetchTimeoutIsReplaced(Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java"));
+        assertFetchTimeoutIsReplaced(Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java"));
     }
 
     @Test
     public void sessionGatePreventsConsecutiveSourceChangesOnRepeatedFailure() throws Exception {
         for (Path path : List.of(
-                Path.of("src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"),
-                Path.of("src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"))) {
+                Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java"),
+                Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java"))) {
             String source = read(path);
             assertTrue(path.toString(), source.contains("private boolean mFailedThisSession;"));
             assertTrue(path.toString(), source.contains("mFailedThisSession = true;"));
@@ -33,8 +33,8 @@ public class LiveActivitySourceFallbackSourceTest {
     @Test
     public void failedAttemptIsReleasedOnlyWhenReplacementStartsBuffering() throws Exception {
         for (Path path : List.of(
-                Path.of("src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"),
-                Path.of("src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"))) {
+                Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java"),
+                Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java"))) {
             String source = read(path);
             assertTrue(path.toString(), source.contains(
                     "case Player.STATE_BUFFERING:\n                mFailedThisSession = false;"));
@@ -48,7 +48,7 @@ public class LiveActivitySourceFallbackSourceTest {
 
     @Test
     public void mobileSelectionWaitsForAsyncParseBeforeDecidingFallback() throws Exception {
-        Path path = Path.of("src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java");
+        Path path = Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java");
         String source = read(path);
         String body = section(source, "private void getLive()", "private void renderLive(Live live)");
 
@@ -61,8 +61,8 @@ public class LiveActivitySourceFallbackSourceTest {
     @Test
     public void selectingCurrentSourceKeepsRenderedGroupsUntilParseCompletes() throws Exception {
         for (Path path : List.of(
-                Path.of("src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"),
-                Path.of("src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"))) {
+                Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java"),
+                Path.of("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java"))) {
             String source = read(path);
             assertFalse(path.toString(), source.contains("if (item.isSelected()) item.getGroups().clear();"));
         }

@@ -31,8 +31,8 @@ public class TmdbRuntimeCredentialWiringTest {
 
     @Test
     public void mobileAndLeanbackUseEffectiveConfigAndInvalidateOnVodConfigChange() throws Exception {
-        String mobile = read("src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         assertTrue(mobile.contains("TmdbConfig tmdbConfig = TmdbConfig.effectiveCurrent()"));
         assertTrue(leanback.contains("TmdbConfig tmdbConfig = TmdbConfig.effectiveCurrent()"));

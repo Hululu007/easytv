@@ -29,8 +29,8 @@ import static org.junit.Assert.assertTrue;
  */
 public class VideoActivityKeepReadinessSourceTest {
 
-    private static final String LEANBACK = "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java";
-    private static final String MOBILE = "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java";
+    private static final String LEANBACK = "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java";
+    private static final String MOBILE = "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java";
 
     @Test
     public void tvKeepWaitsForDetailInsteadOfDereferencingMissingHistory() throws Exception {

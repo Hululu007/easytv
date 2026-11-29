@@ -97,7 +97,7 @@ public class CollectAdapterTv extends RecyclerView.Adapter<CollectAdapterTv.View
     }
 
     @Nullable
-    static Collect findActivated(List<Collect> items, String siteKey) {
+    public static Collect findActivated(List<Collect> items, String siteKey) {
         if (items.isEmpty()) return null;
         Collect activated = items.get(getPosition(items));
         return activated.getSite().getKey().equals(siteKey) ? activated : null;

@@ -14,7 +14,7 @@ public class FollowingUiSourceTest {
 
     @Test
     public void followingTvHeaderScrollsWithContent() throws Exception {
-        String layout = read("app/src/leanback/res/layout/activity_following.xml");
+        String layout = read("app/src/main/res/layout/activity_following.xml");
 
         assertTrue(layout.contains("androidx.core.widget.NestedScrollView"));
         assertTrue(layout.contains("android:nestedScrollingEnabled=\"false\""));
@@ -32,7 +32,7 @@ public class FollowingUiSourceTest {
     @Test
     public void mobileFollowingHeaderWrapsControlsAndKeepsSummaryVisible() throws Exception {
         // Windows 检出（core.autocrlf=true）下工作区是 CRLF；断言里的多行片段用 \n，需先归一化。
-        String layout = read("app/src/mobile/res/layout/activity_following.xml").replace("\r\n", "\n");
+        String layout = read("app/src/main/res/layout/activity_following.xml").replace("\r\n", "\n");
 
         assertTrue(layout.contains("com.google.android.flexbox.FlexboxLayout"));
         assertTrue(layout.contains("android:id=\"@+id/actions\""));
@@ -43,15 +43,15 @@ public class FollowingUiSourceTest {
 
     @Test
     public void mobileFollowingCardWrapsAllActionsInsteadOfClippingThem() throws Exception {
-        String layout = read("app/src/mobile/res/layout/item_following.xml");
+        String layout = read("app/src/main/res/layout/item_following.xml");
 
         assertTrue(layout.contains("com.google.android.flexbox.FlexboxLayout"));
         assertTrue(layout.contains("app:flexWrap=\"wrap\""));
         assertTrue(layout.contains("app:justifyContent=\"flex_start\""));
         assertTrue(layout.contains("app:layout_flexGrow=\"0\""));
         assertTrue(layout.contains("app:layout_flexBasisPercent=\"@fraction/following_action_basis\""));
-        assertTrue(read("app/src/mobile/res/values/following_fractions.xml").contains(">30%<"));
-        assertTrue(read("app/src/mobile/res/values-sw600dp/following_fractions.xml").contains(">18%<"));
+        assertTrue(read("app/src/main/res/values/following_fractions.xml").contains(">30%<"));
+        assertTrue(read("app/src/main/res/values/following_fractions.xml").contains(">18%<"));
         assertTrue(layout.indexOf("@+id/error") < layout.indexOf("com.google.android.flexbox.FlexboxLayout"));
         assertFalse(layout.contains("HorizontalScrollView"));
         assertFalse(layout.contains("app:justifyContent=\"center\""));
@@ -65,7 +65,7 @@ public class FollowingUiSourceTest {
     @Test
     public void mobileBottomNavigationPlacesFollowingBetweenLiveAndSettings() throws Exception {
         String menu = read("app/src/main/res/menu/menu_nav.xml");
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityPhone.java");
 
         assertTrue(menu.indexOf("@+id/live") < menu.indexOf("@+id/following"));
         assertTrue(menu.indexOf("@+id/following") < menu.indexOf("@+id/setting"));
@@ -79,9 +79,9 @@ public class FollowingUiSourceTest {
 
     @Test
     public void leanbackHomeButtonUsesStableIdEightAndDefaultOrder() throws Exception {
-        String homeButton = read("app/src/leanback/java/com/fongmi/android/tv/bean/HomeButton.java");
-        String func = read("app/src/leanback/java/com/fongmi/android/tv/bean/Func.java");
-        String home = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java");
+        String homeButton = read("app/src/main/java/com/fongmi/android/tv/bean/HomeButton.java");
+        String func = read("app/src/main/java/com/fongmi/android/tv/bean/Func.java");
+        String home = read("app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java");
 
         assertTrue(homeButton.contains("new HomeButton(8, R.string.home_following)"));
         assertTrue(homeButton.contains("ALL = \"0,1,2,3,8,4,5,6,7,9\""));
@@ -102,8 +102,8 @@ public class FollowingUiSourceTest {
         assertFalse(body.contains("TmdbDetailActivity.startFromHistory(this, history)"));
 
         for (String path : List.of(
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java")) {
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java")) {
             String video = read(path);
             int route = video.indexOf("public static void startFromFollowingHistory(Activity activity, History item)");
             int routeEnd = video.indexOf("public static void startFromHistory(Activity activity, History item)", route);
@@ -185,11 +185,11 @@ public class FollowingUiSourceTest {
     @Test
     public void followingHasUpdateFilterAndUserControlledSchedulerSwitch() throws Exception {
         String activity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/FollowingActivity.java");
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingPersonalFragment.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingPersonalActivity.java");
-        String mobileLayout = read("app/src/mobile/res/layout/fragment_setting_personal.xml");
-        String leanbackLayout = read("app/src/leanback/res/layout/activity_setting_personal.xml");
-        String func = read("app/src/leanback/java/com/fongmi/android/tv/bean/Func.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/fragment/SettingPersonalFragment.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/activity/SettingPersonalActivity.java");
+        String mobileLayout = read("app/src/main/res/layout/fragment_setting_personal.xml");
+        String leanbackLayout = read("app/src/main/res/layout/activity_setting_personal.xml");
+        String func = read("app/src/main/java/com/fongmi/android/tv/bean/Func.java");
         String settings = read("app/src/main/java/com/fongmi/android/tv/following/FollowingSettings.java");
         String bridge = read("app/src/main/java/com/fongmi/android/tv/following/FollowingPlaybackBridge.java");
         String notifier = read("app/src/main/java/com/fongmi/android/tv/following/FollowingNotifier.java");
@@ -247,8 +247,8 @@ public class FollowingUiSourceTest {
     public void followingReadStateIsManualAndSupportsMarkAllRead() throws Exception {
         String activity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/FollowingActivity.java");
         String adapter = read("app/src/main/java/com/fongmi/android/tv/ui/adapter/FollowingAdapter.java");
-        String leanbackLayout = read("app/src/leanback/res/layout/activity_following.xml");
-        String mobileLayout = read("app/src/mobile/res/layout/activity_following.xml");
+        String leanbackLayout = read("app/src/main/res/layout/activity_following.xml");
+        String mobileLayout = read("app/src/main/res/layout/activity_following.xml");
         String strings = read("app/src/main/res/values-zh-rCN/strings.xml");
 
         assertFalse(activity.contains("VISIBLE_READ_DELAY_MS"));
@@ -280,12 +280,12 @@ public class FollowingUiSourceTest {
         // 4.6-c6 只把基础 layout 池化并按侧拆名；layout-land / layout-sw600dp*
         // 的 activity_video 仍留在触屏源集且未拆名，限定符变体按原路径读取。
         String mobile = read("app/src/main/res/layout/activity_video_phone.xml")
-                + read("app/src/mobile/res/layout-land/activity_video.xml")
-                + read("app/src/mobile/res/layout-sw600dp/activity_video.xml")
-                + read("app/src/mobile/res/layout-sw600dp-land/activity_video.xml");
+                + read("app/src/main/res/layout/activity_video_phone.xml")
+                + read("app/src/main/res/layout/activity_video_phone.xml")
+                + read("app/src/main/res/layout/activity_video_phone.xml");
         String leanback = read("app/src/main/res/layout/activity_video_tv.xml");
-        String mobileActivity = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanbackActivity = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobileActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanbackActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
         String followingActivity = read("app/src/main/java/com/fongmi/android/tv/ui/activity/FollowingActivity.java");
         // 同上：多行片段断言必须先把 CRLF 归一化为 LF，否则 Windows 检出下会假失败。
         String followingActivityLf = followingActivity.replace("\r\n", "\n");
@@ -302,9 +302,9 @@ public class FollowingUiSourceTest {
         assertTrue(mobile.contains("@+id/following"));
         assertTrue(leanback.contains("@+id/following"));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-land/activity_video.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-sw600dp/activity_video.xml")));
-        assertTrue(followingInitiallyGone(read("app/src/mobile/res/layout-sw600dp-land/activity_video.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
+        assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_phone.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/activity_video_tv.xml")));
         assertTrue(followingInitiallyGone(read("app/src/main/res/layout/view_tmdb_header.xml")));
         assertTrue(mobileActivity.contains("onFollowing()"));

@@ -82,8 +82,8 @@ public class PlaybackOwnershipSourceTest {
         // 切内核/切解码会重建 PlaySpec；传 getHistoryKey() 会把播放器的 key 换成
         // 当前 intent 算出来的新值，等于在会话中途把归属令牌搬走
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java",
                 "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java"
         }) {
             String source = read(path);
@@ -93,7 +93,7 @@ public class PlaybackOwnershipSourceTest {
                             || source.contains("switchDecode(result, getHistoryKey()"));
         }
         assertTrue("mobile decode switching must reuse the session key",
-                read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java")
+                read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java")
                         .contains("switchDecode(result, activePlaybackKey()"));
     }
 
@@ -108,8 +108,8 @@ public class PlaybackOwnershipSourceTest {
         assertTrue("cancellation must clear stale LiveData",
                 viewModel.indexOf("player.setValue(null);") >= 0);
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java"
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java"
         }) {
             String source = read(path);
             int newIntent = source.indexOf("protected void onNewIntent(Intent intent)");
@@ -162,8 +162,8 @@ public class PlaybackOwnershipSourceTest {
     @Test
     public void staleSpinnerFallbackCannotExposeAnotherItemsPlayback() throws Exception {
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java"
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java"
         }) {
             String source = read(path);
             int fallback = source.indexOf("private void hidePlaybackProgressIfStale()");
@@ -185,8 +185,8 @@ public class PlaybackOwnershipSourceTest {
 
     @Test
     public void staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         assertTrue("mobile switch callbacks must use the captured request context",
                 mobile.contains("isCurrentPlayerContentRequest(requestId, generation, key, flag, episode)"));
@@ -200,8 +200,8 @@ public class PlaybackOwnershipSourceTest {
 
     @Test
     public void switchingEpisodesClearsPendingSwitchStateAfterRefresh() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         assertTrue("mobile episode playback must invalidate older switch requests",
                 mobile.contains("playerContentGeneration++;")
@@ -223,7 +223,7 @@ public class PlaybackOwnershipSourceTest {
 
     @Test
     public void kernelSwitchReleasesRefreshingStateBeforeApplyGuard() throws Exception {
-        String source = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String source = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
         int method = source.indexOf("private void switchPlayerKernelWithResult");
         int clear = source.indexOf("playerKernelSwitchRefreshing = false;", method);
         int apply = source.indexOf("if (!canApplyPlayerContentRequest", method);
@@ -236,8 +236,8 @@ public class PlaybackOwnershipSourceTest {
         // onNewIntent 换的是条目，旧会话已作废；不清令牌会让新条目一直拿旧 key 比对
         assertTrue("the reset hook must exist", read(PLAYBACK).contains("protected final void resetPlaybackOwnership()"));
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java",
                 "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java"
         }) {
             String source = read(path);
@@ -276,8 +276,8 @@ public class PlaybackOwnershipSourceTest {
     @Test
     public void theSpinnerFallbackStaysOwnerScoped() throws Exception {
         for (String path : new String[] {
-                "app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java",
-                "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java"
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java",
+                "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java"
         }) {
             String source = read(path);
             int fallback = source.indexOf("private void hidePlaybackProgressIfStale()");
@@ -302,8 +302,8 @@ public class PlaybackOwnershipSourceTest {
 
     @Test
     public void staleSwitchCallbacksRecheckPageAndPlaybackContext() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         assertTrue("mobile switch callbacks must use the captured request context",
                 mobile.contains("isCurrentPlayerContentRequest(requestId, generation, key, flag, episode)"));
@@ -325,8 +325,8 @@ public class PlaybackOwnershipSourceTest {
 
     @Test
     public void switchingEpisodesClearsPendingSwitchState() throws Exception {
-        String mobile = read("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
-        String leanback = read("app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java");
+        String mobile = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java");
+        String leanback = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java");
 
         assertTrue("mobile item refresh must invalidate the player request generation",
                 mobile.contains("playerContentGeneration++;")

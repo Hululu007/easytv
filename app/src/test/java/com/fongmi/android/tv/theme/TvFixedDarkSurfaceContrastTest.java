@@ -115,7 +115,7 @@ public class TvFixedDarkSurfaceContrastTest {
         for (String file : new String[]{
                 "src/main/res/values/webhtv_tokens.xml",
                 "src/main/res/values/colors.xml",
-                "src/leanback/res/values/colors.xml"}) {
+                "src/main/res/values/colors.xml"}) {
             String source = readIfExists(file);
             if (source == null) continue;
             Matcher matcher = COLOR_ENTRY.matcher(withoutComments(source));
@@ -369,7 +369,7 @@ public class TvFixedDarkSurfaceContrastTest {
                 {"src/main/res/layout/dialog_display.xml", "shape_display_dialog_panel"},
                 {"src/main/res/layout/dialog_disc_menu.xml", "shape_disc_menu_panel"},
                 {"src/main/res/layout/dialog_audio_comment.xml", "shape_audio_playlist_panel"},
-                {"src/leanback/res/layout/dialog_exit_confirm.xml", "selector_exit_confirm_primary"},
+                {"src/main/res/layout/dialog_exit_confirm.xml", "selector_exit_confirm_primary"},
         };
         for (String[] expectation : expectations) {
             String source = readIfExists(expectation[0]);

@@ -23,10 +23,10 @@ public class SettingPlaybackOverlayTest {
     @Test
     public void mobileSettingsAndPlayersSharePlaybackOverlayPreference() throws Exception {
         Path root = moduleRoot();
-        String personalLayout = read(root.resolve(Path.of("src", "mobile", "res", "layout", "fragment_setting_personal.xml")));
-        String personalSource = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingPersonalFragment.java")));
-        String videoSource = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String liveSource = read(root.resolve(Path.of("src", "mobile", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        String personalLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "fragment_setting_personal.xml")));
+        String personalSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingPersonalFragment.java")));
+        String videoSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityPhone.java")));
+        String liveSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivityPhone.java")));
 
         assertTrue(personalLayout.contains("@+id/playbackOverlay"));
         assertTrue(personalLayout.contains("@string/setting_playback_overlay"));
@@ -44,10 +44,10 @@ public class SettingPlaybackOverlayTest {
     @Test
     public void leanbackSettingsAndPlayersSharePlaybackOverlayPreference() throws Exception {
         Path root = moduleRoot();
-        String personalLayout = read(root.resolve(Path.of("src", "leanback", "res", "layout", "activity_setting_personal.xml")));
-        String personalSource = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java")));
-        String videoSource = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java")));
-        String liveSource = read(root.resolve(Path.of("src", "leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivity.java")));
+        String personalLayout = read(root.resolve(Path.of("app", "src", "main", "res", "layout", "activity_setting_personal.xml")));
+        String personalSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingPersonalActivity.java")));
+        String videoSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivityTv.java")));
+        String liveSource = read(root.resolve(Path.of("app", "src", "main", "java", "com", "fongmi", "android", "tv", "ui", "activity", "LiveActivityTv.java")));
 
         assertTrue(personalLayout.contains("@+id/playbackOverlay"));
         assertTrue(personalLayout.contains("@string/setting_playback_overlay"));

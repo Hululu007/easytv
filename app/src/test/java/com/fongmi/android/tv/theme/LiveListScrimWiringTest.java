@@ -23,7 +23,7 @@ public class LiveListScrimWiringTest {
 
     @Test
     public void theLeanbackLiveActivityPaintsItsChannelDrawerFromTheThemeSlot() throws Exception {
-        String activity = read("src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java");
+        String activity = read("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java");
         assertTrue(activity.contains("import com.fongmi.android.tv.theme.LiveListScrim;"));
         assertTrue(activity.contains("LiveListScrim.create(this)"));
         assertTrue(activity.contains("mBinding.recycler.setBackground("));
@@ -33,7 +33,7 @@ public class LiveListScrimWiringTest {
 
     @Test
     public void theMobileLiveActivityKeepsTheEmbeddedDrawerOnItsOwnDrawable() throws Exception {
-        String activity = read("src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java");
+        String activity = read("src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java");
         assertTrue(activity.contains("mBinding.recycler.setBackground(LiveListScrim.create(this));"));
         assertTrue(activity.contains("R.drawable.shape_live_embedded_list"));
     }
@@ -43,8 +43,8 @@ public class LiveListScrimWiringTest {
         // The layouts still name @drawable/shape_live_list as a fallback; if it stayed a
         // gradient, any host that skipped the Java path would fade out again to the right.
         for (String path : new String[]{
-                "src/leanback/res/drawable/shape_live_list.xml",
-                "src/mobile/res/drawable/shape_live_list.xml"}) {
+                "src/main/res/drawable/shape_live_list.xml",
+                "src/main/res/drawable/shape_live_list.xml"}) {
             String drawable = read(path);
             assertTrue(path + " must stay a flat solid", drawable.contains("<solid"));
             assertTrue(path + " must stay black_80", drawable.contains("@color/black_80"));

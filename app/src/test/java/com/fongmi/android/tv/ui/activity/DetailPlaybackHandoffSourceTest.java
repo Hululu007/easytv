@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.testutil.SourcePaths;
 
 /**
  * 详情页出播必须把"用户选中的季-集-版本"作为单一身份传给播放页：
@@ -92,41 +93,6 @@ public class DetailPlaybackHandoffSourceTest {
                 refresh.contains("if (playbackSelectionTouched || vod == null || vod.getFlags() == null || vod.getFlags().isEmpty()) return;"));
     }
 
-    /**
-     * c6 之后 {@code app/src/{{leanback,mobile}}/...} 已不存在：两套实现搬进了
-     * {@code src/main} 并改名为 {@code XxxTv} / {@code XxxPhone}。读取源码的测试
-     * 因此需要在这里重定向一次，而不是各自去拼一个已经删除的目录。
-     *
-     * <p>依次尝试：原路径（含去掉 {@code app/} 前缀的变体）→ 把 flavour 段换成
-     * {@code src/main} 的原文件名 → 加 {@code Tv}/{@code Phone} 后缀。全部落空时
-     * 抛出带完整候选列表的异常：静默跳过会让断言在错误的前提下"通过"。
-     */
-    private static Path c6Path(String relative) {
-        java.util.List<String> tried = new java.util.ArrayList<>();
-        String normalised = relative.replace('\\', '/');
-        if (normalised.startsWith("app/")) normalised = normalised.substring(4);
-        java.util.regex.Matcher matcher = java.util.regex.Pattern
-                .compile("src/(leanback|mobile)/(?:main/)?(.*)$")
-                .matcher(normalised);
-        java.util.List<String> candidates = new java.util.ArrayList<>();
-        if (matcher.find()) {
-            String side = "leanback".equals(matcher.group(1)) ? "Tv" : "Phone";
-            String tail = matcher.group(2);
-            candidates.add("src/main/" + tail);
-            int dot = tail.lastIndexOf('.');
-            if (dot > 0) {
-                candidates.add("src/main/" + tail.substring(0, dot) + side + tail.substring(dot));
-            }
-        } else {
-            candidates.add(normalised);
-        }
-        for (String candidate : candidates) {
-            tried.add(candidate);
-            Path path = Path.of(candidate);
-            if (Files.exists(path)) return path;
-        }
-        throw new IllegalStateException("no c6 successor for '" + relative + "'; tried " + tried);
-    }
 
     private static String method(String source, String signature) {
         int start = source.indexOf(signature);
@@ -139,7 +105,7 @@ public class DetailPlaybackHandoffSourceTest {
     private static String read(String relative) throws Exception {
         Path path = Path.of(relative);
         if (!Files.exists(path) && relative.startsWith("app/")) path = Path.of(relative.substring(4));
-        if (!Files.exists(path)) path = c6Path(relative);
+        if (!Files.exists(path)) path = SourcePaths.resolve(relative);
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 }

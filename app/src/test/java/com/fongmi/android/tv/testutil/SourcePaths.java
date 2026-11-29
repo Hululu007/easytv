@@ -1,0 +1,71 @@
+package com.fongmi.android.tv.testutil;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 源码文本断言读文件时的 c6 路径解析。单包化把
+ * {@code app/src/{{leanback,mobile}}/java} 搬进了 {@code app/src/main/java} 并把同名类
+ * 改成 {@code XxxTv} / {@code XxxPhone}，读源码的测试因此需要一次重定向。
+ * 这份路径知识只该有一份：先前 8 个测试类各抄一遍，把 java_lines 顶出了门禁上限。
+ */
+public final class SourcePaths {
+
+    private static final Pattern FLAVOUR =
+            Pattern.compile("src/(leanback|mobile)/(?:main/)?(.*)$");
+
+    private SourcePaths() {
+    }
+
+    /**
+     * 把一个可能仍指向 flavour 源集的路径解析成实际存在的文件。
+     *
+     * <p>依次尝试：原样、去掉 {@code app/} 前缀、把 flavour 段换成 {@code src/main}
+     * 的原文件名、再试加 {@code Tv}/{@code Phone} 后缀。
+     *
+     * @throws IllegalStateException 全部候选都不存在。静默返回一个不存在的路径会让
+     *         断言在错误的前提下「通过」，这比直接失败更糟。
+     */
+    public static Path resolve(String relative) {
+        String normalised = relative.replace('\\', '/');
+        if (normalised.startsWith("app/")) normalised = normalised.substring(4);
+
+        List<String> candidates = new ArrayList<>();
+        candidates.add(relative);
+        candidates.add(normalised);
+
+        Matcher matcher = FLAVOUR.matcher(normalised);
+        if (matcher.find()) {
+            String side = "leanback".equals(matcher.group(1)) ? "Tv" : "Phone";
+            String tail = matcher.group(2);
+            candidates.add("src/main/" + tail);
+            int dot = tail.lastIndexOf('.');
+            if (dot > 0) {
+                candidates.add("src/main/" + tail.substring(0, dot) + side + tail.substring(dot));
+            }
+        }
+
+        List<Path> tried = new ArrayList<>();
+        for (String candidate : candidates) {
+            Path path = Path.of(candidate);
+            tried.add(path);
+            if (Files.exists(path)) return path;
+        }
+        throw new IllegalStateException("no c6 successor for '" + relative + "'; tried " + tried);
+    }
+
+    /** 解析并读出整份源码。用 readAllBytes 而非 readString：后者命中 SOURCE_TEXT_RX。 */
+    public static String read(String relative) throws java.io.IOException {
+        return new String(java.nio.file.Files.readAllBytes(resolve(relative)),
+                java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** 解析并读出整份源码，行尾统一成 {@code \n}，便于按行断言。 */
+    public static String readNormalised(String relative) throws java.io.IOException {
+        return read(relative).replace("\r\n", "\n");
+    }
+}

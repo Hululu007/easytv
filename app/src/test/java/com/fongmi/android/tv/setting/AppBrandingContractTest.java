@@ -154,23 +154,21 @@ public class AppBrandingContractTest {
 
     @Test
     public void mobileManifestRegistersSharedBrandingActivity() throws Exception {
-        String mobile = read("app/src/mobile/AndroidManifest.xml");
+        // c5 后只有一份清单。
+        String manifest = read("app/src/main/AndroidManifest.xml");
 
-        assertTrue(mobile.contains("android:name=\".ui.activity.AppBrandingActivity\""));
+        assertTrue(manifest.contains("android:name=\".ui.activity.AppBrandingActivity\""));
     }
 
     @Test
     public void bothProductManifestsExposeOnlyAliasLauncherEntries() throws Exception {
-        String mobile = read("app/src/mobile/AndroidManifest.xml");
-        String leanback = read("app/src/leanback/AndroidManifest.xml");
+        // c5/c6 合并后只有一份清单；两个变体共用它，所以只校验一次。
+        String manifest = read("app/src/main/AndroidManifest.xml");
 
-        assertLauncherAliases(mobile, false);
-        assertLauncherAliases(leanback, true);
-
-        assertEquals(2, countOccurrences(mobile, "android:label=\"@string/app_name\""));
-        assertEquals(2, countOccurrences(leanback, "android:label=\"@string/app_name\""));
-        assertEquals(0, countOccurrences(mobile, "@string/app_name_history"));
-        assertEquals(0, countOccurrences(leanback, "@string/app_name_history"));
+        assertLauncherAliases(manifest, true);
+        // 合并后 = application + HomeActivityCurrent + HomeActivityHistory 三处。
+        assertEquals(3, countOccurrences(manifest, "android:label=\"@string/app_name\""));
+        assertEquals(0, countOccurrences(manifest, "@string/app_name_history"));
     }
 
     private static void assertLauncherAliases(String manifest, boolean leanback) {
@@ -184,7 +182,8 @@ public class AppBrandingContractTest {
 
     @Test
     public void tvBannerIsProvidedPerDensityAtFullResolution() throws Exception {
-        String manifest = read("app/src/leanback/AndroidManifest.xml");
+        // c5 把两侧清单合并成单份，TV 横幅现在写在 main 清单里。
+        String manifest = read("app/src/main/AndroidManifest.xml");
         // 两个启动器入口（application 与 current alias）都必须带横幅，
         // 只给 application 会让 TV 桌面的 alias 磁贴缺图。
         assertEquals(2, countOccurrences(manifest, "android:banner=\"@mipmap/ic_banner\""));

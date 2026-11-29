@@ -52,7 +52,8 @@ public class QuickAdapterSelectionTest {
         assertTrue("adapter must track the current site key", adapterSource.contains("private String currentSiteKey = \"\";"));
         assertTrue("adapter must expose the current site key", adapterSource.contains("public void setCurrentSiteKey(String currentSiteKey)"));
         assertTrue("adapter must activate the current site item", adapterSource.contains("holder.binding.getRoot().setActivated(TextUtils.equals(currentSiteKey, item.getSiteKey()))"));
-        assertTrue("dialog must accept the current site key", dialog.contains("public QuickSearchDialog currentSiteKey(String currentSiteKey)"));
+        assertTrue("dialog must accept the current site key", // c6 后 builder 返回带侧后缀的类型。
+                dialog.contains("public QuickSearchDialogTv currentSiteKey(String currentSiteKey)"));
         assertTrue("dialog must initialize the adapter", dialog.contains("adapter.setCurrentSiteKey(currentSiteKey);"));
         assertTrue("activity must pass the active site key", activity.contains("invokeQuiet(dialog, \"currentSiteKey\", new Class<?>[]{String.class}, getKeyText())"));
         assertFalse("current state must not use marquee selected state",

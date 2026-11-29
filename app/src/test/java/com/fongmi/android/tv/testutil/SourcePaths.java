@@ -96,7 +96,8 @@ public final class SourcePaths {
         if (rel.startsWith("src/leanback/") || rel.startsWith("src/mobile/")) {
             rel = "src/main/" + rel.split("/", 3)[3];
         }
-        if (!rel.startsWith("src/")) rel = "src/main/" + rel;
+        // 裸相对路径默认按 Java 源码处理；res 资源调用方会自带 src/main/res 前缀。
+        if (!rel.startsWith("src/")) rel = "src/main/java/" + rel;
         String suffix = "leanback".equals(side) ? "Tv" : "Phone";
         String sub = "leanback".equals(side) ? "tv" : "phone";
         int dot = rel.lastIndexOf('.');

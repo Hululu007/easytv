@@ -114,7 +114,7 @@ public class VideoActivityDetailShellSourceTest {
 
     @Test
     public void synopsisPreviewIsAnchoredBelowTheActorRow() throws Exception {
-        Path path = Path.of("src", "leanback", "main", "res", "layout", "activity_video_tv.xml");
+        Path path = Path.of("src", "main", "res", "layout", "activity_video_tv.xml");
         if (!Files.exists(path) && !path.startsWith("app")) path = Path.of("app").resolve(path);
         String xml = Files.readString(path, StandardCharsets.UTF_8);
         int id = xml.indexOf("@+id/tmdbOverview\"");

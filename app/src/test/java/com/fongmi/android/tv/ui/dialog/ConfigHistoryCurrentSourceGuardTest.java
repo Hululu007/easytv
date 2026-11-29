@@ -11,7 +11,8 @@ import java.nio.file.Path;
 
 public class ConfigHistoryCurrentSourceGuardTest {
 
-    private static final String MOBILE = "src/main/java/com/fongmi/android/tv/ui/adapter/phone/ConfigAdapterPhone.java";
+    // 两侧都叫 ConfigAdapter.java，只靠 phone/ 与 tv/ 子包区分，没有类名后缀。
+    private static final String MOBILE = "src/main/java/com/fongmi/android/tv/ui/adapter/phone/ConfigAdapter.java";
     private static final String LEANBACK = "src/main/java/com/fongmi/android/tv/ui/adapter/tv/ConfigAdapter.java";
 
     @Test
@@ -31,12 +32,12 @@ public class ConfigHistoryCurrentSourceGuardTest {
         assertTrue(source.contains("private boolean protectCurrent;"));
         assertTrue(source.contains("if (!readOnly && !protectCurrent && !TextUtils.isEmpty(currentUrl))"));
         assertTrue(source.contains("mItems.removeIf(item -> TextUtils.equals(item.getUrl(), currentUrl));"));
-        assertTrue(source.contains("holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);"));
-        assertTrue(source.contains("holder.binding.delete.setAlpha(current ? 0.38f : 1f);"));
+        assertTrue(source.contains("holder.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);"));
+        assertTrue(source.contains("holder.delete.setAlpha(current ? 0.38f : 1f);"));
         if (file.contains("leanback")) {
-            assertTrue(source.contains("holder.binding.text.setFocusable(true)"));
+            assertTrue(source.contains("holder.text.setFocusable(true)"));
             assertTrue(source.contains("KEYCODE_DPAD_DOWN"));
-            assertFalse(source.contains("holder.binding.text.setFocusable(!current)"));
+            assertFalse(source.contains("holder.text.setFocusable(!current)"));
             if (file.contains("leanback")) {
                 assertTrue(source.contains("recycler.stopScroll()"));
                 assertTrue(source.contains("recycler.addOnChildAttachStateChangeListener(this)"));

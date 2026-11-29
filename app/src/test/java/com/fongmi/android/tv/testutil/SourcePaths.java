@@ -35,6 +35,8 @@ public final class SourcePaths {
      */
     public static Path resolve(String relative) {
         String normalised = relative.replace('\\', '/');
+        // 调用点会把 ./ ../ 或 app/ 前缀混进来；先归一到仓库相对形式。
+        while (normalised.startsWith("./")) normalised = normalised.substring(2);
         if (normalised.startsWith("app/")) normalised = normalised.substring(4);
 
         List<String> candidates = new ArrayList<>();

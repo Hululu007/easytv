@@ -290,13 +290,13 @@ public class VideoActivityArrayFocusTest {
                 + " first=" + (grid.getChildCount() == 0 ? -1 : firstAttached()) + " attachedCount=" + grid.getChildCount();
     }
 
-    private <T> T call(String method) { return ReflectionHelpers.callInstanceMethod(VideoActivity.class, host, method); }
+    private <T> T call(String method) { return ReflectionHelpers.callInstanceMethod(VideoActivityTv.class, host, method); }
     private <T> T call(String method, Class<?> type, Object value) {
-        return ReflectionHelpers.callInstanceMethod(VideoActivity.class, host, method,
+        return ReflectionHelpers.callInstanceMethod(VideoActivityTv.class, host, method,
                 ReflectionHelpers.ClassParameter.from((Class) type, value));
     }
     private <T> T call(String method, Class<?> t1, Object v1, Class<?> t2, Object v2) {
-        return ReflectionHelpers.callInstanceMethod(VideoActivity.class, host, method,
+        return ReflectionHelpers.callInstanceMethod(VideoActivityTv.class, host, method,
                 ReflectionHelpers.ClassParameter.from((Class) t1, v1), ReflectionHelpers.ClassParameter.from((Class) t2, v2));
     }
 

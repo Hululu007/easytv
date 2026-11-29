@@ -486,20 +486,7 @@ public class PlayerPlaybackRegressionSourceTest {
     }
 
     private static String readLeanbackJava(String... parts) throws Exception {
-        for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("app", "src", "main", "java")}) {
-            Path path = root;
-            for (String part : parts) path = path.resolve(part);
-            if (Files.exists(path)) return Files.readString(path, StandardCharsets.UTF_8);
-            String leaf = path.getFileName().toString();
-            if (leaf.endsWith(".java")) {
-                String stem = leaf.substring(0, leaf.length() - 5);
-                Path alt = path.resolveSibling(stem + "Tv.java");
-                if (Files.exists(alt)) return Files.readString(alt, StandardCharsets.UTF_8);
-            }
-        }
-        Path path = Path.of("src", "main", "java");
-        for (String part : parts) path = path.resolve(part);
-        return Files.readString(path, StandardCharsets.UTF_8);
+        return readSide("Tv", parts);
     }
 
 
@@ -508,20 +495,7 @@ public class PlayerPlaybackRegressionSourceTest {
     }
 
     private static String readMobileJava(String... parts) throws Exception {
-        for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("app", "src", "main", "java")}) {
-            Path path = root;
-            for (String part : parts) path = path.resolve(part);
-            if (Files.exists(path)) return Files.readString(path, StandardCharsets.UTF_8);
-            String leaf = path.getFileName().toString();
-            if (leaf.endsWith(".java")) {
-                String stem = leaf.substring(0, leaf.length() - 5);
-                Path alt = path.resolveSibling(stem + "Phone.java");
-                if (Files.exists(alt)) return Files.readString(alt, StandardCharsets.UTF_8);
-            }
-        }
-        Path path = Path.of("src", "main", "java");
-        for (String part : parts) path = path.resolve(part);
-        return Files.readString(path, StandardCharsets.UTF_8);
+        return readSide("Phone", parts);
     }
 
 
@@ -545,20 +519,22 @@ public class PlayerPlaybackRegressionSourceTest {
 
     /**
      * 4.6-c6：两个 flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
-     * 调用方仍按侧取文件（{@link #readMobileJava} / {@link #readLeanbackJava}），
-     * 这里把它们都指到 main，并在找不到原名时试带对应侧后缀的那份。
+     *
+     * <p><b>后缀必须优先。</b>同目录下裸名 {@code VideoActivity.java} 是只做
+     * {@code isTv()} 分派的转发壳且真实存在；原名先试会永远命中壳，于是所有按侧
+     * 断言都在问「壳里有没有 setEpisodeAdapter / onError」——壳里没有。
      */
     private static String readSide(String side, String... parts) throws Exception {
         for (Path root : new Path[]{Path.of("src", "main", "java"), Path.of("app", "src", "main", "java")}) {
             Path path = root;
             for (String part : parts) path = path.resolve(part);
-            if (Files.exists(path)) return Files.readString(path, StandardCharsets.UTF_8).replace("\r\n", "\n");
             String name = path.getFileName().toString();
             if (name.endsWith(".java")) {
                 String stem = name.substring(0, name.length() - 5);
                 Path alt = path.resolveSibling(stem + side + ".java");
                 if (Files.exists(alt)) return Files.readString(alt, StandardCharsets.UTF_8).replace("\r\n", "\n");
             }
+            if (Files.exists(path)) return Files.readString(path, StandardCharsets.UTF_8).replace("\r\n", "\n");
         }
         Path path = Path.of("src", "main", "java");
         for (String part : parts) path = path.resolve(part);

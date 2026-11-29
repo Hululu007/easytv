@@ -26,6 +26,9 @@ dependencyResolutionManagement {
 }
 
 include ':app'
+include ':feature-api'
+include ':feature-tv'
+include ':feature-phone'
 include ':catvod'
 include ':chaquo'
 include ':nodejs'

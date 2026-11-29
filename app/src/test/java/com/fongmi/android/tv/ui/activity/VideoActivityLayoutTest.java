@@ -2989,8 +2989,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void updateVodOnlyReplacesHistoryWhenKeyChangesAndAlwaysSyncsAfterReplace() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             int method = source.indexOf("private void updateVod(Vod item)");
             int end = source.indexOf("\n    private ", method + 1);
@@ -3009,8 +3009,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void manualTmdbMatchReloadsCrossSourceHistoryInBothNativePlayers() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             int method = source.indexOf("private void updateVod(Vod item)");
             int end = source.indexOf("\n    private ", method + 1);
@@ -3551,8 +3551,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void bothPlaybackModesShareCanonicalEpisodeProgressWhenTmdbAggregationIsEnabled() throws Exception {
-        for (Path root : List.of(findLeanbackJavaPath(), findMobileJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             String selection = methodBody(source, "private void applyIntentPlaybackSelection(Vod item)", "private Flag findIntentPlaybackFlag");
             String update = methodBody(source, "private void updateHistory(Episode item)", "private void checkKeepImg()");
@@ -3648,8 +3648,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void duplicateNamedFlagsPreferExactEpisodeUrlInBothPlayers() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             String body = methodBody(source, "private Flag findIntentPlaybackFlag", "private Episode findIntentPlaybackEpisode");
 
@@ -3692,8 +3692,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void bothPlayersPersistStableFlagKeyWithHistory() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             String body = methodBody(source, "private void setHistoryFlag", "private Episode getEpisode()");
 
@@ -3709,8 +3709,8 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void bothPlayersResolveHistoryToActualFlagBeforeLoadingEpisodes() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             String resolve = methodBody(source, "private Flag resolveHistoryPlaybackFlag", "private Episode getEpisode()");
             String click = methodBody(source, "public void onItemClick(Flag item)", "@Override");
@@ -3727,16 +3727,14 @@ public class VideoActivityLayoutTest {
 
     @Test
     public void bothPlayersInitializeEpisodesAndPlaybackFromPreselectedCachedFlags() throws Exception {
-        for (Path root : List.of(findMobileJavaPath(), findLeanbackJavaPath())) {
-            Path sourcePath = root.resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
+        for (Path sourcePath : List.of(phoneSrc(VIDEO_ACTIVITY), tvSrc(VIDEO_ACTIVITY))) {
+            assertTrue(sourcePath + " must exist after the c6 split", Files.exists(sourcePath));
             String source = new String(Files.readAllBytes(sourcePath), StandardCharsets.UTF_8);
             String click = methodBody(source, "public void onItemClick(Flag item)", "@Override");
 
             assertFalse(sourcePath + " must not treat a cached selected flag as an initialized page",
                     click.contains("if (resolved.isSelected()) return;"));
-            String initialBinding = root.equals(findMobileJavaPath())
-                    ? "boolean initialBinding = mEpisodeAdapter == null || mEpisodeAdapter.isEmpty();"
-                    : "boolean initialBinding = mEpisodeAdapter.getItemCount() == 0;";
+            String initialBinding = initialBindingFor(sourcePath);
             assertTrue(sourcePath + " must distinguish an empty episode adapter from a user re-click",
                     click.contains(initialBinding)
                             && click.contains("if (resolved.isSelected() && isPlaybackFlag(resolved) && !initialBinding) return;"));
@@ -4060,7 +4058,26 @@ public class VideoActivityLayoutTest {
     }
 
     // 4.6-c6：两个 flavour 源集合并进 main，两侧实现改名为 XxxTv / XxxPhone。
+    /**
+     * 两侧实现在 c6 后是两个独立类，但源文件相对路径同名；{@link #phoneSrc}/{@link #tvSrc}
+     * 会把它解析成 VideoActivityPhone.java / VideoActivityTv.java。
+     */
+    private static final Path VIDEO_ACTIVITY =
+            Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java");
+
     // 4.6-c6: flavour 源集已并入 main，两侧实现改名为 XxxTv / XxxPhone。
+    /**
+     * c6 之后手机上用 {@code mEpisodeAdapter == null || isEmpty()} 判首次绑定，
+     * 电视上用 {@code getItemCount() == 0}——这是两套实现各自的历史写法，
+     * 由 {@code VideoActivityPhone} / {@code VideoActivityTv} 两个独立类承载。
+     * 断言仍然要逐侧成立，只是不再靠「哪个 root」来判断自己在哪一侧。
+     */
+    private static String initialBindingFor(Path sourcePath) {
+        return sourcePath.getFileName().toString().contains("Phone")
+                ? "boolean initialBinding = mEpisodeAdapter == null || mEpisodeAdapter.isEmpty();"
+                : "boolean initialBinding = mEpisodeAdapter.getItemCount() == 0;";
+    }
+
     private static Path phoneSrc(Path relative) { return sideSrc(relative, "Phone"); }
     private static Path tvSrc(Path relative) { return sideSrc(relative, "Tv"); }
 

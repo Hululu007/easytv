@@ -136,7 +136,7 @@ public class TvFixedDarkSurfaceContrastTest {
             if (value.startsWith("#")) return value;
             if (value.startsWith("@color/")) return literalOf(value.substring("@color/".length()), seen);
         }
-        for (String directory : new String[]{"src/main/res/color", "src/leanback/res/color"}) {
+        for (String directory : new String[]{"src/main/res/color", "src/main/res/color"}) {
             String source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
             if (withoutComments(source).contains("?attr/")) return null;
@@ -206,7 +206,7 @@ public class TvFixedDarkSurfaceContrastTest {
     private static List<String> fixedFills(String name) {
         List<String> fills = new ArrayList<>();
         boolean palette = false;
-        for (String directory : new String[]{"src/main/res/drawable", "src/leanback/res/drawable"}) {
+        for (String directory : new String[]{"src/main/res/drawable", "src/main/res/drawable"}) {
             String source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
             String body = RIPPLE_COLOR.matcher(MASK_ITEM.matcher(PADDING.matcher(STROKE.matcher(withoutComments(source))
@@ -251,7 +251,7 @@ public class TvFixedDarkSurfaceContrastTest {
     public void paletteForegroundsStayReadableOnFixedDarkSurfaces() throws Exception {
         loadLiterals();
         List<Path> layouts = new ArrayList<>();
-        for (String directory : new String[]{"src/leanback/res/layout", "src/main/res/layout"}) {
+        for (String directory : new String[]{"src/main/res/layout", "src/main/res/layout"}) {
             Path base = root().resolve(directory);
             if (!Files.isDirectory(base)) continue;
             try (var paths = Files.walk(base)) {

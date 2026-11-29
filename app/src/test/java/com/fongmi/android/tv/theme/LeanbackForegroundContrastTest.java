@@ -120,7 +120,7 @@ public class LeanbackForegroundContrastTest {
 
     private static void loadLayouts() throws Exception {
         if (!LAYOUTS.isEmpty()) return;
-        Path directory = root().resolve("src/leanback/res/layout");
+        Path directory = root().resolve("src/main/res/layout");
         try (var paths = Files.walk(directory)) {
             paths.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".xml"))
@@ -143,7 +143,7 @@ public class LeanbackForegroundContrastTest {
             if (value.startsWith("@color/")) return literalOf(value.substring("@color/".length()), seen);
         }
         // res/color/<name>.xml selectors may be the only definition.
-        for (String directory : new String[]{"src/main/res/color", "src/leanback/res/color"}) {
+        for (String directory : new String[]{"src/main/res/color", "src/main/res/color"}) {
             String source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
             if (withoutComments(source).contains("?attr/")) return null;
@@ -216,7 +216,7 @@ public class LeanbackForegroundContrastTest {
     private static Surface surfaceOfDrawable(String name) {
         boolean palette = false;
         List<String> fills = new ArrayList<>();
-        for (String directory : new String[]{"src/main/res/drawable", "src/leanback/res/drawable"}) {
+        for (String directory : new String[]{"src/main/res/drawable", "src/main/res/drawable"}) {
             String source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
             String body = RIPPLE_COLOR.matcher(MASK_ITEM.matcher(PADDING.matcher(STROKE.matcher(withoutComments(source))
@@ -334,7 +334,7 @@ public class LeanbackForegroundContrastTest {
             if (literal != null) fills.add(literal);
         } else if (background.startsWith("@drawable/")) {
             String name = background.substring("@drawable/".length());
-            for (String directory : new String[]{"src/main/res/drawable", "src/leanback/res/drawable"}) {
+            for (String directory : new String[]{"src/main/res/drawable", "src/main/res/drawable"}) {
                 String source = readIfExists(directory + "/" + name + ".xml");
                 if (source == null) continue;
                 String body = RIPPLE_COLOR.matcher(MASK_ITEM.matcher(PADDING.matcher(STROKE.matcher(withoutComments(source))
@@ -387,7 +387,7 @@ public class LeanbackForegroundContrastTest {
             // 4.4：部分布局两侧逐字节相同、已合并进 main；4.6-c6 又把这些池化布局按侧
             // 拆名成 _tv/_phone。按 leanback 原路径 -> main 原名 -> main 的 _tv 变体依次回落。
             String base = expectation[0].substring(0, expectation[0].length() - 4);
-            String source = readIfExists("src/leanback/res/layout/" + expectation[0]);
+            String source = readIfExists("src/main/res/layout/" + expectation[0]);
             if (source == null) source = readIfExists("src/main/res/layout/" + expectation[0]);
             if (source == null) source = readIfExists("src/main/res/layout/" + base + "_tv.xml");
             assertTrue(expectation[0] + " is missing", source != null);
@@ -430,7 +430,7 @@ public class LeanbackForegroundContrastTest {
 
     private static double lightestFill(String drawable) {
         double darkest = Double.MAX_VALUE;
-        for (String directory : new String[]{"src/main/res/drawable", "src/leanback/res/drawable"}) {
+        for (String directory : new String[]{"src/main/res/drawable", "src/main/res/drawable"}) {
             String source = readIfExists(directory + "/" + drawable + ".xml");
             if (source == null) continue;
             String body = RIPPLE_COLOR.matcher(MASK_ITEM.matcher(PADDING.matcher(STROKE.matcher(withoutComments(source))

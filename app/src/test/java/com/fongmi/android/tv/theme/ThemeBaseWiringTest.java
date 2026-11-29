@@ -310,7 +310,7 @@ public class ThemeBaseWiringTest {
     public void everyLayoutReferencedOnSurfaceAlphaAttrIsDeclaredAndThemed() throws Exception {
         StringBuilder layouts = new StringBuilder();
         for (String directory : new String[]{
-                "src/main/res/layout", "src/mobile/res/layout", "src/leanback/res/layout"}) {
+                "src/main/res/layout", "src/main/res/layout", "src/main/res/layout"}) {
             Path root = Path.of(directory);
             if (!Files.isDirectory(root)) continue;
             try (var paths = Files.walk(root)) {
@@ -607,7 +607,7 @@ public class ThemeBaseWiringTest {
             // 单包化标定批把与 main 逐字节相同的 flavor 副本删了；缺失时回落到 main。
             String source;
             try {
-                source = read("src/mobile/res/color/" + name);
+                source = read("src/main/res/color/" + name);
             } catch (java.nio.file.NoSuchFileException gone) {
                 source = read("src/main/res/color/" + name);
             }

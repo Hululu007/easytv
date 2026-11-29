@@ -162,7 +162,7 @@ public class TvFixedLightSurfaceContrastTest {
             if (value.startsWith("@color/")) return literalOf(value.substring("@color/".length()), table, night, seen);
             return null;
         }
-        for (String directory : new String[]{"src/main/res/color", "src/leanback/res/color"}) {
+        for (String directory : new String[]{"src/main/res/color", "src/main/res/color"}) {
             String source = night ? readIfExists(directory + "-night/" + name + ".xml") : null;
             if (source == null) source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
@@ -224,7 +224,7 @@ public class TvFixedLightSurfaceContrastTest {
             resolve(literal, table, night, out, seen);
             return;
         }
-        for (String directory : new String[]{"src/main/res/color", "src/leanback/res/color", "src/mobile/res/color"}) {
+        for (String directory : new String[]{"src/main/res/color", "src/main/res/color", "src/main/res/color"}) {
             String source = night ? readIfExists(directory + "-night/" + name + ".xml") : null;
             if (source == null) source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
@@ -308,7 +308,7 @@ public class TvFixedLightSurfaceContrastTest {
     private static List<String> fixedFills(String name) {
         List<String> fills = new ArrayList<>();
         boolean palette = false;
-        for (String directory : new String[]{"src/main/res/drawable", "src/leanback/res/drawable"}) {
+        for (String directory : new String[]{"src/main/res/drawable", "src/main/res/drawable"}) {
             String source = readIfExists(directory + "/" + name + ".xml");
             if (source == null) continue;
             String body = RIPPLE_COLOR.matcher(MASK_ITEM.matcher(PADDING.matcher(STROKE.matcher(withoutComments(source))
@@ -370,7 +370,7 @@ public class TvFixedLightSurfaceContrastTest {
         // TV 只渲染 leanback + main：
         // adapter_plugin_entry.xml 等布局在 main 与 mobile 各有一份且内容已分叉（4.6-c4 起即如此），
         // 把 mobile 目录算进 TV 扫描会把触屏专属的调色板前景报成 TV 缺陷。
-        for (String directory : new String[]{"src/leanback/res/layout", "src/main/res/layout"}) {
+        for (String directory : new String[]{"src/main/res/layout", "src/main/res/layout"}) {
             Path base = root().resolve(directory);
             if (!Files.isDirectory(base)) continue;
             try (var paths = Files.walk(base)) {

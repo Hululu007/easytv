@@ -41,7 +41,7 @@ public class TvCardBadgeContrastTest {
     private static final String TOKENS = "app/src/main/res/values/webhtv_tokens.xml";
     private static final String TOKENS_NIGHT = "app/src/main/res/values-night/webhtv_tokens.xml";
     private static final String ADAPTER = "app/src/main/res/layout/adapter_vod.xml";
-    private static final String LEANBACK_COLOR = "app/src/leanback/res/color/";
+    private static final String LEANBACK_COLOR = "src/main/res/color/";
 
     /** 角标上的文字恒为纯白（{@code ?attr/webhtvColorOnWallpaper} 两张表同值）。 */
     private static final String BADGE_FOREGROUND = "#FFFFFF";

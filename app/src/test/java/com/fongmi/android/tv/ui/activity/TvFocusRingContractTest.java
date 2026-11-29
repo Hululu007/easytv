@@ -72,7 +72,7 @@ public class TvFocusRingContractTest {
     private static final String TOKENS_LIGHT = "app/src/main/res/values/webhtv_tokens.xml";
     private static final String TOKENS_NIGHT = "app/src/main/res/values-night/webhtv_tokens.xml";
 
-    private static final String LEANBACK_DRAWABLE = "app/src/leanback/res/drawable/";
+    private static final String LEANBACK_DRAWABLE = "src/main/res/drawable/";
 
     private static final String UPDATE_LEANBACK = "app/src/main/res/layout/dialog_update_tv.xml";
     private static final String UPDATE_MOBILE = "app/src/main/res/layout/dialog_update_phone.xml";
@@ -399,7 +399,7 @@ public class TvFocusRingContractTest {
                 "shape_episode_photo_focused.xml");
         java.util.List<java.nio.file.Path> dirs = new java.util.ArrayList<>();
         for (String candidate : new String[]{
-                "app/src/leanback/res/drawable", "app/src/main/res/drawable"}) {
+                "src/main/res/drawable", "app/src/main/res/drawable"}) {
             java.nio.file.Path dir = java.nio.file.Path.of(candidate);
             if (!java.nio.file.Files.isDirectory(dir)) dir = java.nio.file.Path.of("../" + candidate);
             assertTrue(candidate + " 必须存在", java.nio.file.Files.isDirectory(dir));
@@ -719,7 +719,7 @@ public class TvFocusRingContractTest {
         assertTrue(overlay + " 必须把 tvCurrentRing 重绑到 tv_player_current_ring",
                 overlayBody.contains("<item name=\"tvCurrentRing\">@color/tv_player_current_ring</item>"));
         for (String dialog : new String[]{"dialog_episode_list.xml", "dialog_quick_search.xml"}) {
-            String layout = read("app/src/leanback/res/layout/" + dialog);
+            String layout = read("src/main/res/layout/" + dialog);
             assertTrue(dialog + " 是固定深色玻璃面（DARK_GLASS_SHEETS），必须在根上应用 " + overlay,
                     layout.contains("android:theme=\"@style/" + overlay + "\""));
         }
@@ -1159,8 +1159,8 @@ public class TvFocusRingContractTest {
     private static List<String> layoutFiles() throws Exception {
         String[] dirs = {
                 "app/src/main/res/layout",
-                "app/src/leanback/res/layout",
-                "app/src/mobile/res/layout",
+                "src/main/res/layout",
+                "src/main/res/layout",
         };
         List<String> out = new ArrayList<>();
         for (String dir : dirs) {
@@ -1503,7 +1503,7 @@ public class TvFocusRingContractTest {
         if (Files.exists(direct)) return Files.readString(direct, StandardCharsets.UTF_8);
         Path moduleRelative = Path.of("..").resolve(path);
         if (Files.exists(moduleRelative)) return Files.readString(moduleRelative, StandardCharsets.UTF_8);
-        String relocated = path.replace("/leanback/res/", "/main/res/");
+        String relocated = path.replace("src/main/res/", "/main/res/");
         if (!relocated.equals(path)) return read(relocated);
         throw new java.io.FileNotFoundException(path + "（含 main 回退后仍不存在）");
     }

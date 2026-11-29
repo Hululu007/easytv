@@ -147,7 +147,7 @@ public class TvSearchSurfaceContractTest {
         if (Files.exists(direct)) return Files.readString(direct, StandardCharsets.UTF_8);
         Path moduleRelative = Path.of("..").resolve(path);
         if (Files.exists(moduleRelative)) return Files.readString(moduleRelative, StandardCharsets.UTF_8);
-        String relocated = path.replace("/leanback/res/", "/main/res/");
+        String relocated = path.replace("src/main/res/", "/main/res/");
         if (!relocated.equals(path)) return read(relocated);
         throw new java.io.FileNotFoundException(path + "（含 main 回退后仍不存在）");
     }

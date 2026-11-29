@@ -74,7 +74,7 @@ public class SiteInjectHomeButtonSourceTest {
     @Test
     public void allLeanbackLocalesExposeSiteInjectionLabels() throws Exception {
         for (String locale : new String[]{"values", "values-zh-rCN", "values-zh-rTW"}) {
-            String strings = read("app/src/leanback/res/" + locale + "/strings.xml");
+            String strings = read("src/main/res/" + locale + "/strings.xml");
             assertTrue(locale, strings.contains("<string name=\"home_custom_csp\">")
                     && strings.contains("<string name=\"home_custom_csp_on\">")
                     && strings.contains("<string name=\"home_custom_csp_off\">")

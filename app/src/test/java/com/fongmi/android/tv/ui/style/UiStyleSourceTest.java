@@ -103,7 +103,7 @@ public class UiStyleSourceTest {
     }
 
     private static Path[] javaSources() throws Exception {
-        try (Stream<Path> paths = Stream.of(Path.of("src/main/java"), Path.of("src/mobile/java"), Path.of("src/leanback/java"))) {
+        try (Stream<Path> paths = Stream.of(Path.of("src/main/java"), Path.of("src/main/java/"), Path.of("src/main/java/"))) {
             return paths.flatMap(UiStyleSourceTest::walk)
                     .filter(path -> path.toString().endsWith(".java"))
                     .toArray(Path[]::new);
@@ -111,7 +111,7 @@ public class UiStyleSourceTest {
     }
 
     private static Path[] dialogAndSettingLayouts() throws Exception {
-        return Stream.of(Path.of("src/main/res/layout"), Path.of("src/mobile/res/layout"), Path.of("src/leanback/res/layout"))
+        return Stream.of(Path.of("src/main/res/layout"), Path.of("src/main/res/layout"), Path.of("src/main/res/layout"))
                 .flatMap(UiStyleSourceTest::walk)
                 .filter(path -> {
                     String name = path.getFileName().toString();

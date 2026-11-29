@@ -89,8 +89,8 @@ public class UiTokenGatePortabilityContractTest {
         assertTrue("缺 UI_TOKEN_STATUS 行", py.contains("UI_TOKEN_STATUS "));
         // 扫描范围必须与 .sh 一致（少了任何一类都会让门槛变松）
         for (String root : new String[]{
-                "app/src/main/res/layout", "app/src/mobile/res/layout", "app/src/leanback/res/layout",
-                "app/src/main/res/drawable", "app/src/mobile/res/drawable", "app/src/leanback/res/drawable",
+                "app/src/main/res/layout", "src/main/res/layout", "src/main/res/layout",
+                "app/src/main/res/drawable", "src/main/res/drawable", "src/main/res/drawable",
                 "app/src/main/res/color", "app/src/main/assets"}) {
             assertTrue("扫描范围缺 " + root, py.contains(root));
         }

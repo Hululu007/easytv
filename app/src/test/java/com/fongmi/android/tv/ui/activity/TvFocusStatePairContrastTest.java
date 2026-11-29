@@ -464,7 +464,7 @@ public class TvFocusStatePairContrastTest {
     private static void ensureLoaded() {
         if (loaded) return;
         ROOT_MAIN = findRoot("app/src/main/res");
-        ROOT_LEANBACK = findRoot("app/src/leanback/res");
+        ROOT_LEANBACK = findRoot("src/main/res/");
         ROOTS = List.of(ROOT_MAIN, ROOT_LEANBACK);
         for (String sourceSet : SOURCE_SETS) {
             loadTables(findRoot("app/src/" + sourceSet + "/res"), sourceSet);

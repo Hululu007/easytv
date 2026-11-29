@@ -291,12 +291,30 @@ public class HomeCategoryNavigationSourceTest {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
+    /**
+     * 依次尝试 {@code src/...}、{@code app/src/...}，最后再试一次「把 flavour 段换成 main、
+     * 文件名加 Tv/Phone 后缀」——c6 之后两套实现搬进 main 并改了名，这里替调用点兜住。
+     * 三者都不存在时抛出带候选列表的异常，不静默返回一个不存在的路径。
+     */
     private static Path source(String... parts) {
-        Path path = Path.of("src");
-        for (String part : parts) path = path.resolve(part);
-        if (Files.exists(path)) return path;
-        path = Path.of("app", "src");
-        for (String part : parts) path = path.resolve(part);
-        return path;
+        java.util.List<Path> candidates = new java.util.ArrayList<>();
+        for (Path root : java.util.List.of(Path.of("src"), Path.of("app", "src"))) {{
+            Path path = root;
+            for (String part : parts) path = path.resolve(part);
+            candidates.add(path);
+        }}
+        Path main = Path.of("app", "src", "main");
+        for (int i = 1; i < parts.length; i++) main = main.resolve(parts[i]);
+        candidates.add(main);
+        if (parts.length > 1 && parts[parts.length - 1].endsWith(".java")) {{
+            String last = parts[parts.length - 1];
+            String stem = last.substring(0, last.length() - 5);
+            String side = "leanback".equals(parts[0]) ? "Tv" : "Phone";
+            Path withSide = main.resolveSibling(stem + side + ".java");
+            candidates.add(withSide);
+        }}
+        for (Path candidate : candidates) if (Files.exists(candidate)) return candidate;
+        throw new IllegalStateException("no c6 successor for " + String.join("/", parts)
+                + "; tried " + candidates);
     }
 }

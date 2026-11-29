@@ -51,7 +51,7 @@ public class SiteDialogThemeMobileSourceTest {
         assertTrue(group.contains("holder.button.setSelected(selected)"));
         assertFalse(group.contains("R.color.dialog_outlined_button"));
         for (String file : new String[]{"dialog_site.xml", "adapter_site.xml"}) {
-            String layout = read("app/src/mobile/res/layout/" + file);
+            String layout = read("src/main/res/layout/" + file);
             assertFalse(layout.contains("@color/dialog_outlined_button"));
             assertFalse(layout.contains("@color/site_button"));
             assertFalse(layout.contains("android:textColor=\"#"));

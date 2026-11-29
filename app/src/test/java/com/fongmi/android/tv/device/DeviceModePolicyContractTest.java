@@ -5,7 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 
-import com.fongmi.android.tv.BuildConfig;
 
 import org.junit.Test;
 
@@ -28,13 +27,14 @@ public class DeviceModePolicyContractTest {
     }
 
     /**
-     * 迁移期最关键的一条：新抽象与旧 {@code Util.isLeanback()} 必须给出同一个答案。
-     * {@code Util.isLeanback()} 的实现即为 {@code "leanback".equals(BuildConfig.FLAVOR_mode)}，
-     * 这里直接把该表达式写进断言，任何一侧漂移都会立刻失败。
+     * c6 删掉 mode 维度后，判断依据只剩运行期谓词；这里守住「字符串名字」这个过渡 API
+     * 与 {@link DeviceModePolicy#isTv()} 不会漂移——历史上 {@code BuildConfig.FLAVOR_mode}
+     * 的取值正是 {@code "leanback"} / {@code "mobile"}。
      */
     @Test
-    public void isTvMatchesLegacyIsLeanback() {
-        assertEquals("leanback".equals(BuildConfig.FLAVOR_mode), DeviceModePolicy.current().isTv());
+    public void flavorNameStaysConsistentWithIsTv() {
+        DeviceModePolicy policy = DeviceModePolicy.current();
+        assertEquals(policy.isTv() ? "leanback" : "mobile", policy.flavorName());
     }
 
     @Test

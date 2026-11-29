@@ -523,6 +523,72 @@
    "batch": "4.6-c6-videoactivity-pkg",
    "reason": "VideoActivityTv（13,245 行）与 VideoActivityPhone（11,948 行）迁入 app/src/main/.../ui/activity，使该包行数从 130,560 升至 156,460。全部是原有文件的位置变化，没有新增行；搬迁前它们分别计入 leanback/mobile 源集，而 max_package_lines 只统计 main。这是 4.6-c6 里单次最大的一次包体量位移，也是 dup_files 归零的最后一步。到期条件：c6 删掉 mode 维度、两侧 flavour Java 清空后重新测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "new_item",
+   "metric": "large_files",
+   "items": [
+    "app/src/main/java/com/fongmi/android/tv/ui/activity/CollectActivity.java"
+   ],
+   "batch": "4.6-c6-remove-mode",
+   "reason": "c6 删掉 mode 维度：最后 19 个 flavor 独占类（CastActivity / CollectActivity / 十个 Setting*Activity / VodActivity / DohAdapter / DohDialog / EpisodeDialog / HomeButtonDialog / HomeMenuKeyDialog / FolderActivity）与 119+119 个 flavor 资源全部迁入 app/src/main，两侧 flavor 源集已物理删除。metrics.sh 的统计树因此从「main + flavour」收缩为「main」，原在 flavour 的引用现在都计入。这不是新增依赖或代码：文件本来就在树内。到期条件：本条随 c6 收尾一并清除——因为 c6 本身就是这些指标的终点，此后应按收缩后的真实值重新冻结基线，而不是继续沿用增量豁免。 CollectActivity（1130 行）是唯一仍超 1000 行的被搬文件。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "deps.ui_to_player_files",
+   "increment": 3,
+   "batch": "4.6-c6-remove-mode",
+   "reason": "c6 删掉 mode 维度：最后 19 个 flavor 独占类（CastActivity / CollectActivity / 十个 Setting*Activity / VodActivity / DohAdapter / DohDialog / EpisodeDialog / HomeButtonDialog / HomeMenuKeyDialog / FolderActivity）与 119+119 个 flavor 资源全部迁入 app/src/main，两侧 flavor 源集已物理删除。metrics.sh 的统计树因此从「main + flavour」收缩为「main」，原在 flavour 的引用现在都计入。这不是新增依赖或代码：文件本来就在树内。到期条件：本条随 c6 收尾一并清除——因为 c6 本身就是这些指标的终点，此后应按收缩后的真实值重新冻结基线，而不是继续沿用增量豁免。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_callsites",
+   "increment": 180,
+   "batch": "4.6-c6-remove-mode",
+   "reason": "c6 删掉 mode 维度：最后 19 个 flavor 独占类（CastActivity / CollectActivity / 十个 Setting*Activity / VodActivity / DohAdapter / DohDialog / EpisodeDialog / HomeButtonDialog / HomeMenuKeyDialog / FolderActivity）与 119+119 个 flavor 资源全部迁入 app/src/main，两侧 flavor 源集已物理删除。metrics.sh 的统计树因此从「main + flavour」收缩为「main」，原在 flavour 的引用现在都计入。这不是新增依赖或代码：文件本来就在树内。到期条件：本条随 c6 收尾一并清除——因为 c6 本身就是这些指标的终点，此后应按收缩后的真实值重新冻结基线，而不是继续沿用增量豁免。 十个 Setting*Activity 迁入后被计入。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.setting_static_files",
+   "increment": 11,
+   "batch": "4.6-c6-remove-mode",
+   "reason": "c6 删掉 mode 维度：最后 19 个 flavor 独占类（CastActivity / CollectActivity / 十个 Setting*Activity / VodActivity / DohAdapter / DohDialog / EpisodeDialog / HomeButtonDialog / HomeMenuKeyDialog / FolderActivity）与 119+119 个 flavor 资源全部迁入 app/src/main，两侧 flavor 源集已物理删除。metrics.sh 的统计树因此从「main + flavour」收缩为「main」，原在 flavour 的引用现在都计入。这不是新增依赖或代码：文件本来就在树内。到期条件：本条随 c6 收尾一并清除——因为 c6 本身就是这些指标的终点，此后应按收缩后的真实值重新冻结基线，而不是继续沿用增量豁免。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.player_manager_files",
+   "increment": 1,
+   "batch": "4.6-c6-remove-mode",
+   "reason": "c6 删掉 mode 维度：最后 19 个 flavor 独占类（CastActivity / CollectActivity / 十个 Setting*Activity / VodActivity / DohAdapter / DohDialog / EpisodeDialog / HomeButtonDialog / HomeMenuKeyDialog / FolderActivity）与 119+119 个 flavor 资源全部迁入 app/src/main，两侧 flavor 源集已物理删除。metrics.sh 的统计树因此从「main + flavour」收缩为「main」，原在 flavour 的引用现在都计入。这不是新增依赖或代码：文件本来就在树内。到期条件：本条随 c6 收尾一并清除——因为 c6 本身就是这些指标的终点，此后应按收缩后的真实值重新冻结基线，而不是继续沿用增量豁免。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "offenders.bean_history_files",
+   "increment": 1,
+   "batch": "4.6-c6-remove-mode",
+   "reason": "c6 删掉 mode 维度：最后 19 个 flavor 独占类（CastActivity / CollectActivity / 十个 Setting*Activity / VodActivity / DohAdapter / DohDialog / EpisodeDialog / HomeButtonDialog / HomeMenuKeyDialog / FolderActivity）与 119+119 个 flavor 资源全部迁入 app/src/main，两侧 flavor 源集已物理删除。metrics.sh 的统计树因此从「main + flavour」收缩为「main」，原在 flavour 的引用现在都计入。这不是新增依赖或代码：文件本来就在树内。到期条件：本条随 c6 收尾一并清除——因为 c6 本身就是这些指标的终点，此后应按收缩后的真实值重新冻结基线，而不是继续沿用增量豁免。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 5200,
+   "batch": "4.6-c6-remove-mode-pkg",
+   "reason": "c6 删掉 mode 维度后，最后 19 个 flavor 独占类迁入 app/src/main/.../ui/activity，使该包行数 156,460→161,644、直接类数 112→116。文件本来就在树内，只是原先计入 leanback/mobile 源集而 max_package_lines / max_direct_classes 只统计 main。到期条件：c6 收尾时连同本批次所有增量豁免一起删除，并按收缩后的真实值重新冻结基线。",
+   "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_direct_classes",
+   "increment": 4,
+   "batch": "4.6-c6-remove-mode-pkg",
+   "reason": "c6 删掉 mode 维度后，最后 19 个 flavor 独占类迁入 app/src/main/.../ui/activity，使该包行数 156,460→161,644、直接类数 112→116。文件本来就在树内，只是原先计入 leanback/mobile 源集而 max_package_lines / max_direct_classes 只统计 main。到期条件：c6 收尾时连同本批次所有增量豁免一起删除，并按收缩后的真实值重新冻结基线。",
+   "expires_stage": 5
   }
  ]
 }

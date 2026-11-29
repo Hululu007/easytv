@@ -3089,4 +3089,24 @@
     <string name="apk_push_method_local">選擇本機 APK</string>
     <string name="apk_push_method_link">透過連結推送</string>
     <string name="live_program_empty">暫無節目預告</string>
+    <string name="vod_home">推薦</string>
+    <string name="nav_vod">點播</string>
+    <string name="nav_setting">設定</string>
+    <string name="nav_live">直播</string>
+    <string name="menu_sync">同步</string>
+    <string name="menu_site">站點</string>
+    <string name="menu_search">搜尋</string>
+    <string name="menu_reset">重設</string>
+    <string name="menu_push_play">推送播放</string>
+    <string name="menu_push_apk">推送apk</string>
+    <string name="menu_more">更多</string>
+    <string name="menu_delete">刪除</string>
+    <string name="live_source_select">選擇直播源</string>
+    <string name="live_program_title">節目預告</string>
+    <string name="dialog_delete_record">刪除全部紀錄？</string>
+    <string name="dialog_delete_history">觀看紀錄將會全部刪除。</string>
+    <string name="dialog_clear">清空</string>
+    <string name="control_other">其它</string>
+    <string name="app_keep">我的收藏</string>
+    <string name="app_history">最近觀看</string>
 </resources>

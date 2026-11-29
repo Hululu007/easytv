@@ -680,8 +680,8 @@ public class Setting {
                 .observed("buildTime", BuildConfig.BUILD_TIME).observed("buildTag", BuildConfig.BUILD_TAG)
                 .observed("gitRevision", BuildConfig.GIT_REVISION).observed("state", BuildConfig.GIT_STATE)
                 .observed("fingerprintDigest", com.fongmi.android.tv.player.NativeLibraryDiagnostics.digestText(Build.FINGERPRINT))
-                .observed("media3Version", BuildConfig.MEDIA3_VERSION).observed("flavor", BuildConfig.FLAVOR_mode)
-                .observed("abi", BuildConfig.FLAVOR_abi).observed("process64Bit", android.os.Process.is64Bit())
+                .observed("media3Version", BuildConfig.MEDIA3_VERSION).observed("flavor", com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName())
+                .observed("abi", BuildConfig.FLAVOR).observed("process64Bit", android.os.Process.is64Bit())
                 .observed("android", Build.VERSION.RELEASE).observed("api", Build.VERSION.SDK_INT)
                 .observed("targetSdk", AppContext.current().context().getApplicationInfo().targetSdkVersion)
                 .observed("manufacturer", Build.MANUFACTURER).observed("model", Build.MODEL)
@@ -693,8 +693,8 @@ public class Setting {
                 reason,
                 BuildConfig.VERSION_NAME,
                 BuildConfig.VERSION_CODE,
-                BuildConfig.FLAVOR_mode,
-                BuildConfig.FLAVOR_abi,
+                com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName(),
+                BuildConfig.FLAVOR,
                 BuildConfig.DEBUG,
                 hardwareAccelerated,
                 Build.VERSION.RELEASE,
@@ -1290,7 +1290,7 @@ public class Setting {
     }
 
     public static boolean getTmdbEpisodeGridMode() {
-        return Prefers.getBoolean("tmdb_episode_grid_mode", !"mobile".equals(BuildConfig.FLAVOR_mode));
+        return Prefers.getBoolean("tmdb_episode_grid_mode", !!com.fongmi.android.tv.device.DeviceModePolicy.current().isTv());
     }
 
     public static void putTmdbEpisodeGridMode(boolean gridMode) {

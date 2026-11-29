@@ -3,6 +3,33 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="ScopedStorage">
 
+    <!--
+      4.6-c6 c5/c6：以下三项必须显式写 required="false"。它们原先只声明在两个 flavor
+      清单里，删掉 mode 维度后那份声明也随之消失，于是这里补回 main。
+      不写时的默认值是 true，而 true 会在 Play 商店 / 设备筛选阶段被静默过滤——
+      运行期看不到任何提示，用户只是「搜不到」。
+        1) android.software.leanback   —— 本包不要求 TV 界面能力（单包化前提）
+        2) android.hardware.touchscreen —— 不要求触屏（TV 包也要能装到无触屏设备上）
+        3) android.hardware.microphone  —— 依赖库把 microphone 声明成默认 required，
+           这里覆盖它，避免过滤掉无麦克风的设备。
+      发布前由 scripts/arch/badging-gate.sh 断言。
+    -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

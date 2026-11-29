@@ -100,7 +100,7 @@ public class PlaybackRecord {
         this.state = "idle";
         this.speed = 1f;
         this.appVersion = BuildConfig.VERSION_NAME;
-        this.client = BuildConfig.FLAVOR_mode;
+        this.client = com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName();
         this.clientKey = "";
     }
 

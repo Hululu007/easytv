@@ -170,7 +170,7 @@ public class HomeWebController {
         this.remoteRequestGate = new RemoteRequestGate(MAX_REMOTE_IN_FLIGHT);
         this.remoteActionGate = new RemoteActionGate(REMOTE_ACTION_INTERVAL_MS);
         this.manifestResolver = new WebThemeManifestResolver(activity,
-                com.fongmi.android.tv.BuildConfig.FLAVOR_mode);
+                com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName());
         this.pageHost = new WebThemePageHost();
         this.themeSession = new WebThemeSession();
         this.extensionReloadRunnable = this::consumeExtensionReload;
@@ -2161,7 +2161,7 @@ public class HomeWebController {
                   };
                   window.dispatchEvent(new CustomEvent('fmsdk'));
                 })();
-                """, com.fongmi.android.tv.BuildConfig.FLAVOR_mode, com.fongmi.android.tv.device.DeviceModePolicy.current().isTv(), debugTools ? debugSdkHook() : "");
+                """, com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName(), com.fongmi.android.tv.device.DeviceModePolicy.current().isTv(), debugTools ? debugSdkHook() : "");
     }
 
     private String debugSdkHook() {

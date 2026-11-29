@@ -49,12 +49,12 @@ apks=()
 if [[ -n "$APK" ]]; then
   apks=("$APK")
 else
+  # 4.6-c6 之后只有一个包（mode 维度已删除），mobile / leanback / both 三个旧名字
+  # 都指向同一份 APK —— 保留它们是为了让既有的调用脚本与 CI 配置不用改。
   case "$VARIANT" in
-    mobile)   apks=("app/build/outputs/apk/mobileArm64_v8a/debug/app-mobile-arm64_v8a-debug.apk") ;;
-    leanback) apks=("app/build/outputs/apk/leanbackArm64_v8a/debug/app-leanback-arm64_v8a-debug.apk") ;;
-    both)     apks=("app/build/outputs/apk/mobileArm64_v8a/debug/app-mobile-arm64_v8a-debug.apk"
-                    "app/build/outputs/apk/leanbackArm64_v8a/debug/app-leanback-arm64_v8a-debug.apk") ;;
-    *) echo "ERROR: --variant must be mobile|leanback|both" >&2; exit 2 ;;
+    mobile|leanback|both|single)
+      apks=("app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk") ;;
+    *) echo "ERROR: --variant must be mobile|leanback|both|single" >&2; exit 2 ;;
   esac
 fi
 

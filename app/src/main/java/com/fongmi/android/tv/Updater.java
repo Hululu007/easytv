@@ -106,7 +106,7 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
     }
 
     private String getName() {
-        return BuildConfig.FLAVOR_mode + "-" + BuildConfig.FLAVOR_abi;
+        return com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName() + "-" + BuildConfig.FLAVOR;
     }
 
     public Updater force() {

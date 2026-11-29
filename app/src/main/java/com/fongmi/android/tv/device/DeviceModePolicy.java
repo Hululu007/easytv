@@ -2,8 +2,6 @@ package com.fongmi.android.tv.device;
 
 import android.content.Context;
 
-import com.fongmi.android.tv.BuildConfig;
-
 /**
  * 设备形态策略：把「当前是 TV 还是触屏」以及由此派生的交互范式收敛到一个抽象后面。
  *
@@ -48,20 +46,27 @@ public interface DeviceModePolicy {
     /**
      * 延迟初始化持有者：类加载时只做一次实例化，接口静态方法则不触碰任何 Android 类。
      *
-     * <p>双 flavor 期间默认用 flavor 常量（与旧 {@code Util.isLeanback()} 逐字节等价）；
-     * 只有 {@code -PdeviceMode=runtime} 时才换成运行期判定，用于提前验证谓词本身——
-     * 此时运行期判定可能与「被安装的包」不一致，所以不能做默认。
-     * 4.6-c6 删掉 mode 维度后固定走 runtime，本分支随之删除。
+     * <p>4.6-c6 已删除 {@code mode} flavor 维度，所以这里固定走运行期判定；
+     * 原先按 {@code -PdeviceMode=runtime|flavor} 二选一的分支连同 {@code FlavorDeviceModePolicy}
+     * 一起删除了——编译期常量所代表的「本包是 TV 还是手机」这个概念已经不存在。
      */
     final class Holder {
-        private static final DeviceModePolicy POLICY = create();
-
-        private static DeviceModePolicy create() {
-            return "runtime".equals(BuildConfig.DEVICE_MODE_SOURCE)
-                    ? new RuntimeDeviceModePolicy() : new FlavorDeviceModePolicy();
-        }
+        private static final DeviceModePolicy POLICY = new RuntimeDeviceModePolicy();
 
         private Holder() {
         }
+    }
+
+    /**
+     * 供仍以「leanback」/「mobile」字符串做判断的历史调用点使用的名字。
+     *
+     * <p>删除 {@code BuildConfig.FLAVOR_mode} 后，这些调用点需要一个等价的运行期字符串：
+     * TV → {@code "leanback"}，其余 → {@code "mobile"}，与原来两个 flavor 的取值逐字相同。
+     *
+     * @deprecated 新代码直接用 {@link #isTv()}；本方法只为迁移期保留字符串语义。
+     */
+    @Deprecated
+    default String flavorName() {
+        return isTv() ? "leanback" : "mobile";
     }
 }

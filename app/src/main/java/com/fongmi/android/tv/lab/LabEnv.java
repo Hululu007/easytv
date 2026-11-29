@@ -320,7 +320,7 @@ public final class LabEnv {
      * flavor 未提供时才回退到设备 ABI 列表；未知架构返回空串，不能默认伪装成 arm64。
      */
     public static String arch() {
-        return resolveArch(BuildConfig.FLAVOR_abi, Build.SUPPORTED_ABIS);
+        return resolveArch(BuildConfig.FLAVOR, Build.SUPPORTED_ABIS);
     }
 
     static String resolveArch(String packagedAbi, String[] supportedAbis) {

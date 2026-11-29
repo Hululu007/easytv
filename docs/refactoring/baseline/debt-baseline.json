@@ -75,7 +75,6 @@
   "app/src/main/java/com/fongmi/android/tv/theme/ThemeBinder.java": 1241,
   "app/src/main/java/com/fongmi/android/tv/service/AiRecommendationService.java": 1231,
   "app/src/main/java/com/fongmi/android/tv/player/engine/MpvPlayerEngine.java": 1177,
-  "app/src/leanback/java/com/fongmi/android/tv/ui/activity/CollectActivity.java": 1130,
   "app/src/main/java/com/fongmi/android/tv/player/exo/AutoTargetLoadControl.java": 1115,
   "app/src/main/java/com/fongmi/android/tv/player/diagnostic/PanNetworkDiagnosticRunner.java": 1098,
   "app/src/androidTest/java/com/fongmi/android/tv/playback/origin/OriginIsolationPlaybackTest.java": 1084,

@@ -435,7 +435,7 @@ public class Util {
     }
 
     public static boolean isMobile() {
-        return "mobile".equals(BuildConfig.FLAVOR_mode);
+        return !com.fongmi.android.tv.device.DeviceModePolicy.current().isTv();
     }
 
     public static boolean isFullscreen(Activity activity) {

@@ -23,7 +23,7 @@ import com.fongmi.android.tv.utils.ResUtil;
  * </ul>
  *
  * <p><b>4.2b 阶段的行为等价承诺</b>：当前 {@code DeviceModePolicy} 的实现是
- * {@code FlavorDeviceModePolicy}（按 {@code BuildConfig.FLAVOR_mode} 判定），与旧的
+ * {@code FlavorDeviceModePolicy}（按 {@code com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName()} 判定），与旧的
  * "两份文件各编各的" 逐字节等价。因此本批次只改代码归属，不改任何数值输出。
  *
  * <p><b>重载的取舍规则</b>（后续 4.3/4.6 单包化时按此收缩）：

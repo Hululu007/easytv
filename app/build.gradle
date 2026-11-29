@@ -15,13 +15,6 @@ def fastRelease = (project.findProperty('fastRelease') ?: 'false').toString().to
 // 全功能版开关（-PfullEdition=true）：与 chaquo 模块共用同一个属性。
 // 只在全功能版里打包 BasicPitch TFLite 音高生成器 + 模型；精简版保持原样。
 def fullEdition = (project.findProperty('fullEdition') ?: 'false').toString().toBoolean()
-// 单包化（4.6-c）的设备形态判定开关：flavor（默认）| runtime。
-// 默认保持 flavor：双 flavor 期间运行期判定可能与「被安装的包」不一致（TV 装 mobile 包会
-// 判成 PHONE 之外的组合），所以只在验证 RuntimeDeviceModePolicy 时显式切到 runtime。
-def deviceMode = (project.findProperty('deviceMode') ?: 'flavor').toString()
-if (!(deviceMode in ['flavor', 'runtime'])) {
-    throw new GradleException("deviceMode must be 'flavor' or 'runtime', got '${deviceMode}'")
-}
 def buildTimestamp = new Date().format('yyyyMMddHHmm', TimeZone.getTimeZone('Asia/Shanghai'))
 def buildTime = fastRelease ? "fast-${buildTimestamp}" : buildTimestamp
 def releaseTag = (System.getenv('WEBHTV_RELEASE_TAG') ?: '').replace('\\', '\\\\').replace('"', '\\"')
@@ -60,9 +53,6 @@ android {
         buildConfigField "String", "GIT_STATE", "\"${gitState}\""
         buildConfigField "String", "MPV_NATIVE_SOURCES", "\"${mpvSourceRevisions}\""
         buildConfigField "String", "MEDIA3_VERSION", "\"${libs.versions.media3.get()}\""
-        // 取值只在 flavor|runtime 之间，见文件开头的 deviceMode 校验。
-        // 4.6-c6 删掉 mode 维度后，这里会固定成 runtime 并随之删除。
-        buildConfigField "String", "DEVICE_MODE_SOURCE", "\"${deviceMode}\""
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
@@ -76,15 +66,13 @@ android {
         }
     }
 
-    flavorDimensions = ["mode", "abi"]
+    // 4.6-c6：mode 维度已删除。TV / 手机在运行期由 DeviceModePolicy 判定
+    // （FEATURE_LEANBACK + UI_MODE_TYPE_TELEVISION，见 ADR-0003），
+    // 两套界面实现按 XxxTv / XxxPhone 共存于 main，Manifest 已合并为单一清单，
+    // 差异资源用 -television 限定符区分。只剩 abi 维度。
+    flavorDimensions = ["abi"]
 
     productFlavors {
-        leanback {
-            dimension "mode"
-        }
-        mobile {
-            dimension "mode"
-        }
         arm64_v8a {
             dimension "abi"
             ndk { abiFilters "arm64-v8a" }

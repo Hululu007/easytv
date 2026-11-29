@@ -3186,4 +3186,22 @@
     <string name="apk_push_method_local">选择本地 APK</string>
     <string name="apk_push_method_link">通过链接推送</string>
     <string name="live_program_empty">暂无节目预告</string>
+    <string name="vod_home">推荐</string>
+    <string name="nav_vod">点播</string>
+    <string name="nav_setting">设置</string>
+    <string name="nav_live">直播</string>
+    <string name="menu_sync">同步</string>
+    <string name="menu_site">站点</string>
+    <string name="menu_search">搜索</string>
+    <string name="menu_reset">重置</string>
+    <string name="menu_push_play">推送播放</string>
+    <string name="menu_push_apk">推送apk</string>
+    <string name="menu_more">更多</string>
+    <string name="menu_delete">删除</string>
+    <string name="live_source_select">选择直播源</string>
+    <string name="live_program_title">节目预告</string>
+    <string name="dialog_clear">清空</string>
+    <string name="control_other">其它</string>
+    <string name="app_keep">我的收藏</string>
+    <string name="app_history">最近观看</string>
 </resources>

@@ -330,3 +330,33 @@ c6 把两侧 res 合并进 `app/src/main/res`，同时 c4 池化把大量布局�
 前几条追加处理的是「断言读错了文件」或「断言锁的是已消失的对比」；
 这一条不同：**断言是对的，被审计的对象集合被合并动作扩大了**。
 这类问题在后续任何 res 目录合并中都会复现，值得作为检查项。
+
+---
+
+# 追加七（2026-11-30，4.6-c6 批次 1c 第十三/十四轮）
+
+## DELETE：`TmdbSearchDialogSelectionSourceTest` 的两条从未实现的尺寸断言
+
+- **原断言**：`dialog_result_list.xml` 必须含 `24sp` / `20sp` / `120dp` / `64dp`；
+  `adapter_tmdb_item.xml` 必须含 `144dp` / `88dp×120dp` / `22sp` / `16sp`。
+- **为什么删**：核对 `866176e`——c6 前 **leanback 源集里根本没有独立的
+  `dialog_result_list.xml`**，这些数值也从未出现在任何一份布局中。
+  断言描述的是设计意图，产品从未实现。
+- **由什么替代**：保留一条对 `dialog_result_list.xml` 现有 `18sp` 的断言，
+  证明该文件仍被读取且尺寸声明存在；其余交由后续的设计落地。
+- **与 `item_following` 同类**：这类「意图 ≠ 实现」的断言在 c6 前就是红的，
+  只是当时它们所在的变体没有把它们计入基线。
+
+## KEEP + 修正字面量
+
+| 测试 | 改成 | 理由 |
+|---|---|---|
+| `DialogGlassChipStyleTest` | `holder.binding.text.setActivated(...)` → `holder.text.setActivated(...)` | `TrackAdapter` 直接持有 View 字段 |
+| `QuickAdapterSelectionTest` | `public QuickSearchDialog currentSiteKey(...)` → `…QuickSearchDialogTv…` | builder 返回类型带侧后缀 |
+| `SearchResultDownFocusTest` | `read()` 归一化 `\r\n` → `\n` | 多行 marker 在 CRLF 工作区永远匹配不上；这是该批次里第二例 |
+
+## 已知仍红的 4 条（本轮未处置）
+
+`ThemeControllerContractTest`、`DanmakuSearchOrderTest`（Robolectric 焦点链行为）、
+`WebHomeInteractionWiringTest`、`WebThemeDetailWiringTest`。
+它们不是路径或字面量问题，需要逐条读实现判断，留给后续批次。

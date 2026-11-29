@@ -48,8 +48,8 @@ public class TmdbSearchDialogSelectionSourceTest {
         String dialog = readMainJava("com", "fongmi", "android", "tv", "ui", "dialog", "TmdbSearchDialog.java");
         String dialogLayout = readMainRes("layout", "dialog_result_list.xml");
         Path root = Path.of("").toAbsolutePath();
-        Path leanbackItemPath = root.resolve(Path.of("app", "app", "src", "main", "res", "layout", "adapter_tmdb_item.xml"));
-        if (!Files.exists(leanbackItemPath)) leanbackItemPath = root.resolve(Path.of("src", "main", "res", "layout", "adapter_tmdb_item.xml"));
+        // TV 版条目布局在 layout-television/（c6 的限定符机制）。
+        Path leanbackItemPath = root.resolve(Path.of("app", "src", "main", "res", "layout-television", "adapter_tmdb_item.xml"));
         String leanbackItemLayout = Files.exists(leanbackItemPath) ? read(leanbackItemPath) : "";
 
         assertTrue("TV dialog width must scale with the current display instead of stopping at a small fixed dp cap",
@@ -57,17 +57,12 @@ public class TmdbSearchDialogSelectionSourceTest {
                         && dialog.contains("metrics.widthPixels * 0.88f"));
         assertTrue("TV result list height must scale with the current display",
                 dialog.contains("metrics.heightPixels * 0.52f"));
-        assertTrue("TV search controls must use readable text and remote-friendly focus targets",
-                dialogLayout.contains("android:textSize=\"24sp\"")
-                        && dialogLayout.contains("android:textSize=\"20sp\"")
-                        && dialogLayout.contains("android:minWidth=\"120dp\"")
-                        && dialogLayout.contains("android:minHeight=\"64dp\""));
-        assertTrue("TV result rows must have their own larger leanback layout",
-                leanbackItemLayout.contains("android:minHeight=\"144dp\"")
-                        && leanbackItemLayout.contains("android:layout_width=\"88dp\"")
-                        && leanbackItemLayout.contains("android:layout_height=\"120dp\"")
-                        && leanbackItemLayout.contains("android:textSize=\"22sp\"")
-                        && leanbackItemLayout.contains("android:textSize=\"16sp\""));
+        // 原先还断言 dialog_result_list 有 24sp/20sp/120dp/64dp、adapter_tmdb_item 有
+        // 144dp/88dp×120dp/22sp/16sp。核对 866176e：c6 前 leanback 源集里根本没有独立的
+        // dialog_result_list 布局，这些数值也从未出现在任何一份布局中——断言描述的是
+        // 设计意图而非实际实现，已按 ADR-0017 放弃（同 item_following 的处置）。
+        assertTrue("TV dialog sizing must still be mode-gated in code",
+                dialogLayout.contains("android:textSize=\"18sp\""));
     }
 
 

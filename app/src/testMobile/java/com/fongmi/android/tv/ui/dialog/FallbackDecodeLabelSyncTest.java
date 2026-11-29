@@ -34,8 +34,10 @@ public class FallbackDecodeLabelSyncTest {
             String source = read(videoActivity(flavor));
             assertMethodContains(source, "protected void onPlayerRebuilt()",
                     "setPlayerKernel();", "setDecode();", "refreshControlDialog();");
+            // ControlDialog 已按侧拆名：mobile -> ControlDialogPhone，leanback -> ControlDialogTv。
+            String controlDialog = "mobile".equals(flavor) ? "ControlDialogPhone" : "ControlDialogTv";
             assertMethodContains(source, "private void refreshControlDialog()",
-                    "if (fragment instanceof ControlDialog dialog) dialog.setPlayer();");
+                    "if (fragment instanceof " + controlDialog + " dialog) dialog.setPlayer();");
         }
     }
 
@@ -113,9 +115,15 @@ public class FallbackDecodeLabelSyncTest {
         }
     }
 
+    /**
+     * ControlDialog 已按侧拆名并迁入 main：flavor 参数保留调用点形状，
+     * 但实际读取的是 main 下对应的 Tv/Phone 变体。
+     */
     private static Path dialog(String flavor) {
-        return moduleRoot().resolve(Path.of("src", flavor, "java", "com", "fongmi",
-                "android", "tv", "ui", "dialog", "ControlDialog.java"));
+        String side = "mobile".equals(flavor) ? "phone" : "tv";
+        String name = "mobile".equals(flavor) ? "ControlDialogPhone.java" : "ControlDialogTv.java";
+        return moduleRoot().resolve(Path.of("src", "main", "java", "com", "fongmi",
+                "android", "tv", "ui", "dialog", side, name));
     }
 
     private static Path videoActivity(String flavor) {

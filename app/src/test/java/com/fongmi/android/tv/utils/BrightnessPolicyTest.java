@@ -204,9 +204,21 @@ public class BrightnessPolicyTest {
         return readSource("mobile", file);
     }
 
+    /**
+     * 读 {@code file} 对应的源码。4.6-c6 把 flavour 类搬进了 main，部分类还按侧改名成
+     * XxxTv / XxxPhone，所以先按原路径找，找不到再到 main 下试带侧后缀的变体。
+     */
     private static String readSource(String sourceSet, String file) throws Exception {
         Path app = Files.exists(Path.of("src", "main")) ? Path.of(".") : Path.of("app");
-        Path path = app.resolve(Path.of("src", sourceSet, "java", "com", "fongmi", "android", "tv", file));
-        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        Path direct = app.resolve(Path.of("src", sourceSet, "java", "com", "fongmi", "android", "tv", file));
+        if (Files.exists(direct)) return new String(Files.readAllBytes(direct), StandardCharsets.UTF_8);
+        // Most flavour classes moved into main without a rename; only the ones that
+        // were split into Tv/Phone twins gained a suffix. Try the plain name first.
+        Path plain = app.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", file));
+        if (Files.exists(plain)) return new String(Files.readAllBytes(plain), StandardCharsets.UTF_8);
+        String side = "mobile".equals(sourceSet) ? "Phone" : "Tv";
+        String suffixed = file.endsWith(".java") ? file.replace(".java", side + ".java") : file;
+        Path moved = app.resolve(Path.of("src", "main", "java", "com", "fongmi", "android", "tv", suffixed));
+        return new String(Files.readAllBytes(moved), StandardCharsets.UTF_8);
     }
 }

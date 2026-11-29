@@ -52,7 +52,7 @@ public class HomeCategoryNavigationSourceTest {
         String home = homeActivity();
         String folder = read(source("main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "tv", "FolderFragmentTv.java"));
         String type = read(source("main", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "tv", "TypeFragmentTv.java"));
-        String row = read(source("leanback", "java", "com", "fongmi", "android", "tv", "ui", "custom", "CustomRowPresenter.java"));
+        String row = read(source("main", "java", "com", "fongmi", "android", "tv", "ui", "custom", "CustomRowPresenter.java"));
         String forwardEdge = method(folder, "public void onContentHorizontalEdge(int contentRow, boolean towardEnd)", "public boolean requestContentFocus()");
         String edge = method(home, "public void onCategoryContentHorizontalEdge(Class item, int contentRow, boolean towardEnd)", "private Class getAdjacentCategory(Class item, boolean towardEnd)");
         String adjacent = method(home, "private Class getAdjacentCategory(Class item, boolean towardEnd)", "private void showHomeContent()");
@@ -181,7 +181,7 @@ public class HomeCategoryNavigationSourceTest {
         String hiddenChanged = method(type, "public void onHiddenChanged(boolean hidden)", "public boolean requestContentFocus()");
 
         assertTrue("the switch must remember whether the type row owned focus", showCategory.contains("boolean keepTypeFocus = mBinding.typeRecycler.hasFocus();"));
-        assertTrue("removing category pages must invalidate pending content focus", clearCategory.contains("fragment instanceof FolderFragment folder") && clearCategory.contains("folder.clearContentFocusRequest();"));
+        assertTrue("removing category pages must invalidate pending content focus", clearCategory.contains("fragment instanceof FolderFragmentTv folder") && clearCategory.contains("folder.clearContentFocusRequest();"));
         assertTrue("focus restoration must wait until the fragment transaction completes", showCategory.contains("transaction.runOnCommit(() -> {"));
         assertTrue("the completed transaction must restore type focus", showCategory.contains("restoreTypeFocus(keepTypeFocus, item);"));
         assertFalse("focus restoration must not leave a frame where cached content can cover the home chrome", restoreFocus.contains("mBinding.typeRecycler.post("));
@@ -202,7 +202,7 @@ public class HomeCategoryNavigationSourceTest {
         String updateToolbar = method(home, "private void updateToolbarVisibility(boolean visible)", "private void syncNativeContentInset()");
         String folderHeaderChanged = method(folder, "public void onScrollHeaderVisibilityChanged(boolean visible)", "public boolean requestContentFocus()");
 
-        assertTrue("home must provide the visible inline chrome to the category grid", home.contains("FolderFragment.ScrollHeaderHost"));
+        assertTrue("home must provide the visible inline chrome to the category grid", home.contains("FolderFragmentTv.ScrollHeaderHost"));
         assertTrue("home paging must collapse both the category row and toolbar", home.contains("return new int[]{R.id.typeRecycler, R.id.toolbar};"));
         assertTrue("folder hosts must expose optional scroll-header ids", folder.contains("public interface ScrollHeaderHost"));
         assertTrue("folder hosts must expose header visibility changes", folder.contains("void onScrollHeaderVisibilityChanged(boolean visible);"));
@@ -235,8 +235,8 @@ public class HomeCategoryNavigationSourceTest {
         assertTrue("folder fragment must define the minimal filter-host contract", folder.contains("public interface FilterHost"));
         assertTrue("folder fragment must resolve the host by capability", folder.contains("instanceof FilterHost"));
         assertFalse("folder fragment must not cast every host to VodActivity", folder.contains("(VodActivity) getActivity()"));
-        assertTrue("home must implement the folder filter contract", home.contains("FolderFragment.FilterHost"));
-        assertTrue("the existing VOD screen must implement the same contract", vod.contains("FolderFragment.FilterHost"));
+        assertTrue("home must implement the folder filter contract", home.contains("FolderFragmentTv.FilterHost"));
+        assertTrue("the existing VOD screen must implement the same contract", vod.contains("FolderFragmentTv.FilterHost"));
     }
 
     @Test

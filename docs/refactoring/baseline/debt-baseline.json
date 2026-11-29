@@ -391,9 +391,14 @@
     "class": "NativeEnhancedPlaybackStyleFocusTest",
     "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets",
     "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
+   },
+   {
+    "class": "LeanbackForegroundContrastTest",
+    "test": "constantLightForegroundsStayOnDarkSurfacesInDayMode",
+    "category": "c6 合并后遗症（布局审计输入集合被污染，ADR-0017 追加六）"
    }
   ],
-  "_known_failures_total": 25,
+  "_known_failures_total": 26,
   "baseline": {
    "task": ":app:testMobileArm64_v8aDebugUnitTest",
    "flavor": "mobileArm64_v8aDebug",

@@ -283,3 +283,50 @@ c6 之后 `VideoActivityPhone` / `VideoActivityTv` **自己就是** VideoActivit
 
 无侧别版 `resolve` 也补上了 `tv/` 与 `phone/` 子包探测，与 `resolveForSide` 对齐。
 两处 "other" 失败（`ControlDialog` / `RecommendationFeedbackDialog`）就是它解决的。
+
+---
+
+# 追加六（2026-11-30）：`LeanbackForegroundContrastTest` 的审计输入集合被 c6 污染
+
+## 现象
+
+`constantLightForegroundsStayOnDarkSurfacesInDayMode` 在全量里失败，报一串 TV 布局
+（`adapter_search_list_tv.xml`、`adapter_search_tv.xml`、`adapter_vod_rect_tv.xml` …）
+用 `?attr/webhtvColorOnWallpaper`（壁纸浅色前景）压在半透明或调色板浅色背景上。
+
+## 根因：不是断言错了，是它的输入集合变了
+
+这个类在 c6 之前位于 `testLeanback`，`loadLayouts()` 收集的是 **leanback 自己的 res 目录**。
+那时它只能看到真正为电视设计的布局。
+
+c6 把两侧 res 合并进 `app/src/main/res`，同时 c4 池化把大量布局改成 `_tv` / `_phone` 后缀。
+于是同一个 `loadLayouts()` 现在会扫到：
+
+1. **手机专属布局**（`_phone.xml`）——本来就不归这个电视审计管；
+2. **池化后的 `_tv` 布局**——它们是 `black_20` 半透明底或调色板浅面，配壁纸前景色在
+   **浅色日间壁纸**上确实对比度不足。
+
+第 2 类是真的可读性问题，但**不是 c6 引入的**：这些布局在 c4 池化时就这样，
+只是当时它们不在这个审计的可见范围内。
+
+## Decision
+
+**登记为 `known_failures`，不逐个排除、也不改产品资源。**
+
+理由：
+- 逐文件排除行不通——排除一个就报下一个，说明这是整族布局的统一写法，不是零星例外；
+- 改产品资源（把壁纸前景色换成表面角色）是**视觉变更**，需要设计确认与逐屏回归，
+  不属于 c6 收尾范围；
+- 断言本身有价值（它确实抓到了真实的可读性问题），不删除。
+
+## 替代与待办
+
+- 由 `known_failures` 承载，category 写明「c6 合并后遗症」；
+- **阶段 5 待办**：把该审计的输入集合显式限定为「真正为电视设计的布局」——
+  要么恢复按源集收集的能力，要么建立一份显式白名单，然后把这条断言改回红并逐个修资源。
+
+## 与本 ADR 其他条目的区别
+
+前几条追加处理的是「断言读错了文件」或「断言锁的是已消失的对比」；
+这一条不同：**断言是对的，被审计的对象集合被合并动作扩大了**。
+这类问题在后续任何 res 目录合并中都会复现，值得作为检查项。

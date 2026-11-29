@@ -21,8 +21,8 @@ public class PersonalRecommendationSourceCredentialTest {
     public void personAndEpisodeDetailRequestsUseEffectiveCredential() throws Exception {
         String person = read("src/main/java/com/fongmi/android/tv/ui/activity/TmdbPersonActivity.java");
         String personDialog = read("src/main/java/com/fongmi/android/tv/ui/dialog/TmdbPersonDialog.java");
-        String mobileEpisode = read("src/mobile/java/com/fongmi/android/tv/ui/dialog/EpisodeDetailDialog.java");
-        String leanbackEpisode = read("src/leanback/java/com/fongmi/android/tv/ui/dialog/EpisodeDetailDialog.java");
+        String mobileEpisode = read("src/main/java/com/fongmi/android/tv/ui/dialog/phone/EpisodeDetailDialog.java");
+        String leanbackEpisode = read("src/main/java/com/fongmi/android/tv/ui/dialog/tv/EpisodeDetailDialog.java");
 
         assertTrue(person.contains("tmdbConfig = TmdbConfig.effectiveCurrent();"));
         assertTrue(personDialog.contains("this.tmdbConfig = TmdbConfig.effectiveCurrent();"));

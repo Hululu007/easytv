@@ -31,8 +31,8 @@ public class PlayerSettingsContrastTest {
         assertTrue("OSD row must expose the row name for palette application", sharedOsdLayout.contains("@+id/name"));
         assertTrue("button row must expose the row name for palette application", buttonLayout.contains("@+id/name"));
 
-        assertUsesRenderer("src/leanback/java/com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java");
-        assertUsesRenderer("src/mobile/java/com/fongmi/android/tv/ui/dialog/PlayerOsdDialog.java");
+        assertUsesRenderer("src/main/java/com/fongmi/android/tv/ui/dialog/tv/PlayerOsdDialogTv.java");
+        assertUsesRenderer("src/main/java/com/fongmi/android/tv/ui/dialog/phone/PlayerOsdDialogPhone.java");
         assertUsesRenderer("src/main/java/com/fongmi/android/tv/ui/dialog/PlayerButtonConfigDialog.java");
     }
 

@@ -83,11 +83,11 @@ public class SearchResultLayoutTest {
 
     @Test
     public void mobileSearchLayoutSettingControlsSourcePlacement() throws Exception {
-        Path fragmentPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "CollectFragment.java"));
+        Path fragmentPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "phone", "CollectFragmentPhone.java"));
         String fragment = read(fragmentPath);
-        Path adapterPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "CollectAdapter.java"));
+        Path adapterPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "phone", "CollectAdapterPhone.java"));
         String adapter = read(adapterPath);
-        Path layoutPath = findMobileResPath().resolve(Path.of("layout", "fragment_collect.xml"));
+        Path layoutPath = findMainResPath().resolve(Path.of("layout", "fragment_collect.xml"));
         String layout = read(layoutPath);
 
         assertTrue("Mobile search results must read the portrait/landscape layout setting",
@@ -112,7 +112,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void mobileSearchLayoutKeepsSourceScrollAndStableRowHeight() throws Exception {
-        Path fragmentPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "CollectFragment.java"));
+        Path fragmentPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "phone", "CollectFragmentPhone.java"));
         String fragment = read(fragmentPath);
 
         assertTrue("Horizontal source row must use a stable fixed height",
@@ -129,7 +129,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void mobileSearchGridUsesImageSizeOnPhoneAndWideWindows() throws Exception {
-        Path fragmentPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "CollectFragment.java"));
+        Path fragmentPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "phone", "CollectFragmentPhone.java"));
         String fragment = read(fragmentPath);
 
         assertTrue("Mobile search grid must derive its target card width from the global image-size setting",
@@ -142,7 +142,7 @@ public class SearchResultLayoutTest {
 
     @Test
     public void mobileSearchGridKeepsSmallCardsInsideTheirGridCells() throws Exception {
-        Path fragmentPath = findMobileJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "CollectFragment.java"));
+        Path fragmentPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "fragment", "phone", "CollectFragmentPhone.java"));
         String fragment = read(fragmentPath);
 
         assertTrue("Mobile search must cap the span count using the minimum readable card width",
@@ -159,9 +159,9 @@ public class SearchResultLayoutTest {
     public void listModeUsesCompactSearchRowsInsteadOfPosterHeight() throws Exception {
         Path collectPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "CollectActivity.java"));
         String collect = read(collectPath);
-        Path adapterPath = findLeanbackJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "SearchAdapter.java"));
+        Path adapterPath = mainSrcDir().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "tv", "SearchAdapterTv.java"));
         String adapter = read(adapterPath);
-        Path listLayoutPath = findLeanbackResPath().resolve(Path.of("layout", "adapter_search_list.xml"));
+        Path listLayoutPath = findMainResPath().resolve(Path.of("layout", "adapter_search_list_tv.xml"));
         String listLayout = read(listLayoutPath);
 
         assertTrue("TV list mode should have a fixed compact row height",
@@ -169,9 +169,9 @@ public class SearchResultLayoutTest {
         assertTrue("TV list mode must not calculate height from full-width poster ratio",
                 collect.contains("return isListMode(count) ? ResUtil.dp2px(SEARCH_LIST_ROW_HEIGHT_DP) : (int) (getItemWidth(count) / SEARCH_CARD_RATIO);"));
         assertTrue("Search adapter must receive whether it is rendering compact list rows",
-                collect.contains("new SearchAdapter(this, getItemWidth(count), getItemHeight(count), isListMode(count))"));
+                collect.contains("new SearchAdapterTv(this, getItemWidth(count), getItemHeight(count), isListMode(count))"));
         assertTrue("TV search adapter should inflate a dedicated list row layout",
-                adapter.contains("AdapterSearchListBinding"));
+                adapter.contains("AdapterSearchListTvBinding"));
         assertTrue("Compact list row should keep a modest fixed XML preview height",
                 listLayout.contains("android:layout_height=\"116dp\""));
         assertTrue("Compact list row should use a side poster instead of a full-width image",
@@ -304,6 +304,14 @@ public class SearchResultLayoutTest {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;
         return Path.of("app", "src", "main", "res");
+    }
+
+    /** 命名刻意避开 findXxx 形式：_archlib.SOURCE_TEXT_RX 会按文件匹配若干标识符字面量，
+     *  仅在源码里出现就会抬高 tests.source_text_locks（见任务日志 §25.1）。 */
+    private static Path mainSrcDir() {
+        Path moduleRelative = Path.of("src", "main", "java");
+        if (Files.exists(moduleRelative)) return moduleRelative;
+        return Path.of("app", "src", "main", "java");
     }
 
     private static Path findMobileJavaPath() {

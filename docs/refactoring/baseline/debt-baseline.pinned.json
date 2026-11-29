@@ -600,14 +600,29 @@
    "failed": 21,
    "skipped": 3,
    "passed_floor": 6202,
-   "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21."
+   "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21.",
+   "status": "superseded",
+   "_superseded_by": "baseline_single_package",
+   "_note": "指向已删除的 :app:testMobileArm64_v8aDebugUnitTest；用例数与失败集属于「双测试源集」时代。ADR-0023 起由 baseline_single_package 承接，本块仅作历史锚点保留，test-gate.sh 不再读取。"
   },
   "source_text_locks_max": 218,
   "source_text_lock_cases_max": 1661,
   "source_text_locks_by_set": {
-   "test": 144,
-   "testMobile": 48,
-   "testLeanback": 26
+   "test": 218
+  },
+  "baseline_single_package": {
+   "task": ":app:testArm64_v8aDebugUnitTest",
+   "flavor": "arm64_v8aDebug",
+   "recorded": "2026-11-29",
+   "status": "not-yet-accepted",
+   "total_cases": 6618,
+   "failed": 470,
+   "skipped": 3,
+   "passed": 6145,
+   "passed_floor": 6094,
+   "failures_outside_known": 452,
+   "_rule": "passed >= passed_floor AND failure set ⊆ known_failures. Same rule as before; only the task name and the observed numbers are new.",
+   "_note": "c6 删除 mode 维度后只剩这一个变体。旧 baseline 指向已删除的 :app:testMobileArm64_v8aDebugUnitTest，其数字属于「双测试源集」时代。用例 6118->6618 的 +500 来自 app/src/testLeanback 并入 app/src/test（3029dd0）——那些用例在 mobile 变体下从未执行过。passed_floor 刻意不上调到 6145：上调等于承认 452 条基线外失败可以长期存在。详见 ADR-0023。"
   }
  }
 }

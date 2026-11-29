@@ -6,9 +6,10 @@
 # 只满足前者不够：新增失败会被既有失败掩盖。
 #
 #   bash scripts/arch/test-gate.sh                 # 默认真的跑 Gradle 再判定（慢但可信）
-#   bash scripts/arch/test-gate.sh --variant mobile
 #   bash scripts/arch/test-gate.sh --no-run        # 只读已有 XML，但会校验结果是否陈旧
-#   bash scripts/arch/test-gate.sh --record-leanback  # 把当前 leanback 结果记为基线
+#
+# 4.6-c6 之后只有一个变体：testArm64_v8aDebugUnitTest。mode 维度删除后
+# testMobile*/testLeanback* 任务不再存在，--variant/--record-leanback 一并移除。
 #
 # 为什么默认 --run：门禁曾经只读 app/build/test-results 里的 XML，于是
 #   ① 单独跑过一个测试类后，它把那一个类当成整个套件（打印过 "passed 5 < floor 6202"）；
@@ -23,15 +24,10 @@ cd "$repo_root"
 
 BASELINE_DIR="docs/refactoring/baseline"
 RUN=1
-VARIANT="both"
-RECORD_LEANBACK=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --run) RUN=1; shift ;;
     --no-run|--read-only) RUN=0; shift ;;
-    --variant) VARIANT="${2:-}"; shift 2 ;;
-    --variant=*) VARIANT="${1#*=}"; shift ;;
-    --record-leanback) RECORD_LEANBACK=1; shift ;;
     --baseline) BASELINE_DIR="${2:-}"; shift 2 ;;
     -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
@@ -39,15 +35,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ $RUN -eq 1 ]]; then
-  case "$VARIANT" in
-    mobile)   tasks=(":app:testMobileArm64_v8aDebugUnitTest") ;;
-    leanback) tasks=(":app:testLeanbackArm64_v8aDebugUnitTest") ;;
-    both)     tasks=(":app:testMobileArm64_v8aDebugUnitTest" ":app:testLeanbackArm64_v8aDebugUnitTest") ;;
-    *) echo "ERROR: --variant must be mobile|leanback|both" >&2; exit 2 ;;
-  esac
-  echo "==> 运行单测：${tasks[*]}（可能数分钟）"
+  echo "==> 运行单测：:app:testArm64_v8aDebugUnitTest（可能数分钟）"
   # 单测有既有失败时 Gradle 会非零退出，这里不看退出码，判定交给下面的脚本。
-  bash gradlew "${tasks[@]}" || true
+  bash gradlew :app:testArm64_v8aDebugUnitTest || true
 fi
 
 PY=""
@@ -61,7 +51,7 @@ done
 # 同 guard.sh：不导出的话 Python 里的 subprocess(["bash", ...]) 会命中 WSL 的 bash。
 export BASH
 
-"$PY" - "$BASELINE_DIR" "$VARIANT" "$RECORD_LEANBACK" <<'PYEOF'
+"$PY" - "$BASELINE_DIR" <<'PYEOF'
 import glob
 import json
 import os
@@ -69,26 +59,22 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-baseline_dir, variant, record_leanback = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+baseline_dir = sys.argv[1]
 
 with open(os.path.join(baseline_dir, "debt-baseline.json"), encoding="utf-8") as handle:
     debt = json.load(handle)
 tests = debt["tests"]
 known = {(row["class"], row["test"]) for row in tests["known_failures"]}
-floor = int(tests["baseline"]["passed_floor"])
+# ADR-0023：单变体基线块。旧 tests.baseline 指向已删除的任务，只作历史锚点。
+single = tests["baseline_single_package"]
+floor = int(single["passed_floor"])
 
-VARIANTS = {
-    "mobile": ("mobileArm64_v8aDebug", ":app:testMobileArm64_v8aDebugUnitTest"),
-    "leanback": ("leanbackArm64_v8aDebug", ":app:testLeanbackArm64_v8aDebugUnitTest"),
-}
-selected = ["mobile", "leanback"] if variant == "both" else [variant]
-if any(v not in VARIANTS for v in selected):
-    print("ERROR: --variant must be mobile|leanback|both", file=sys.stderr)
-    sys.exit(2)
+VARIANT = "arm64_v8a"
+RESULTS_DIR = "testArm64_v8aDebugUnitTest"
 
 
-def collect(flavor):
-    results = os.path.join("app", "build", "test-results", "test%sUnitTest" % flavor)
+def collect(results_name):
+    results = os.path.join("app", "build", "test-results", results_name)
     if not os.path.isdir(results):
         return None
     total = failed = skipped = errors = 0
@@ -164,66 +150,32 @@ def count_result_classes(results_dir):
 
 
 problems = []
-recorded = {}
 source_mtime = newest_source_mtime()
-for name in selected:
-    flavor, task = VARIANTS[name]
-    got = collect(flavor)
-    if got is None:
-        problems.append("%s: 没有测试结果（先跑 bash scripts/arch/test-gate.sh --variant %s）"
-                        % (name, name))
-        continue
-
+got = collect(RESULTS_DIR)
+if got is None:
+    problems.append("没有测试结果（先跑 bash scripts/arch/test-gate.sh）")
+else:
     # ---- 结果可信性校验（这是本门禁曾经连续误报绿的原因）----
     result_mtime = newest_result_mtime(got["dir"])
     if result_mtime and source_mtime > result_mtime:
-        problems.append("%s: 测试结果比源码旧（源码 %s > 结果 %s）——结果不可信，请重跑"
-                        % (name,
-                           time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(source_mtime)),
+        problems.append("测试结果比源码旧（源码 %s > 结果 %s）——结果不可信，请重跑"
+                        % (time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(source_mtime)),
                            time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(result_mtime))))
     classes = count_result_classes(got["dir"])
     if classes < MIN_CLASSES:
-        problems.append("%s: 结果只覆盖 %d 个测试类（< %d），疑似被 --tests 过滤过的残留"
-                        % (name, classes, MIN_CLASSES))
+        problems.append("结果只覆盖 %d 个测试类（< %d），疑似被 --tests 过滤过的残留"
+                        % (classes, MIN_CLASSES))
 
     new = sorted(got["failures"] - known)
     print("[%s] tests=%d failed=%d errors=%d skipped=%d passed=%d classes=%d"
-          % (name, got["total"], got["failed"], got["errors"], got["skipped"], got["passed"], classes))
-    if name == "mobile":
-        if got["passed"] < floor:
-            problems.append("mobile: passed %d < floor %d" % (got["passed"], floor))
-        if new:
-            problems.append("mobile: %d failure(s) outside known_failures" % len(new))
-            for cls, test in new[:8]:
-                print("    NEW FAILURE %s::%s" % (cls, test), file=sys.stderr)
-    else:
-        base_lb = tests.get("baseline_leanback")
-        if base_lb:
-            if got["passed"] < int(base_lb["passed_floor"]):
-                problems.append("leanback: passed %d < floor %d"
-                                % (got["passed"], int(base_lb["passed_floor"])))
-            lb_known = {(r["class"], r["test"]) for r in base_lb.get("known_failures", [])}
-            lb_new = sorted(got["failures"] - lb_known)
-            if lb_new:
-                problems.append("leanback: %d failure(s) outside its recorded baseline" % len(lb_new))
-        elif record_leanback:
-            recorded[name] = {
-                "task": task, "flavor": flavor,
-                "total_cases": got["total"], "failed": got["failed"],
-                "skipped": got["skipped"], "passed_floor": got["passed"],
-                "known_failures": [{"class": c, "test": t} for c, t in sorted(got["failures"])],
-                "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
-            }
-            print("[leanback] 已生成基线（写入前置条件：先人工确认这批失败都不是本批引入的）")
-        else:
-            print("[leanback] 未记录基线，仅报告（用 --record-leanback 建立）")
-
-if recorded:
-    out = os.path.join(baseline_dir, "_leanback-baseline.pending.json")
-    with open(out, "w", encoding="utf-8") as handle:
-        json.dump(recorded, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-    print("把下面内容并入 debt-baseline.json 的 tests.baseline_leanback：%s" % out)
+          % (VARIANT, got["total"], got["failed"], got["errors"], got["skipped"],
+             got["passed"], classes))
+    if got["passed"] < floor:
+        problems.append("passed %d < floor %d" % (got["passed"], floor))
+    if new:
+        problems.append("%d failure(s) outside known_failures" % len(new))
+        for cls, test in new[:8]:
+            print("    NEW FAILURE %s::%s" % (cls, test), file=sys.stderr)
 
 if problems:
     print("\nTEST GATE FAILED:", file=sys.stderr)

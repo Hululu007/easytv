@@ -96,9 +96,11 @@ public class FullscreenMenuKeyTest {
         return root().resolve(Path.of("src", "main", String.join("/", rest)));
     }
 
+    /** TV 侧源码；c6 后裸名是转发壳，实现带 Tv 后缀。 */
     private static Path leanback(String... rest) {
-        return root().resolve(Path.of("src", "main", String.join("/", rest)));
-}
+        return com.fongmi.android.tv.testutil.SourcePaths.resolveForSide(
+                "src/main/" + String.join("/", rest), "leanback");
+    }
 
     /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
     private static String read(Path path) throws Exception {

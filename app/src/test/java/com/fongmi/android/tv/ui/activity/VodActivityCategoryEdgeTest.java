@@ -14,7 +14,8 @@ public class VodActivityCategoryEdgeTest {
     public void standaloneVodEdgesSwitchPagerCategoriesAndFocusTheNewCategory() throws Exception {
         String source = read("app/src/main/java/com/fongmi/android/tv/ui/activity/VodActivity.java");
 
-        assertTrue("standalone VOD must receive category edge events", source.contains("FolderFragment.CategoryEdgeHost"));
+        assertTrue("standalone VOD must receive category edge events", // c6 后 fragment 按侧拆名。
+                source.contains("FolderFragmentTv.CategoryEdgeHost"));
         assertTrue("edge navigation must resolve the adjacent pager position", source.contains("int target = position + (towardEnd ? 1 : -1);"));
         assertTrue("edge navigation must switch the standalone VOD pager", source.contains("mBinding.pager.setCurrentItem(target);"));
         assertTrue("every content row must return to the category strip after the page switch", source.contains("mPendingCategoryFocus = true;"));

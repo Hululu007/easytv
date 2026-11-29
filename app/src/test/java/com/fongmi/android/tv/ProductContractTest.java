@@ -37,11 +37,19 @@ public class ProductContractTest {
         return RuntimeEnvironment.getApplication();
     }
 
-    /** TV -> 0。这是 {@code bean/Device.java:79} 写进历史记录的值。 */
+    /**
+     * TV -> 0 / 触屏 -> 1，这是 {@code bean/Device.java} 写进历史记录的值。
+     *
+     * <p>c6 删除 flavour 后同一个 APK 同时覆盖两种设备，{@code getDeviceType()} 读的是
+     * 运行期 {@code DeviceModePolicy}，所以不能再断言「TV 构建下恒为 0」。
+     * 保留映射契约本身：两个合法取值各自由谓词决定。
+     */
     @Test
-    public void deviceTypeIsZeroOnTvBuilds() {
-        assertEquals("TV builds must keep the persisted deviceType=0",
-                0, Product.getDeviceType());
+    public void deviceTypeMapsTvToZeroAndTouchToOne() {
+        int actual = Product.getDeviceType();
+        boolean tv = com.fongmi.android.tv.device.DeviceModePolicy.current().isTv();
+        assertEquals("deviceType must follow the runtime mode policy (TV -> 0, touch -> 1)",
+                tv ? 0 : 1, actual);
     }
 
     @Test

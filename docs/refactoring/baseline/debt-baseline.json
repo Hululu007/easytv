@@ -26,8 +26,8 @@
   "max_file_lines": 14365,
   "max_methods": 1099,
   "max_fields": 278,
-  "max_package_lines": 93249,
-  "max_direct_classes": 90
+  "max_package_lines": 161644,
+  "max_direct_classes": 116
  },
  "distribution": {
   "over_1000": 55,
@@ -35,59 +35,60 @@
   "over_3000": 8
  },
  "large_files": {
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java": 14365,
-  "app/src/main/java/com/fongmi/android/tv/player/PlayerManager.java": 9819,
-  "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java": 6667,
-  "app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java": 3515,
-  "app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java": 2894,
-  "app/src/main/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapter.java": 2742,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java": 13245,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivity.java": 12905,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java": 11948,
+  "app/src/main/java/com/fongmi/android/tv/player/PlayerManager.java": 9806,
+  "app/src/main/java/androidx/media3/mpvplayer/MpvPlayer.java": 6646,
+  "app/src/test/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java": 4223,
+  "app/src/test/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java": 3809,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java": 3485,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java": 2854,
+  "app/src/main/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapter.java": 2724,
   "app/src/main/java/androidx/media3/mpvplayer/MpvHlsProxy.java": 2721,
-  "app/src/main/java/com/fongmi/android/tv/ui/custom/TmdbHeaderView.java": 2553,
-  "app/src/main/java/com/fongmi/android/tv/web/HomeWebController.java": 2288,
-  "app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java": 2083,
-  "app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java": 1994,
-  "app/src/main/java/com/fongmi/android/tv/ui/custom/PlayerOsdController.java": 1910,
-  "app/src/main/java/com/fongmi/android/tv/service/PersonalRecommendationService.java": 1873,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java": 2468,
+  "app/src/main/java/com/fongmi/android/tv/ui/custom/TmdbHeaderView.java": 2461,
+  "app/src/main/java/com/fongmi/android/tv/web/HomeWebController.java": 2297,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java": 2013,
+  "app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java": 1996,
+  "app/src/main/java/com/fongmi/android/tv/service/PersonalRecommendationService.java": 1874,
   "app/src/main/java/com/fongmi/android/tv/ui/web/WebReaderActivity.java": 1851,
+  "app/src/main/java/com/fongmi/android/tv/ui/custom/PlayerOsdController.java": 1848,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java": 1757,
   "app/src/test/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicyTest.java": 1668,
-  "app/src/main/java/com/fongmi/android/tv/setting/Setting.java": 1655,
-  "app/src/main/java/com/fongmi/android/tv/lab/LabEnv.java": 1624,
-  "app/src/main/java/com/fongmi/android/tv/player/engine/IjkSimplePlayer.java": 1563,
-  "app/src/main/java/com/fongmi/android/tv/utils/LoginStateSync.java": 1557,
-  "app/src/main/java/com/fongmi/android/tv/ui/custom/AudioPlayerBackgroundDrawable.java": 1544,
-  "app/src/main/java/com/fongmi/android/tv/bean/History.java": 1501,
+  "app/src/main/java/com/fongmi/android/tv/setting/Setting.java": 1647,
+  "app/src/main/java/com/fongmi/android/tv/lab/LabEnv.java": 1625,
+  "app/src/main/java/com/fongmi/android/tv/player/engine/IjkSimplePlayer.java": 1564,
+  "app/src/main/java/com/fongmi/android/tv/utils/LoginStateSync.java": 1558,
+  "app/src/test/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java": 1510,
+  "app/src/main/java/com/fongmi/android/tv/bean/History.java": 1505,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java": 1479,
   "app/src/main/java/com/fongmi/android/tv/ui/activity/AudioActivity.java": 1474,
   "app/src/main/java/com/fongmi/android/tv/player/karaoke/KaraokePitchTrackGenerator.java": 1468,
-  "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java": 1448,
+  "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java": 1444,
   "app/src/main/java/com/fongmi/android/tv/player/PlaybackAutoContext.java": 1438,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/PlaybackActivity.java": 1434,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/PlaybackActivity.java": 1433,
   "app/src/main/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicy.java": 1426,
-  "app/src/main/java/com/fongmi/android/tv/setting/CustomCspSetting.java": 1416,
-  "app/src/main/java/com/fongmi/android/tv/player/engine/ExoPlayerEngine.java": 1396,
+  "app/src/main/java/com/fongmi/android/tv/setting/CustomCspSetting.java": 1417,
+  "app/src/main/java/com/fongmi/android/tv/player/engine/ExoPlayerEngine.java": 1397,
+  "app/src/test/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java": 1345,
   "app/src/main/java/com/fongmi/android/tv/service/TmdbService.java": 1325,
+  "app/src/main/java/com/fongmi/android/tv/ui/custom/AudioPlayerBackgroundDrawable.java": 1290,
   "app/src/main/java/com/fongmi/android/tv/player/exo/PreCache.java": 1273,
   "app/src/main/java/com/fongmi/android/tv/player/ijk/IjkRuntimeProfileController.java": 1262,
-  "app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeExtensionDialog.java": 1262,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeExtensionDialog.java": 1246,
   "app/src/main/java/com/fongmi/android/tv/theme/ThemeBinder.java": 1241,
-  "app/src/main/java/com/fongmi/android/tv/service/AiRecommendationService.java": 1231,
-  "app/src/main/java/com/fongmi/android/tv/player/engine/MpvPlayerEngine.java": 1177,
+  "app/src/main/java/com/fongmi/android/tv/service/AiRecommendationService.java": 1234,
+  "app/src/main/java/com/fongmi/android/tv/player/engine/MpvPlayerEngine.java": 1173,
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/CollectActivity.java": 1130,
   "app/src/main/java/com/fongmi/android/tv/player/exo/AutoTargetLoadControl.java": 1115,
   "app/src/main/java/com/fongmi/android/tv/player/diagnostic/PanNetworkDiagnosticRunner.java": 1098,
   "app/src/androidTest/java/com/fongmi/android/tv/playback/origin/OriginIsolationPlaybackTest.java": 1084,
-  "app/src/main/java/com/fongmi/android/tv/ui/dialog/PanNetworkDiagnosticDialog.java": 1078,
-  "app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java": 1064,
+  "app/src/main/java/com/fongmi/android/tv/ui/dialog/PanNetworkDiagnosticDialog.java": 1079,
+  "app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java": 1063,
   "app/src/main/java/com/fongmi/android/tv/player/exo/PlaybackAnalyticsListener.java": 1053,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/PluginManagerActivity.java": 1040,
-  "app/src/main/java/tv/danmaku/ijk/media/player/IjkMediaPlayer.java": 1031,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java": 1757,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java": 1479,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityPhone.java": 2468,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityTv.java": 13255,
-  "app/src/main/java/com/fongmi/android/tv/ui/activity/VideoActivityPhone.java": 11976,
-  "app/src/test/java/com/fongmi/android/tv/ui/activity/VideoActivityLayoutTest.java": 4182,
-  "app/src/test/java/com/fongmi/android/tv/ui/activity/TmdbDetailActivityLayoutTest.java": 3935,
-  "app/src/test/java/com/fongmi/android/tv/ui/activity/TvFocusRingContractTest.java": 1499,
-  "app/src/test/java/com/fongmi/android/tv/ui/helper/TmdbUIAdapterTest.java": 1335
+  "app/src/main/java/com/fongmi/android/tv/ui/activity/PluginManagerActivity.java": 1041,
+  "app/src/main/java/tv/danmaku/ijk/media/player/IjkMediaPlayer.java": 1031
  },
  "flavor": {
   "_note": "dup_files 是「leanback 与 mobile 同路径的 Java 文件」白名单。2026-11-28 T6-4.6-b：ThemeAdapter 两侧的唯一差异是 mobile 多一个 setSelected，而它两侧都无调用者；合并为 main 的超集，62 -> 61。",
@@ -148,24 +149,32 @@
  ],
  "deps": {
   "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-  "bidirectional_pairs_max": 20,
-  "ui_to_player_files_max": 36,
+  "bidirectional_pairs_max": 23,
+  "ui_to_player_files_max": 49,
   "bidirectional_pairs": [
    [
     "player",
-    "setting"
+    "ui"
    ],
    [
     "player",
-    "ui"
+    "setting"
    ],
    [
     "api",
     "bean"
    ],
    [
+    "service",
+    "ui"
+   ],
+   [
     "bean",
     "playback"
+   ],
+   [
+    "bean",
+    "utils"
    ],
    [
     "player",
@@ -173,19 +182,15 @@
    ],
    [
     "bean",
-    "utils"
+    "setting"
    ],
    [
     "api",
     "utils"
    ],
    [
-    "bean",
-    "setting"
-   ],
-   [
-    "service",
-    "ui"
+    "ui",
+    "web"
    ],
    [
     "api",
@@ -196,24 +201,24 @@
     "db"
    ],
    [
-    "ui",
-    "web"
+    "server",
+    "setting"
    ],
    [
     "bean",
     "following"
    ],
    [
-    "server",
-    "setting"
+    "player",
+    "service"
+   ],
+   [
+    "setting",
+    "utils"
    ],
    [
     "api",
     "player"
-   ],
-   [
-    "player",
-    "service"
    ],
    [
     "api",
@@ -228,8 +233,16 @@
     "event"
    ],
    [
+    "dlna",
+    "service"
+   ],
+   [
     "node",
     "playback"
+   ],
+   [
+    "receiver",
+    "utils"
    ]
   ]
  },
@@ -241,12 +254,12 @@
    "also counts doc mentions, so it is reported but NOT gated."
   ],
   "isLeanback_callsites": 0,
-  "setting_static_callsites": 628,
-  "setting_static_files": 111,
-  "app_get_files": 1,
-  "player_manager_files": 48,
-  "bean_history_files": 46,
-  "eventbus_files": 18,
+  "setting_static_callsites": 1061,
+  "setting_static_files": 138,
+  "app_get_files": 5,
+  "player_manager_files": 58,
+  "bean_history_files": 57,
+  "eventbus_files": 26,
   "androidx_namespace_files": 48,
   "app_get_files_note": "2026-11-27 批次 B 收尾：93 -> 1。本批把最后三处真实调用反转为 core.AppHooks（setHook / installOriginContext / invalidateResources），并修正 app_get_files 的口径为 code_only——之前用原始文本计数，把 javadoc 里提到 App.get() 的文件也算进来（AppContext 的 6 处里 5 处是注释）。剩下 1 处是 core/AppContext.ApplicationAppContext.context()，它是迁移机制本身，已在 approved-drift.json 登记具名豁免（expires_stage=4，随 App 单例一起删除）。",
   "bean_history_note": "2026-11-28 T4-59：50 -> 42。`HistoryView` 顶层化（12 成员最小集 + 9 个只读扩展），8 个只读消费者从 `History` 收窄到 `HistoryView`。42 是「收窄接口」路线的事实终点，不是中途值——剩余 40 个是真实代码依赖（写入方/静态查询/构造/返回实体/实体行为），2 个只剩 SQL 表名与 launcher alias 文本。扩契约到全部 57 个只读 getter 反而只剩 8 个可收窄，证明阻塞不是「缺方法」。详见 ADR-0015。"

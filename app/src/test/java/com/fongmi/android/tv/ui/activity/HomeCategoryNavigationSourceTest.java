@@ -292,7 +292,18 @@ public class HomeCategoryNavigationSourceTest {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
+    /**
+     * 段式读取：第一个参数是源集名。{@code main} 直接映射到 {@code src/main/}；
+     * {@code leanback}/{@code mobile} 交给 SourcePaths（它会换成 main 并重试 Tv/Phone 后缀）。
+     */
     private static Path source(String... parts) {
-        return SourcePaths.resolve(String.join("/", parts));
+        String joined = String.join("/", parts);
+        if (joined.startsWith("main/")) {
+            Path path = Path.of("src/main/" + joined.substring("main/".length()));
+            if (Files.exists(path)) return path;
+            Path moduleRelative = Path.of("app/src/main/" + joined.substring("main/".length()));
+            if (Files.exists(moduleRelative)) return moduleRelative;
+        }
+        return SourcePaths.resolve(joined);
     }
 }

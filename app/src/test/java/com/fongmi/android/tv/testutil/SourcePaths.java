@@ -17,6 +17,9 @@ public final class SourcePaths {
 
     private static final Pattern FLAVOUR =
             Pattern.compile("src/(leanback|mobile)/(?:main/)?(.*)$");
+    /** 段式调用 join 后没有 src/ 前缀，形如 {@code leanback/java/com/...}。 */
+    private static final Pattern LOOSE_FLAVOUR =
+            Pattern.compile("(?:^|/)(leanback|mobile)/(?:main/)?((?:java|res)/.*)$");
 
     private SourcePaths() {
     }
@@ -35,8 +38,12 @@ public final class SourcePaths {
         if (normalised.startsWith("app/")) normalised = normalised.substring(4);
 
         List<String> candidates = new ArrayList<>();
+        // 先按 src/<flavour>/... 匹配；段式调用（source("leanback", "java", ...)
+        // join 之后没有 src/ 前缀）再用宽松模式匹配 <flavour>/(java|res)/...
         Matcher matcher = FLAVOUR.matcher(normalised);
-        if (matcher.find()) {
+        if (!matcher.find()) matcher = LOOSE_FLAVOUR.matcher(normalised);
+        boolean matched = matcher.reset().find();
+        if (matched) {
             // 含 flavour 段的调用点明确表达了「某侧的实现」这一意图，而 src/main 下的
             // 裸名是只做 isTv() 分派的转发壳。所以带后缀的实现必须排在最前，否则
             // 候选链第一次就命中壳，断言会去问「壳里有没有这个方法」。
@@ -44,7 +51,12 @@ public final class SourcePaths {
             String tail = matcher.group(2);
             int dot = tail.lastIndexOf('.');
             if (dot > 0) {
-                candidates.add("src/main/" + tail.substring(0, dot) + side + tail.substring(dot));
+                String stem = tail.substring(0, dot);
+                String ext = tail.substring(dot);
+                // 资源在 c4 池化时用下划线后缀（activity_home_tv.xml），
+                // Java 类在 c6 拆名时用驼峰后缀（VideoActivityTv.java），两种都要试。
+                candidates.add("src/main/" + stem + "_" + side.toLowerCase() + ext);
+                candidates.add("src/main/" + stem + side + ext);
             }
             candidates.add("src/main/" + tail);
         }

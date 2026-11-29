@@ -217,6 +217,14 @@
    "batch": "4.6-c6-livedeps",
    "reason": "为解锁 LiveActivity，把它 mobile 独占的依赖迁入 app/src/main：LiveControlDialog/LiveEpgDialog/LiveLineDialog/LiveProgramDialog/LiveEpgAdapter/LiveLineAdapter/LiveProgramAdapter/LiveProgramDateAdapter/Biometric，连同 8 个 layout 与 5 个 live_* 字符串。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内，没有新增代码。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
    "expires_stage": 5
+  },
+  {
+   "kind": "increment",
+   "metric": "extremes.max_package_lines",
+   "increment": 2000,
+   "batch": "4.6-c6-fragments",
+   "reason": "FolderFragment / TypeFragment / CollectFragment 三对同名类迁入 app/src/main/.../ui/fragment/{tv,phone}（另把 VodFragment 的对侧引用改为反射），com.fongmi.android.tv.ui.fragment 包行数因此增加约 1,900。全部是搬迁位移：迁移前这些行计在 flavour 源集、不在统计树内。到期条件：c6 删掉 mode 维度、flavour Java 源集清空后重新一次性测量。",
+   "expires_stage": 5
   }
  ]
 }

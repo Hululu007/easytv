@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.fragment;
+package com.fongmi.android.tv.ui.fragment.phone;
 
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -45,7 +45,6 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.setting.SiteHealthStore;
-import com.fongmi.android.tv.ui.activity.FolderActivity;
 import com.fongmi.android.tv.ui.activity.HistoryResumeCoordinator;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.phone.CollectAdapterPhone;
@@ -64,7 +63,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapterPhone.OnClickListener, SearchAdapterPhone.OnClickListener, CustomScrollerPhone.Callback {
+public class CollectFragmentPhone extends BaseFragment implements MenuProvider, CollectAdapterPhone.OnClickListener, SearchAdapterPhone.OnClickListener, CustomScrollerPhone.Callback {
 
     private static final int MENU_GROUP_ALL = 1;
     private static final int MENU_GROUP_OFFSET = 100;
@@ -92,7 +91,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
     private PopupWindow groupPopup;
     private int collectWidth;
 
-    public CollectFragment() {
+    public CollectFragmentPhone() {
         mAllCollectItems = new ArrayList<>();
         mVisibleItems = new HashMap<>();
         mSiteOrder = new HashMap<>();
@@ -100,23 +99,23 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         mFilterGroup = "";
     }
 
-    public static CollectFragment newInstance(String keyword) {
+    public static CollectFragmentPhone newInstance(String keyword) {
         return newInstance(keyword, null, "");
     }
 
-    public static CollectFragment newInstance(String keyword, String siteKey) {
+    public static CollectFragmentPhone newInstance(String keyword, String siteKey) {
         return newInstance(keyword, siteKey, "", null, null);
     }
 
-    public static CollectFragment newInstance(String keyword, String siteKey, String group) {
+    public static CollectFragmentPhone newInstance(String keyword, String siteKey, String group) {
         return newInstance(keyword, siteKey, group, null, null);
     }
 
-    public static CollectFragment newInstance(String keyword, String siteKey, String group, String pic, String wallPic) {
+    public static CollectFragmentPhone newInstance(String keyword, String siteKey, String group, String pic, String wallPic) {
         return newInstance(keyword, siteKey, group, pic, wallPic, -1, null, -1);
     }
 
-    public static CollectFragment newInstance(String keyword, String siteKey, String group, String pic, String wallPic, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
+    public static CollectFragmentPhone newInstance(String keyword, String siteKey, String group, String pic, String wallPic, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
         Bundle args = new Bundle();
         args.putString("keyword", keyword);
         args.putString("siteKey", siteKey);
@@ -126,7 +125,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         args.putInt("historyResumeCid", historyResumeCid);
         args.putString("historyResumeKey", historyResumeKey);
         args.putInt("historyResumeTargetCid", historyResumeTargetCid);
-        CollectFragment fragment = new CollectFragment();
+        CollectFragmentPhone fragment = new CollectFragmentPhone();
         fragment.setArguments(args);
         return fragment;
     }
@@ -471,8 +470,8 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
     @Override
     public void onItemClick(Vod item) {
         if (item.isFolder()) {
-            if (isHistoryResume()) FolderActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
-            else FolderActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item));
+            if (isHistoryResume()) com.fongmi.android.tv.ui.helper.ActivityLauncher.startFolder(requireActivity(), item.getSiteKey(), Result.folder(item), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
+            else com.fongmi.android.tv.ui.helper.ActivityLauncher.startFolder(requireActivity(), item.getSiteKey(), Result.folder(item), -1, null, -1);
             return;
         }
         String pic = item.getPic().isEmpty() ? getPic() : item.getPic();

@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.fragment;
 
+import com.fongmi.android.tv.ui.fragment.phone.CollectFragmentPhone;
 import static androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_OPEN;
 
 import android.graphics.Color;
@@ -197,7 +198,7 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     }
 
     private void checkKeyword() {
-        boolean visible = requireActivity().getSupportFragmentManager().findFragmentByTag(CollectFragment.class.getSimpleName()) != null;
+        boolean visible = requireActivity().getSupportFragmentManager().findFragmentByTag(CollectFragmentPhone.class.getSimpleName()) != null;
         if (TextUtils.isEmpty(getKeyword()) && !visible) Util.showKeyboard(mBinding.keyword);
         setKeyword(getKeyword());
         getWord(getKeyword());
@@ -218,11 +219,11 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
 
     private void collect(String keyword) {
         FragmentManager fm = requireActivity().getSupportFragmentManager();
-        String collectTag = CollectFragment.class.getSimpleName();
+        String collectTag = CollectFragmentPhone.class.getSimpleName();
         if (fm.findFragmentByTag(collectTag) != null) return;
         String searchTag = SearchFragment.class.getSimpleName();
         FragmentTransaction ft = fm.beginTransaction().setTransition(TRANSIT_FRAGMENT_OPEN);
-        ft.add(R.id.container, CollectFragment.newInstance(keyword, getSearchSiteKey(), getSearchGroup(), getPic(), getWallPic()), collectTag);
+        ft.add(R.id.container, CollectFragmentPhone.newInstance(keyword, getSearchSiteKey(), getSearchGroup(), getPic(), getWallPic()), collectTag);
         Optional.ofNullable(fm.findFragmentByTag(searchTag)).ifPresent(ft::hide);
         ft.setReorderingAllowed(true).addToBackStack(null).commit();
     }

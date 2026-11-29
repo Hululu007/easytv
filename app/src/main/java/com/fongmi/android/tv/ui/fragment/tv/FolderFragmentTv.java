@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.fragment;
+package com.fongmi.android.tv.ui.fragment.tv;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -19,7 +19,7 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import java.util.HashMap;
 import java.util.Optional;
 
-public class FolderFragment extends BaseFragment {
+public class FolderFragmentTv extends BaseFragment {
 
     public interface FilterHost {
 
@@ -46,18 +46,18 @@ public class FolderFragment extends BaseFragment {
     private int scrollGeneration;
     private Class mType;
 
-    public static FolderFragment newInstance(String key, Class type) {
+    public static FolderFragmentTv newInstance(String key, Class type) {
         return newInstance(key, type, -1, null, -1);
     }
 
-    public static FolderFragment newInstance(String key, Class type, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
+    public static FolderFragmentTv newInstance(String key, Class type, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
         Bundle args = new Bundle();
         args.putString("key", key);
         args.putParcelable("type", type);
         args.putInt("historyResumeCid", historyResumeCid);
         args.putString("historyResumeKey", historyResumeKey);
         args.putInt("historyResumeTargetCid", historyResumeTargetCid);
-        FolderFragment fragment = new FolderFragment();
+        FolderFragmentTv fragment = new FolderFragmentTv();
         fragment.setArguments(args);
         return fragment;
     }
@@ -82,8 +82,8 @@ public class FolderFragment extends BaseFragment {
         return getArguments().getInt("historyResumeTargetCid", -1);
     }
 
-    private TypeFragment getChild() {
-        return (TypeFragment) getChildFragmentManager().findFragmentById(R.id.container);
+    private TypeFragmentTv getChild() {
+        return (TypeFragmentTv) getChildFragmentManager().findFragmentById(R.id.container);
     }
 
     private FilterHost getParent() {
@@ -98,7 +98,7 @@ public class FolderFragment extends BaseFragment {
     @Override
     protected void initView() {
         mType = getType();
-        FragmentTransaction transaction = getChildFragmentManager().beginTransaction().replace(R.id.container, TypeFragment.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid()));
+        FragmentTransaction transaction = getChildFragmentManager().beginTransaction().replace(R.id.container, TypeFragmentTv.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid()));
         transaction.runOnCommit(this::applyPendingFilter);
         transaction.runOnCommit(this::applyPendingContentFocus);
         transaction.runOnCommit(this::applyPendingScrollToTop);
@@ -112,7 +112,7 @@ public class FolderFragment extends BaseFragment {
     }
 
     public void openFolder(String typeId, HashMap<String, String> extend) {
-        TypeFragment next = TypeFragment.newInstance(getKey(), typeId, mType.getStyle(), extend, mType.isFolder(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
+        TypeFragmentTv next = TypeFragmentTv.newInstance(getKey(), typeId, mType.getStyle(), extend, mType.isFolder(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
         FragmentTransaction ft = getChildFragmentManager().beginTransaction();
         Optional.ofNullable(getParent()).ifPresent(FilterHost::closeFilter);
         Optional.ofNullable(getChild()).ifPresent(ft::hide);
@@ -128,7 +128,7 @@ public class FolderFragment extends BaseFragment {
 
     private void applyPendingFilter() {
         if (pendingFilterVisible == null) return;
-        TypeFragment child = getChild();
+        TypeFragmentTv child = getChild();
         if (child == null) return;
         child.toggleFilter(pendingFilterVisible);
         pendingFilterVisible = null;
@@ -148,7 +148,7 @@ public class FolderFragment extends BaseFragment {
     }
 
     public boolean requestContentFocus() {
-        TypeFragment child = getChild();
+        TypeFragmentTv child = getChild();
         return child != null && child.requestContentFocus();
     }
 
@@ -164,7 +164,7 @@ public class FolderFragment extends BaseFragment {
 
     private void applyPendingContentFocus() {
         if (pendingContentRow == null) return;
-        TypeFragment child = getChild();
+        TypeFragmentTv child = getChild();
         if (child == null) return;
         child.requestContentFocus(pendingContentRow, focusGeneration);
         pendingContentRow = null;
@@ -182,7 +182,7 @@ public class FolderFragment extends BaseFragment {
 
     private void applyPendingScrollToTop() {
         if (!pendingScrollToTop) return;
-        TypeFragment child = getChild();
+        TypeFragmentTv child = getChild();
         if (child == null) return;
         child.scrollContentToTop(scrollGeneration);
         pendingScrollToTop = false;
@@ -193,16 +193,16 @@ public class FolderFragment extends BaseFragment {
         pendingScrollToTop = false;
         focusGeneration++;
         scrollGeneration++;
-        TypeFragment child = getChild();
+        TypeFragmentTv child = getChild();
         if (child != null) child.clearContentFocusRequest();
     }
 
     public void onRefresh() {
-        Optional.ofNullable(getChild()).ifPresent(TypeFragment::onRefresh);
+        Optional.ofNullable(getChild()).ifPresent(TypeFragmentTv::onRefresh);
     }
 
     public boolean resetFilter() {
-        TypeFragment child = getChild();
+        TypeFragmentTv child = getChild();
         return child != null && child.resetFilter();
     }
 

@@ -52,4 +52,39 @@ public final class ActivityLauncher {
             return false;
         }
     }
+    /**
+     * 调用 {@code FolderActivity.start(Activity, String, Result, int, String, int)}。
+     *
+     * <p>{@code FolderActivity} 是手机端独占的清单组件（类名不能改），单包化后
+     * {@code main} 里的代码不能用编译期符号引用它。
+     */
+    public static boolean startFolder(Activity activity, String siteKey, com.fongmi.android.tv.bean.Result result,
+                                      int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
+        try {
+            Class<?> type = Class.forName("com.fongmi.android.tv.ui.activity.FolderActivity");
+            type.getMethod("start", Activity.class, String.class, com.fongmi.android.tv.bean.Result.class,
+                            int.class, String.class, int.class)
+                    .invoke(null, activity, siteKey, result, historyResumeCid, historyResumeKey, historyResumeTargetCid);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * 调用 {@code VideoActivity.start(Activity, key, id, name, pic, mark)}。
+     */
+    public static boolean startEpisode(Activity activity, String className, String key, String id,
+                                       String name, String pic, String mark) {
+        try {
+            Class<?> type = Class.forName(className);
+            type.getMethod("start", Activity.class, String.class, String.class, String.class,
+                            String.class, String.class)
+                    .invoke(null, activity, key, id, name, pic, mark);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
 }

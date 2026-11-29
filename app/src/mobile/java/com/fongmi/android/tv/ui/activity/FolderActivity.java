@@ -15,7 +15,7 @@ import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.ActivityFolderBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
-import com.fongmi.android.tv.ui.fragment.FolderFragment;
+import com.fongmi.android.tv.ui.fragment.phone.FolderFragmentPhone;
 
 public class FolderActivity extends BaseActivity {
 
@@ -72,11 +72,11 @@ public class FolderActivity extends BaseActivity {
         setSupportActionBar(mBinding.toolbar);
         Class type = getResult().getTypes().get(0);
         setTitle(type.getTypeName());
-        getSupportFragmentManager().beginTransaction().replace(R.id.container, FolderFragment.newInstance(getKey(), type, 8, getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid()), "0").commit();
+        getSupportFragmentManager().beginTransaction().replace(R.id.container, FolderFragmentPhone.newInstance(getKey(), type, 8, getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid()), "0").commit();
     }
 
-    private FolderFragment getFragment() {
-        return (FolderFragment) getSupportFragmentManager().findFragmentByTag("0");
+    private FolderFragmentPhone getFragment() {
+        return (FolderFragmentPhone) getSupportFragmentManager().findFragmentByTag("0");
     }
 
     @Override

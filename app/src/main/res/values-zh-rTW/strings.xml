@@ -3036,4 +3036,5 @@
     <string name="live_epg_follow">隨源</string>
     <string name="live_epg_hint">輸入 XML/GZ 或 {name}/{date} 模板地址</string>
     <string name="live_epg_select">選擇EPG源</string>
+    <string name="filter_reset">已重置篩選</string>
 </resources>

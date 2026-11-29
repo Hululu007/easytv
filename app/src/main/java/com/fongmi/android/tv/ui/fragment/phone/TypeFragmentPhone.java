@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.fragment;
+package com.fongmi.android.tv.ui.fragment.phone;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -19,11 +19,9 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Value;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.FragmentTypeBinding;
+import com.fongmi.android.tv.databinding.FragmentTypePhoneBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.activity.HistoryResumeCoordinator;
-import com.fongmi.android.tv.ui.activity.SearchActivity;
-import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScrollerPhone;
@@ -32,19 +30,19 @@ import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.HashMap;
 
-public class TypeFragment extends BaseFragment implements CustomScrollerPhone.Callback, VodAdapter.OnClickListener, SwipeRefreshLayout.OnRefreshListener {
+public class TypeFragmentPhone extends BaseFragment implements CustomScrollerPhone.Callback, VodAdapter.OnClickListener, SwipeRefreshLayout.OnRefreshListener {
 
     private HashMap<String, String> mExtends;
-    private FragmentTypeBinding mBinding;
+    private FragmentTypePhoneBinding mBinding;
     private CustomScrollerPhone mScroller;
     private SiteViewModel mViewModel;
     private VodAdapter mAdapter;
 
-    public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y) {
+    public static TypeFragmentPhone newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y) {
         return newInstance(key, typeId, style, extend, folder, y, -1, null, -1);
     }
 
-    public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
+    public static TypeFragmentPhone newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
         Bundle args = new Bundle();
         args.putInt("y", y);
         args.putString("key", key);
@@ -55,7 +53,7 @@ public class TypeFragment extends BaseFragment implements CustomScrollerPhone.Ca
         args.putInt("historyResumeCid", historyResumeCid);
         args.putString("historyResumeKey", historyResumeKey);
         args.putInt("historyResumeTargetCid", historyResumeTargetCid);
-        TypeFragment fragment = new TypeFragment();
+        TypeFragmentPhone fragment = new TypeFragmentPhone();
         fragment.setArguments(args);
         return fragment;
     }
@@ -108,13 +106,13 @@ public class TypeFragment extends BaseFragment implements CustomScrollerPhone.Ca
         return VodConfig.get().getSite(getKey());
     }
 
-    private FolderFragment getParent() {
-        return (FolderFragment) getParentFragment();
+    private FolderFragmentPhone getParent() {
+        return (FolderFragmentPhone) getParentFragment();
     }
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return mBinding = FragmentTypeBinding.inflate(inflater, container, false);
+        return mBinding = FragmentTypePhoneBinding.inflate(inflater, container, false);
     }
 
     @Override
@@ -221,12 +219,12 @@ public class TypeFragment extends BaseFragment implements CustomScrollerPhone.Ca
         } else {
             if (getSite().isIndex()) {
                 if (isHistoryResume()) HistoryResumeCoordinator.openSearch(requireActivity(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid(), item.getName());
-                else SearchActivity.start(requireActivity(), item.getName());
+                else com.fongmi.android.tv.ui.helper.ActivityLauncher.startWithKeyword(requireActivity(), "com.fongmi.android.tv.ui.activity.SearchActivity", item.getName());
             } else if (isHistoryResume()) {
                 item.setSite(getSite());
                 HistoryResumeCoordinator.openSelected(requireActivity(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid(), item);
             } else {
-                VideoActivity.start(requireActivity(), getKey(), item.getId(), item.getName(), item.getPic(), isFolder() ? item.getName() : null);
+                com.fongmi.android.tv.ui.helper.ActivityLauncher.startEpisode(requireActivity(), "com.fongmi.android.tv.ui.activity.VideoActivity", getKey(), item.getId(), item.getName(), item.getPic(), isFolder() ? item.getName() : null);
             }
         }
     }
@@ -234,7 +232,7 @@ public class TypeFragment extends BaseFragment implements CustomScrollerPhone.Ca
     @Override
     public boolean onLongClick(Vod item) {
         if (item.isAction() || item.isFolder()) return false;
-        SearchActivity.start(requireActivity(), item.getName());
+        com.fongmi.android.tv.ui.helper.ActivityLauncher.startWithKeyword(requireActivity(), "com.fongmi.android.tv.ui.activity.SearchActivity", item.getName());
         return true;
     }
 }

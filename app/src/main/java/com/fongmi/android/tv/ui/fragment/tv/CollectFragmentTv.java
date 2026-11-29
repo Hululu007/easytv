@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.fragment;
+package com.fongmi.android.tv.ui.fragment.tv;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -20,10 +20,9 @@ import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.databinding.FragmentTypeBinding;
+import com.fongmi.android.tv.databinding.FragmentTypeTvBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
-import com.fongmi.android.tv.ui.activity.VodActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomRowPresenter;
 import com.fongmi.android.tv.ui.custom.CustomScrollerTv;
@@ -35,9 +34,9 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CollectFragment extends BaseFragment implements CustomScrollerTv.Callback, VodPresenter.OnClickListener {
+public class CollectFragmentTv extends BaseFragment implements CustomScrollerTv.Callback, VodPresenter.OnClickListener {
 
-    private FragmentTypeBinding mBinding;
+    private FragmentTypeTvBinding mBinding;
     private ArrayObjectAdapter mAdapter;
     private ArrayObjectAdapter mLast;
     private CustomScrollerTv mScroller;
@@ -47,10 +46,10 @@ public class CollectFragment extends BaseFragment implements CustomScrollerTv.Ca
     private int mColumn;
     private int[] mSpec;
 
-    public static CollectFragment newInstance(String keyword, Collect collect) {
+    public static CollectFragmentTv newInstance(String keyword, Collect collect) {
         Bundle args = new Bundle();
         args.putString("keyword", keyword);
-        CollectFragment fragment = new CollectFragment().setCollect(collect);
+        CollectFragmentTv fragment = new CollectFragmentTv().setCollect(collect);
         fragment.setArguments(args);
         return fragment;
     }
@@ -59,14 +58,14 @@ public class CollectFragment extends BaseFragment implements CustomScrollerTv.Ca
         return mKeyword = mKeyword == null ? getArguments().getString("keyword") : mKeyword;
     }
 
-    private CollectFragment setCollect(Collect collect) {
+    private CollectFragmentTv setCollect(Collect collect) {
         this.mCollect = collect;
         return this;
     }
 
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return mBinding = FragmentTypeBinding.inflate(inflater, container, false);
+        return mBinding = FragmentTypeTvBinding.inflate(inflater, container, false);
     }
 
     @Override
@@ -82,7 +81,7 @@ public class CollectFragment extends BaseFragment implements CustomScrollerTv.Ca
         selector.addPresenter(ListRow.class, new CustomRowPresenter(ResUtil.dpOf(R.dimen.webhtv_size_tv_card_gap), FocusHighlight.ZOOM_FACTOR_NONE, HorizontalGridView.FOCUS_SCROLL_ALIGNED), VodPresenter.class);
         mBinding.recycler.setAdapter(new ItemBridgeAdapter(mAdapter = new ArrayObjectAdapter(selector)));
         mBinding.recycler.addOnScrollListener(mScroller = new CustomScrollerTv(this));
-        mBinding.recycler.setHeader(getActivity(), R.id.result, R.id.recycler);
+        mBinding.recycler.setHeader(getActivity(), R.id.progressLayout, R.id.recycler);
         mBinding.recycler.setVerticalSpacing(ResUtil.dp2px(16));
     }
 
@@ -131,7 +130,7 @@ public class CollectFragment extends BaseFragment implements CustomScrollerTv.Ca
     @Override
     public void onItemClick(Vod item) {
         requireActivity().setResult(Activity.RESULT_OK);
-        if (item.isFolder()) VodActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item));
+        if (item.isFolder()) com.fongmi.android.tv.ui.helper.ActivityLauncher.startFolder(requireActivity(), item.getSiteKey(), Result.folder(item), -1, null, -1);
         else VideoActivity.collect(requireActivity(), item.getSiteKey(), item.getId(), item.getName(), item.getPic(), null, getKeyword());
     }
 

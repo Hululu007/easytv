@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.fragment;
 
+import com.fongmi.android.tv.ui.fragment.phone.FolderFragmentPhone;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -91,8 +92,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         return new VodFragment();
     }
 
-    private FolderFragment getFragment() {
-        return (FolderFragment) mBinding.pager.getAdapter().instantiateItem(mBinding.pager, mBinding.pager.getCurrentItem());
+    private FolderFragmentPhone getFragment() {
+        return (FolderFragmentPhone) mBinding.pager.getAdapter().instantiateItem(mBinding.pager, mBinding.pager.getCurrentItem());
     }
 
     private Site getHome() {
@@ -776,7 +777,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         @Override
         public Fragment getItem(int position) {
             Class type = mAdapter.get(position);
-            return FolderFragment.newInstance(getHome().getKey(), type, 4);
+            return FolderFragmentPhone.newInstance(getHome().getKey(), type, 4);
         }
 
         @Override

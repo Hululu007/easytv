@@ -25,7 +25,7 @@ import com.fongmi.android.tv.databinding.ActivityVodBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.ui.adapter.tv.TypeAdapterTv;
 import com.fongmi.android.tv.ui.base.BaseActivity;
-import com.fongmi.android.tv.ui.fragment.FolderFragment;
+import com.fongmi.android.tv.ui.fragment.tv.FolderFragmentTv;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 
@@ -34,7 +34,7 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.Optional;
 
-public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickListener, FolderFragment.FilterHost, FolderFragment.CategoryEdgeHost {
+public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickListener, FolderFragmentTv.FilterHost, FolderFragmentTv.CategoryEdgeHost {
 
     private ActivityVodBinding mBinding;
     private TypeAdapterTv mAdapter;
@@ -95,8 +95,8 @@ public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickLi
         return mAdapter.get(mBinding.pager.getCurrentItem());
     }
 
-    private FolderFragment getFragment() {
-        return (FolderFragment) mBinding.pager.getAdapter().instantiateItem(mBinding.pager, mBinding.pager.getCurrentItem());
+    private FolderFragmentTv getFragment() {
+        return (FolderFragmentTv) mBinding.pager.getAdapter().instantiateItem(mBinding.pager, mBinding.pager.getCurrentItem());
     }
 
     @Override
@@ -221,7 +221,7 @@ public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickLi
     public void onLongPress(Class item) {
         if (item == null || mAdapter.indexOf(item) != mBinding.pager.getCurrentItem()) return;
         invalidatePendingFocusRequests();
-        FolderFragment fragment = getFragment();
+        FolderFragmentTv fragment = getFragment();
         if (fragment != null) fragment.resetFilter();
     }
 
@@ -245,7 +245,7 @@ public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickLi
 
     private boolean requestContentFocus() {
         invalidatePendingFocusRequests();
-        FolderFragment fragment = getFragment();
+        FolderFragmentTv fragment = getFragment();
         return fragment != null && fragment.requestContentFocus();
     }
 
@@ -290,7 +290,7 @@ public class VodActivity extends BaseActivity implements TypeAdapterTv.OnClickLi
         @Override
         public Fragment getItem(int position) {
             Class type = mAdapter.get(position);
-            return FolderFragment.newInstance(getKey(), type, getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
+            return FolderFragmentTv.newInstance(getKey(), type, getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
         }
 
         @Override

@@ -73,7 +73,7 @@ import com.fongmi.android.tv.ui.dialog.tv.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.ExitConfirmDialog;
 import com.fongmi.android.tv.ui.dialog.HomeMenuDialog;
 import com.fongmi.android.tv.ui.dialog.tv.SiteDialogTv;
-import com.fongmi.android.tv.ui.fragment.FolderFragment;
+import com.fongmi.android.tv.ui.fragment.tv.FolderFragmentTv;
 import com.fongmi.android.tv.ui.presenter.FuncPresenter;
 import com.fongmi.android.tv.ui.presenter.HeaderPresenter;
 import com.fongmi.android.tv.ui.presenter.HistoryPresenter;
@@ -107,7 +107,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public class HomeActivity extends BaseActivity implements ExitConfirmDialog.Listener, CustomTitleView.Listener, VodPresenter.OnClickListener, FuncPresenter.OnClickListener, HistoryPresenter.OnClickListener, TypeAdapterTv.OnClickListener, HomeWebController.Listener, ConfigListener, HomeMenuDialog.Listener, FolderFragment.FilterHost, FolderFragment.ScrollHeaderHost, FolderFragment.CategoryEdgeHost {
+public class HomeActivity extends BaseActivity implements ExitConfirmDialog.Listener, CustomTitleView.Listener, VodPresenter.OnClickListener, FuncPresenter.OnClickListener, HistoryPresenter.OnClickListener, TypeAdapterTv.OnClickListener, HomeWebController.Listener, ConfigListener, HomeMenuDialog.Listener, FolderFragmentTv.FilterHost, FolderFragmentTv.ScrollHeaderHost, FolderFragmentTv.CategoryEdgeHost {
 
     private static final String TV_NORMAL = "tv-normal";
     private static final String TV_TOOLBAR_HIDDEN = "tv-toolbar-hidden";
@@ -123,7 +123,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
     private HistoryPresenter mPresenter;
     private SiteViewModel mViewModel;
     private TypeAdapterTv mTypeAdapter;
-    private FolderFragment mFolder;
+    private FolderFragmentTv mFolder;
     private HomeWebController mWeb;
     private WebView mHomeWeb;
     private Result mResult;
@@ -464,7 +464,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
 
         String tag = "home-category:" + mCategorySiteKey + ":" + item.getTypeId();
         Fragment existing = getSupportFragmentManager().findFragmentByTag(tag);
-        FolderFragment target = existing instanceof FolderFragment ? (FolderFragment) existing : FolderFragment.newInstance(getHome().getKey(), item);
+        FolderFragmentTv target = existing instanceof FolderFragmentTv ? (FolderFragmentTv) existing : FolderFragmentTv.newInstance(getHome().getKey(), item);
         if (target == mFolder && target.isAdded() && !target.isHidden()) {
             mCurrentType = item;
             applyToolbarVisibility();
@@ -564,7 +564,7 @@ public class HomeActivity extends BaseActivity implements ExitConfirmDialog.List
     private void removeCategoryFragments() {
         FragmentTransaction transaction = null;
         for (Fragment fragment : getSupportFragmentManager().getFragments()) {
-            if (!(fragment instanceof FolderFragment folder)) continue;
+            if (!(fragment instanceof FolderFragmentTv folder)) continue;
             folder.clearContentFocusRequest();
             if (transaction == null) transaction = getSupportFragmentManager().beginTransaction();
             transaction.remove(fragment);

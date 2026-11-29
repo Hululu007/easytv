@@ -3162,4 +3162,5 @@
     <string name="live_epg_follow">Source</string>
     <string name="live_epg_hint">XML/GZ or {name}/{date} template URL</string>
     <string name="live_epg_select">Select EPG source</string>
+    <string name="filter_reset">Filters cleared</string>
 </resources>

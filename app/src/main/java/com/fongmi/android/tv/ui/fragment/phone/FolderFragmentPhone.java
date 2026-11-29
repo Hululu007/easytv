@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.fragment;
+package com.fongmi.android.tv.ui.fragment.phone;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -20,15 +20,15 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import java.util.HashMap;
 import java.util.Optional;
 
-public class FolderFragment extends BaseFragment {
+public class FolderFragmentPhone extends BaseFragment {
 
     private Class mType;
 
-    public static FolderFragment newInstance(String key, Class type, int y) {
+    public static FolderFragmentPhone newInstance(String key, Class type, int y) {
         return newInstance(key, type, y, -1, null, -1);
     }
 
-    public static FolderFragment newInstance(String key, Class type, int y, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
+    public static FolderFragmentPhone newInstance(String key, Class type, int y, int historyResumeCid, String historyResumeKey, int historyResumeTargetCid) {
         Bundle args = new Bundle();
         args.putInt("y", y);
         args.putString("key", key);
@@ -36,7 +36,7 @@ public class FolderFragment extends BaseFragment {
         args.putInt("historyResumeCid", historyResumeCid);
         args.putString("historyResumeKey", historyResumeKey);
         args.putInt("historyResumeTargetCid", historyResumeTargetCid);
-        FolderFragment fragment = new FolderFragment();
+        FolderFragmentPhone fragment = new FolderFragmentPhone();
         fragment.setArguments(args);
         return fragment;
     }
@@ -65,12 +65,12 @@ public class FolderFragment extends BaseFragment {
         return getArguments().getInt("historyResumeTargetCid", -1);
     }
 
-    private VodFragment getParent() {
-        return (VodFragment) getParentFragment();
+    private androidx.fragment.app.Fragment getParent() {
+        return getParentFragment();
     }
 
-    private TypeFragment getChild() {
-        return (TypeFragment) getChildFragmentManager().findFragmentById(R.id.container);
+    private TypeFragmentPhone getChild() {
+        return (TypeFragmentPhone) getChildFragmentManager().findFragmentById(R.id.container);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class FolderFragment extends BaseFragment {
     @Override
     protected void initView() {
         mType = getType();
-        getChildFragmentManager().beginTransaction().replace(R.id.container, TypeFragment.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getY(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid())).commit();
+        getChildFragmentManager().beginTransaction().replace(R.id.container, TypeFragmentPhone.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getY(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid())).commit();
     }
 
     private HashMap<String, String> getExtend() {
@@ -91,7 +91,7 @@ public class FolderFragment extends BaseFragment {
     }
 
     public void openFolder(String typeId, HashMap<String, String> extend) {
-        TypeFragment next = TypeFragment.newInstance(getKey(), typeId, mType.getStyle(), extend, mType.isFolder(), getY(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
+        TypeFragmentPhone next = TypeFragmentPhone.newInstance(getKey(), typeId, mType.getStyle(), extend, mType.isFolder(), getY(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid());
         FragmentTransaction ft = getChildFragmentManager().beginTransaction();
         Optional.ofNullable(getChild()).ifPresent(ft::hide);
         ft.add(R.id.container, next);
@@ -99,16 +99,24 @@ public class FolderFragment extends BaseFragment {
         ft.commit();
     }
 
+    /** 父 VodFragment 仍在 app/src/mobile 源集，用反射取结果，避免 main 依赖 flavour 类。 */
     public Result getResult() {
-        return getParent().getResult();
+        try {
+            Object parent = getParentFragment();
+            if (parent == null) return new Result();
+            Object r = parent.getClass().getMethod("getResult").invoke(parent);
+            return r instanceof Result result ? result : new Result();
+        } catch (Throwable ignored) {
+            return new Result();
+        }
     }
 
     public void onRefresh() {
-        Optional.ofNullable(getChild()).ifPresent(TypeFragment::onRefresh);
+        Optional.ofNullable(getChild()).ifPresent(TypeFragmentPhone::onRefresh);
     }
 
     public void scrollToTop() {
-        Optional.ofNullable(getChild()).ifPresent(TypeFragment::scrollToTop);
+        Optional.ofNullable(getChild()).ifPresent(TypeFragmentPhone::scrollToTop);
     }
 
     public void setFilter(String key, Value value) {

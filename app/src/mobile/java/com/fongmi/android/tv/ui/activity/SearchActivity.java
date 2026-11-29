@@ -12,7 +12,7 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.playback.HistoryResumePayload;
 import com.fongmi.android.tv.databinding.ActivitySearchBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
-import com.fongmi.android.tv.ui.fragment.CollectFragment;
+import com.fongmi.android.tv.ui.fragment.phone.CollectFragmentPhone;
 import com.fongmi.android.tv.ui.fragment.SearchFragment;
 
 public class SearchActivity extends BaseActivity {
@@ -116,7 +116,7 @@ public class SearchActivity extends BaseActivity {
     @Override
     protected void initView(Bundle savedInstanceState) {
         if (savedInstanceState == null) {
-            if (isDirect()) getSupportFragmentManager().beginTransaction().replace(R.id.container, CollectFragment.newInstance(getKeyword(), getSiteKey(), "", getPic(), getWallPic(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid()), CollectFragment.class.getSimpleName()).commit();
+            if (isDirect()) getSupportFragmentManager().beginTransaction().replace(R.id.container, CollectFragmentPhone.newInstance(getKeyword(), getSiteKey(), "", getPic(), getWallPic(), getHistoryResumeCid(), getHistoryResumeKey(), getHistoryResumeTargetCid()), CollectFragmentPhone.class.getSimpleName()).commit();
             else getSupportFragmentManager().beginTransaction().replace(R.id.container, SearchFragment.newInstance(getKeyword(), getSiteKey(), getPic(), getWallPic()), SearchFragment.class.getSimpleName()).commit();
         }
     }

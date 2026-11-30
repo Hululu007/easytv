@@ -10,7 +10,7 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.dialog.LightDialog;
+import com.fongmi.android.tv.core.UiNavigationHooks;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.crawler.SpiderDebug;
@@ -126,6 +126,8 @@ public final class IntroSkipKinds {
                 .setNegativeButton(R.string.dialog_negative, null)
                 .create();
         dialog.show();
-        LightDialog.apply(dialog); // 必须在 show() 之后：它要量列表高度，并接上 TV 的 D-pad 焦点
+        // 必须在 show() 之后：外壳绑定要量列表高度，并接上 TV 的 D-pad 焦点。
+        // 经 :core 的契约调用，避免 player 直接 import ui.dialog（ADR-0029）。
+        UiNavigationHooks.applyDialogShell(dialog);
     }
 }

@@ -3,6 +3,7 @@ package com.fongmi.android.tv;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -140,6 +141,21 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public Context applicationContext() { return App.this; }
         });
         com.fongmi.android.tv.core.AppContext.install(this);
+        // 下层（player）需要打开播放页 / 恢复页时经这里回调；实现留在 ui 层，
+        // 使 player 不再 import 任何 ui.*（断开 `player ↔ ui` 双向依赖，ADR-0029）。
+        com.fongmi.android.tv.core.UiNavigationHooks.install(new com.fongmi.android.tv.core.UiNavigationHooks.Impl() {
+            @Override public void openPlayback(Activity activity, String url) {
+                com.fongmi.android.tv.ui.activity.VideoActivity.start(activity, url);
+            }
+            @Override public void applyDialogShell(androidx.appcompat.app.AlertDialog dialog) {
+                com.fongmi.android.tv.ui.dialog.LightDialog.apply(dialog);
+            }
+            @Override public void openRecovery(Context context, String token) {
+                context.startActivity(new Intent(context, com.fongmi.android.tv.ui.activity.PlaybackRecoveryActivity.class)
+                        .putExtra(PlaybackRecoveryMonitor.EXTRA_TOKEN, token)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
+        });
         // 原源子进程必须先被识别：它的私有 Context 只在租约 open 时安装，此前不得做任何主进程初始化。
         if (com.fongmi.android.tv.playback.origin.OriginSessionBootstrap.identify(base)) return;
         boolean errorProcess = CrashReport.isErrorProcess(base);

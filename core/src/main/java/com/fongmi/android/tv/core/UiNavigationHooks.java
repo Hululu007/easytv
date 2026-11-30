@@ -1,0 +1,72 @@
+package com.fongmi.android.tv.core;
+
+import android.app.Activity;
+
+/**
+ * 下层需要「打开播放页 / 打开恢复页 / 给弹窗套外壳」时的唯一入口。
+ *
+ * <p><b>存在理由。</b>`player` 包里原本有 6 处直接 import `ui.*`，构成
+ * `player → ui` 的 6 条边，是 `player ↔ ui` 双向依赖（全仓最大一对，168 处引用）
+ * 的成因之一。把其中 3 处真属于「向上导航」的调用改为经本接口回调后，
+ * `player → ui` 从 6 条降到 3 条，该对从 168 降到 164（ADR-0029）。
+ *
+ * <p><b>剩余 3 条为什么没消掉。</b>`ParseJob`、`LyricsController`、`DesktopLyricsWindow`
+ * 依赖的是 `ui.custom` 的 **View 具体类型**（`CustomWebView`、`LyricsOverlayView`），
+ * 且这些 View 被 layout XML 以全限定名引用、又被当作 `View` 调用
+ * （`setOnTouchListener` / `performClick` / `destroy`）。抽出接口不足以覆盖
+ * 它们的 API 面，属于需要先做 View 拆分的独立工作。
+ *
+ * <p><b>与 ADR-0006 的关系。</b>这是又一处过渡设施，与 {@link AppContext#current()}、
+ * {@code AppHooks} 同一性质：`ui` 在启动时注册实现，下层调用；未注册时是 no-op。
+ * 阶段 6 把 `player` 拆成独立模块、由 `ui` 注入导航能力后，本类随之删除。
+ */
+public final class UiNavigationHooks {
+
+    /** 由 {@code ui} 层实现；两个方法都允许在任意线程被调用。 */
+    public interface Impl {
+        /** 打开播放页播放给定 URL。 */
+        void openPlayback(Activity activity, String url);
+
+        /** 打开播放恢复页，带上恢复令牌。 */
+        void openRecovery(android.content.Context context, String token);
+
+        /** 给已 show() 的弹窗套上统一外壳（主题绑定 + TV 焦点）；见 LightDialog.apply。 */
+        void applyDialogShell(androidx.appcompat.app.AlertDialog dialog);
+    }
+
+    private static volatile Impl impl;
+
+    private UiNavigationHooks() {
+    }
+
+    public static void install(Impl value) {
+        impl = value;
+    }
+
+    /** 未注册时返回 false，调用方应保持原有降级路径。 */
+    public static boolean openPlayback(Activity activity, String url) {
+        Impl value = impl;
+        if (value == null || activity == null) return false;
+        value.openPlayback(activity, url);
+        return true;
+    }
+
+    /** 未注册时返回 false，调用方应保持原有降级路径。 */
+    public static boolean openRecovery(android.content.Context context, String token) {
+        Impl value = impl;
+        if (value == null || context == null) return false;
+        value.openRecovery(context, token);
+        return true;
+    }
+
+    /**
+     * 给已 {@code show()} 的弹窗套上统一外壳。
+     *
+     * <p>未注册时不做任何事——这与原实现在「弹窗无 window」时的行为一致，
+     * 因此降级路径与改动前相同。
+     */
+    public static void applyDialogShell(androidx.appcompat.app.AlertDialog dialog) {
+        Impl value = impl;
+        if (value != null) value.applyDialogShell(dialog);
+    }
+}

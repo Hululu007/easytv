@@ -13,8 +13,8 @@ import android.util.AtomicFile;
 import android.util.Log;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.UiNavigationHooks;
 import com.fongmi.android.tv.player.PlaybackTrace;
-import com.fongmi.android.tv.ui.activity.PlaybackRecoveryActivity;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.DataInputStream;
@@ -87,8 +87,14 @@ public final class PlaybackRecoveryMonitor {
                 "main heartbeat stalled=%dms pid=%d start=%d launching separate recovery process; stack=%s",
                 nowMs - heartbeatPostedMs, target.pid(), target.startTicks(), stack);
         try {
-            context.startActivity(new Intent(context, PlaybackRecoveryActivity.class)
-                    .putExtra(EXTRA_TOKEN, token).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            // 经 :core 的导航契约打开恢复页，避免 player 直接 import ui.activity
+            // （`player ↔ ui` 双向依赖的断开点之一，见 ADR-0029）。
+            // 未注册实现时（单测 / 降级路径）不发任何 Intent，但仍按「已尝试」记账，
+            // 让上层的心跳逻辑保持与之前一致的可观测行为。
+            if (!UiNavigationHooks.openRecovery(context, token)) {
+                PlaybackTrace.log("mpv-recovery", trace,
+                        "recovery launcher not registered; skipping activity launch");
+            }
         } catch (RuntimeException error) {
             PlaybackTrace.log("mpv-recovery", trace, "recovery launch rejected: %s", error.getClass().getSimpleName());
             // Background-activity restrictions are not permission to kill the process.

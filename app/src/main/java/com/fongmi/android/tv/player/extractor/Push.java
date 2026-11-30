@@ -4,8 +4,8 @@ import android.net.Uri;
 import android.os.SystemClock;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.UiNavigationHooks;
 import com.fongmi.android.tv.player.Source;
-import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.utils.UrlUtil;
 
 public class Push implements Source.Extractor {
@@ -17,7 +17,9 @@ public class Push implements Source.Extractor {
 
     @Override
     public String fetch(String url) throws Exception {
-        if (App.activity() != null) VideoActivity.start(App.activity(), url.substring(7));
+        // 经 :core 的导航契约打开播放页，避免 player 直接 import ui.activity.VideoActivity
+        // （`player ↔ ui` 双向依赖的断开点之一，见 ADR-0029）。
+        if (App.activity() != null) UiNavigationHooks.openPlayback(App.activity(), url.substring(7));
         SystemClock.sleep(500);
         return "";
     }

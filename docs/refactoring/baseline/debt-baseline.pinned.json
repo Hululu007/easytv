@@ -34,7 +34,8 @@
  "totals": {
   "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
   "java_files_max": 2701,
-  "java_lines_max": 577365
+  "java_lines_max": 577365,
+  "main_java_lines_max": 414624
  },
  "extremes": {
   "_note": "Each of these may only go down (plan §6.1 ladder).",

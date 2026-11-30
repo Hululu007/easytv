@@ -59,6 +59,8 @@ rows = L.java_file_metrics(root)
 # ------------------------------------------------------------------ totals
 java_files = len(rows)
 java_lines = sum(r["lines"] for r in rows)
+# ADR-0026：生产代码行数（app/src/main/java）。阶段 5 的回收目标以它为准。
+main_java_lines = sum(r["lines"] for r in rows if r["path"].startswith("app/src/main/java/"))
 
 xml_files = xml_lines = 0
 for path in L.walk_files(os.path.join(root, "app", "src"), (".xml",)):
@@ -221,6 +223,10 @@ report = {
     "totals": {
         "java_files": java_files,
         "java_lines": java_lines,
+        # ADR-0026：阶段 5 的回收目标按 main 计量（target <= 360,000）。
+        # 全仓 java_lines 含 test（146k）与 androidTest（9k），把它们算进回收目标
+        # 等于要求「删测试换数字」；main 才是生产代码规模。
+        "main_java_lines": main_java_lines,
         "xml_files_app_src": xml_files,
         "xml_lines_app_src": xml_lines,
     },

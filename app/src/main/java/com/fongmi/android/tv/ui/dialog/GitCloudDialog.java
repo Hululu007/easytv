@@ -116,14 +116,6 @@ public class GitCloudDialog extends BaseAlertDialog {
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
         handleTreeUri(result.getData().getData());
     });
-    private final ActivityResultLauncher<Intent> downloadFolderPicker = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
-        handleDownloadFolderUri(result.getData().getData());
-    });
-    private final ActivityResultLauncher<Intent> downloadFilePicker = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
-        handleDownloadFileUri(result.getData().getData());
-    });
     private DialogBinding binding;
     private Runnable callback;
     private GitProviderType providerType = GitProviderType.GITHUB;
@@ -140,7 +132,6 @@ public class GitCloudDialog extends BaseAlertDialog {
     private String repoSearchOwner = "";
     private String reposAccountId;
     private String pendingTreeFocusTag;
-    private GitFile pendingDownloadFile;
     private File downloadDirSelected;
     private LinearLayoutCompat downloadDirList;
     private MaterialTextView downloadDirPath;
@@ -1357,31 +1348,6 @@ public class GitCloudDialog extends BaseAlertDialog {
             if (!canWriteDirectory(dir)) throw new IllegalStateException("无法写入该目录，请确认已授予所有文件访问权限");
             String auth = token();
             for (int i = 0; i < files.size(); i++) downloadFile(dir, files.get(i), i, files.size(), auth);
-            App.post(() -> Notify.show("下载完成：" + files.size()));
-        });
-    }
-
-    private void handleDownloadFileUri(Uri uri) {
-        GitFile file = pendingDownloadFile;
-        pendingDownloadFile = null;
-        if (uri == null || file == null) return;
-        run("下载文件中", () -> {
-            downloadFile(uri, file, token());
-            App.post(() -> Notify.show("下载完成：" + file.name));
-        });
-    }
-
-    private void handleDownloadFolderUri(Uri uri) {
-        if (uri == null || selectedFiles.isEmpty()) return;
-        try {
-            requireContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (Throwable ignored) {
-        }
-        List<GitFile> files = selectedDownloadFiles();
-        if (files.isEmpty()) return;
-        run("下载文件中", () -> {
-            String auth = token();
-            for (int i = 0; i < files.size(); i++) downloadFile(uri, files.get(i), i, files.size(), auth);
             App.post(() -> Notify.show("下载完成：" + files.size()));
         });
     }

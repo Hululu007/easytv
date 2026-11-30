@@ -196,6 +196,12 @@ def guard(metrics, deps, dup, debt):
                   base_totals["java_files_max"], pin_totals["java_files_max"])
     check_at_most("totals.java_lines", totals["java_lines"],
                   base_totals["java_lines_max"], pin_totals["java_lines_max"], tolerant=True)
+    # ADR-0026：阶段 5 的回收目标按 main 计量（target <= 360,000）。
+    # 全仓 java_lines 含 test（146k）与 androidTest（9k），把它们算进回收目标
+    # 等于要求「删测试换数字」；main 才是生产代码规模。
+    check_at_most("totals.main_java_lines", totals.get("main_java_lines", 0),
+                  base_totals.get("main_java_lines_max", 0),
+                  pin_totals.get("main_java_lines_max", 0), tolerant=True)
 
     ext = metrics["extremes"]
     # max_file_lines / max_methods / max_package_lines 属于会随机械替换漂移的量，给容差；

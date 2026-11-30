@@ -19,7 +19,9 @@
  "totals": {
   "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
   "java_files_max": 2701,
-  "java_lines_max": 577365
+  "java_lines_max": 577365,
+  "main_java_lines_max": 414624,
+  "_main_note": "ADR-0026：阶段 5 的回收目标是 main_java_lines <= 360,000（当前 414,624，需减 54,624 / 13.2%）。全仓 java_lines 含 test 146,384 与 androidTest 9,182，把它们算进回收目标等于要求删测试换数字。java_lines_max 只保留为「不得增长」的回归护栏。"
  },
  "extremes": {
   "_note": "Each of these may only go down (plan §6.1 ladder).",

@@ -11,9 +11,7 @@ import androidx.media3.ui.danmaku.DanmakuConfig;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogDanmakuSettingPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogDanmakuSettingTvBinding;
-import com.fongmi.android.tv.databinding.ViewDanmakuAppearancePhoneBinding;
 import com.fongmi.android.tv.databinding.ViewDanmakuAppearanceTvBinding;
-import com.fongmi.android.tv.databinding.ViewDanmakuTimingPhoneBinding;
 import com.fongmi.android.tv.databinding.ViewDanmakuTimingTvBinding;
 import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.device.DeviceModePolicy;
@@ -57,9 +55,7 @@ final class DanmakuSettingPanel {
     }
 
     private ViewDanmakuAppearanceTvBinding appearanceTv() { return (ViewDanmakuAppearanceTvBinding) appearance; }
-    private ViewDanmakuAppearancePhoneBinding appearancePhone() { return (ViewDanmakuAppearancePhoneBinding) appearance; }
     private ViewDanmakuTimingTvBinding timingTv() { return (ViewDanmakuTimingTvBinding) timing; }
-    private ViewDanmakuTimingPhoneBinding timingPhone() { return (ViewDanmakuTimingPhoneBinding) timing; }
 
     void bind() {
         bindAppearance();

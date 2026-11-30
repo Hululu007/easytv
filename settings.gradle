@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 include ':app'
 include ':catvod'
 include ':chaquo'
+include ':core'
 include ':nodejs'
 include ':quickjs'
 rootProject.name = "TV"

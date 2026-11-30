@@ -1,0 +1,29 @@
+plugins {
+    alias libs.plugins.android.library
+}
+
+android {
+    namespace = 'com.fongmi.android.tv.core'
+
+    compileSdk libs.versions.compileSdk.get().toInteger()
+
+    defaultConfig {
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    // AppHooks.Impl.setHook(Hook) 的签名引用 com.fongmi.hook.Hook。
+    // 该 aar 此前由 app 的 `implementation fileTree(dir: "libs")` 提供；
+    // 模块化后必须自己声明，用 compileOnly：:core 不需要打包它，
+    // 运行期由 :app 的 fileTree 注入，避免同一个 aar 同时出现在两个模块的类路径上。
+    compileOnly files(rootProject.file("app/libs/hook-release.aar"))
+    coreLibraryDesugaring libs.desugar
+}

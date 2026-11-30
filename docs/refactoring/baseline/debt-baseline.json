@@ -278,11 +278,6 @@
     "category": "行为"
    },
    {
-    "class": "ChaquopyRequirementsTest",
-    "test": "requestsCertificateDependencyIsPackagedExplicitly",
-    "category": "打包配置"
-   },
-   {
     "class": "FfmpegVc1SupportTest",
     "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi",
     "category": "原生资产"
@@ -343,11 +338,6 @@
     "category": "源码断言"
    },
    {
-    "class": "ThemeBinderContractTest",
-    "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor",
-    "category": "契约"
-   },
-   {
     "class": "TmdbVideoTest",
     "test": "displayTypeUsesChineseCategoryNames",
     "category": "行为"
@@ -356,11 +346,6 @@
     "class": "TvAppExitSourceTest",
     "test": "backgroundResumeIsDebouncedAndWorkerStopIsVisible",
     "category": "源码断言"
-   },
-   {
-    "class": "TvFixedLightSurfaceContrastTest",
-    "test": "paletteForegroundsStayReadableOnFixedLightSurfaces",
-    "category": "视觉契约"
    },
    {
     "class": "VideoActivityLayoutTest",
@@ -403,20 +388,20 @@
     "category": "Robolectric 焦点几何限制（ADR-0022 扩展）"
    }
   ],
-  "_known_failures_total": 27,
+  "_known_failures_total": 24,
   "baseline": {
-   "task": ":app:testMobileArm64_v8aDebugUnitTest",
-   "flavor": "mobileArm64_v8aDebug",
-   "recorded": "2026-11-25",
-   "total_cases": 6118,
-   "failed": 21,
+   "task": ":app:testArm64_v8aDebugUnitTest",
+   "flavor": "arm64_v8aDebug",
+   "recorded": "2026-11-30",
+   "status": "accepted",
+   "total_cases": 6618,
+   "failed": 24,
    "skipped": 3,
-   "passed_floor": 6094,
-   "_rule": "Failure set must be a SUBSET of known_failures AND passed >= passed_floor. Only the first condition is not enough: a new failure hides behind the existing 21.",
-   "_aggregation_note": "2026-11-27: TmdbDetailActivityLayoutTest 132 个 @Test 聚合成 8 个按主题的入口（132 个 check__ 方法一一对应 132 个 run() 调用，已机器验证无遗漏无重复）。用例数 6242->6118、passed 6216->6094 全部来自 132-8=124 的聚合消耗，断言条数与失败集（4 条原失败并在 2 个聚合用例里，消息带原用例名）完全不变。这是 ADR-0011 的 T5-A-2 指标（132-><=15）所需，不是放宽门槛。",
-   "status": "superseded",
-   "_superseded_by": "baseline_single_package",
-   "_note": "指向已删除的 :app:testMobileArm64_v8aDebugUnitTest；用例数与失败集属于「双测试源集」时代。ADR-0023 起由 baseline_single_package 承接，本块仅作历史锚点保留，test-gate.sh 不再读取。"
+   "passed": 6591,
+   "passed_floor": 6591,
+   "_rule": "passed >= passed_floor AND failure set ⊆ known_failures. passed_floor 现在等于实测通过数（6,591）：任何新增失败同时会拉低 passed 并落到 known_failures 之外，两道条件都由实测值锚定，不再留「少 21 条也能过」的缝。",
+   "_note": "c6 删除 mode 维度后只剩这一个变体。用例 6118->6618 的 +500 来自 app/src/testLeanback 并入 app/src/test（3029dd0），那些用例在 mobile 变体下从未执行过。2026-11-30 落定为正式基线：实测 6618 / 24 失败 / 3 跳过 / 6591 通过，24 条与 known_failures 逐条一致（0 条基线外）。ADR-0023 状态「已达标」。",
+   "_supersedes_note": "本块取代旧 baseline（:app:testMobileArm64_v8aDebugUnitTest，双测试源集时代，6,118/21/6,094）。旧数字见 ADR-0023 表格。"
   },
   "source_text_locks_max": 218,
   "source_text_lock_cases_max": 1661,
@@ -424,121 +409,7 @@
    "test": 218
   },
   "_source_text_category_note": "Batch 1.4 tagged the 4 heavy classes with @Category(SourceTextAssertion.class) so the transition switch -PexcludeSourceTextTests can separate real regressions from text drift. That is +5 lines each (2 imports, 1 comment, 1 annotation, 1 blank). The 4 large_files entries above were raised by exactly that amount; they may only go DOWN from here, and the tags are removed as each class is migrated/deleted per §2.9.4.",
-  "baseline_leanback": {
-   "task": ":app:testLeanbackArm64_v8aDebugUnitTest",
-   "flavor": "leanbackArm64_v8aDebug",
-   "total_cases": 5699,
-   "failed": 21,
-   "skipped": 3,
-   "passed_floor": 5675,
-   "known_failures": [
-    {
-     "class": "CacheSchedulerConvergenceTest",
-     "test": "finishedRunsOnceForSkippedAndRejectedSubmissions"
-    },
-    {
-     "class": "CacheSchedulerConvergenceTest",
-     "test": "playbackResumedDuringCleanupIsNotPermanentProtection"
-    },
-    {
-     "class": "CacheTotalLimitApplyContractTest",
-     "test": "bothLimitEntriesShareThePlaybackApplyPath"
-    },
-    {
-     "class": "CacheTotalLimitApplyContractTest",
-     "test": "totalLimitChangeAppliesAndRepaintsTheSummary"
-    },
-    {
-     "class": "FfmpegVc1SupportTest",
-     "test": "bundledFfmpeg_hasVc1DecoderForEveryAbi"
-    },
-    {
-     "class": "FollowingAlistImportTest",
-     "test": "serverlessNormalizersPreserveFollowOption"
-    },
-    {
-     "class": "LabEnvTest",
-     "test": "deleteTreeUnlocksReadOnlyDirectory"
-    },
-    {
-     "class": "MpvFontConfigTest",
-     "test": "writeIfChanged_replacesStaleConfigurationAndCleansTemporaryFile"
-    },
-    {
-     "class": "MpvHlsCacheCoordinatorTest",
-     "test": "successfulCommitPublishesCompleteFileAndReleasesReservation"
-    },
-    {
-     "class": "NativeEnhancedPlaybackStyleFocusTest",
-     "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets"
-    },
-    {
-     "class": "PlaybackOwnershipSourceTest",
-     "test": "staleSwitchCallbacksRecheckPageAndPlaybackContext"
-    },
-    {
-     "class": "PlaybackOwnershipSourceTest",
-     "test": "staleSwitchCallbacksRecheckPageAndPlaybackContextWithApplyGuard"
-    },
-    {
-     "class": "PythonSpiderDiagnosticsWiringTest",
-     "test": "dependencyFailureKeepsAnUnconditionalLogcatChannel"
-    },
-    {
-     "class": "PythonSpiderDiagnosticsWiringTest",
-     "test": "dependencyFailureKeepsTheBridgeCallGuarded"
-    },
-    {
-     "class": "PythonStartIdempotenceSourceTest",
-     "test": "constructorStartsPythonThroughTheGuardedEntryPoint"
-    },
-    {
-     "class": "PythonStartIdempotenceSourceTest",
-     "test": "theStarterIsSynchronizedAndToleratesALostRace"
-    },
-    {
-     "class": "SpeedAdjustKeyContractTest",
-     "test": "speedAdjustmentIsDispatchedBeforeTheFocusFinderSwallowsUp"
-    },
-    {
-     "class": "ThemeBinderContractTest",
-     "test": "nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor"
-    },
-    {
-     "class": "TmdbDetailSeekProgressSourceTest",
-     "test": "inlineKernelRebuildRebindsSeekView"
-    },
-    {
-     "class": "TmdbVideoTest",
-     "test": "displayTypeUsesChineseCategoryNames"
-    },
-    {
-     "class": "TvFixedLightSurfaceContrastTest",
-     "test": "paletteForegroundsStayReadableOnFixedLightSurfaces"
-    }
-   ],
-   "_rule": "Failure set must be a SUBSET of these entries AND passed >= passed_floor.",
-   "_note": "首次测量（2026-11-27）。leanback 变体此前从未纳入门禁，这 21 条失败在本次改动的干净 HEAD 上已逐条复现（其中 5 条用 --tests 单跑在 HEAD 上确认），不是任何批次引入。CRLF 修复消除了第 22 条。 2026-11-29（ADR-0023）：leanback 变体随 mode 维度一起删除，本块仅作历史保留；test-gate.sh 已不再读取它。",
-   "_flaky_note": "2026-11-28 T6-4.6-b2 全量重跑（6,074 用例）出现 1 条基线外失败：MultiThreadProxyRouteTest.proxyFallsBackToSingleConnectionWhenUpstreamIgnoresRange (expected:<200> but was:<503>)。该类 --tests 单跑通过，且与本批改动无关（本批只移动了一个无调用者的 ThemeAdapter 类），判定为代理路由测试的网络时序 flaky。此处只记录事实、不把它加进 known_failures——加进去等于用登记掩盖不确定性。",
-   "status": "merged-into-single-variant",
-   "_superseded_by": "baseline_single_package"
-  },
-  "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。",
-  "baseline_single_package": {
-   "task": ":app:testArm64_v8aDebugUnitTest",
-   "flavor": "arm64_v8aDebug",
-   "recorded": "2026-11-29",
-   "status": "not-yet-accepted",
-   "total_cases": 6618,
-   "failed": 470,
-   "skipped": 3,
-   "passed": 6145,
-   "passed_floor": 6094,
-   "failures_outside_known": 452,
-   "_rule": "passed >= passed_floor AND failure set ⊆ known_failures. Same rule as before; only the task name and the observed numbers are new.",
-   "_note": "c6 删除 mode 维度后只剩这一个变体。旧 baseline 指向已删除的 :app:testMobileArm64_v8aDebugUnitTest，其数字属于「双测试源集」时代。用例 6118->6618 的 +500 来自 app/src/testLeanback 并入 app/src/test（3029dd0）——那些用例在 mobile 变体下从未执行过。passed_floor 刻意不上调到 6145：上调等于承认 452 条基线外失败可以长期存在。详见 ADR-0023。"
-  },
-  "_merged_note": "ADR-0023：c6 后只剩单变体，原 baseline_leanback 的 21 条失败并入 known_failures（本次补入 5 条）。这些用例此前只在 leanback 变体运行，合并测试源集后进入单变体，但它们不是 c6 引入的回归。"
+  "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。"
  },
  "_baseline_policy": {
   "pinned": "debt-baseline.pinned.json（不可变地板，只能显式重冻）",

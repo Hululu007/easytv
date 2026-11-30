@@ -16,14 +16,14 @@
   {
    "kind": "increment",
    "metric": "totals.java_lines",
-   "increment": 1800,
+   "increment": 2400,
    "batch": "4.6-c6-single-package",
    "supersedes": [
     "4.6-c1",
     "4.6-c6-dispatch"
    ],
-   "reason": "单包化的调度壳与门面方法是净新增代码，且这部分不是口径变化：metrics.sh 的 java_file_metrics 用 walk_files(root) 遍历全仓，flavour 源集一直在计量内，所以 c6 对 java_lines 是行数中性的搬迁。实测 577,365 -> 579,037，净增 1,672，构成：①三个转发壳 HomeActivity/LiveActivity/VideoActivity + ActivityLauncher 反射门面 + DeviceModePolicy.flavorName 过渡方法约 1,110 行；②测试侧 c6 路径解析的共享工具 SourcePaths 约 95 行——它替代的是 11 个测试类各抄一份解析器（那版净增 262 行、把本指标顶出过上限），收敛成一份后净减；③批次 1c 逐条复核时新增的豁免理由条目（TvFocusStatePairContrastTest 的 8 条，每条带一句为什么恒定浅色前景是对的）。原两条增量 (4.6-c1 +250、4.6-c6-dispatch +1,200 = 1,450) 合并后本为 +1,600，因③再上调 100 到 +1,700；实测 1,773，占基线 0.31%，远低于合并上限 10%。到期条件：阶段 5 模块抽取时三个壳随 :feature:* 拆分消失、SourcePaths 与源码文本断言一并清理（主方案 §7 要求阶段 5 结束时 source_text_locks = 0），本条必须被删除。 4.6-c6 收尾批次 1c 后期又上调 100：SourcePaths.resolveForSide 增加跨 phone|tv 子包查找与 _tv/_phone 资源后缀重试（一处改动清掉 15 条 NoSuchFile），以及若干测试 reader 的按侧化改写。",
-   "expires_stage": 5
+   "reason": "【二次上调 2026-11-30：+1,800 -> +2,400，见 ADR-0021「二次上调」一节】首版把实测 579,037 记为 +1,672 并留 128 行余量；此后两笔真实增长把余量吃到只剩 13 行（实测 579,202，上限 579,215）：①单包化 dispatch 壳净新增功能码 +1,345；②546 条失败修复过程中新增的断言与夹具 +492。两笔都是净新增代码而非口径变化（metrics.sh 一直 walk_files 全仓），故按 drift 处理，不重冻。回收路径：阶段 5 每抽出一个模块必须删除等量死代码，阶段 6 前 java_lines 回落到 577,365 以下，本条随之删除。首版理由保留如下：单包化的调度壳与门面方法是净新增代码，且这部分不是口径变化：metrics.sh 的 java_file_metrics 用 walk_files(root) 遍历全仓，flavour 源集一直在计量内，所以 c6 对 java_lines 是行数中性的搬迁。实测 577,365 -> 579,037，净增 1,672，构成：①三个转发壳 HomeActivity/LiveActivity/VideoActivity + ActivityLauncher 反射门面 + DeviceModePolicy.flavorName 过渡方法约 1,110 行；②测试侧 c6 路径解析的共享工具 SourcePaths 约 95 行——它替代的是 11 个测试类各抄一份解析器（那版净增 262 行、把本指标顶出过上限），收敛成一份后净减；③批次 1c 逐条复核时新增的豁免理由条目（TvFocusStatePairContrastTest 的 8 条，每条带一句为什么恒定浅色前景是对的）。原两条增量 (4.6-c1 +250、4.6-c6-dispatch +1,200 = 1,450) 合并后本为 +1,600，因③再上调 100 到 +1,700；实测 1,773，占基线 0.31%，远低于合并上限 10%。到期条件：阶段 5 模块抽取时三个壳随 :feature:* 拆分消失、SourcePaths 与源码文本断言一并清理（主方案 §7 要求阶段 5 结束时 source_text_locks = 0），本条必须被删除。 4.6-c6 收尾批次 1c 后期又上调 100：SourcePaths.resolveForSide 增加跨 phone|tv 子包查找与 _tv/_phone 资源后缀重试（一处改动清掉 15 条 NoSuchFile），以及若干测试 reader 的按侧化改写。",
+   "expires_stage": 6
   }
  ]
 }

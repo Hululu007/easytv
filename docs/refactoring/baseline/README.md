@@ -159,8 +159,10 @@ bash scripts/arch/test-gate.sh --no-run           # 只读已有 test-results（
 - **mtime**：`app/src`、`catvod/src` 等源码树里最新的 `.java` 比结果 XML 新 → 结果不可信；
 - **类数**：结果只覆盖 < 50 个测试类 → 疑似 `--tests` 过滤过的残留（真实 mobile 套件有 800+ 类）。
 
-`leanback` 变体目前只有报告、没有基线（历史上从未记录）。要开启严格判定，先跑
-`bash scripts/arch/test-gate.sh --run --variant leanback --record-leanback`，人工确认这批失败都不是当前批次引入的，再把产出并入 `tests.baseline_leanback`。
+> **2026-11-30 更新**：`mode` 维度已随 c6 删除，`--variant` / `--record-leanback` 参数
+> 与 `tests.baseline_leanback` 一并移除。现在只有一个变体
+> `:app:testArm64_v8aDebugUnitTest`，其基线就是 `tests.baseline`
+> （6,618 用例 / 24 失败 / 3 跳过 / 6,591 通过），见 ADR-0023。
 
 > **配套教训（2026-11-27）**：补登记 `known_failures` 之前，必须先证明这些失败在本批之前就存在。
 > 验证方式是用 `git stash -u` 拿掉本批改动，在干净树上跑全量，对比失败集与通过数。

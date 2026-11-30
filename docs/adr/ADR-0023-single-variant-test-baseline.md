@@ -1,7 +1,7 @@
 # ADR-0023：单包化之后的测试基线重建
 
-- **状态**：已决定（基线重建，尚未达标）
-- **日期**：2026-11-29
+- **状态**：**已达标**（2026-11-30 落定为正式基线）
+- **日期**：2026-11-29（2026-11-30 追加「达标」结论）
 - **批次**：T6-4.6-c6 收尾 · 批次 2
 - **相关**：ADR-0021（基线重冻）、ADR-0022（Robolectric 限定符限制）
 
@@ -124,3 +124,66 @@ bash scripts/arch/test-gate.sh --no-run
 # 期望：[arm64_v8a] tests=6618 failed=470 passed=6145 classes=937
 #       TEST GATE FAILED: 452 failure(s) outside known_failures   ← 已知且应当如此
 ```
+
+---
+
+# 追加（2026-11-30）：达标
+
+上文「与验收条件的关系：本轮**没有**达成 test-gate 绿」一节记录的是 `2026-11-29` 的状态
+（452 条基线外失败）。一天后该前提被推翻，本 ADR 的达标条件已经满足。
+
+## 达标证据
+
+```
+[arm64_v8a] tests=6618 failed=24 errors=0 skipped=3 passed=6591 classes=937
+TEST GATE OK: passed >= floor and no failure outside the recorded baseline.
+```
+
+- 基线外失败 **452 → 0**；
+- 剩余 24 条全部在 `known_failures` 内且逐条带 `category`；
+- 达成的路径见 [ADR-0022 追加四](../adr/ADR-0022-robolectric-cannot-select-television-qualifier.md)：
+  `@Config(qualifiers = "television")` 可用，56 条 Inflate 是真实可修的，
+  修法是交给 `@Config` 而非运行期 `setQualifiers`。
+
+## 正式基线（取代第 2 节的 `not-yet-accepted`）
+
+| 字段 | 旧 `baseline`（已删除） | 现在的 `tests.baseline` |
+|---|---|---|
+| task | `:app:testMobileArm64_v8aDebugUnitTest`（任务已不存在） | `:app:testArm64_v8aDebugUnitTest` |
+| total_cases | 6,118 | **6,618** |
+| failed | 21 | **24** |
+| skipped | 3 | **3** |
+| passed | 6,097 | **6,591** |
+| passed_floor | 6,094 | **6,591** |
+| 基线外失败 | 0 | **0** |
+
+### `passed_floor` 的取值依据
+
+**floor 必须等于实测通过数 6,591，不允许更低。**理由：
+
+- 旧 floor 6,094 的语义是「21 条已知失败之下还能过」，它给「新增 21 条失败」留了一道缝；
+- 提到 6,591 之后，任何新增失败**同时**触发两道判定：`passed < floor`（必然）且
+  「失败不在 `known_failures` 内」（必然）。两道都由实测值锚定，没有缝；
+- 若将来某条 `known_failures` 被修好，`passed` 会**上升**，floor 随之同步上调——
+  上调 floor 在这里是**收紧**而不是放宽（对齐 ADR-0012）。
+
+### 结构变化
+
+- `tests.baseline_leanback` 已删除（该变体随 `mode` 维度消失）；
+- `tests.baseline_single_package` 的内容并入 `tests.baseline` 后删除该别名块，
+  避免出现「哪个块才是判定依据」的二义；
+- `test-gate.sh` 改为直接读 `tests.baseline`，`--variant` / `--record-leanback` /
+  `baseline_leanback` 分支全部移除，不再有永远「未记录基线」的死代码。
+
+### 同时清理的 3 条失效登记
+
+`known_failures` 27 → 24。以下 3 条实测已不再失败，属于「已修复」而非「已知债务」：
+
+| 测试类 | 用例 | 说明 |
+|---|---|---|
+| `ChaquopyRequirementsTest` | `requestsCertificateDependencyIsPackagedExplicitly` | 打包配置断言已与当前依赖一致 |
+| `ThemeBinderContractTest` | `nativeActivitiesOutsideBaseActivityAreExplicitlyAccountedFor` | 活动清单与断言对齐 |
+| `TvFixedLightSurfaceContrastTest` | `paletteForegroundsStayReadableOnFixedLightSurfaces` | 配色与固定浅色表面对比度修复 |
+
+保留失效条目会让 `known_failures` 从「已知债务清单」退化成「曾经失败过的清单」，
+从而重新获得吸收新增失败的能力——这正是本文 Alternatives 里否决过的那个方向。

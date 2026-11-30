@@ -65,8 +65,9 @@ with open(os.path.join(baseline_dir, "debt-baseline.json"), encoding="utf-8") as
     debt = json.load(handle)
 tests = debt["tests"]
 known = {(row["class"], row["test"]) for row in tests["known_failures"]}
-# ADR-0023：单变体基线块。旧 tests.baseline 指向已删除的任务，只作历史锚点。
-single = tests["baseline_single_package"]
+# ADR-0023：单变体基线。c6 之后 tests.baseline 本身就是 testArm64_v8aDebugUnitTest 的实测值，
+# passed_floor 等于实测通过数，不再有 baseline_leanback 之类的旁支。
+single = tests["baseline"]
 floor = int(single["passed_floor"])
 
 VARIANT = "arm64_v8a"

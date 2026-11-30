@@ -77,19 +77,6 @@ public class RuleHitRecord {
 
     // 增量操作方法
 
-    private void addRecentHost(String host) {
-        if (host == null || host.isEmpty()) return;
-        List<String> list = getRecentBlockedHosts();
-        // 避免重复
-        list.remove(host);
-        // 添加到最前面
-        list.add(0, host);
-        // 最多保留 10 条
-        if (list.size() > 10) {
-            list = list.subList(0, 10);
-        }
-        this.recentBlockedHosts = list;
-    }
 
     @Override
     public boolean equals(Object o) {

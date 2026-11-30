@@ -589,22 +589,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         start(activity, key, id, name, pic, mark, tmdbItem, detailMode, false, null, null, "", null, null, searchKeyword);
     }
 
-    public static void startFusion(Activity activity, String key, String id, String name, String pic, String mark) {
-        start(activity, key, id, name, pic, mark, null, Setting.DETAIL_OPEN_FUSION, false);
-    }
-
-    public static void startFusion(Activity activity, String key, String id, String name, String pic, String mark, @Nullable TmdbItem tmdbItem) {
-        start(activity, key, id, name, pic, mark, tmdbItem, Setting.DETAIL_OPEN_FUSION, false);
-    }
-
-    public static void startCinema(Activity activity, String key, String id, String name, String pic, String mark) {
-        start(activity, key, id, name, pic, mark, null, Setting.DETAIL_OPEN_CINEMA, false);
-    }
-
-    public static void startCinema(Activity activity, String key, String id, String name, String pic, String mark, @Nullable TmdbItem tmdbItem) {
-        start(activity, key, id, name, pic, mark, tmdbItem, Setting.DETAIL_OPEN_CINEMA, false);
-    }
-
     public static void startPlayback(Activity activity, String key, String id, String name, String pic, String mark, boolean fusion) {
         startPlayback(activity, key, id, name, pic, mark, fusion ? Setting.DETAIL_OPEN_FUSION : Setting.DETAIL_OPEN_ENHANCED);
     }
@@ -8347,14 +8331,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     protected boolean showInlinePlayerInfo() {
         return false;
-    }
-
-    protected CharSequence getInlinePlayerTitle() {
-        return getInlineOsdTitle();
-    }
-
-    protected History getInlineHistory() {
-        return history;
     }
 
     private boolean hasAdjacentEpisode(int direction) {

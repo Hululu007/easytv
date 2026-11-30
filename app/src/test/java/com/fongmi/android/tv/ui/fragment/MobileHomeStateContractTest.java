@@ -34,7 +34,7 @@ public class MobileHomeStateContractTest {
     private static final String STRINGS = "app/src/main/res/values/strings.xml";
     private static final String STRINGS_CN = "app/src/main/res/values-zh-rCN/strings.xml";
     private static final String BASE_CONFIG = "app/src/main/java/com/fongmi/android/tv/api/config/BaseConfig.java";
-    private static final String CALLBACK = "app/src/main/java/com/fongmi/android/tv/impl/Callback.java";
+    private static final String CALLBACK = "impl/src/main/java/com/fongmi/android/tv/impl/Callback.java";
 
     @Test
     public void stateEventCarriesAFailureReasonAndAnErrorType() throws Exception {

@@ -165,7 +165,7 @@ public class TvErrorStateContractTest {
         assertFalse("BaseConfig 不得再把'没配地址'当成 error(\"\")", base.contains("callback.error(\"\")"));
         assertTrue("没有配置地址必须走 callback.noConfig()", base.contains("callback::noConfig"));
         assertTrue("Callback 必须提供 noConfig 钩子",
-                read("app/src/main/java/com/fongmi/android/tv/impl/Callback.java").contains("public void noConfig()"));
+                read("impl/src/main/java/com/fongmi/android/tv/impl/Callback.java").contains("public void noConfig()"));
 
         String home = read(HOME);
         assertTrue("HomeActivity 必须实现 noConfig 回调", home.contains("public void noConfig()"));
@@ -214,7 +214,7 @@ public class TvErrorStateContractTest {
      */
     @Test
     public void defaultNoConfigStillTerminatesTheLoadingState() throws Exception {
-        String callback = read("app/src/main/java/com/fongmi/android/tv/impl/Callback.java");
+        String callback = read("impl/src/main/java/com/fongmi/android/tv/impl/Callback.java");
         String body = methodBody(callback, "public void noConfig()");
         assertTrue("默认实现必须结束加载态（转调 error(\"\")），否则既有宿主会永久停在加载中",
                 body.contains("error(\"\")"));

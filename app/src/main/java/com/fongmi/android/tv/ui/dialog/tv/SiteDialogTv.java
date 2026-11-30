@@ -81,7 +81,7 @@ public class SiteDialogTv extends BaseAlertDialog implements SiteAdapterTv.OnCli
     private DialogSiteTvBinding binding;
     private FragmentActivity activity;
     private Dialog directDialog;
-    private SiteListener listener;
+    private SiteListener<Site> listener;
     private SiteAdapterTv adapter;
     private List<String> groups;
     private List<String> originalGroups;

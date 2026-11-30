@@ -114,7 +114,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class LiveActivityPhone extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapterPhone.OnClickListener, ChannelAdapterPhone.OnClickListener, EpgDataAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveControlDialog.Listener, LiveEpgDialog.Listener {
+public class LiveActivityPhone extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassListener, ConfigListener<Config>, LiveListener<Live>, GroupAdapterPhone.OnClickListener, ChannelAdapterPhone.OnClickListener, EpgDataAdapterPhone.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveControlDialog.Listener, LiveEpgDialog.Listener {
 
     private static final int LIVE_PIP_WIDTH = 16;
     private static final int LIVE_PIP_HEIGHT = 9;

@@ -104,7 +104,7 @@ public class CustomTitleView extends MaterialTextView {
         return VodConfig.get().getSites().stream().filter(site -> !site.isHide()).toList();
     }
 
-    public interface Listener extends SiteListener {
+    public interface Listener extends SiteListener<Site> {
 
         void showDialog();
 

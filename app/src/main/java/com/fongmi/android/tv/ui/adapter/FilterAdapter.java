@@ -9,15 +9,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.bean.Filter;
 import com.fongmi.android.tv.databinding.AdapterFilterPhoneBinding;
 import com.fongmi.android.tv.impl.FilterListener;
+import com.fongmi.android.tv.bean.Value;
 
 import java.util.List;
 
 public class FilterAdapter extends RecyclerView.Adapter<FilterAdapter.ViewHolder> {
 
-    private final FilterListener listener;
+    private final FilterListener<Value> listener;
     private final List<Filter> mItems;
 
-    public FilterAdapter(FilterListener listener, List<Filter> items) {
+    public FilterAdapter(FilterListener<Value> listener, List<Filter> items) {
         this.listener = listener;
         this.mItems = items;
     }

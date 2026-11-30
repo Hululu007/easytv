@@ -45,7 +45,7 @@ public class ConfigDialog extends BaseAlertDialog {
     private Config config;
     private boolean append = true;
     private boolean edit;
-    private ConfigListener listener;
+    private ConfigListener<Config> listener;
     private String ori;
     private int type;
 
@@ -79,12 +79,17 @@ public class ConfigDialog extends BaseAlertDialog {
     }
 
     public void show(Fragment fragment) {
-        listener = fragment instanceof ConfigListener ? (ConfigListener) fragment : null;
+        // 泛型在 instanceof 里不可具体化，按原始类型判断——与原实现语义一致。
+        @SuppressWarnings("unchecked")
+        ConfigListener<Config> found = fragment instanceof ConfigListener ? (ConfigListener<Config>) fragment : null;
+        listener = found;
         show(fragment.getChildFragmentManager(), null);
     }
 
     public void show(FragmentActivity activity) {
-        listener = activity instanceof ConfigListener ? (ConfigListener) activity : null;
+        @SuppressWarnings("unchecked")
+        ConfigListener<Config> fromActivity = activity instanceof ConfigListener ? (ConfigListener<Config>) activity : null;
+        listener = fromActivity;
         show(activity.getSupportFragmentManager(), null);
     }
 
@@ -207,7 +212,7 @@ public class ConfigDialog extends BaseAlertDialog {
             binding.url.requestFocus();
             return;
         }
-        ConfigListener target = listener;
+        ConfigListener<Config> target = listener;
         if (target == null && getParentFragment() instanceof ConfigListener) target = (ConfigListener) getParentFragment();
         if (target == null && requireActivity() instanceof ConfigListener) target = (ConfigListener) requireActivity();
         if (target != null) target.setConfig(config);

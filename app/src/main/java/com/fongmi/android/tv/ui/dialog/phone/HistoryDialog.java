@@ -40,7 +40,7 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
     private ViewBinding binding;
     private com.fongmi.android.tv.ui.custom.CustomRecyclerView recycler;
     private com.google.android.material.button.MaterialButton add;
-    private ConfigListener listener;
+    private ConfigListener<Config> listener;
     private ConfigAdapter adapter;
     private ItemTouchHelper sortTouchHelper;
 

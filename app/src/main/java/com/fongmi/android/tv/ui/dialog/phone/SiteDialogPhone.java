@@ -44,7 +44,7 @@ import java.util.List;
 public class SiteDialogPhone extends BaseAlertDialog implements SiteAdapterPhone.OnClickListener {
 
     private DialogSitePhoneBinding binding;
-    private SiteListener listener;
+    private SiteListener<Site> listener;
     private SiteAdapterPhone adapter;
     private SiteGroupAdapter groupAdapter;
     private ItemTouchHelper sortTouchHelper;

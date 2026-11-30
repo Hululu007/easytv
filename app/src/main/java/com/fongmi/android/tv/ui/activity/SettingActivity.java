@@ -51,7 +51,7 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SettingActivity extends BaseActivity implements ConfigListener, SiteListener, LiveListener, DohDialog.Listener {
+public class SettingActivity extends BaseActivity implements ConfigListener<Config>, SiteListener<Site>, LiveListener<Live>, DohDialog.Listener {
 
     private ActivitySettingBinding mBinding;
 

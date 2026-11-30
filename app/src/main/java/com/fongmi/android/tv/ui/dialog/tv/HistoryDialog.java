@@ -40,7 +40,7 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
     private com.fongmi.android.tv.ui.custom.CustomRecyclerView recycler;
     private com.google.android.material.button.MaterialButton add;
     private ConfigAdapter adapter;
-    private ConfigListener listener;
+    private ConfigListener<Config> listener;
     private boolean readOnly;
     private boolean manage;
     private int type;
@@ -80,7 +80,7 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
         if (activity instanceof ConfigListener) listener = (ConfigListener) activity;
     }
 
-    public void show(FragmentActivity activity, ConfigListener listener) {
+    public void show(FragmentActivity activity, ConfigListener<Config> listener) {
         show(activity.getSupportFragmentManager(), null);
         this.listener = listener;
     }

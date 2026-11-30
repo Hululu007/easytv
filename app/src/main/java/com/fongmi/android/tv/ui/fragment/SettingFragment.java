@@ -54,7 +54,7 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SettingFragment extends BaseFragment implements ConfigListener, SiteListener, LiveListener {
+public class SettingFragment extends BaseFragment implements ConfigListener<Config>, SiteListener<Site>, LiveListener<Live> {
 
     private FragmentSettingBinding mBinding;
 

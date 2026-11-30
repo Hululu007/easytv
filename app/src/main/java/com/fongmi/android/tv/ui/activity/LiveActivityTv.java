@@ -87,7 +87,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class LiveActivityTv extends PlaybackActivity implements GroupAdapterTv.OnClickListener, ChannelAdapterTv.OnClickListener, EpgDataAdapterTv.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, TrackDialog.Listener, PassListener, ConfigListener, LiveListener {
+public class LiveActivityTv extends PlaybackActivity implements GroupAdapterTv.OnClickListener, ChannelAdapterTv.OnClickListener, EpgDataAdapterTv.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, TrackDialog.Listener, PassListener, ConfigListener<Config>, LiveListener<Live> {
 
     private static final long PLAYBACK_END_RETRY_DELAY = 500;
     private static final long LIVE_BUFFERING_TIMEOUT = 15000;

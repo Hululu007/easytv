@@ -75,7 +75,7 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
 
-public class VodFragment extends BaseFragment implements ConfigListener, SiteListener, FilterListener, TypeAdapterPhone.OnClickListener, HomeWebController.Listener {
+public class VodFragment extends BaseFragment implements ConfigListener<Config>, SiteListener<Site>, FilterListener<Value>, TypeAdapterPhone.OnClickListener, HomeWebController.Listener {
 
     private final ActivityResultLauncher<String[]> apkLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onApkSelected);
 

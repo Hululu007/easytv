@@ -36,7 +36,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 public class LiveDialogPhone extends BaseBottomSheetDialog implements LiveAdapter.OnClickListener {
 
     private DialogLivePhoneBinding binding;
-    private LiveListener listener;
+    private LiveListener<Live> listener;
     private LiveAdapter adapter;
     private boolean drawer;
 

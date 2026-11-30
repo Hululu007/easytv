@@ -31,6 +31,7 @@ include ':chaquo'
 include ':core'
 include ':device'
 include ':exception'
+include ':impl'
 include ':nodejs'
 include ':quickjs'
 rootProject.name = "TV"

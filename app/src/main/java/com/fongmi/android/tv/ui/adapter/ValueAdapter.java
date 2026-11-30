@@ -15,11 +15,11 @@ import java.util.List;
 
 public class ValueAdapter extends RecyclerView.Adapter<ValueAdapter.ViewHolder> {
 
-    private final FilterListener listener;
+    private final FilterListener<Value> listener;
     private final List<Value> mItems;
     private final String mKey;
 
-    public ValueAdapter(FilterListener listener, Filter filter) {
+    public ValueAdapter(FilterListener<Value> listener, Filter filter) {
         this.listener = listener;
         this.mItems = filter.getValue();
         this.mKey = filter.getKey();

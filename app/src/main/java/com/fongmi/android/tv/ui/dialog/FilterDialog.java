@@ -11,6 +11,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.bean.Filter;
 import com.fongmi.android.tv.databinding.DialogFilterBinding;
 import com.fongmi.android.tv.impl.FilterListener;
+import com.fongmi.android.tv.bean.Value;
 import com.fongmi.android.tv.ui.adapter.FilterAdapter;
 
 import java.util.List;
@@ -18,7 +19,7 @@ import java.util.List;
 public class FilterDialog extends BaseBottomSheetDialog {
 
     private DialogFilterBinding binding;
-    private FilterListener listener;
+    private FilterListener<Value> listener;
     private List<Filter> filter;
 
     public static FilterDialog create() {

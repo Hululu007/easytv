@@ -323,3 +323,89 @@ History 的 53 个 accessor -> 3 个零调用（getKernelByFlag / getLegacyKey /
 2. **或将 `main ≤ 360,000` 按实际可达成节奏重新分期**，而不是当作本轮即可推进的目标。
 
 继续扫描只会重复本节的误报。
+
+---
+
+# 九、`History` 的「5 个已知死 getter」不存在（2026-12-01 实测）
+
+§5 批次 4 点名的交付之一：
+
+> 重点看：`*Tv` / `*Phone` 双实现里已确认不再走到的分支、`History` 的 **5 个已知死 getter**
+> （`T7-0` 提到过）。
+
+逐项核查结果：**这条不存在，且出处也对不上。**
+
+## 9.1 `T7-0` 里没有这个记载
+
+```
+grep -n "getter" docs/tasks/T7-0-stage5-assessment.md   → 无输出
+```
+
+`T7-0`（阶段 5 前置评估）通篇没有讨论 `History` 的 getter。指令引用的出处不成立。
+
+## 9.2 按 `dead-symbols` 口径找到的 3 个「零调用 getter」全部不可删
+
+用「本文件内声明 vs 全仓 `name(` 计数」筛出 3 个零调用 getter：
+
+```
+getKernelByFlag     all refs = 1（仅声明行）
+getLegacyKey        all refs = 1
+getSpeedOverride    all refs = 1
+```
+
+删除后**编译立即失败**：
+
+```
+History.java:92:  错误: Cannot find getter for property.
+History.java:115: 错误: Cannot find getter for property.
+History.java:135: 错误: Cannot find getter for property.
+```
+
+原因：`History` 是 Room `@Entity`（`History.java:47`），这 3 个字段都带
+`@ColumnInfo`：
+
+| 字段 | 注解 |
+|---|---|
+| `speedOverride` | `@SerializedName("speedOverride")` + `@ColumnInfo(defaultValue = "0")` |
+| `legacyKey` | `@SerializedName("legacyKey")` + `@ColumnInfo(defaultValue = "")` |
+| `kernelByFlag` | `@SerializedName("kernelByFlag")` + `@ColumnInfo(defaultValue = "")` |
+
+**Room 在编译期按 JavaBean 约定查找 getter/setter。** 源码里零调用是必然的——
+调用方是注解处理器生成的 `HistoryDao_Impl`，不在 `.java` 源码树里。
+它们的配对 setter 反而有外部调用（3 / 1 / 2 处），正好证明这些字段是「只写不读」的
+持久化列，而不是死代码。
+
+改动已 `git checkout` 回退，未提交。
+
+## 9.3 排除 Room/Gson 字段后，剩余 getter 全部在用
+
+把 `History` 的 47 个 getter 按「背后字段是否带 `@ColumnInfo`/`@SerializedName`/
+`@PrimaryKey`/`@Ignore`」切开：
+
+| 类别 | 数量 | 能否删 |
+|---|---:|---|
+| Room / Gson 字段的 getter | 33 | ❌ 注解处理器调用 |
+| 计算型 getter（无对应字段） | 15 | 逐个实测 |
+
+15 个计算型 getter 的**外部引用数**（全仓 `app/src`）：
+
+```
+getDisplayIdentity 3   getEpisode 952   getFlag 474         getPlaybackTimeText 9
+getRevPlayHint 2       getRevPlayText 4 getSiteKey 196      getSiteName 50
+getSiteVisible 12      getSubtitleSourceObject 7            getUpdateTime 6
+getVodId 107           isCrossSourcePlayback 13             isCurrentSourceAvailable 3
+isNearEnding 5
+```
+
+**最少的也有 2 处外部调用。`History` 里没有任何真正可删的 getter。**
+
+## 9.4 结论
+
+- §5 点名的「`History` 的 5 个已知死 getter」**不存在**：出处（`T7-0`）没有该记载，
+  仓库当前状态也不存在 5 个（甚至 1 个）可删的 getter。
+- 本次尝试删除的 3 个「零调用」getter 是 Room 实体列的访问器，**由注解处理器调用**。
+  这是本仓库里第三次遇到「源码零引用但运行期必需」的成员（前两次：IJK 的 JNI
+  反射入口、Glide 的 `@GlideModule`）。
+- **教训**：`dead-symbols.py` 与任何基于源码文本的调用图，都必须把注解处理器
+  （Room / Gson / Glide / Hilt 等）当作「隐形调用方」。判断一个成员是否可删，
+  至少要多看一步：它的字段上有没有 `@ColumnInfo` / `@SerializedName` / `@Keep`。

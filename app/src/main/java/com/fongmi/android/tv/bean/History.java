@@ -440,10 +440,6 @@ public class History implements Diffable<History>, HistoryView {
         }
     }
 
-    public static void deleteAndSync(int cid) {
-        PlaybackProgressWriter.deleteAllFromUser(cid);
-    }
-
     public static void sync(List<History> targets) {
         syncTo(VodConfig.getCid(), targets);
     }
@@ -1422,10 +1418,6 @@ public class History implements Diffable<History>, HistoryView {
                 || !Objects.equals(before.getActor(), after.getActor())
                 || !Objects.equals(before.getDirector(), after.getDirector())
                 || !Objects.equals(before.getYear(), after.getYear());
-    }
-
-    public History deleteAndSync() {
-        return deleteDisplayItem();
     }
 
     public void findEpisode(List<Flag> flags) {

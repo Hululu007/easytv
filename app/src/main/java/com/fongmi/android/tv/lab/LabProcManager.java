@@ -197,14 +197,6 @@ public final class LabProcManager {
         return false;
     }
 
-    public static int recoveredCount() {
-        int count = 0;
-        for (String key : trackedKeys()) {
-            if (recoveredAlive(key)) count++;
-        }
-        return count;
-    }
-
     public static List<String> recoveredKeys() {
         List<String> keys = new ArrayList<>();
         for (String key : trackedKeys()) {

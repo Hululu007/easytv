@@ -7,7 +7,6 @@ public final class MediaTitleLearningExample {
     public static final String SOURCE_TMDB_MANUAL = "TMDB_MANUAL";
     public static final String SOURCE_DANMAKU_MANUAL = "DANMAKU_MANUAL";
     public static final String SOURCE_DANMAKU_AUTO = "DANMAKU_AUTO";
-    public static final String SOURCE_SUBTITLE_MANUAL = "SUBTITLE_MANUAL";
     public static final String SOURCE_SUBTITLE_AUTO = "SUBTITLE_AUTO";
     public static final String SOURCE_TMDB_AUTO = "TMDB_AUTO";
 

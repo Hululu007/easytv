@@ -31,13 +31,6 @@ public final class GroupRuleStore {
         }
     }
 
-    public static void saveUser(List<GroupRule> rules) {
-        synchronized (LOCK) {
-            saveUserLocked(rules);
-        }
-        GroupRuleConfig.invalidate();
-    }
-
     public static void addUser(GroupRule rule) {
         if (rule == null) return;
         synchronized (LOCK) {

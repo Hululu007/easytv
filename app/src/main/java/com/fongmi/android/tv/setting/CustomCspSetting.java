@@ -456,10 +456,6 @@ public class CustomCspSetting {
         return registry.isEnabled() && registry.getItems().stream().anyMatch(item -> item.isEnabled() && item.isLive() && item.isValid());
     }
 
-    public static int countEnabled() {
-        return count().active();
-    }
-
     public static int countItems() {
         return load().getItems().size();
     }
@@ -517,20 +513,6 @@ public class CustomCspSetting {
         item.setType(3);
         item.setApi(API_BUILTIN);
         return item;
-    }
-
-    public static Item createDefaultLiveItem() {
-        Item item = new Item();
-        item.setId("live_" + System.currentTimeMillis() + "_" + Long.toHexString(System.nanoTime()));
-        item.setKind(KIND_LIVE);
-        item.setType(0);
-        item.setPlayerType(2);
-        item.setUa("okhttp");
-        return item;
-    }
-
-    public static Item createDefaultOtherItem() {
-        return otherItem(ROOT_OTHER_FIELD_LIST.get(1), defaultOtherValue(ROOT_OTHER_FIELD_LIST.get(1)));
     }
 
     public static List<String> otherFields() {

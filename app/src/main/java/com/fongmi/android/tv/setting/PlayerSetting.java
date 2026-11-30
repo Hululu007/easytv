@@ -53,7 +53,6 @@ public class PlayerSetting {
     public static final int NIGHT_MODE_MEDIUM = 2;
     public static final int NIGHT_MODE_HIGH = 3;
     public static final int NIGHT_MODE_AUTO = 0;
-    public static final int NIGHT_MODE_ALWAYS_OFF = 1;
     public static final int NIGHT_MODE_ALWAYS_ON = 2;
     private static final String KEY_IMMERSIVE_AUDIO_PLAYBACK = "immersive_audio_playback";
     private static final String KEY_FAILURE_FALLBACK = "player_failure_fallback";
@@ -186,10 +185,6 @@ public class PlayerSetting {
 
     public static int sanitizePlayer(int player) {
         return isPlayer(player) ? player : EXO;
-    }
-
-    public static int resolvePlayer(int player) {
-        return isPlayer(player) ? player : getPlayer();
     }
 
     public static boolean isPlayerAvailable(int player) {
@@ -758,10 +753,6 @@ public class PlayerSetting {
         return Prefers.getBoolean("exo_4k_compat");
     }
 
-    public static void putExo4KCompat(boolean value) {
-        putExoEnhanced(value);
-    }
-
     public static void putExoEnhanced(boolean value) {
         Prefers.put("exo_4k_compat", value);
         if (value) Prefers.put("render", RENDER_SURFACE);
@@ -854,11 +845,6 @@ public class PlayerSetting {
     public static void putDesktopLyricsPosition(int x, int y) {
         Prefers.put("desktop_lyrics_x", x);
         Prefers.put("desktop_lyrics_y", y);
-    }
-
-    public static void resetDesktopLyricsPosition() {
-        Prefers.remove("desktop_lyrics_x");
-        Prefers.remove("desktop_lyrics_y");
     }
 
     public static long getLyricsTimeOffsetMs() {
@@ -954,48 +940,24 @@ public class PlayerSetting {
         return isDisplaySize();
     }
 
-    public static void putOsdResolution(boolean value) {
-        putDisplaySize(value);
-    }
-
     public static boolean isOsdTime() {
         return isDisplayTime();
-    }
-
-    public static void putOsdTime(boolean value) {
-        putDisplayTime(value);
     }
 
     public static boolean isOsdProgress() {
         return isDisplayProgress();
     }
 
-    public static void putOsdProgress(boolean value) {
-        putDisplayProgress(value);
-    }
-
     public static boolean isOsdTraffic() {
         return isDisplayTraffic();
-    }
-
-    public static void putOsdTraffic(boolean value) {
-        putDisplayTraffic(value);
     }
 
     public static boolean isOsdMini() {
         return isDisplayMini();
     }
 
-    public static void putOsdMini(boolean value) {
-        putDisplayMini(value);
-    }
-
     public static boolean isOsdSize() {
         return isDisplaySize();
-    }
-
-    public static void putOsdSize(boolean value) {
-        putDisplaySize(value);
     }
 
     public static boolean isOsdDiagnostics() {
@@ -1057,7 +1019,4 @@ public class PlayerSetting {
         return mode >= NIGHT_MODE_AUTO && mode <= NIGHT_MODE_ALWAYS_ON ? mode : NIGHT_MODE_AUTO;
     }
 
-    public static void putNightModeDefault(int mode) {
-        Prefers.put("night_mode_default", Math.min(Math.max(mode, NIGHT_MODE_AUTO), NIGHT_MODE_ALWAYS_ON));
-    }
 }

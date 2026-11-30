@@ -45,33 +45,4 @@ public final class ExoFrameSchedulingExperimentSetting {
                 ? resolution.assignment().unit() : null;
     }
 
-    public static boolean putUnit(
-            ExoFrameSchedulingExperimentPolicy.Unit unit) {
-        ExoFrameSchedulingExperimentPolicy.AssignmentResolution current =
-                getResolution();
-        if (current.status()
-                == ExoFrameSchedulingExperimentPolicy.Status.FUTURE_SCHEMA) {
-            return false;
-        }
-        try {
-            SharedPreferences.Editor editor = Prefers.getPrefers().edit();
-            if (unit == null) {
-                editor.remove(KEY_SCHEMA);
-                editor.remove(KEY_DEVICE);
-                editor.remove(KEY_UNIT);
-            } else {
-                editor.putInt(
-                        KEY_SCHEMA,
-                        ExoFrameSchedulingExperimentPolicy.CURRENT_SCHEMA_VERSION);
-                editor.putString(
-                        KEY_DEVICE,
-                        ExoFrameSchedulingExperimentIdentity.currentDeviceDigest());
-                editor.putString(KEY_UNIT, unit.id());
-            }
-            editor.apply();
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
-    }
 }

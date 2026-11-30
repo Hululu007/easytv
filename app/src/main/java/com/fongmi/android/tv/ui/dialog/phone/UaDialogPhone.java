@@ -31,7 +31,6 @@ public class UaDialogPhone extends BaseAlertDialog {
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = LightDialog.create(requireContext(), getString(R.string.player_ua), getBinding().getRoot(), getString(R.string.dialog_positive), view -> onPositive(null, 0), getString(R.string.dialog_negative), view -> dismiss());
         initView();

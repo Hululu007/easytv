@@ -40,7 +40,6 @@ public class UaDialogTv extends BaseAlertDialog {
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = LightDialog.create(requireContext(), getString(R.string.player_ua), getBinding().getRoot());
         initView();

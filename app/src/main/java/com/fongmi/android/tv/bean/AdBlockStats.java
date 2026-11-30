@@ -196,21 +196,6 @@ public class AdBlockStats {
 
     // 增量操作方法
 
-    public void incrementTotalBlocked() {
-        this.totalBlocked++;
-    }
-
-    public void incrementSiteBlocked(String siteKey) {
-        if (siteKey == null || siteKey.isEmpty()) return;
-        Map<String, Long> map = getSiteBlocked();
-        map.put(siteKey, toLong(map.get(siteKey)) + 1);
-        this.siteBlocked = map;
-    }
-
-    public void incrementRuleCount(String ruleId) {
-        incrementBlocks(null, null, ruleId, 1, false);
-    }
-
     public void incrementBlocks(String siteKey, String pipeline, String ruleId, long count) {
         incrementBlocks(siteKey, pipeline, ruleId, count, true);
     }

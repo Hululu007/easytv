@@ -58,11 +58,6 @@ public final class InterfaceOrderStore {
     }
 
     @Nullable
-    public static Config findVodConfig(@NonNull List<Config> configs, @Nullable String url) {
-        return find(configs, url);
-    }
-
-    @Nullable
     private static Config find(@NonNull List<Config> configs, @Nullable String url) {
         if (TextUtils.isEmpty(url)) return null;
         for (Config item : configs) if (TextUtils.equals(item.getUrl(), url)) return item;

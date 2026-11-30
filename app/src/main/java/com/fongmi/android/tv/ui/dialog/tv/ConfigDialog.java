@@ -100,7 +100,6 @@ public class ConfigDialog extends BaseAlertDialog {
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         int height = Math.max(1, ResUtil.getScreenHeight(requireContext()) - ResUtil.dp2px(48));
         Dialog dialog = LightDialog.create(requireContext(), getDialogTitle(), getBinding().getRoot(), 0.95f, 0.95f, 2000, height);

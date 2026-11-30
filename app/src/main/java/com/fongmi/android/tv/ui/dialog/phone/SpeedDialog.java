@@ -31,7 +31,6 @@ public class SpeedDialog extends BaseAlertDialog {
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = LightDialog.create(requireContext(), getString(R.string.player_speed), getBinding().getRoot(), getString(R.string.dialog_positive), view -> {
             onPositive(null, 0);

@@ -88,14 +88,6 @@ public final class AppBackup {
         return name != null && (name.startsWith(PREFIX) || name.startsWith(LEGACY_PREFIX));
     }
 
-    public static File createTemp() throws IOException {
-        return createTempResult(null).getFile();
-    }
-
-    public static File createTemp(Progress progress) throws IOException {
-        return createTempResult(progress).getFile();
-    }
-
     public static CreatedBackup createTempResult(Progress progress) throws IOException {
         File file = File.createTempFile(PREFIX, SUFFIX, Path.cache());
         return new CreatedBackup(file, create(file, progress));

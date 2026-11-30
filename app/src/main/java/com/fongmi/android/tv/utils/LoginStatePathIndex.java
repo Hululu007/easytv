@@ -42,17 +42,6 @@ public final class LoginStatePathIndex {
     }
 
     /** Removes an exact path and any selected ancestors that cover it. */
-    public void removeCoveredBy(String value) {
-        String path = normalized(value);
-        if (path.isEmpty()) return;
-        String current = path;
-        while (!current.isEmpty()) {
-            paths.remove(current);
-            int slash = current.lastIndexOf('/');
-            current = slash < 0 ? "" : current.substring(0, slash);
-        }
-    }
-
     public boolean isEmpty() {
         return paths.isEmpty();
     }

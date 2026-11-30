@@ -187,13 +187,6 @@ public class EpisodePositionCache {
     /**
      * 移除某部剧的所有缓存
      */
-    public void removeVod(String siteKey, String vodId, String flag) {
-        String vodKey = buildVodKey(siteKey, vodId, flag);
-        if (cache.remove(vodKey) != null) {
-            dirty = true;
-        }
-    }
-
     /**
      * 保存到磁盘
      */

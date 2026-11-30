@@ -1360,10 +1360,6 @@ public final class LabEnv {
         return false;
     }
 
-    public static void toastError(String message) {
-        Notify.show("实验室: " + message);
-    }
-
     public interface ProgressCallback {
         void onProgress(String message);
     }

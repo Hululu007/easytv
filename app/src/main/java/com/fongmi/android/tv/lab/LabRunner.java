@@ -271,27 +271,6 @@ public final class LabRunner {
         }
     }
 
-    public static Process runShell(Context context, String shell, String key, OutputListener listener) {
-        stop(key);
-        try {
-            File cwd = LabEnv.localRoot().exists() ? LabEnv.localRoot() : context.getFilesDir();
-            ProcessBuilder builder = new ProcessBuilder("/system/bin/sh", "-c", shell);
-            builder.directory(cwd);
-            builder.redirectErrorStream(true);
-            Process process = builder.start();
-            RUNNING.put(key, process);
-            LabProcManager.updateService();
-            pump(process, key, shell, listener);
-            return process;
-        } catch (Exception e) {
-            if (listener != null) {
-                listener.onOutput("错误: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()) + "\n");
-                listener.onExit(-1);
-            }
-            return null;
-        }
-    }
-
     public static void applyEnv(Map<String, String> env, Context context, LabModels.Item item) {
         LabEnv.ensure7z(context);
         LabEnv.ensureProot(context);
@@ -579,34 +558,4 @@ public final class LabRunner {
                 .replace("{sdcard}", "/storage/emulated/0");
     }
 
-    public static List<String> tokenize(String line) {
-        List<String> tokens = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
-        boolean inSingle = false;
-        boolean inDouble = false;
-        boolean escaped = false;
-        for (int i = 0; i < line.length(); i++) {
-            char c = line.charAt(i);
-            if (escaped) {
-                current.append(c);
-                escaped = false;
-            } else if (c == '\\' && !inSingle) {
-                escaped = true;
-            } else if (c == '\'' && !inDouble) {
-                inSingle = !inSingle;
-            } else if (c == '"' && !inSingle) {
-                inDouble = !inDouble;
-            } else if (Character.isWhitespace(c) && !inSingle && !inDouble) {
-                if (current.length() > 0) {
-                    tokens.add(current.toString());
-                    current.setLength(0);
-                }
-            } else {
-                current.append(c);
-            }
-        }
-        if (escaped) current.append('\\');
-        if (current.length() > 0) tokens.add(current.toString());
-        return tokens;
-    }
 }

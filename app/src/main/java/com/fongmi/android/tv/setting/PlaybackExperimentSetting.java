@@ -63,37 +63,6 @@ public final class PlaybackExperimentSetting {
                 current.ijkEnabled()));
     }
 
-    public static synchronized void putDomainEnabled(
-            PlaybackExperimentPolicy.Domain domain,
-            boolean enabled) {
-        PlaybackExperimentPolicy.Resolution resolution = ensureInitialized();
-        if (resolution.status()
-                == PlaybackExperimentPolicy.Status.FUTURE_SCHEMA) return;
-        PlaybackExperimentPolicy.State current = resolution.state();
-        update(new PlaybackExperimentPolicy.State(
-                PlaybackExperimentPolicy.CURRENT_SCHEMA_VERSION,
-                current.enabled(),
-                domain == PlaybackExperimentPolicy.Domain.EXO
-                        ? enabled : current.exoEnabled(),
-                domain == PlaybackExperimentPolicy.Domain.MPV
-                        ? enabled : current.mpvEnabled(),
-                domain == PlaybackExperimentPolicy.Domain.IJK
-                        ? enabled : current.ijkEnabled()));
-    }
-
-    public static synchronized void rollbackToStable() {
-        PlaybackExperimentPolicy.Resolution resolution = ensureInitialized();
-        if (resolution.status()
-                == PlaybackExperimentPolicy.Status.FUTURE_SCHEMA) return;
-        PlaybackExperimentPolicy.State current = resolution.state();
-        update(new PlaybackExperimentPolicy.State(
-                PlaybackExperimentPolicy.CURRENT_SCHEMA_VERSION,
-                false,
-                current.exoEnabled(),
-                current.mpvEnabled(),
-                current.ijkEnabled()));
-    }
-
     private static PlaybackExperimentPolicy.Resolution read() {
         Map<String, ?> values;
         try {

@@ -228,14 +228,6 @@ public class PlaybackPerformanceSetting {
         return false;
     }
 
-    public static synchronized boolean rollbackRecommendedMerge() {
-        return false;
-    }
-
-    public static synchronized boolean enableRecommendedMerge() {
-        return true;
-    }
-
     public static boolean isAuto() {
         return isAuto(PlayerSetting.getPlayer());
     }
@@ -286,10 +278,6 @@ public class PlaybackPerformanceSetting {
         return Prefers.getBoolean(KEY_HIGH_BUFFER, true);
     }
 
-    public static void putHighBufferEnabled(boolean value) {
-        putCustom(KEY_HIGH_BUFFER, value, PlaybackPerformanceCatalog.BUFFER_TIME);
-    }
-
     public static boolean isBandwidthMeterEnabled() {
         ensureInitialized();
         return Prefers.getBoolean(KEY_BANDWIDTH_METER, true);
@@ -311,10 +299,6 @@ public class PlaybackPerformanceSetting {
     public static boolean isCodecAsyncQueueingEnabled() {
         ensureInitialized();
         return Prefers.getBoolean(KEY_CODEC_ASYNC_QUEUEING, true);
-    }
-
-    public static void putCodecAsyncQueueingEnabled(boolean value) {
-        putCustom(KEY_CODEC_ASYNC_QUEUEING, value, PlaybackPerformanceCatalog.CODEC_ASYNC);
     }
 
     public static boolean isVideoDurationProgressEnabled() {
@@ -386,14 +370,6 @@ public class PlaybackPerformanceSetting {
             return getMpvDv7HandlingMode() == DV7_HANDLING_HDR10;
         }
         return getDv7HandlingMode() == DV7_HANDLING_HDR10;
-    }
-
-    public static void putDv7Hdr10FallbackEnabled(boolean value) {
-        if (PlayerSetting.getPlayer() == PlayerSetting.MPV) {
-            putMpvDv7HandlingMode(value ? DV7_HANDLING_HDR10 : DV7_HANDLING_P81);
-        } else {
-            putDv7HandlingMode(value ? DV7_HANDLING_HDR10 : DV7_HANDLING_P81);
-        }
     }
 
     public static int getDv7HandlingMode() {

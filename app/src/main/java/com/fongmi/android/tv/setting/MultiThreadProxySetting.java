@@ -36,11 +36,6 @@ public final class MultiThreadProxySetting {
         return Prefers.getString(DOMAIN_RULES);
     }
 
-    public static ProxyRuntimeConfigValidator.Result validateStored() {
-        return ProxyRuntimeConfigValidator.validate(
-                ProxyRuntimeConfigCodec.decode(Prefers.getPrefers().getAll()));
-    }
-
     public static void put(ProxyRuntimeConfig config) {
         ProxyRuntimeConfigValidator.requireValid(config);
         SharedPreferences.Editor editor = Prefers.getPrefers().edit();

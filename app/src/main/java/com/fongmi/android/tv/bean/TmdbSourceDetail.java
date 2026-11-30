@@ -106,18 +106,6 @@ public final class TmdbSourceDetail {
         return intValue("runtime", 0);
     }
 
-    public JsonArray episodeRunTime() {
-        return array("episode_run_time");
-    }
-
-    public int numberOfSeasons() {
-        return intValue("number_of_seasons", 0);
-    }
-
-    public int numberOfEpisodes() {
-        return intValue("number_of_episodes", 0);
-    }
-
     @Nullable
     public JsonObject images() {
         return object("images");
@@ -163,15 +151,6 @@ public final class TmdbSourceDetail {
     }
 
     @Nullable
-    public JsonObject contentRatings() {
-        return object("content_ratings");
-    }
-
-    @Nullable
-    public JsonObject releaseDates() {
-        return object("release_dates");
-    }
-
     public String string(String field) {
         if (!FIELDS.contains(field)) return "";
         JsonElement value = detail.get(field);

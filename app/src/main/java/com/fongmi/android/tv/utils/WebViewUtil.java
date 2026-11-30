@@ -33,11 +33,6 @@ public class WebViewUtil {
         }
     }
 
-    public static String spoof() {
-        PackageManager pm = AppContext.current().context().getPackageManager();
-        return BROWSER_PACKAGES.stream().filter(packageName -> installed(pm, packageName)).findFirst().orElse(SYSTEM_SETTINGS_PACKAGE);
-    }
-
     public static boolean support() {
         try {
             CookieManager.getInstance();

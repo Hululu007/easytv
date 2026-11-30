@@ -93,10 +93,6 @@ public class Task {
         return largeExecutor.submit(task);
     }
 
-    public static Future<?> submitRecommendation(Runnable task) {
-        return recommendationExecutor.submit(task);
-    }
-
     public static void execute(Runnable task) {
         executor.execute(task);
     }

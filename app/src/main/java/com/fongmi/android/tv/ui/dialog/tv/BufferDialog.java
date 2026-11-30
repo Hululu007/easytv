@@ -36,7 +36,6 @@ public class BufferDialog extends BaseAlertDialog {
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = LightDialog.create(requireContext(), getString(com.fongmi.android.tv.R.string.player_buffer), getBinding().getRoot());
         initView();

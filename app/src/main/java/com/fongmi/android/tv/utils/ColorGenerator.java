@@ -58,7 +58,4 @@ public class ColorGenerator {
         return PALETTE_400.get((key.hashCode() & Integer.MAX_VALUE) % PALETTE_400.size());
     }
 
-    public static int get700(String key) {
-        return PALETTE_700.get((key.hashCode() & Integer.MAX_VALUE) % PALETTE_700.size());
-    }
 }

@@ -103,10 +103,6 @@ public class Setting {
     public static final int DETAIL_INTERACTION_SYSTEM = 0;
     public static final int INTRO_SKIP_OFF = 0;
     public static final int INTRO_SKIP_AUTO = 1;
-    public static final int INTRO_SKIP_CONFIRM = 2;
-    public static final int INTERFACE_FAILOVER_OFF = InterfaceFailoverPolicy.OFF;
-    public static final int INTERFACE_FAILOVER_AUTO = InterfaceFailoverPolicy.AUTO;
-    public static final int INTERFACE_FAILOVER_CONFIRM = InterfaceFailoverPolicy.CONFIRM;
     public static final int INTRO_SKIP_KIND_RECAP = 1;
     public static final int INTRO_SKIP_KIND_INTRO = 1 << 1;
     public static final int INTRO_SKIP_KIND_OUTRO = 1 << 2;
@@ -198,10 +194,6 @@ public class Setting {
 
     public static String getHot() {
         return Prefers.getString("hot");
-    }
-
-    public static void putHot(String hot) {
-        Prefers.put("hot", hot);
     }
 
     public static String getHotTv() {
@@ -364,10 +356,6 @@ public class Setting {
 
     public static int getSiteMode() {
         return Prefers.getInt("site_mode");
-    }
-
-    public static void putSiteMode(int mode) {
-        Prefers.put("site_mode", mode);
     }
 
     public static int getSyncMode() {
@@ -722,11 +710,6 @@ public class Setting {
         return Prefers.getString("shell_proxy_rules");
     }
 
-    public static void putShellProxyRules(String rules) {
-        Prefers.put("shell_proxy_rules", rules);
-        ProxySetting.apply();
-    }
-
     public static void putShellProxyConfig(String url, String rules) {
         Prefers.put("shell_proxy_url", url);
         Prefers.put("shell_proxy_rules", rules);
@@ -738,26 +721,12 @@ public class Setting {
         return Prefers.getString("shell_proxy_url");
     }
 
-    public static void putShellProxyUrl(String url) {
-        Prefers.put("shell_proxy_url", url);
-        ProxySetting.apply();
-    }
-
     public static String getShellProxyHosts() {
         return Prefers.getString("shell_proxy_hosts", "*");
     }
 
-    public static void putShellProxyHosts(String hosts) {
-        Prefers.put("shell_proxy_hosts", hosts);
-        ProxySetting.apply();
-    }
-
     public static boolean getUpdate() {
         return Prefers.getBoolean("update", true);
-    }
-
-    public static void putUpdate(boolean update) {
-        Prefers.put("update", update);
     }
 
     public static String getUpdateSource() {
@@ -907,10 +876,6 @@ public class Setting {
         return Prefers.getBoolean("theme_color_enabled");
     }
 
-    public static void putThemeColorEnabled(boolean enabled) {
-        Prefers.put("theme_color_enabled", enabled);
-    }
-
     public static int getWallColor() {
         return Prefers.getInt("wall_color", 0);
     }
@@ -1055,10 +1020,6 @@ public class Setting {
         return clampTmdbModel(Prefers.getInt("tmdb_model", TMDB_MODEL_NATIVE));
     }
 
-    public static void putTmdbModel(int model) {
-        Prefers.put("tmdb_model", clampTmdbModel(model));
-    }
-
     private static int clampTmdbModel(int model) {
         return model == TMDB_MODEL_NATIVE ? TMDB_MODEL_NATIVE : TMDB_MODEL_NATIVE;
     }
@@ -1072,11 +1033,6 @@ public class Setting {
         }
         int mode = clampDetailInteractionMode(Prefers.getInt("detail_interaction_mode", DETAIL_INTERACTION_ORIGINAL));
         return mode == DETAIL_INTERACTION_SYSTEM && !isTmdbEnabled() ? DETAIL_INTERACTION_ORIGINAL : mode;
-    }
-
-    public static void putDetailInteractionMode(int mode) {
-        int value = clampDetailInteractionMode(mode);
-        putDetailOpenMode(value == DETAIL_INTERACTION_ORIGINAL ? DETAIL_OPEN_DIRECT : DETAIL_OPEN_ORIGINAL_ENHANCED);
     }
 
     private static int clampDetailInteractionMode(int mode) {
@@ -1146,10 +1102,6 @@ public class Setting {
     }
 
     @Deprecated
-    public static void putAiRecommendation(boolean enabled) {
-        putPersonalRecommendation(enabled);
-    }
-
     private static int clampTmdbMatchMode(int mode) {
         if (mode == TMDB_MATCH_STRICT || mode == TMDB_MATCH_SMART || mode == TMDB_MATCH_STRICT_DIALOG || mode == TMDB_MATCH_SMART_DIALOG) return mode;
         return TMDB_MATCH_SMART;
@@ -1157,10 +1109,6 @@ public class Setting {
 
     public static boolean isTmdbDetailBackdropSlide() {
         return Prefers.getBoolean("tmdb_detail_backdrop_slide", true);
-    }
-
-    public static void putTmdbDetailBackdropSlide(boolean enabled) {
-        Prefers.put("tmdb_detail_backdrop_slide", enabled);
     }
 
     public static boolean isTmdbDetailPage() {
@@ -1240,17 +1188,6 @@ public class Setting {
 
     public static boolean isCinemaDetailPage() {
         return isTmdbDetailPage() && isTmdbCinemaStyle();
-    }
-
-    public static void putSearchDetailPage(boolean enabled) {
-        putDetailOpenMode(enabled ? DETAIL_OPEN_ENHANCED : DETAIL_OPEN_DIRECT);
-    }
-
-    public static int nextDetailOpenMode() {
-        int[] modes = {DETAIL_OPEN_ORIGINAL_ENHANCED, DETAIL_OPEN_FUSION, DETAIL_OPEN_ENHANCED, DETAIL_OPEN_PLAYER, DETAIL_OPEN_DIRECT};
-        int mode = getDetailOpenMode();
-        for (int i = 0; i < modes.length; i++) if (modes[i] == mode) return modes[(i + 1) % modes.length];
-        return DETAIL_OPEN_ORIGINAL_ENHANCED;
     }
 
     private static int clampDetailOpenMode(int mode) {
@@ -1577,20 +1514,12 @@ public class Setting {
         return getIntroSkipMode() != INTRO_SKIP_OFF;
     }
 
-    public static void putAutoSkipIntroOutro(boolean enabled) {
-        putIntroSkipMode(enabled ? INTRO_SKIP_AUTO : INTRO_SKIP_OFF);
-    }
-
     /**
      * 允许跳过的片段类型位掩码。默认回顾 + 片头 + 片尾，预告不默认开——预告在片尾之后，
      * 跳掉它等于直接进下一集，属于更激进的行为，让用户自己选。
      */
     public static int getIntroSkipKinds() {
         return Prefers.getInt("intro_skip_kinds", INTRO_SKIP_KIND_DEFAULT);
-    }
-
-    public static void putIntroSkipKinds(int kinds) {
-        Prefers.put("intro_skip_kinds", kinds & INTRO_SKIP_KIND_ALL);
     }
 
     public static boolean isIntroSkipKindEnabled(int kind) {

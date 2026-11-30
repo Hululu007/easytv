@@ -77,12 +77,6 @@ public class RuleHitRecord {
 
     // 增量操作方法
 
-    public void recordHit(String host) {
-        this.hitCount++;
-        this.lastHitAt = System.currentTimeMillis();
-        addRecentHost(host);
-    }
-
     private void addRecentHost(String host) {
         if (host == null || host.isEmpty()) return;
         List<String> list = getRecentBlockedHosts();

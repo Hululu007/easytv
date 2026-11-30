@@ -248,56 +248,28 @@ public class DanmakuSetting {
         return Prefers.getBoolean("danmaku_show_scroll", true);
     }
 
-    public static void putShowScroll(boolean value) {
-        Prefers.put("danmaku_show_scroll", value);
-    }
-
     public static boolean isShowTop() {
         return Prefers.getBoolean("danmaku_show_top", true);
-    }
-
-    public static void putShowTop(boolean value) {
-        Prefers.put("danmaku_show_top", value);
     }
 
     public static boolean isShowBottom() {
         return Prefers.getBoolean("danmaku_show_bottom", true);
     }
 
-    public static void putShowBottom(boolean value) {
-        Prefers.put("danmaku_show_bottom", value);
-    }
-
     public static boolean isShowReverse() {
         return Prefers.getBoolean("danmaku_show_reverse", true);
-    }
-
-    public static void putShowReverse(boolean value) {
-        Prefers.put("danmaku_show_reverse", value);
     }
 
     public static boolean isShowPositioned() {
         return Prefers.getBoolean("danmaku_show_positioned", true);
     }
 
-    public static void putShowPositioned(boolean value) {
-        Prefers.put("danmaku_show_positioned", value);
-    }
-
     public static boolean isShowSubtitle() {
         return Prefers.getBoolean("danmaku_show_subtitle", true);
     }
 
-    public static void putShowSubtitle(boolean value) {
-        Prefers.put("danmaku_show_subtitle", value);
-    }
-
     public static boolean isShowSpecial() {
         return Prefers.getBoolean("danmaku_show_special", true);
-    }
-
-    public static void putShowSpecial(boolean value) {
-        Prefers.put("danmaku_show_special", value);
     }
 
     /**
@@ -379,17 +351,6 @@ public class DanmakuSetting {
         putDurationMs(config.durationMs);
         putFixedDurationMs(config.fixedDurationMs);
         putTimeOffsetMs(config.timeOffsetMs);
-    }
-
-    public static void resetDensity() {
-        putMaxOnScreen(getDefaultMaxOnScreen());
-        putScrollAreaRatio(getDefaultScrollAreaRatio());
-        DanmakuConfig config = DanmakuConfig.DEFAULT;
-        putScrollGapRatio(config.scrollGapRatio);
-        putLineSpacing(config.lineSpacing);
-        putMaxScrollLines(config.maxScrollLines);
-        putMaxTopLines(config.maxTopLines);
-        putMaxBottomLines(config.maxBottomLines);
     }
 
     public static void resetDisplay() {

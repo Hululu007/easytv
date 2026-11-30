@@ -513,19 +513,4 @@ public class AiConfig {
         return new String[]{DEFAULT_RECOMMEND_PROMPT, LEGACY_RECOMMEND_PROMPT_V2, LEGACY_RECOMMEND_PROMPT_V1};
     }
 
-    public static String[] systemTitleExtractionPromptsForCache() {
-        return new String[]{DEFAULT_TITLE_EXTRACTION_PROMPT, LEGACY_TITLE_EXTRACTION_PROMPT_V1};
-    }
-
-    public static String[] systemViewingReportPromptsForCache() {
-        return new String[]{DEFAULT_VIEWING_REPORT_PROMPT, LEGACY_VIEWING_REPORT_PROMPT_V1};
-    }
-
-    public static String[] systemAdDetectionPromptsForCache() {
-        return new String[]{DEFAULT_AD_DETECTION_PROMPT};
-    }
-
-    public static String[] systemGroupRulePromptsForCache() {
-        return new String[]{DEFAULT_GROUP_RULE_PROMPT, LEGACY_GROUP_RULE_PROMPT_V1};
-    }
 }

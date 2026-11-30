@@ -73,7 +73,4 @@ public class LiveSetting {
         putListStyle(classic ? LIST_STYLE_CLASSIC : LIST_STYLE_GLASS);
     }
 
-    public static void toggleListStyle() {
-        putListStyle(isListStyleClassic() ? LIST_STYLE_GLASS : LIST_STYLE_CLASSIC);
-    }
 }

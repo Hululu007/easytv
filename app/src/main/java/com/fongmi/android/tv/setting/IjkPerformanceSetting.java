@@ -82,11 +82,6 @@ public final class IjkPerformanceSetting {
         return value <= 4 ? 4 : value <= 8 ? 8 : 15;
     }
 
-    public static void putBufferMb(int value) {
-        Prefers.put(KEY_BUFFER_MB, value <= 4 ? 4 : value <= 8 ? 8 : 15);
-        PlaybackPerformanceSetting.markOverride(PlaybackPerformanceCatalog.IJK_BUFFER);
-    }
-
     public static boolean isPacketBuffering() {
         return Prefers.getBoolean(KEY_PACKET_BUFFERING, true);
     }

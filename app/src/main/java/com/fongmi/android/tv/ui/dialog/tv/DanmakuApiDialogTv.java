@@ -37,7 +37,6 @@ public class DanmakuApiDialogTv extends BaseAlertDialog {
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = LightDialog.create(requireContext(), getString(R.string.danmaku_api), getBinding().getRoot());
         initView();

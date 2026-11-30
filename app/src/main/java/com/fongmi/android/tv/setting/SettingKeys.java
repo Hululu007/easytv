@@ -51,7 +51,6 @@ public final class SettingKeys {
 
     public static final String DRIVE_CHECK = "drive_check";
     public static final String SHELL_PROXY = "shell_proxy";
-    public static final String SITE_HEALTH_SORT = "site_health_sort";
     public static final String WEB_HOME_EXTENSION = "web_home_extension";
     public static final String UPDATE = "update";
     public static final String ADBLOCK_ENABLED = "adblock";

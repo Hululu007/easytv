@@ -42,7 +42,6 @@ public class RestoreDialogTv extends BaseAlertDialog implements RestoreAdapterTv
     }
 
     @Override
-    @NonNull
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = LightDialog.create(requireContext(), getString(R.string.restore_select), getBinding().getRoot());
         initView();

@@ -79,14 +79,6 @@ public final class TmdbProxy {
         return normalizeConfig(text);
     }
 
-    public static String valueForImageInput(String value) {
-        String text = value == null ? "" : value.trim();
-        for (Option option : IMAGE_OPTIONS) {
-            if (option.label.equals(text)) return option.value;
-        }
-        return normalizeImageConfig(text);
-    }
-
     public static String displayImage(String value) {
         String normalized = normalizeImageConfig(value);
         for (Option option : IMAGE_OPTIONS) {
@@ -198,14 +190,6 @@ public final class TmdbProxy {
             if (option.label.equals(text)) return option.value;
         }
         return normalizeConfig(text);
-    }
-
-    public static String displayFor(String value, List<Option> options) {
-        String normalized = normalizeConfig(value);
-        for (Option option : options) {
-            if (option.value.equals(normalized)) return option.label;
-        }
-        return normalized;
     }
 
     /** 兼容旧版 proxyBase 配置：旧配置仍可解析，但新 UI 不再生成该字段。 */

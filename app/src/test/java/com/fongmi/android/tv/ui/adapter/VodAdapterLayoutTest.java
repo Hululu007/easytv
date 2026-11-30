@@ -207,13 +207,6 @@ public class VodAdapterLayoutTest {
         return Path.of("src", "main", "java");
     }
 
-    private static Path findMobileJavaPath() {
-        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
-        // 这里返回 main 根，真正的按侧选择由 resolveSidePhone 完成。
-        Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
-    }
-
     /**
      * 先按原名找，找不到再试加 Phone 后缀的版本（c6 拆名的产物）。
      * 只用于测试读取源码，两个候选都基于 app/src/main/java。
@@ -230,12 +223,6 @@ public class VodAdapterLayoutTest {
         return direct;
     }
 
-
-    private static Path findMobileResPath() {
-        Path moduleRelative = Path.of("src", "main", "res");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("src", "mobile", "res");
-    }
 
     private static Path findMainResPath() {
         Path moduleRelative = Path.of("src", "main", "res");

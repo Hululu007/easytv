@@ -125,16 +125,6 @@ public class TmdbSourceDialogLayoutTest {
     }
 
     /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
-    private static Path findFlavorJavaPath(String flavor) {
-        return Path.of("src", "main", "java");
-    }
-
-    private static Path findFlavorResPath(String flavor) {
-        Path moduleRelative = Path.of("src", flavor, "res");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("src", flavor, "res");
-    }
-
     private static Path findMainResPath() {
         Path moduleRelative = Path.of("src", "main", "res");
         if (Files.exists(moduleRelative)) return moduleRelative;

@@ -4053,12 +4053,6 @@ public class VideoActivityLayoutTest {
     }
 
 
-    private static Path findLeanbackResPath() {
-        Path moduleRelative = Path.of("src", "main", "res");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("src", "leanback", "res");
-    }
-
     // 4.6-c6：两个 flavour 源集合并进 main，两侧实现改名为 XxxTv / XxxPhone。
     /**
      * 两侧实现在 c6 后是两个独立类，但源文件相对路径同名；{@link #phoneSrc}/{@link #tvSrc}

@@ -95,13 +95,6 @@ public class SiteDialogLayoutTest {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
-    private static Path findLeanbackJavaPath() {
-        // 4.6-c6：flavour 源集已合并进 main，两侧实现改名为 XxxTv / XxxPhone。
-        // 这里返回 main 根，真正的按侧选择由 resolveSideTv 完成。
-        Path moduleRelative = Path.of("src", "main", "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "java");
-    }
-
     /**
      * 先按原名找，找不到再试加 Tv 后缀的版本（c6 拆名的产物）。
      * 只用于测试读取源码，两个候选都基于 app/src/main/java。
@@ -119,11 +112,6 @@ public class SiteDialogLayoutTest {
     }
 
 
-    private static Path findLeanbackLayoutPath() {
-        Path moduleRelative = Path.of("src", "main", "res", "layout");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("src", "leanback", "res", "layout");
-    }
     private static Path mainLayoutDir() {
         Path moduleRelative = Path.of("src", "main", "res", "layout");
         if (Files.exists(moduleRelative)) return moduleRelative;

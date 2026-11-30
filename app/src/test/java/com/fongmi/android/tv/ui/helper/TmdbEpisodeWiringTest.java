@@ -172,8 +172,4 @@ public class TmdbEpisodeWiringTest {
         return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", "main", "res");
     }
 
-    private static Path flavorJava(String flavor) {
-        Path moduleRelative = Path.of("src", flavor, "java");
-        return Files.exists(moduleRelative) ? moduleRelative : Path.of("src", flavor, "java");
-    }
 }

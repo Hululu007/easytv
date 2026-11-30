@@ -51,7 +51,4 @@ public class UpdateDialogChannelVisibilityTest {
     }
 
     /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
-    private static Path findFlavorJavaPath(String flavor) {
-        return Path.of("src", "main", "java");
-    }
 }

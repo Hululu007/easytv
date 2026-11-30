@@ -119,12 +119,6 @@ public class SearchScopePopupLayoutTest {
         return Path.of("src", "leanback", "res");
     }
 
-    private static Path findJavaPath() {
-        Path moduleRelative = Path.of("src", "main", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("src", "mobile", "java");
-    }
-
     /**
      * 两个搜索下拉面板的底色与文字必须同时满足正文对比度。
      *

@@ -1293,10 +1293,6 @@ public class TmdbUIAdapterTest {
     }
 
     /** c6 后 flavour 目录并入 main，同名类改成 XxxTv/XxxPhone；后缀重试交给 resolveForSide。 */
-    private static Path findFlavorJavaPath(String flavor) {
-        return Path.of("src", "main", "java");
-    }
-
     private static void assertEpisodeMetadataEventMerge(String flavor) throws Exception {
         Path sourcePath = SourcePaths.resolveForSide(String.join("/", "com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"), flavor);
         String source = Files.readString(sourcePath, StandardCharsets.UTF_8);

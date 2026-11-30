@@ -196,3 +196,76 @@ utils -> update                 无回边
     这是比抽任何一个 266 行小包都高价值的一步。
 2. 但 `bean` 内含 `App` 依赖与 Room 实体，必须先做 `App` 解耦 ——
     那是 ADR-0009 的收尾工作，不是模块抽取。
+
+---
+
+# 七、`VideoActivityTv` / `VideoActivityPhone` 的 1,599 行重复为什么不能机械提取（2026-12-01 追加）
+
+ADR-0026 把「大文件状态对象化 ~20,000 行」列为 `main ≤ 360,000` 的最大单项。
+本批实测了其中最大的一对，结论：**重复是真的，但提取的前提条件不成立。**
+
+## 7.1 重复规模（实测）
+
+```
+VideoActivityTv.java    13,245 行，749 个方法
+VideoActivityPhone.java 11,948 行，906 个方法
+共同方法名：474 个
+其中方法体逐字相同：263 个，合计 1,599 行
+```
+
+1,599 行是真实可回收量 —— 如果能把其中一份删掉。
+
+## 7.2 为什么不能删
+
+先用「不出现 `this.` / `mXxx` 字段」当启发式筛出 138 个「疑似纯静态」方法（561 行），
+逐个看方法体后发现**这个启发式是错的**：
+
+```java
+private String getTmdbVodPic() {                     // "无 this." -> 被判为纯静态
+    return Objects.toString(getIntent().getStringExtra("tmdb_vod_pic"), "");
+}                                                    // 但 getIntent() 是 Activity 实例方法
+private boolean isAutoMode() {
+    return autoMode;                                 // autoMode 是隐式 this.autoMode
+}
+private Flag findPreferredFlag(List<Flag> flags, String episodeUrl) {
+    FlagPreferenceCache.FlagPreference preference = FlagPreferenceCache.get().get(getKey(), getId());
+    ...                                              // getKey() / getId() 都是实例方法
+}
+```
+
+**没有 `this.` 前缀不等于不依赖实例状态。** 这 138 个全部依赖隐式 `this`。
+
+## 7.3 两个类的上下文差异
+
+| 项 | `VideoActivityTv` | `VideoActivityPhone` |
+|---|---|---|
+| 基类 | `PlaybackActivity` | `PlaybackActivity` |
+| 实现接口数 | **13** | **17** |
+| 各自独有的接口 | `FlagAdapterTv`/`EpisodeAdapterTv`/`ControlDialogTv` 等 Tv 版 | `DanmakuDialog.Host`、`PluginSurface.ImmersiveAware`、`InfoDialog.Listener` 等 |
+| 共有接口 | `Clock.Callback`、`TrackDialog.Listener`、`QualityAdapter.OnClickListener`、`CastDialog.Listener`、`SubtitlePlaybackSession.Host`、`NovelReaderHost` 等 | 同左 |
+
+两类的字段、内部适配器类型（`FlagAdapterTv` vs `FlagAdapterPhone`）、回调签名都不同。
+那 263 个「逐字相同」的方法，其相同性来自**它们调用的成员恰好同名同签名**，
+而不是它们不依赖上下文。
+
+## 7.4 结论
+
+**机械提取（把重复方法搬到共享父类/工具类）需要先做状态对象化**——即把
+`autoMode`、`getKey()`、`getIntent()` 依赖的那些状态从 Activity 里抽成显式对象，
+再让方法接受那个对象。那是主方案 §4.6「垂直切片 + 状态下沉」的完整工作量，
+不是「删一份重复」。
+
+这与 ADR-0025 记录的是同一类判断错误：**「看起来能机械处理」的东西，
+在真实依赖图前不成立。**
+
+## 7.5 对 `main ≤ 360,000` 的影响
+
+ADR-0026 把「大文件状态对象化 ~20,000 行」列为第一项来源。本节证明**这一项的真实
+前置条件是阶段 6 的状态对象化**，不是本轮的清理。因此：
+
+- `main ≤ 360,000` 仍然是正确的目标（它本来就写着「上述五项各按其自身 ADR 完成」）；
+- 但**本轮的先验概率应当下调**：A 线抽模块与 B 线去重能贡献的，
+  大约是本 ADR 表格里的「剩余重复 helper / 死代码 ~5,000」那一行，
+  而不是前两行的 28,000。
+
+**这是对 ADR-0026 的一个补正，不是推翻**：目标不变，回收的时间分布要重新理解。

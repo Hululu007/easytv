@@ -1,0 +1,35 @@
+plugins {
+    alias libs.plugins.android.library
+}
+
+android {
+    namespace = 'com.fongmi.android.tv.impl'
+
+    compileSdk libs.versions.compileSdk.get().toInteger()
+
+    defaultConfig {
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    // 本模块只有回调接口，没有任何 com.fongmi.android.tv.* 依赖（见 ADR-0028）。
+    // 下面这些是接口签名里出现的外部类型：
+    //   NewPipeImpl           -> NewPipeExtractor 的 Downloader/Request/Response
+    //   PermissionCallback    -> PermissionX 的 ChainTask/ExplainScope/ForwardScope
+    //   Callback / CustomTarget -> Glide 的 Transition，以及 OkHttp 的回调类型
+    api libs.annotation
+    api libs.bundles.okhttp
+    api libs.newpipeextractor
+    api libs.permissionx
+    api libs.bundles.glide
+    api project(':catvod')
+    coreLibraryDesugaring libs.desugar
+}

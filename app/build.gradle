@@ -203,6 +203,7 @@ dependencies {
     implementation project(':catvod')
     implementation project(':chaquo')
     implementation project(':core')
+    implementation project(':device')
     implementation project(':exception')
     implementation project(':nodejs')
     implementation project(':quickjs')

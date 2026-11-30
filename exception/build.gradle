@@ -1,0 +1,27 @@
+plugins {
+    alias libs.plugins.android.library
+}
+
+android {
+    namespace = 'com.fongmi.android.tv.exception'
+
+    compileSdk libs.versions.compileSdk.get().toInteger()
+
+    defaultConfig {
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    // ExtractException(@Nullable String) 的签名引用 androidx.annotation.Nullable。
+    // api 而非 implementation：注解出现在公开构造签名上，消费者编译时需要它。
+    api libs.annotation
+    coreLibraryDesugaring libs.desugar
+}

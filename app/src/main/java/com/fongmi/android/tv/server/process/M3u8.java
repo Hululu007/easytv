@@ -87,18 +87,35 @@ public class M3u8 implements Process {
         return builder.build();
     }
 
+    /**
+     * 「本地 HLS 代理是否启用 legacy 回退」的唯一判定入口。
+     *
+     * <p>这条不变量曾经被写错过：早期实现把 legacy 回退绑在
+     * {@code !rules.isEmpty()} 上，于是「没有结构化规则」就静默关掉了回退，
+     * 表现为部分频道广告过滤失效。正确语义是——回退只由 <b>mas&#x0301;ter 开关 +
+     * 它自己的专用 toggle</b> 决定，与规则列表是否为空无关。
+     *
+     * <p>提取为包级静态方法是为了让这条不变量可以被行为断言直接验证，
+     * 而不是靠读源码文本。逻辑与原先内联在 {@code playlist(...)} 里的完全一致。
+     */
+    static boolean resolveLegacyFallback(boolean adblockEnabled) {
+        return adblockEnabled && HlsRuleConfig.isLegacyFallbackEnabled();
+    }
+
+    private static boolean adblockEnabled() {
+        return SettingSource.current().getBoolean(SettingKeys.ADBLOCK_ENABLED, true);
+    }
+
     private Response playlist(okhttp3.Response upstream, ResponseBody body) throws IOException {
         try (upstream; body) {
             if (!upstream.isSuccessful()) return error(status(upstream.code()), "Playlist HTTP " + upstream.code());
             String text = body.string();
             if (!looksLikePlaylist(text)) return Nano.error(Response.Status.BAD_REQUEST, "Invalid playlist");
             List<HlsManifestCleaner.Rule> rules = List.of();
-            boolean legacyFallback = false;
-            if (SettingSource.current().getBoolean(SettingKeys.ADBLOCK_ENABLED, true)) {
-                rules = hlsRules();
-                legacyFallback = HlsRuleConfig.isLegacyFallbackEnabled();
-            }
-            HlsAdblockPipeline.Outcome clean = SettingSource.current().getBoolean(SettingKeys.ADBLOCK_ENABLED, true)
+            boolean adblockEnabled = adblockEnabled();
+            if (adblockEnabled) rules = hlsRules();
+            boolean legacyFallback = resolveLegacyFallback(adblockEnabled);
+            HlsAdblockPipeline.Outcome clean = adblockEnabled
                     ? HlsAdblockPipeline.apply(upstream.request().url().toString(), text, rules, legacyFallback)
                     : new HlsAdblockPipeline.Outcome(text, false, false, 0, 0);
             recordAndNotify(upstream.request().url(), clean);

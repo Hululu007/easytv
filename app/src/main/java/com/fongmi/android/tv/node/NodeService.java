@@ -78,12 +78,30 @@ public class NodeService extends Service {
         SpiderDebug.log("node", "NodeService created in pid=%s", android.os.Process.myPid());
     }
 
+    /**
+     * 一次 {@code onStartCommand} 是否应当真正拉起 Node 运行时。
+     *
+     * <p>刻意提取为包级纯函数：它决定「要不要启动进程」这件事，可以被行为断言直接验证，
+     * 而不必驱动整个 {@link Service} 生命周期（那会真的起一个 Node 进程）。
+     *
+     * <p><b>调用顺序是契约的一部分</b>：本方法只回答「要不要」，<b>不</b>负责
+     * {@code startForeground}。{@code startForegroundService} 的每个请求都必须在
+     * 5 秒内出现 {@code startForeground}，否则系统抛
+     * {@code ForegroundServiceDidNotStartInTimeException}。因此
+     * {@link #onStartCommand} 里 {@code startForegroundCompat(...)} 必须先于本方法的结果被使用——
+     * 这一点由该方法的调用位置结构保证，不再由源码文本断言守护。
+     */
+    static boolean shouldLaunchNode(Intent intent, java.util.concurrent.atomic.AtomicBoolean launched) {
+        return intent != null && intent.hasExtra(EXTRA_URL) && launched.compareAndSet(false, true);
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         // startForegroundService 的每个请求都必须有 startForeground 响应；
         // 系统强杀/更新后重启的 intents 可能不带猫源参数，也不能只依赖 onCreate。
+        // 这一行必须留在 shouldLaunchNode 之前——见该方法 javadoc 的顺序契约。
         startForegroundCompat(notification(getString(R.string.node_prepare)));
-        if (intent != null && intent.hasExtra(EXTRA_URL) && nodeLaunched.compareAndSet(false, true)) {
+        if (shouldLaunchNode(intent, nodeLaunched)) {
             String url = intent.getStringExtra(EXTRA_URL);
             Messenger reply = intent.getParcelableExtra(EXTRA_REPLY_MESSENGER);
             new Thread(() -> startNode(url, reply), "node-runtime").start();

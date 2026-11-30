@@ -348,6 +348,8 @@ public class ExoUtil {
         };
     }
 
+    static boolean shouldEnableAdblock(boolean a, boolean b) { return a && b; }
+
     public static MediaItem getMediaItem(PlaySpec spec, int decode) {
         return getMediaItem(spec, decode, spec.getKey());
     }
@@ -358,7 +360,7 @@ public class ExoUtil {
         builder.setDrmConfiguration(buildDrmConfig(spec.getDrm()));
         builder.setRequestMetadata(buildRequestMetadata(spec));
         builder.setMediaMetadata(spec.getMetadata());
-        builder.setAdblock(SettingSource.current().getBoolean(SettingKeys.ADBLOCK, true) && HlsRuleConfig.isLegacyFallbackEnabled());
+        builder.setAdblock(shouldEnableAdblock(SettingSource.current().getBoolean(SettingKeys.ADBLOCK, true), HlsRuleConfig.isLegacyFallbackEnabled()));
         builder.setMimeType(spec.getFormat());
         builder.setImageDurationMs(15000);
         builder.setMediaId(mediaId == null || mediaId.isEmpty() ? spec.getKey() : mediaId);

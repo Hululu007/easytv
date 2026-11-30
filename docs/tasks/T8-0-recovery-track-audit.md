@@ -130,3 +130,69 @@ REVIEW (non-private, zero references):   663 symbol(s) in 221 file(s)
    需要一起改，因为当前 drift +2,400 的回收承诺正是以 450,000 为锚。
 3. 在此之前，B 线继续做口径中性的回收（死代码、重复合并），A 线继续抽模块——
    两条线都真实有效，只是不能承诺 450k。
+
+---
+
+# 六、第二梯队 5 个叶子为什么一个都没抽成（实测）
+
+T7-0 §4.2 列出 5 个「各只有 1 条出边」的候选。本轮实测了两个，
+结论一致：**它们的出边不是一条边，而是一条通往 16k+ 行主体的边。**
+
+## 6.1 `impl`（15 文件 266 行）—— 没有回边，但被 `bean` 卡住
+
+好消息：`bean → impl` 的回边**根本不存在**，不需要任何去环手法。
+
+实测依赖：
+
+```
+impl -> bean : Config, Live, Site, Value   （4 个类型，各被 1 个文件引用）
+impl -> 其他 tv 包 : 无
+bean -> impl : 无
+```
+
+坏消息：`impl` 要独立，必须先有 `:bean` 模块；而 `bean` 是 93 文件 16,471 行，
+其类型依赖 `App`、Room（`@Entity`/`@PrimaryKey`）、Gson。搬它不在本轮范围
+（指令 §4 明确禁止）。
+
+**唯一不需要动 bean 的路径**：把这 4 个 bean 类型下沉到 `:core`。但 `Site` 565 行、
+`Config` 500 行、`Live` 437 行、`Value` 127 行，合计 1,629 行，且都带 Room 注解 ——
+下沉等于新建一个 `:bean` 雏形，与「禁止为了能抽而搬 bean」的精神冲突。
+
+## 6.2 `update`（12 文件 795 行）—— 出边是 `App` + `utils`
+
+```
+update -> App.post(...)         6 处（HttpUpdateTransfer 3、OciUpdateTransfer 3）
+update -> utils.Task.submit     2 处
+update -> utils.GithubProxy     2 处
+utils -> update                 无回边
+```
+
+`App.post` 是 ADR-0009 明令禁止在模块内使用的静态服务定位器；
+`Task` / `GithubProxy` 在 `utils`（84 文件 15,647 行）。
+
+要抽 `update` 必须先做两件事：把 `App.post` 换成注入的执行器、把 `Task` 与
+`GithubProxy` 下沉到 `:core`。这两件都是「为抽模块而改生产代码语义」，
+不属于本轮的「零行为变化」约束。
+
+## 6.3 结论：第二梯队的真实前置条件
+
+| 候选 | 出边（名义） | 出边实际指向 | 前置条件 |
+|---|---|---|---|
+| `impl` | 1（→bean） | bean 的 4 个类型（1,629 行，带 Room） | 先有 `:bean`，或下沉那 4 个类型 |
+| `update` | 1（→utils） | `App`（6 处静态调用）+ `utils` 的 2 个类 | 先解 `App.post` 并下沉 `Task`/`GithubProxy` |
+| `ai` / `gitcloud` / `theme` | 1 | 分别指向 `bean` / `web` / `setting` | 同上，且目标更大 |
+
+**这 5 个「叶子」之所以是叶子，是因为 `dep-graph.sh` 的边粒度是「包 → 包」，
+不是「类 → 类」。** 一条「`impl → bean`」在图上是一条边，在现实里是 4 个具体类型的
+耦合。剥洋葱的正确粒度应当是类型级，而不是包级 —— 这是 T7-0 §4.2 的排序方法本身
+需要修正的地方。
+
+## 6.4 下一条动作（修正后）
+
+1. **先建 `:bean` 的价值评估**：`bean` 是 93 文件 16,471 行、被 25 个包引用（in=25，
+    全仓第二）。它一旦独立成模块，`bidirectional_pairs` 里以它为端点的 6 对
+    （`api↔bean` 91、`bean↔playback` 62、`bean↔utils` 62、`bean↔setting` 45、
+    `bean↔db` 28、`bean↔following` 20）会同时具备「可判定方向」的前提。
+    这是比抽任何一个 266 行小包都高价值的一步。
+2. 但 `bean` 内含 `App` 依赖与 Room 实体，必须先做 `App` 解耦 ——
+    那是 ADR-0009 的收尾工作，不是模块抽取。

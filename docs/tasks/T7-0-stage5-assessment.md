@@ -1,18 +1,19 @@
 # T7-0：阶段 5（模块抽取）前置评估
 
-> **状态**：评估完成，**未施工**。本文回答「从哪开始、拆哪些、脚手架去留、目标数字怎么达到」，
-> 不包含任何代码改动。
+> **状态**：评估完成；**§4 的前两刀已实施**（`:core`、`:exception`）。
+> 本文回答「从哪开始、拆哪些、脚手架去留、目标数字怎么达到」。
 >
 > **前置**：c6（单包化）已完成并合入 `master`（`20192b8`）。
 > 本文所有数字都在 `master@20192b8` 上重测，**不是** c6 之前的历史数据。
+> 实施记录见 §8。
 
 ## 恢复锚点（Recovery anchor）
 
 - **目标**：在开工抽模块之前，把阶段 5 的起点、顺序、脚手架去留和回收目标写死。
-- **状态**：评估完成。
-- **已完成**：SCC 重测、三脚手架判定、抽模块顺序、ADR-0021 回收目标对齐。
-- **未做**：任何 `settings.gradle` / 目录 / 依赖 / import 改动。
-- **下一步（恰好一个）**：按 §4 的顺序启动第一个模块批次（建议 `:core`，见 §4.1）。
+- **状态**：评估完成；脚手架已删（ADR-0024）；`:core`、`:exception` 已抽出。
+- **已完成**：SCC 重测、三脚手架判定与删除、抽模块顺序、回收目标对齐、两刀实施。
+- **下一步（恰好一个）**：`:device` 抽取，但必须先解决它的 14 处包级私有
+  `resolve(...)` 测试调用（见 §8.4）——那是本批次唯一未解的技术前置。
 
 ---
 
@@ -291,3 +292,84 @@ NoSuchFile 是同一类问题）。
   —— 本文 §3 的判定。
 
 （`core`/`device` 第一刀本身不需要新 ADR：它是 §4 已论证的顺序，属于执行。）
+
+---
+
+# 8. 实施记录（2026-11-30 / 12-01）
+
+## 8.1 已完成的四个批次
+
+| 批次 | 提交 | 内容 | 恢复标签 |
+|---|---|---|---|
+| 0 | `20192b8` | 账面对齐：drift +2,400/stage 6、`known_failures` 27→24、单变体基线落定 | `recovery/T6-c6-batch0-account-align/...` |
+| 1 | (ff) | `c6-single-package` 90 提交 fast-forward 进 `master` | — |
+| 2 | `fc9feae` | 本文 + ADR-0024 | `recovery/T7-0-stage5-assessment/...` |
+| 3 | `fd4f0a9` | 删除 `:feature-api` / `:feature-tv` / `:feature-phone` | `recovery/T7-0-retire-feature-scaffolds/...` |
+| 4 | `1bb2bb6` | 抽出 `:core`（`AppContext`、`AppHooks`，2 文件 117 行） | `recovery/T7-1-core-module/...` |
+| 5 | `758b8ad` | 抽出 `:exception`（`ExtractException`，1 文件 12 行） | `recovery/T7-2-exception-module/...` |
+
+`settings.gradle` 从 8 项 → 5 项（删脚手架）→ 7 项（加 `:core`、`:exception`）：
+
+```
+include ':app' ':catvod' ':chaquo' ':core' ':exception' ':nodejs' ':quickjs'
+```
+
+## 8.2 每一项的验收证据（用户给定判据）
+
+| 项 | `:core` | `:exception` |
+|---|---|---|
+| 模块对 `com.fongmi.android.tv.*` 的 import 数 | **0** | **0** |
+| 实际 import 全集 | `android.content.Context`、`com.fongmi.hook.Hook` | `androidx.annotation.Nullable`、`java.util.concurrent.ExecutionException` |
+| `R` / databinding 引用 | 0 / 0 | 0 / 0 |
+| `bidirectional_pairs` | 23 → 23（未增） | 23 → 23（未增） |
+| `ui_to_player_files` | 49 → 49（未增） | 49 → 49（未增） |
+| `totals.java_files` / `java_lines` | 2,699 / 579,202 前后一致 | 2,699 / 579,202 前后一致 |
+| 双 ABI `assemble*Debug` | ✅ 4m18s | ✅ 2m42s |
+| `guard.sh` | ✅ 绿 | ✅ 绿 |
+| `badging-gate.sh` 双 ABI | ✅ 绿 | ✅ 绿 |
+
+**「指标前后一致」是预期结果，不是缺陷**：抽模块是搬家，行数与文件数不变
+（见 §5.1）。它同时也是**正确性证据**——如果这两个数字变了，说明多搬或漏搬了东西。
+
+## 8.3 为什么第二刀是 `:exception` 而不是评估里排第 1 的 `:device`
+
+`§4.1` 的排序按「出边最少」把 `device` 排在第一位，但**实施时发现了一个评估阶段
+没有查到的前置条件**：
+
+`RuntimeDeviceModePolicy` 有两个**包级私有**的 `resolve(...)` 重载（`resolve(Context)`、
+`resolve(boolean,boolean,int)`），它们是 ADR-0003 三维谓词的纯函数本体。
+`RuntimeDeviceModePolicyTest` 直接调用它们 **14 处**（`RuntimeDeviceModePolicy.resolve(...)`）。
+
+Java 的包级私有可见性**跨 Gradle 模块不生效**（模块 = 独立的编译单元 + 独立的
+classpath）。所以 `:device` 抽出后，要么：
+
+- **改可见性**为 `public` → 扩大公开 API，违反「不改公开行为/API」的红线精神；
+- **搬测试**进 `:device/src/test` → `test-gate.sh` 只统计 `app/src/test`，
+  6,618 的用例基数会掉到 6,618 − device 的用例数，而 `passed_floor` 6,591 是刚在
+  批次 0 落定的实测值，会立刻变红。
+
+这两条都不是「零行为变化」，所以本批**跳过了 `device`**，按同一判据选了
+`exception`（1 文件 12 行、零测试、零内部依赖），并把 `device` 的前置条件记在这里。
+
+## 8.4 下一个动作的确切内容
+
+`:device` 抽取之前必须二选一：
+
+| 选项 | 内容 | 代价 |
+|---|---|---|
+| **A（推荐）** | 给 `RuntimeDeviceModePolicy` 加两个 `public static` 的委托方法（或把现有两个改成 public 并加 `@VisibleForTesting`），测试改调公开方法 | 扩大 2 个方法的可见性；行为不变 |
+| **B** | 把两个 device 测试类一起搬进 `device/src/test/...`，并给 `test-gate.sh` 加多目录扫描 + 重算 `passed_floor` | 改门禁口径，需要新 ADR |
+
+**建议 A**：`resolve` 的两个重载本来就是纯函数、ADR-0003 的判定本体，
+公开它是合理的——它们不是「内部实现细节」，而是契约本身。
+`@VisibleForTesting` 只是注释，不改变可见性，所以必须真的 `public`。
+
+## 8.5 与 `source_text_locks` 的关系（§5.4 那个待决问题的实测答案）
+
+§5.4 提出「218 条源码文本断言里有多少指向 `core` / `device`」需要在第一刀时实测。
+答案是：**指向 `core` 的为 0 条**（`grep "core/AppContext.java\|core/AppHooks.java" app/src/test` 无输出，
+`app/src/test/.../core/` 目录也不存在）。所以 `:core` 抽取对 `source_text_locks` 零影响。
+
+`:exception` 同样零测试。这也是它们适合做前两刀的原因之一：**零测试耦合**。
+`:device` 则有两个测试类，是第一个会碰到「测试跟不跟着搬」这个问题的候选——
+这也是为什么 §8.4 必须先决策。

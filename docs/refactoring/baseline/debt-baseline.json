@@ -396,13 +396,14 @@
    "_note": "T8-28：TmdbDetailGenerationTest 改为驱动 TmdbDetailActivity.isStaleLoad(snapshot,current,interrupted)，该判定从 loadContent/completeTmdbLoad 的 7 处内联表达式提取为静态纯函数。source_text_locks 207->206（§6 第 6 行目标 <=206 达成）。同步更新 TmdbDetailPoolBlockingSourceTest 的计数断言（generation != loadGeneration -> isStaleLoad(）。用例 6626->6628、通过 6600->6602、floor 6602。",
    "_supersedes_note": "本块取代旧 baseline（:app:testMobileArm64_v8aDebugUnitTest，双测试源集时代，6,118/21/6,094）。旧数字见 ADR-0023 表格。"
   },
-  "source_text_locks_max": 218,
-  "source_text_lock_cases_max": 1661,
+  "source_text_locks_max": 267,
+  "source_text_lock_cases_max": 1905,
   "source_text_locks_by_set": {
-   "test": 218
+   "test": 267
   },
   "_source_text_category_note": "Batch 1.4 tagged the 4 heavy classes with @Category(SourceTextAssertion.class) so the transition switch -PexcludeSourceTextTests can separate real regressions from text drift. That is +5 lines each (2 imports, 1 comment, 1 annotation, 1 blank). The 4 large_files entries above were raised by exactly that amount; they may only go DOWN from here, and the tags are removed as each class is migrated/deleted per §2.9.4.",
-  "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。"
+  "_aggregation_debt_note": "2026-11-28 T5-A-2：18 条失效的源码文本断言已全部重定向，TmdbDetailActivityLayoutTest 的 episode/focus 两个聚合入口不再失败，故从 known_failures 移除。聚合器现在为每组强制声明预期失败清单（assertFailureInventory），条数一变即红，聚合塌缩不再是盲区——见 docs/tasks/T5-A3-assertion-failure-inventory.md。",
+  "_source_text_caliber_note": "ADR-0038（2026-12-01）：SOURCE_TEXT_RX 口径修正。旧口径 5 个字面模式 → 206 类/1,507 用例，其中 6 个类读的是输出文件/JSON/markdown（MpvFontConfigTest 读 fontconfig 输出、AppDatabaseBackupTest 读备份文件、PluginPackageImporterTest 读 .js/manifest、CrashRecoveryStateTest 读 state 文件、WebThemeCompatibilityMatrixTest 读 .md、WebThemeSchemaTest 读 JSON），另有 67 个真正读 .java 源码的类未匹配。新口径 = 读文件调用 ∧ Java 源码目标，实测 267 类 / 1,905 用例 / 54,782 行。计数上升是口径修正不是债务恶化；passed_floor 与其它指标一律未动。"
  },
  "_baseline_policy": {
   "pinned": "debt-baseline.pinned.json（不可变地板，只能显式重冻）",

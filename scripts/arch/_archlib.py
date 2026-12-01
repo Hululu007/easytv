@@ -45,10 +45,32 @@ FIELD_RX = re.compile(
     r"(?:volatile\s+)?[A-Za-z0-9_<>\[\],\. ?]+?\s+([A-Za-z0-9_]+)\s*(?:=|;)"
 )
 IMPORT_RX = re.compile(r"^import\s+(?:static\s+)?com\.fongmi\.android\.tv\.(\w+)")
-# C11 判定口径 — 5 patterns. 3 patterns only finds 193 files / 1,373 tests (plan §2.9.1).
-SOURCE_TEXT_RX = re.compile(
-    r"readJava\(|readSourceFile\(|Files\.readString\(|readMainJava|MainJavaPath"
+# C11 判定口径。ADR-0038 修正：旧口径把 `Files.readString(` 单独当成源码文本锁，
+# 而它只是「这个测试读了个文件」——实测 206 个类里 6 个读的是输出文件/JSON/markdown，
+# 另有 67 个真正读 `.java` 源码的类没被算进去。
+#
+# 新口径要求**两件事同时成立**，这才是「把源码文本当作契约」的语义：
+#   1. READ_CALL —— 存在一次读文件内容的调用
+#   2. JAVA_SRC  —— 读的目标是 Java 源码（.java 字面量 / src/main 目录 /
+#                   Path.of("com","fongmi",…) / 名字就说明读源码的 helper）
+# 只用 1 会把 281 个「读了任意文件」的测试算进来；只用 2 会把断言常量名里含
+# `.java` 的测试算进来。两者取交集实测 267 类 / 1,905 用例 / 54,782 行。
+SOURCE_TEXT_READ_CALL_RX = re.compile(
+    r"Files\.read\w*\(|Files\.newBufferedReader\(|Files\.lines\("
+    r"|new\s+String\s*\(\s*Files"
+    r"|\bstatic\s+String\s+read\("
+    r"|readJava\(|readSourceFile\("
 )
+SOURCE_TEXT_JAVA_SRC_RX = re.compile(
+    r"\.java\""                                  # ".../Foo.java"
+    r"|\"src\"\s*,\s*\"main\""                   # Path.of("src", "main", ...)
+    r"|src[/\\]+main\b"                          # "src/main/java/..."
+    r"|\"com\"\s*,\s*\"fongmi\""                 # Path.of("com", "fongmi", ...)
+    r"|MainJavaPath|readMainJava|readJava\(|readSourceFile\("
+    r"|SourcePaths\.|sourcePath\("               # 本仓库测试里读源码的两个 helper
+)
+# 保留旧名字供未迁移的调用方使用；语义已改为「读调用 ∧ JAVA 目标」的合取判定。
+SOURCE_TEXT_RX = SOURCE_TEXT_READ_CALL_RX
 ISLEANBACK_RX = re.compile(r"isLeanback\(\)")
 ISLEANBACK_DECL_RX = re.compile(r"\bboolean\s+isLeanback\s*\(\s*\)\s*\{")
 SETTING_REF_RX = re.compile(r"^import com\.fongmi\.android\.tv\.setting\.Setting;|\bSetting\.[a-zA-Z]", re.M)

@@ -186,7 +186,10 @@ for row in rows:
         if row["path"].startswith(L.MPV_NS_PREFIX + "/"): namespace_files.add(row["path"])
 
 # ------------------------------------------------------------------- tests
-# C11 source-text locks: 5-pattern口径, 218 classes / 1,661 cases / 44,150 lines.
+# C11 source-text locks. ADR-0038 修正后口径：一个测试类算「源码文本锁」当且仅当
+# 它既有一次读文件内容的调用（SOURCE_TEXT_READ_CALL_RX），读的目标又确实是 Java
+# 源码（SOURCE_TEXT_JAVA_SRC_RX）。旧口径只匹配 5 个字面模式，导致 6 个读输出
+# 文件/JSON 的测试被误计、67 个真读 .java 的测试被漏计。
 lock_classes = lock_tests = lock_lines = 0
 lock_by_set = {}
 for name in ("test", "testMobile", "testLeanback"):
@@ -196,7 +199,8 @@ for name in ("test", "testMobile", "testLeanback"):
     count = 0
     for path in L.walk_files(base, (".java",)):
         text = L.read_text(path)
-        if not L.SOURCE_TEXT_RX.search(text):
+        if not (L.SOURCE_TEXT_READ_CALL_RX.search(text)
+                and L.SOURCE_TEXT_JAVA_SRC_RX.search(text)):
             continue
         count += 1
         lock_tests += text.count("@Test")

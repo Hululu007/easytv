@@ -117,3 +117,70 @@ bash scripts/arch/metrics.sh            # source_text_locks=206（探针不改�
 bash scripts/arch/guard.sh              # 绿
 bash scripts/arch/test-gate.sh          # 全量
 ```
+
+---
+
+# 追加（2026-12-01）：剩余 13 个逐个核实完毕——全部锁实现细节，无一个可零改动迁移
+
+探针之后把 `TmdbUIAdapterTest` 剩下 13 个文本锁逐个读完，并逐个检查它们锁的
+token 是否还在生产代码里。
+
+## 13 个的分布
+
+| 目标文件 | 测试数 |
+|---|---:|
+| `TmdbUIAdapter.java` | 5 |
+| `VideoActivity.java` | 7 |
+| `TmdbDetailActivity.java` | 1 |
+
+## `TmdbUIAdapter` 那 5 个：全部锁局部变量名/方法存在性
+
+| 测试 | 锁什么 | 能否零改动迁移 |
+|---|---|---|
+| `episodeMetadataBindingIndexesTmdbEpisodesOnce` | `Map<Integer, TmdbEpisode> episodesByNumber = indexEpisodesByNumber(episodes);` 这个**局部变量声明**，以及 `episodesByNumber.get(resolvedNumber)` | ❌ 局部变量不可从外部观测 |
+| `autoMatchSkipsCachedSplitSeasonVariantBeforeSearching` | cache 检查相对 TMDB 搜索的**字符下标顺序** | ❌ 需提取排序逻辑 |
+| `episodeLoadsUseTheirOwnWidePoolAndCacheIsScopedToOneDetailRequest` | `this.episodeTasks = new Task.Scope(Task.largeExecutor());` 与 `seasonEpisodeCache.clear()` 的**位置** | ❌ 需把 executor/cache 生命周期对象化 |
+| `tmdbAdapterConsumesPrefetchWithoutTemporaryVod` | `detailPrefetch.start(item` / `take(item)` 的顺序，且 prefetch 体内**不得**出现 `new Vod(`/`enrichVod(`/`notifyVodChanged(` | ❌ 「不得出现」类断言只能靠文本 |
+| `episodeMetadataUsesStructuredSeasonResolutionWithoutBlindFallback` | `TmdbSeasonResolver.resolve(` 与 `currentEpisodeMetadataSeason()` 的存在与相对位置 | ❌ 需提取季解析流程 |
+
+## token 仍然存活——这些不是过时债务
+
+逐个 grep 生产代码：
+
+```
+this.episodeTasks = new Task.Scope(Task.largeExecutor());   1 处
+seasonEpisodeCache.clear();                                 3 处
+detailPrefetch.start(item                                   1 处
+indexEpisodesByNumber(episodes)                             1 处
+TmdbSeasonResolver.resolve(                                 3 处
+```
+
+**全部命中。** 这 13 个测试锁的都是当前真实存在的实现约束，不是 c6 遗留的僵尸断言。
+删掉它们是真丢保护。
+
+## 为什么「不得出现 X」这类断言最难迁移
+
+`tmdbAdapterConsumesPrefetchWithoutTemporaryVod` 有三条
+`assertFalse(prefetchBody.contains("new Vod("))` 这类断言。它们的语义是
+「prefetch 路径**不能**做这三件事」——这是一个**否定性全称断言**，
+行为测试无法在有限输入下证明「不存在这样的路径」。
+
+这类断言的正解是**类型/架构约束**（让 prefetch 路径拿不到 `Vod` 的构造权限），
+那是主方案 §4.6 的垂直切片工作，不是单批能做的。
+
+## 对 §3 的最终判断
+
+四个最大类的归零成本（全部实测，不再是估算）：
+
+| 类 | 行数 | 文本锁 | 归零需要 | 可行性 |
+|---|---:|---:|---|---|
+| `VideoActivityLayoutTest` | 4,240 | 159 | 159 次判断 | ❌ 单批不可能 |
+| `TmdbDetailActivityLayoutTest` | 3,831 | 132 `check__` | 132 次判断 | ❌ 单批不可能 |
+| `TvFocusRingContractTest` | 1,510 | 65 处资源读 | Robolectric 读 stroke（compileSdk 37 不可用） | ❌ API 层阻断 |
+| `TmdbUIAdapterTest` | 1,341 | 14（已迁 1） | 13 次生产代码提取 | ❌ 单批不可能 |
+
+**§3 的「只做 4 个最大的类」这条在本轮不可交付。** 原因不是优先级，是这四个类
+恰好是「断言密度最高、实现细节耦合最深」的那四个——按大小排序挑目标这个策略本身
+选错了对象。预算内的可迁移对象是那些**断言已经驱动公开纯函数**的类
+（`PlayerDetailControllerSourceTest`、`M3u8LegacyFallbackTest`、`TmdbDetailGenerationTest` 等），
+它们恰好都不在最大的四个里。

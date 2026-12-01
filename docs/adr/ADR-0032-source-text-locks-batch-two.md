@@ -256,3 +256,72 @@ Robolectric + 公开 API 能读回 stroke 颜色/宽度——当前 compileSdk 3
 
 三者的共同特点：**断言的是资源/布局的真实约束，不是源码文本**——它们被计入
 `source_text_locks` 是 `SOURCE_TEXT_RX` 的正则误判（ADR-0025 记录的 83% 问题）。
+
+---
+
+# 追加三（2026-12-01）：`SiteAdapterSelectionTest` 的 Robolectric 改写**成功**——根因是 test JVM 堆不足
+
+追加节记录的「整批回退」结论已被推翻。**根因不在这个测试，在 `app/build.gradle` 的测试 JVM 配置。**
+
+## 真正的根因
+
+`testOptions.unitTests.all` 从未设置 `maxHeapSize`，测试 JVM 用 Gradle 默认堆跑
+6,624 个用例（大量 Robolectric）。`org.gradle.jvmargs` 的 `-Xmx4g` 只作用于
+Gradle daemon，测试 JVM 是独立进程、拿不到。
+
+崩溃时的两个特征是堆耗尽的典型表现：
+
+| 那一次 | 正常 |
+|---|---|
+| 5,126 用例 / 713 类后终止 | 6,624 用例 / 937 类 |
+| **11m01s**（比正常慢 2 分钟） | 9m15s |
+| 无 OOM 栈、无 `VerifyError`，worker 直接消失 | — |
+
+「比正常慢两分钟然后 worker 消失」= GC 抖动到无法推进。
+
+## 修复（T8-26，`5409257`）
+
+```groovy
+testOptions {
+    unitTests.all {
+        maxHeapSize = '2g'
+        forkEvery = 500
+    }
+}
+```
+
+`forkEvery` 把 937 个类切成两个 worker——Robolectric 的静态状态与资源泄漏会跨类累积，
+单 fork 跑完全部用例等于把所有泄漏叠在一起。
+
+## 重试结果：成功
+
+在修复后的配置下重做 `SiteAdapterSelectionTest` 的 Robolectric 改写：
+
+- 只断言**填充色**（`GradientDrawable.getColor()` 可用）；
+- 避开 `getStroke()` / `getStrokeWidth()`——它们在 compileSdk 37 下确实不可用（这一点追加节的实测是对的）；
+- 3 个用例：焦点态填充 == `colorPrimary`、选中态填充 == `colorPrimaryContainer`、
+  且两态填充不等（否则屏幕上不可区分）。
+
+```
+单独跑：BUILD SUCCESSFUL
+全量跑：tests=6626 failed=23 skipped=3 passed=6600 classes=937  TEST GATE OK
+```
+
+**没有崩溃。** 之前那次回退是误判——把「测试 JVM 内存不足」当成了「这个测试本身有毒」。
+
+## 指标
+
+```
+source_text_locks:      208 → 207
+source_text_lock_cases: 1508（不变，该类仍 3 个用例，只是不再读文本）
+减去的那一个：SiteAdapterSelectionTest 不再匹配 SOURCE_TEXT_RX
+```
+
+基线同步：用例 6,624 → 6,626、通过 6,598 → 6,600、`passed_floor` 6,598 → 6,600。
+
+## 一条纠正过的经验
+
+追加节写的「新增 Robolectric 测试必须跑一次全量才能确认安全」仍然成立，
+但要补一句：**全量崩了不等于新测试有毒**——先看它是不是跑了 9 分钟以上、
+是不是卡在 5,000 用例附近。那是环境（堆）的问题，不是测试的问题。
+误判会导致把一个正确的迁移整批回退掉。

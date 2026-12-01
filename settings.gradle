@@ -35,4 +35,5 @@ include ':impl'
 include ':nodejs'
 include ':quickjs'
 include ':update'
+include ':gitcloud'
 rootProject.name = "TV"

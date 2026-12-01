@@ -26,6 +26,8 @@ dependencies {
     // 运行期由 :app 的 fileTree 注入，避免同一个 aar 同时出现在两个模块的类路径上。
     compileOnly files(rootProject.file("app/libs/hook-release.aar"))
     // UiNavigationHooks.applyDialogShell 的形参是 androidx.appcompat.app.AlertDialog
+    // JsonHooks 暴露共享 Gson 实例（gitcloud 的仓库/账户持久化需要）
+    api libs.gson
     compileOnly libs.appcompat
     coreLibraryDesugaring libs.desugar
 }

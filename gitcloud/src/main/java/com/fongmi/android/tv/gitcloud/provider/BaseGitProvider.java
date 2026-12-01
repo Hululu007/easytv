@@ -4,8 +4,7 @@ import android.net.Uri;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.BuildConfig;
+import com.fongmi.android.tv.core.JsonHooks;
 import com.fongmi.android.tv.gitcloud.GitCloudException;
 import com.fongmi.android.tv.gitcloud.GitHttpException;
 import com.github.catvod.crawler.SpiderDebug;
@@ -53,7 +52,7 @@ abstract class BaseGitProvider implements GitCloudProvider {
     protected HttpResult request(String method, String url, String token, JsonObject payload) throws GitCloudException {
         Request.Builder builder = new Request.Builder().url(url);
         headers(builder, token);
-        RequestBody body = payload == null ? null : RequestBody.create(App.gson().toJson(payload), JSON);
+        RequestBody body = payload == null ? null : RequestBody.create(JsonHooks.gson().toJson(payload), JSON);
         if ("POST".equals(method)) builder.post(body == null ? RequestBody.create(new byte[0]) : body);
         else if ("PUT".equals(method)) builder.put(body == null ? RequestBody.create(new byte[0]) : body);
         else if ("DELETE".equals(method)) {
@@ -170,7 +169,7 @@ abstract class BaseGitProvider implements GitCloudProvider {
     }
 
     protected void debug(String message) {
-        if (!BuildConfig.DEBUG) return;
+        if (!com.fongmi.android.tv.gitcloud.BuildConfig.DEBUG) return;
         String text = message == null ? "" : message;
         Log.d(TAG, text);
         SpiderDebug.log("git-cloud", text);

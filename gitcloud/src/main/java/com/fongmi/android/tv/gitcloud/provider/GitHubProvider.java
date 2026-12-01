@@ -16,7 +16,7 @@ import com.fongmi.android.tv.gitcloud.GitRepo;
 import com.fongmi.android.tv.gitcloud.ProviderCapabilities;
 import com.fongmi.android.tv.gitcloud.SaveOptions;
 import com.fongmi.android.tv.gitcloud.SaveResult;
-import com.fongmi.android.tv.web.GitRawUrlResolver;
+import com.fongmi.android.tv.gitcloud.GitRawUrlResolver;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

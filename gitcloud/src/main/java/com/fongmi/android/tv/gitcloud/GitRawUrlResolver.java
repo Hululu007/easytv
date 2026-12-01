@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.web;
+package com.fongmi.android.tv.gitcloud;
 
 import android.net.Uri;
 import android.text.TextUtils;

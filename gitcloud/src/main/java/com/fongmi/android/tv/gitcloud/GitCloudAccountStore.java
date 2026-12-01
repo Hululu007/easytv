@@ -2,7 +2,7 @@ package com.fongmi.android.tv.gitcloud;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.core.JsonHooks;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.reflect.TypeToken;
 
@@ -20,7 +20,7 @@ public final class GitCloudAccountStore {
 
     public static List<GitAccount> list() {
         try {
-            List<GitAccount> accounts = App.gson().fromJson(Prefers.getString(KEY), TYPE);
+            List<GitAccount> accounts = JsonHooks.gson().fromJson(Prefers.getString(KEY), TYPE);
             return accounts == null ? new ArrayList<>() : normalize(accounts);
         } catch (Throwable e) {
             return new ArrayList<>();
@@ -61,7 +61,7 @@ public final class GitCloudAccountStore {
     }
 
     private static void persist(List<GitAccount> accounts) {
-        Prefers.put(KEY, App.gson().toJson(normalize(accounts)));
+        Prefers.put(KEY, JsonHooks.gson().toJson(normalize(accounts)));
     }
 
     private static List<GitAccount> normalize(List<GitAccount> accounts) {

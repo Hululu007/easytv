@@ -91,6 +91,15 @@ android {
     testOptions {
         unitTests.includeAndroidResources = true
         unitTests.all {
+            // 6,624 个用例（其中大量 Robolectric）跑在同一个 fork 里。未设置时 Gradle 用
+            // 默认堆，实测偶发在 5,000+ 用例处让 worker 直接消失——没有 OOM 栈，只是
+            // 后续 1,500 个用例不再执行、test-gate 报 "passed < floor"。
+            // 2g 与 org.gradle.jvmargs 的 4g 分离：测试 JVM 是独立进程，
+            // 与 Gradle daemon 各占一份，不能共用同一个上限。
+            maxHeapSize = '2g'
+            // 每 500 个类重启一次 worker，把 Robolectric 的静态状态与泄漏挡在单个 fork 内。
+            // 不设 forkEvery 时所有类共用一个 JVM，某一类的资源泄漏会累积到最后崩掉。
+            forkEvery = 500
             // Transition switch for the source-text assertion classes (plan §2.9 / §5 1.4).
             // JUnit4 @Category is used on purpose: useJUnitPlatform{} would drop the JUnit4
             // features the rest of the suite relies on.

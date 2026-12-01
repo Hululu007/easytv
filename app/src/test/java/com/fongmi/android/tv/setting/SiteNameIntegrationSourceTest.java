@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class SiteNameIntegrationSourceTest {
@@ -45,9 +46,15 @@ public class SiteNameIntegrationSourceTest {
         assertTrue(audio.contains("site.getDisplayName()"));
         assertTrue(shortDrama.contains("site.getDisplayName()"));
         assertTrue(tmdb.contains("site.getDisplayName()"));
-        assertTrue(audio.contains("String name = site.getName()"));
-        assertTrue(shortDrama.contains("String name = site.getName()"));
-        assertTrue(tmdb.contains("String name = site.getName()"));
+        // T9-2：按 key/name 命中站点的三份逐字副本已收进 SiteRuleMatcher。
+        // 不变量仍然是「规则匹配只认 getName()，不认 getDisplayName()」——
+        // 否则用户改显示名会连带改变规则命中结果。断言跟着实现搬到它的宿主。
+        String matcher = read("app/src/main/java/com/fongmi/android/tv/ui/helper/SiteRuleMatcher.java");
+        assertTrue(matcher.contains("site.getName()"));
+        assertFalse(matcher.contains("site.getDisplayName()"));
+        for (String dialog : new String[]{audio, shortDrama, tmdb}) {
+            assertTrue(dialog.contains("SiteRuleMatcher."));
+        }
     }
 
     @Test

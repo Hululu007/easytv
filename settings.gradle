@@ -36,4 +36,5 @@ include ':nodejs'
 include ':quickjs'
 include ':update'
 include ':gitcloud'
+include ':tts'
 rootProject.name = "TV"

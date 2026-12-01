@@ -84,7 +84,7 @@ public class ReaderTtsBridgeSourceTest {
     @Test
     public void sourceIdsMatchTheNativeRegistry() throws Exception {
         String html = read("app/src/main/assets/reader.html");
-        String engines = read("app/src/main/java/com/fongmi/android/tv/tts/TtsEngines.java");
+        String engines = read("tts/src/main/java/com/fongmi/android/tv/tts/TtsEngines.java");
 
         for (String id : new String[]{"system", "edge", "baidu", "custom"}) {
             assertTrue("reader.html 缺少音源入口: " + id, html.contains("data-tts-source=\"" + id + "\""));
@@ -112,7 +112,7 @@ public class ReaderTtsBridgeSourceTest {
 
     @Test
     public void controllerOwnsParagraphCursorAndChapterEnd() throws Exception {
-        String controller = read("app/src/main/java/com/fongmi/android/tv/tts/ReaderTtsController.java");
+        String controller = read("tts/src/main/java/com/fongmi/android/tv/tts/ReaderTtsController.java");
 
         assertTrue("控制器必须持有朗读片段队列", controller.contains("TtsTextSplitter.split("));
         assertTrue("控制器必须支持上一段", controller.contains("public void previous()"));
@@ -139,11 +139,15 @@ public class ReaderTtsBridgeSourceTest {
     }
 
     private static String read(String path) throws Exception {
-        // 单测工作目录随 Gradle 版本落在仓库根或 app/ 模块目录，两种都兼容
+        // 单测工作目录随 Gradle 版本落在仓库根或 app/ 模块目录，两种都兼容。
+        // T9-3 起 tts 源码在独立模块（tts/src/main/java），不在 app/ 下：
+        // 工作目录是 app/ 时要先上跳一级，否则仓库根相对路径会解析到 app/tts/...。
         Path direct = Path.of(path);
         if (Files.exists(direct)) return new String(Files.readAllBytes(direct), StandardCharsets.UTF_8);
         Path moduleRelative = Path.of(path.startsWith("app/") ? path.substring("app/".length()) : path);
-        assertTrue("缺少文件: " + path, Files.exists(moduleRelative));
-        return new String(Files.readAllBytes(moduleRelative), StandardCharsets.UTF_8);
+        if (Files.exists(moduleRelative)) return new String(Files.readAllBytes(moduleRelative), StandardCharsets.UTF_8);
+        Path repoRelative = Path.of("..").resolve(path);
+        assertTrue("缺少文件: " + path, Files.exists(repoRelative));
+        return new String(Files.readAllBytes(repoRelative), StandardCharsets.UTF_8);
     }
 }

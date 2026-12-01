@@ -33,6 +33,10 @@ public class HistoryAdapterTest {
         String mobileKeepAdapter = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "adapter", "KeepAdapterPhone.java")));
         String mobileHistoryActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "HistoryActivity.java")));
         String mobileKeepActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "KeepActivity.java")));
+        // T9-2：findMarqueeRange 的两个逐字副本已提到 BaseActivity，滚动区间的实现
+        // 现在只在一个地方存在，断言必须跟着搬到它的宿主，否则「两个 activity 都含有
+        // findViewById(R.id.history_info)」这条断言会永久红。
+        String marqueeHost = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "base", "BaseActivity.java")));
         String historyBean = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "bean", "History.java")));
         String tmdbDetailActivity = read(findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java")));
 
@@ -49,8 +53,8 @@ public class HistoryAdapterTest {
         assertFocusMarquee("TV history page", adapter);
         assertFocusMarquee("TV home recent row", presenter);
         assertFocusMarquee("TV keep page", keepAdapter);
-        assertVisibleMobileMarquee("mobile history page", mobileAdapter, mobileHistoryActivity);
-        assertVisibleMobileMarquee("mobile keep page", mobileKeepAdapter, mobileKeepActivity);
+        assertVisibleMobileMarquee("mobile history page", mobileAdapter, mobileHistoryActivity, marqueeHost);
+        assertVisibleMobileMarquee("mobile keep page", mobileKeepAdapter, mobileKeepActivity, marqueeHost);
         assertPersistsTmdbScrapedHistoryLabels("TMDB detail playback", tmdbDetailActivity);
         assertTrue("History model must format playback time from current position and duration",
                 historyBean.contains("public boolean hasPlaybackTime()")
@@ -291,7 +295,7 @@ public class HistoryAdapterTest {
                         || source.contains("binding.playback.setSelected(true);"));
     }
 
-    private static void assertVisibleMobileMarquee(String owner, String adapter, String activity) {
+    private static void assertVisibleMobileMarquee(String owner, String adapter, String activity, String marqueeHost) {
         assertTrue(owner + " adapter must activate every card in the visible range",
                 adapter.contains("public void setMarqueeRange(int firstPosition, int lastPosition)")
                         && adapter.contains("binding.name.setSelected(active);")
@@ -301,12 +305,16 @@ public class HistoryAdapterTest {
         assertFalse(owner + " must not animate source and playback labels",
                 adapter.contains("binding.site.setSelected(true);")
                         || adapter.contains("binding.playback.setSelected(true);"));
+        // activity 侧只负责「滚动状态 -> 区间」的接线；区间本体的计算已提到 BaseActivity。
         assertTrue(owner + " must pause while scrolling and activate the visible range when idle",
                 activity.contains("RecyclerView.SCROLL_STATE_IDLE")
                         && activity.contains("setMarqueeRange(RecyclerView.NO_POSITION, RecyclerView.NO_POSITION)")
-                        && activity.contains("findMarqueeRange(")
-                        && activity.contains("findViewById(R.id.history_info)")
-                        && activity.contains("getChildAdapterPosition(child)"));
+                        && activity.contains("findMarqueeRange("));
+        // BaseActivity 用的是全限定名 com.fongmi.android.tv.R.id.history_info（基类里没有单行 import R），
+        // 因此只断言 id 名本身，避免把书写形式钉成契约。
+        assertTrue(owner + " must compute the visible range from history row bounds",
+                marqueeHost.contains("R.id.history_info")
+                        && marqueeHost.contains("getChildAdapterPosition(child)"));
     }
 
     private static void assertPersistsTmdbScrapedHistoryLabels(String owner, String source) {

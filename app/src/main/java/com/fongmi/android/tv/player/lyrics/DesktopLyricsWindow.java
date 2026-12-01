@@ -14,7 +14,7 @@ import android.view.WindowManager;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.PlayerSetting;
-import com.fongmi.android.tv.ui.custom.LyricsOverlayView;
+import com.fongmi.android.tv.player.lyrics.LyricsOverlayView;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.ArrayList;

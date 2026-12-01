@@ -1651,9 +1651,27 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         return mBinding.getRoot().getTag().equals("port");
     }
 
+
+    /** 歌词叠层：由 layout 的 FrameLayout 占位 + 代码挂载，避免 layout 依赖 ui.custom 类名。 */
+    private com.fongmi.android.tv.player.lyrics.LyricsOverlayView lyricsView;
+    private com.fongmi.android.tv.player.lyrics.LyricsOverlayView audioLyricsView;
+
+    private void mountLyricsOverlays() {
+        lyricsView = new com.fongmi.android.tv.player.lyrics.LyricsOverlayView(this);
+        audioLyricsView = new com.fongmi.android.tv.player.lyrics.LyricsOverlayView(this);
+        ((android.view.ViewGroup) mBinding.lyrics).addView(lyricsView, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        ((android.view.ViewGroup) mBinding.audioLyrics).addView(audioLyricsView, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityVideoPhoneBinding.inflate(getLayoutInflater());
+        mBinding = ActivityVideoPhoneBinding.inflate(getLayoutInflater());
+        mountLyricsOverlays();
+        return mBinding;
     }
 
     @Override
@@ -6997,8 +7015,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.audioStage.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (visible) mBinding.audioStage.bringToFront();
         if (visible) applyAudioBackground();
-        mBinding.lyrics.setSuppressed(!immersiveEnabled || visible);
-        mBinding.audioLyrics.setSuppressed(!visible);
+        lyricsView.setSuppressed(!immersiveEnabled || visible);
+        audioLyricsView.setSuppressed(!visible);
         syncKaraokeStageVisibility();
         applyAudioStageLayout(visible);
         applyAudioPageMode(visible);
@@ -7414,8 +7432,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             SpiderDebug.log("lyrics-loop", "video.%s pos=%d last=%d dur=%d state=%d playing=%s playWhenReady=%s repeat=%s nearStart=%s nearEnd=%s backward=%s lyricsLines=%d main={%s} audio={%s} karaokePos=%d",
                     event, position, mLyricsLoopLastPlayerPosition, duration, player().getPlaybackState(), playing, player().getPlayer().getPlayWhenReady(), player().isRepeatOne(), nearStart, nearEnd, backward,
                     mLyrics == null ? -1 : mLyrics.getLines().size(),
-                    mBinding == null || mBinding.lyrics == null ? "null" : mBinding.lyrics.debugState(),
-                    mBinding == null || mBinding.audioLyrics == null ? "null" : mBinding.audioLyrics.debugState(),
+                    mBinding == null || lyricsView == null ? "null" : lyricsView.debugState(),
+                    mBinding == null || audioLyricsView == null ? "null" : audioLyricsView.debugState(),
                     mKaraoke == null || mKaraoke.getSnapshot() == null ? -1 : mKaraoke.getSnapshot().getPositionMs());
         }
         mLyricsLoopLastPlayerPosition = position;
@@ -10670,8 +10688,8 @@ private String audioQueueEpisodeKey(Episode episode) {
 
 private void ensureImmersiveAudioControllers() {
         if (!PlayerSetting.isImmersiveAudioMode() || mLyrics != null || mBinding == null) return;
-        mLyrics = new LyricsController(mBinding.lyrics);
-        mLyrics.setSecondaryView(mBinding.audioLyrics);
+        mLyrics = new LyricsController(lyricsView);
+        mLyrics.setSecondaryView(audioLyricsView);
         mLyrics.setListener((result, lines) -> {
             if (service() != null) service().setDesktopLyricsSnapshot(result, lines);
         });
@@ -10772,7 +10790,7 @@ private boolean dispatchAudioStageTouch(MotionEvent event) {
     }
 
 private boolean isAudioStageInteractiveTouch(MotionEvent event) {
-        return mBinding.audioLyrics.isAudioStageTouchPoint(event.getRawX(), event.getRawY())
+        return audioLyricsView.isAudioStageTouchPoint(event.getRawX(), event.getRawY())
                 || isPointInside(mBinding.audioSeek, event)
                 || isPointInside(mBinding.audioRepeatAction, event)
                 || isPointInside(mBinding.audioPrev, event)

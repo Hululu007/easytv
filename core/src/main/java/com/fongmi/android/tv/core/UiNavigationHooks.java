@@ -32,6 +32,12 @@ public final class UiNavigationHooks {
 
         /** 给已 show() 的弹窗套上统一外壳（主题绑定 + TV 焦点）；见 LightDialog.apply。 */
         void applyDialogShell(androidx.appcompat.app.AlertDialog dialog);
+
+        /**
+         * 为网页嗅探器弹出「正在嗅探」对话框；返回的对象只需实现 {@code show()}/{@code dismiss()}。
+         * {@code CustomWebView} 用它避免 import ui.dialog 的 TV/phone 两个 WebDialog 实现。
+         */
+        Object showWebSnifferDialog(android.view.View parent, boolean tv);
     }
 
     private static volatile Impl impl;
@@ -68,5 +74,11 @@ public final class UiNavigationHooks {
     public static void applyDialogShell(androidx.appcompat.app.AlertDialog dialog) {
         Impl value = impl;
         if (value != null) value.applyDialogShell(dialog);
+    }
+
+    /** 未注册时返回 null；调用方据此跳过弹窗，与「无 Activity」时的原行为一致。 */
+    public static Object showWebSnifferDialog(android.view.View parent, boolean tv) {
+        Impl value = impl;
+        return value == null ? null : value.showWebSnifferDialog(parent, tv);
     }
 }

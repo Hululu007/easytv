@@ -150,14 +150,10 @@
   "app/src/main/java/androidx/media3/mpvplayer/MpvTrackRefreshPolicy.java"
  ],
  "deps": {
-  "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-  "bidirectional_pairs_max": 23,
-  "ui_to_player_files_max": 49,
+  "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0。T8-16：player -> ui 归零后摘除 player<->ui 这一对（23 -> 22），ui_to_player_files 49 -> 47。",
+  "bidirectional_pairs_max": 22,
+  "ui_to_player_files_max": 47,
   "bidirectional_pairs": [
-   [
-    "player",
-    "ui"
-   ],
    [
     "player",
     "setting"

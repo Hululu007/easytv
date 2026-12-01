@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.custom;
+package com.fongmi.android.tv.player.extractor;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -29,7 +29,6 @@ import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.UserAdRule;
 import com.fongmi.android.tv.impl.ParseCallback;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.ui.dialog.tv.WebDialog;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.utils.RuleIdUtil;
 import com.fongmi.android.tv.utils.WebSniffHeaders;
@@ -365,15 +364,18 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private void showDialog() {
         if (dialog != null || App.activity() == null) return;
         if (getParent() != null) ((ViewGroup) getParent()).removeView(this);
-        dialog = DeviceModePolicy.current().isTv()
-                ? WebDialog.create(this).show()
-                : com.fongmi.android.tv.ui.dialog.phone.WebDialog.create(this).show();
+        // 经 :core 的契约弹窗，避免 ui.custom 反向 import ui.dialog 的两个 WebDialog 实现（ADR-0030）。
+        dialog = com.fongmi.android.tv.core.UiNavigationHooks.showWebSnifferDialog(this, DeviceModePolicy.current().isTv());
         App.removeCallbacks(timer);
     }
 
     private void hideDialog() {
-        if (dialog instanceof com.fongmi.android.tv.ui.dialog.tv.WebDialog tv) tv.dismiss();
-        else if (dialog instanceof com.fongmi.android.tv.ui.dialog.phone.WebDialog phone) phone.dismiss();
+        if (dialog != null) {
+            try {
+                dialog.getClass().getMethod("dismiss").invoke(dialog);
+            } catch (ReflectiveOperationException ignored) {
+            }
+        }
         dialog = null;
         dialog = null;
     }

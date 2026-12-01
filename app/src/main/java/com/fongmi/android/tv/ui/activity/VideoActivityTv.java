@@ -1624,10 +1624,27 @@ private boolean runtimeSourceOnly;
         return launchTime <= 0 ? 0 : now - launchTime;
     }
 
+
+    /** 歌词叠层：由 layout 的 FrameLayout 占位 + 代码挂载，避免 layout 依赖 ui.custom 类名。 */
+    private com.fongmi.android.tv.player.lyrics.LyricsOverlayView lyricsView;
+    private com.fongmi.android.tv.player.lyrics.LyricsOverlayView audioLyricsView;
+
+    private void mountLyricsOverlays() {
+        lyricsView = new com.fongmi.android.tv.player.lyrics.LyricsOverlayView(this);
+        audioLyricsView = new com.fongmi.android.tv.player.lyrics.LyricsOverlayView(this);
+        ((android.view.ViewGroup) mBinding.lyrics).addView(lyricsView, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        ((android.view.ViewGroup) mBinding.audioLyrics).addView(audioLyricsView, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
     @Override
     protected ViewBinding getBinding() {
         long start = System.currentTimeMillis();
         mBinding = ActivityVideoTvBinding.inflate(getLayoutInflater());
+        mountLyricsOverlays();
         SpiderDebug.log("video-flow", "inflate cost=%dms sinceLaunch=%dms", System.currentTimeMillis() - start, getLaunchCost(start));
         return mBinding;
     }
@@ -9953,11 +9970,11 @@ private String audioQueueEpisodeKey(Episode episode) {
 
 private void ensureImmersiveAudioControllers() {
         if (mLyrics != null && mKaraoke != null) return;
-        mLyrics = new LyricsController(mBinding.lyrics);
-        mLyrics.setSecondaryView(mBinding.audioLyrics);
-        mBinding.audioLyrics.setAudioStageMode(true);
-        mBinding.audioLyrics.setSeekListener(this::onAudioLyricsSeek);
-        mBinding.audioLyrics.setSuppressed(true);
+        mLyrics = new LyricsController(lyricsView);
+        mLyrics.setSecondaryView(audioLyricsView);
+        audioLyricsView.setAudioStageMode(true);
+        audioLyricsView.setSeekListener(this::onAudioLyricsSeek);
+        audioLyricsView.setSuppressed(true);
         mKaraoke = new KaraokeController();
         mKaraoke.setListener((status, track, sample, snapshot) -> {
             boolean playing = service() != null && player().isPlaying();
@@ -11509,9 +11526,9 @@ private void applyImmersiveAudioSelection(AudioPlaybackResolver.Resolved resolve
 
 private void syncAudioStageSurface(boolean visible) {
         boolean immersiveEnabled = PlayerSetting.isImmersiveAudioMode();
-        mBinding.lyrics.setAudioStageMode(visible);
-        mBinding.lyrics.setSuppressed(visible || !immersiveEnabled);
-        mBinding.audioLyrics.setSuppressed(!visible);
+        lyricsView.setAudioStageMode(visible);
+        lyricsView.setSuppressed(visible || !immersiveEnabled);
+        audioLyricsView.setSuppressed(!visible);
         syncKaraokeStageVisibility();
         setVideoDetailsVisible(!visible);
     }

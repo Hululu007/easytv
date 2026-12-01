@@ -222,7 +222,7 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <com.fongmi.android.tv.ui.custom.LyricsOverlayView
+                        <FrameLayout
                             android:id="@+id/audioLyrics"
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
@@ -544,7 +544,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <com.fongmi.android.tv.ui.custom.LyricsOverlayView
+        <FrameLayout
             android:id="@+id/lyrics"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

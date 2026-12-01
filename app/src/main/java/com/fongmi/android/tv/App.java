@@ -147,6 +147,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public void openPlayback(Activity activity, String url) {
                 com.fongmi.android.tv.ui.activity.VideoActivity.start(activity, url);
             }
+            @Override public Object showWebSnifferDialog(android.view.View parent, boolean tv) {
+                return tv
+                        ? com.fongmi.android.tv.ui.dialog.tv.WebDialog.create(parent).show()
+                        : com.fongmi.android.tv.ui.dialog.phone.WebDialog.create(parent).show();
+            }
             @Override public void applyDialogShell(androidx.appcompat.app.AlertDialog dialog) {
                 com.fongmi.android.tv.ui.dialog.LightDialog.apply(dialog);
             }

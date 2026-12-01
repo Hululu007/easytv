@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.custom;
+package com.fongmi.android.tv.player.lyrics;
 
 import android.content.Context;
 import android.content.res.Configuration;

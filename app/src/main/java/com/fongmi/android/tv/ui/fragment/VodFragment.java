@@ -60,7 +60,6 @@ import com.fongmi.android.tv.ui.dialog.PushPlayUrlDialog;
 import com.fongmi.android.tv.ui.dialog.ReceiveDialog;
 import com.fongmi.android.tv.ui.dialog.phone.SiteDialogPhone;
 import com.fongmi.android.tv.ui.dialog.TypeDialog;
-import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.web.HomeWebController;
@@ -73,7 +72,6 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.util.List;
 
 public class VodFragment extends BaseFragment implements ConfigListener<Config>, SiteListener<Site>, FilterListener<Value>, TypeAdapterPhone.OnClickListener, HomeWebController.Listener {
 

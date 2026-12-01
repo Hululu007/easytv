@@ -9,7 +9,6 @@ import com.fongmi.android.tv.bean.Vod;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import android.text.TextUtils;
 import java.util.ArrayList;

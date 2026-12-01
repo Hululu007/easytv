@@ -22,7 +22,6 @@ import com.fongmi.android.tv.databinding.AdapterAdRulePhoneBinding;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.utils.RuleIdUtil;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AdRuleAdapterTv extends RecyclerView.Adapter<AdRuleAdapterTv.ViewHolder> {

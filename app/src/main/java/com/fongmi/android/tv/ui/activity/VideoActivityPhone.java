@@ -156,7 +156,6 @@ import com.fongmi.android.tv.ui.custom.CustomMovement;
 import com.fongmi.android.tv.ui.custom.CustomSeekView;
 import com.fongmi.android.tv.ui.custom.PlayerOsdController;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
-import com.fongmi.android.tv.ui.dialog.phone.AdRuleEditDialogPhone;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.CodecCapabilityDialog;
 import com.fongmi.android.tv.ui.dialog.phone.ControlDialogPhone;
@@ -257,11 +256,9 @@ import com.fongmi.android.tv.player.lyrics.LyricsResult;
 import com.fongmi.android.tv.player.mpv.MpvConfigStore;
 import com.fongmi.android.tv.setting.LyricsSetting;
 import com.fongmi.android.tv.ui.custom.AudioPlayerBackgroundDrawable;
-import com.fongmi.android.tv.ui.custom.KaraokeResultView;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import java.util.Locale;
@@ -4942,27 +4939,6 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         });
     }
 
-    private void generateKaraokeTrack() {
-        List<LyricsLine> lines = getKaraokeGenerationLines();
-        android.util.Log.i("karaoke-generate", "rhythm requested lines=" + lines.size() + " inline=" + (!TextUtils.isEmpty(mInlineLyrics)) + " service=" + (service() != null));
-        if (service() == null || !KaraokeTrackRepository.canGenerate(lines)) {
-            Notify.show(R.string.player_karaoke_track_generate_no_lyrics);
-            return;
-        }
-        onKaraokeTrackGenerated(KaraokeTrackRepository.importGenerated(player(), lines));
-    }
-
-    private void onKaraokeTrackGenerated(KaraokeTrackRepository.ImportResult result) {
-        if (result != null && result.isSuccess()) {
-            Notify.show(R.string.player_karaoke_track_generated);
-            applyKaraokeTrackChange(true);
-            restartKaraokePlaybackAfterGeneration();
-        } else {
-            String error = result == null ? "" : result.getError();
-            Notify.show(getString(R.string.player_karaoke_track_generate_failed) + (TextUtils.isEmpty(error) ? "" : "\n" + error));
-        }
-    }
-
     private void generateKaraokePitchTrack() {
         List<LyricsLine> lines = getKaraokeGenerationLines();
         KaraokeTrackRepository.MediaInput input = service() == null ? null : KaraokeTrackRepository.snapshot(player());
@@ -5198,84 +5174,6 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (mKaraoke == null || service() == null) return;
         updateAudioOnlyState();
         mKaraoke.reload(this, player(), isAudioOnly() || isMusicLike());
-    }
-
-    private boolean showKaraokeResultIfNeeded(int action) {
-        if (mKaraoke == null || !mKaraoke.isActive() || mKaraokeResultShown || isFinishing() || isDestroyed()) return false;
-        KaraokeResult result = mKaraoke.getResult();
-        if (result == null) return false;
-        mKaraokeResultShown = true;
-        mPendingKaraokeResult = result;
-        mKaraokeResultAction = action;
-        if (mViewModel != null) mViewModel.setKaraokeResult(result, action);
-        SpiderDebug.log("karaoke-result", "show action=%d", action);
-        showKaraokeResultDialog(result, action);
-        return true;
-    }
-
-    private void showKaraokeResultDialog(KaraokeResult result, int action) {
-        if (result == null || isFinishing() || isDestroyed()) return;
-        if (mKaraokeResultDialog != null && mKaraokeResultDialog.isShowing()) return;
-        KaraokeResultView view = new KaraokeResultView(this).setResult(result);
-        AlertDialog dialog = new WebHtvAlertDialogBuilder(this, R.style.ThemeOverlay_WebHTV_Dialog).setView(view).create();
-        view.setAction(() -> {
-            dialog.dismiss();
-            completeKaraokeResult(action);
-        });
-        dialog.setOnCancelListener(d -> {
-            if (!isChangingConfigurations() && !mSuppressKaraokeResultAction) completeKaraokeResult(action);
-        });
-        dialog.setOnDismissListener(d -> {
-            if (mKaraokeResultDialog == dialog) mKaraokeResultDialog = null;
-        });
-        mKaraokeResultDialog = dialog;
-        configureKaraokeResultDialog(dialog, view);
-        dialog.show();
-    }
-
-    private void configureKaraokeResultDialog(AlertDialog dialog, KaraokeResultView view) {
-        dialog.setOnShowListener(d -> {
-            Window window = dialog.getWindow();
-            if (window != null) {
-                window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-                WindowManager.LayoutParams params = window.getAttributes();
-                if (isLandscapeAudioSheet()) {
-                    params.dimAmount = 0f;
-                    params.gravity = Gravity.CENTER;
-                    params.x = 0;
-                    params.y = 0;
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                    window.setAttributes(params);
-                    window.setLayout(view.getPreferredDialogWidth(), WindowManager.LayoutParams.WRAP_CONTENT);
-                } else {
-                    params.dimAmount = 0.62f;
-                    params.gravity = Gravity.CENTER;
-                    params.y = isLand() ? -ResUtil.dp2px(12) : 0;
-                    window.setAttributes(params);
-                    window.setLayout(view.getPreferredDialogWidth(), WindowManager.LayoutParams.WRAP_CONTENT);
-                    window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                }
-            }
-            view.requestActionFocus();
-        });
-    }
-
-    private void completeKaraokeResult(int action) {
-        mPendingKaraokeResult = null;
-        mKaraokeResultAction = KARAOKE_RESULT_ACTION_NONE;
-        if (mViewModel != null) mViewModel.clearKaraokeResult();
-        switch (action) {
-            case KARAOKE_RESULT_ACTION_NEXT -> {
-                if (!playNextAudioPlaylistEntry()) checkNext(true);
-            }
-            case KARAOKE_RESULT_ACTION_NEXT_SILENT -> {
-                if (!playNextAudioPlaylistEntry()) checkNext(false);
-            }
-            case KARAOKE_RESULT_ACTION_FINISH -> finishVideoPlaybackNow();
-            case KARAOKE_RESULT_ACTION_SYSTEM_BACK -> finishVideoPlaybackFromSystemBack();
-            default -> {
-            }
-        }
     }
 
     @Override
@@ -8175,10 +8073,6 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         Site site = getSite();
         String text = (getKey() + " " + (site == null ? "" : site.getKey()) + " " + (site == null ? "" : site.getName()) + " " + flag + " " + getName());
         return LyricsController.isMusicLikeText(text);
-    }
-
-    private String getLyricsArtist(String title) {
-        return getArtistFromEpisode(title, getEpisode().getName());
     }
 
     private String getArtistFromEpisode(String title, String episode) {

@@ -14,7 +14,6 @@ import com.fongmi.android.tv.databinding.DialogDanmakuSettingTvBinding;
 import com.fongmi.android.tv.databinding.ViewDanmakuAppearanceTvBinding;
 import com.fongmi.android.tv.databinding.ViewDanmakuTimingTvBinding;
 import androidx.viewbinding.ViewBinding;
-import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.utils.ResUtil;

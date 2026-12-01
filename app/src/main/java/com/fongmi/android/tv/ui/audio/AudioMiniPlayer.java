@@ -20,7 +20,6 @@ import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
 import androidx.core.widget.NestedScrollView;
 import androidx.core.view.ViewCompat;

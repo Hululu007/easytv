@@ -100,7 +100,6 @@ import com.fongmi.android.tv.bean.TmdbSourcePayload;
 import com.fongmi.android.tv.bean.UserAdRule;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.ActivityTmdbDetailBinding;
-import com.fongmi.android.tv.databinding.DialogTmdbEpisodeBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.following.Following;
@@ -247,7 +246,6 @@ import com.fongmi.android.tv.web.WebHomeInlineVodStore;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
@@ -262,7 +260,6 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -283,7 +280,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.lang.reflect.Proxy;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -6848,20 +6844,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      * 电影场景：炫彩详情长按线路展示影片 TMDB 详情
      */
 
-    private String movieMeta(TmdbItem movieItem, JsonObject detail) {
-        List<String> metas = new ArrayList<>();
-        double rating = movieItem.getRating();
-        if (rating <= 0 && detail != null) rating = TmdbTextParsing.doubleValue(detail, "vote_average");
-        if (rating > 0) metas.add(String.format(Locale.US, "%.1f", rating));
-        if (detail != null) {
-            String date = TmdbTextParsing.string(detail, "release_date");
-            if (!TextUtils.isEmpty(date)) metas.add(date);
-            int runtime = (int) TmdbTextParsing.doubleValue(detail, "runtime");
-            if (runtime > 0) metas.add(getString(R.string.detail_runtime_format, runtime));
-        }
-        return TextUtils.join(" · ", metas);
-    }
-
     private void showPhotoDialog(int position, String url) {
         if (TextUtils.isEmpty(url)) return;
         showPhotoDialog(position, url, new ArrayList<>(tmdbEpisodePhotos));
@@ -7196,35 +7178,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             android.util.Log.e("TmdbDetailActivity", "Error in episodeMeta: " + e.getMessage(), e);
         }
         return TextUtils.join(" · ", parts);
-    }
-
-    private String episodeCrew(JsonObject detail) {
-        Map<String, List<String>> jobs = new LinkedHashMap<>();
-        try {
-            for (JsonElement element : TmdbTextParsing.array(detail, "crew")) {
-                try {
-                    if (!element.isJsonObject()) continue;
-                    JsonObject person = element.getAsJsonObject();
-                    String job = TmdbTextParsing.string(person, "job", "department");
-                    String name = TmdbTextParsing.string(person, "name");
-                    if (TextUtils.isEmpty(job) || TextUtils.isEmpty(name)) continue;
-                    List<String> names = jobs.computeIfAbsent(job, key -> new ArrayList<>());
-                    if (!names.contains(name) && names.size() < 4) names.add(name);
-                    if (jobs.size() >= 6) break;
-                } catch (ClassCastException e) {
-                    android.util.Log.e("TmdbDetailActivity", "ClassCastException in episodeCrew element: " + e.getMessage());
-                } catch (Throwable e) {
-                    android.util.Log.e("TmdbDetailActivity", "Error parsing crew element: " + e.getMessage());
-                }
-            }
-        } catch (Throwable e) {
-            android.util.Log.e("TmdbDetailActivity", "Error in episodeCrew: " + e.getMessage(), e);
-        }
-        List<String> lines = new ArrayList<>();
-        for (Map.Entry<String, List<String>> entry : jobs.entrySet()) {
-            if (!entry.getValue().isEmpty()) lines.add(entry.getKey() + ": " + TextUtils.join(" / ", entry.getValue()));
-        }
-        return TextUtils.join("\n", lines);
     }
 
     private ArrayList<String> selectedTmdbEpisodeTitles() {
@@ -8331,13 +8284,6 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     protected boolean showInlinePlayerInfo() {
         return false;
-    }
-
-    private boolean hasAdjacentEpisode(int direction) {
-        if (selectedFlag == null || selectedEpisode == null || selectedFlag.getEpisodes() == null) return false;
-        int index = selectedFlag.getEpisodes().indexOf(selectedEpisode);
-        int next = index + direction;
-        return index >= 0 && next >= 0 && next < selectedFlag.getEpisodes().size();
     }
 
     private String qualityLabel() {

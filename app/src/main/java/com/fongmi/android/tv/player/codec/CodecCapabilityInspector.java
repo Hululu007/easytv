@@ -3,7 +3,6 @@ package com.fongmi.android.tv.player.codec;
 import android.content.Context;
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
-import android.media.MediaFormat;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.Range;

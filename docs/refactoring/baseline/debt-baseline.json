@@ -375,11 +375,6 @@
     "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
    },
    {
-    "class": "NativeEnhancedPlaybackStyleFocusTest",
-    "test": "everyTmdbRowCardCarriesItsOwnVerticalFocusTargets",
-    "category": "既有失败（原 leanback 变体，ADR-0023 并入单变体）"
-   },
-   {
     "class": "LeanbackForegroundContrastTest",
     "test": "constantLightForegroundsStayOnDarkSurfacesInDayMode",
     "category": "c6 合并后遗症（布局审计输入集合被污染，ADR-0017 追加六）"
@@ -390,19 +385,19 @@
     "category": "Robolectric 焦点几何限制（ADR-0022 扩展）"
    }
   ],
-  "_known_failures_total": 24,
+  "_known_failures_total": 23,
   "baseline": {
    "task": ":app:testArm64_v8aDebugUnitTest",
    "flavor": "arm64_v8aDebug",
    "recorded": "2026-12-01",
    "status": "accepted",
    "total_cases": 6625,
-   "failed": 24,
+   "failed": 23,
    "skipped": 3,
-   "passed": 6598,
-   "passed_floor": 6598,
+   "passed": 6599,
+   "passed_floor": 6599,
    "_rule": "passed >= passed_floor AND failure set ⊆ known_failures. passed_floor 现在等于实测通过数（6,591）：任何新增失败同时会拉低 passed 并落到 known_failures 之外，两道条件都由实测值锚定，不再留「少 21 条也能过」的缝。",
-   "_note": "T8-9：5 例 source_text_lock 类按主方案 §2.9.4 A 类迁移为行为断言后，用例数 6618->6625、通过数 6591->6598（新增真值表与边界用例），失败集不变（24 条，全在 known_failures 内）。passed_floor 按 ADR-0012『上调即收紧』同步提到实测通过数 6598。",
+   "_note": "T8-15：删 12 个零调用私有方法与 79 条未使用 import 后，NativeEnhancedPlaybackStyleFocusTest::everyTmdbRowCardCarriesItsOwnVerticalFocusTargets 不再失败（删掉的 TmdbDetailActivity 死链正是它锁的对象）。按 ADR-0023 prune 该条：known_failures 24 -> 23，passed 6598 -> 6599，passed_floor 同步提到 6599。",
    "_supersedes_note": "本块取代旧 baseline（:app:testMobileArm64_v8aDebugUnitTest，双测试源集时代，6,118/21/6,094）。旧数字见 ADR-0023 表格。"
   },
   "source_text_locks_max": 218,

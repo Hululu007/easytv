@@ -22,7 +22,6 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.ui.dialog.BaseBottomSheetDialog;
-import com.fongmi.android.tv.ui.dialog.BaseAlertDialog;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.DialogQuickSearchPhoneBinding;
 import com.fongmi.android.tv.ui.adapter.phone.QuickAdapterPhone;

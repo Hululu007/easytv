@@ -20,12 +20,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.AdBlockLog;
-import com.fongmi.android.tv.bean.AdBlockLogFilter;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;

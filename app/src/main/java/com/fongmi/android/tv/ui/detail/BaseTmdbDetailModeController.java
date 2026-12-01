@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.ui.detail;
 
-import android.view.View;
 
 /**
  * TMDB 详情页模式控制器的抽象基类。

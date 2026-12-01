@@ -4,11 +4,8 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaCodecInfo;
-import android.media.MediaCodecList;
-import android.media.MediaFormat;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
-import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -1569,13 +1566,6 @@ public class PlayerOsdController {
         return bitrateFormat.format(mbps) + "Mbps";
     }
 
-    private String formatBytes(long bytes) {
-        if (bytes <= 0) return "";
-        float kb = bytes / 1024f;
-        if (kb < 1024) return Math.round(kb) + "KB";
-        return bitrateFormat.format(kb / 1024f) + "MB";
-    }
-
     private String formatDuration(long ms) {
         if (ms <= 0) return "";
         if (ms >= 60_000) return Util.timeMs(ms);
@@ -1696,16 +1686,6 @@ public class PlayerOsdController {
         } catch (Throwable e) {
             return false;
         }
-    }
-
-    private boolean isHardwareCodec(MediaCodecInfo info) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return info.isHardwareAccelerated();
-        String name = info.getName().toLowerCase(Locale.US);
-        return !name.contains("google") && !name.contains("android") && !name.contains("ffmpeg") && !name.contains("software") && !name.startsWith("c2.android");
-    }
-
-    private String yesNo(boolean value) {
-        return value ? "是" : "否";
     }
 
     private String sourceType(String scheme, String path, String url) {

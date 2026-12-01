@@ -1,10 +1,6 @@
 package com.fongmi.android.tv.ui.controller;
 
-import android.text.TextUtils;
-import android.view.View;
-import android.widget.TextView;
 
-import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 

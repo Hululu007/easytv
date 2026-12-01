@@ -503,30 +503,6 @@ public final class PlaybackPerformanceDialog extends DialogFragment {
         OneShotPreDrawListener.add(scroll, () -> scroll.scrollTo(0, scrollY));
     }
 
-    private void showConfirmDialog(
-            int title,
-            int message,
-            int confirm,
-            Runnable action) {
-        showModal(PlaybackPerformanceModal.confirm(
-                requireContext(),
-                getString(title),
-                getString(message),
-                getString(R.string.dialog_cancel),
-                getString(confirm),
-                action));
-    }
-
-    private void showModal(Dialog dialog) {
-        if (dialog == null) return;
-        if (modalDialog != null) modalDialog.dismiss();
-        modalDialog = dialog;
-        dialog.setOnDismissListener(ignored -> {
-            if (modalDialog == dialog) modalDialog = null;
-        });
-        dialog.show();
-    }
-
     private String playerName() {
         return switch (PlayerSetting.getPlayer()) {
             case PlayerSetting.IJK -> "IJK";

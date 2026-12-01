@@ -4,7 +4,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.service.IntroSkipService;
 import com.fongmi.android.tv.service.IntroSkipService.IntroSkipPlan;
 import com.fongmi.android.tv.service.IntroSkipService.Segment;
-import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.Task;

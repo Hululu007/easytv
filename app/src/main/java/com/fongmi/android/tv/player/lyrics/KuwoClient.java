@@ -137,17 +137,6 @@ public class KuwoClient {
         return request.searchKeywords();
     }
 
-    private int durationScore(int wantedSec, int actualSec) {
-        if (wantedSec <= 0 || actualSec <= 0) return 0;
-        int delta = Math.abs(wantedSec - actualSec);
-        if (delta <= 2) return 24;
-        if (delta <= 5) return 20;
-        if (delta <= 10) return 14;
-        if (delta <= 20) return 4;
-        if (delta <= 40) return -18;
-        return -40;
-    }
-
     private String lyric(String id) {
         String newer = lyricFromNewLyric(id);
         if (LyricsParser.hasTimedLine(newer)) return newer;

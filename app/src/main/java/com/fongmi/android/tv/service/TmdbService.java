@@ -1116,32 +1116,6 @@ public class TmdbService {
         return string(object, "character", "known_for_department");
     }
 
-    private String overviewForLanguage(JsonArray translations, String language) {
-        try {
-            if (TextUtils.isEmpty(language)) return "";
-            String target = language.toLowerCase(Locale.ROOT);
-            for (JsonElement element : translations) {
-                try {
-                    if (!element.isJsonObject()) continue;
-                    JsonObject object = element.getAsJsonObject();
-                    String iso = string(object, "iso_639_1");
-                    String name = string(object, "name", "english_name");
-                    String code = string(object, "iso_3166_1");
-                    if (!matchesLanguage(target, iso, code, name)) continue;
-                    String overview = string(object.has("data") && object.get("data").isJsonObject() ? object.getAsJsonObject("data") : null, "overview");
-                    if (!TextUtils.isEmpty(overview)) return overview;
-                } catch (ClassCastException e) {
-                    SpiderDebug.log("TmdbService", "ClassCastException in overviewForLanguage - element type: " + (element != null ? element.getClass().getSimpleName() : "null") + ", language: " + language + ", error: " + e.getMessage());
-                } catch (Throwable e) {
-                    SpiderDebug.log("TmdbService", "Error parsing translation element for language " + language + ": " + e.getMessage());
-                }
-            }
-        } catch (Throwable e) {
-            SpiderDebug.log("TmdbService", "Fatal error in overviewForLanguage for language " + language + ": " + e.getMessage());
-        }
-        return "";
-    }
-
     private boolean matchesLanguage(String target, String iso, String code, String name) {
         String root = languageRoot(target);
         if (target.equalsIgnoreCase(iso) || target.equalsIgnoreCase(iso + "-" + code)) return true;

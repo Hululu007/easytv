@@ -281,19 +281,6 @@ public final class LabProcManager {
         }
     }
 
-    private static int pgrpOf(int pid) {
-        try {
-            String stat = new String(java.nio.file.Files.readAllBytes(new File("/proc/" + pid + "/stat").toPath()), java.nio.charset.StandardCharsets.UTF_8);
-            int end = stat.lastIndexOf(')');
-            if (end < 0 || end + 2 >= stat.length()) return -1;
-            String[] fields = stat.substring(end + 2).trim().split("\\s+");
-            if (fields.length < 3) return -1;
-            return Integer.parseInt(fields[2]);
-        } catch (Exception e) {
-            return -1;
-        }
-    }
-
     private static void killOne(int pid) {
         try {
             Runtime.getRuntime().exec(new String[]{"kill", String.valueOf(pid)}).waitFor();

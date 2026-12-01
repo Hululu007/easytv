@@ -30,7 +30,6 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.switchmaterial.SwitchMaterial;
 
 public class MpvConfigCreateDialog extends BaseAlertDialog {
 

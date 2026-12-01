@@ -3,7 +3,6 @@ package com.fongmi.android.tv.ui.dialog;
 import android.app.Activity;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckedTextView;
 

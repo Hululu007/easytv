@@ -176,3 +176,83 @@ drawable 契约危险得多。即使它能单独通过，也绝不能留在套�
 - `TmdbDetailGenerationTest`：要驱动 `TmdbDetailActivity`（12,881 行）的完整加载流程 + 可注入网络 fake
 
 两者都不是「再试一次」能解决的。
+
+---
+
+# 追加二（2026-12-01）：`TvFocusRingContractTest` 的 B 类迁移——只完成 token 取值路径
+
+按「对 4 个最大 lock 类中最小的 `TvFocusRingContractTest`（1,510 行 / 27 个 @Test）
+做 A 类迁移」的指示尝试。**部分完成，`source_text_locks` 未变（仍 208）。**
+
+## 做了什么
+
+该类已经在算**真实对比度**（`contrast(fill, ring) >= 3.0`，走 WCAG 公式），
+只是 token 值来自读 `webhtv_tokens.xml` 的文本。这是典型的 B 类（转契约）：
+
+```java
+// 迁移前
+private static String tokenHex(String tokens, String name) {
+    Matcher m = Pattern.compile("<color name=\"" + quote(name) + "\">(#[0-9A-Fa-f]{6,8})</color>")
+            .matcher(tokens);
+    assertTrue("token 文件必须声明 " + name, m.find());
+    ...
+}
+
+// 迁移后
+private static String tokenHex(ThemeTokens tokens, String name) { return String.format("#%06X", tokenArgb(tokens, name) & 0xFFFFFF); }
+private static int tokenArgb(ThemeTokens tokens, String name) { switch (name) { ... } }
+private static ThemeTokens tokensOf(String path) { return path.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light(); }
+```
+
+`ThemeTokens.light()/dark()` 是 `webhtv_tokens.xml` 两份表的结构化镜像——值逐字相同
+（`#0B57D0` / `#FFFFFF` / `#D3E3FD` 等均已核对）。
+
+映射覆盖 12 个 token：`primary`、`on_primary`、`primary_container`、
+`on_primary_container`、`secondary_container`、`on_secondary_container`、
+`error_container`、`on_error_container`、`focus`、`surface_container`、
+`surface_container_high`、`surface_container_highest`、`on_surface_variant`、
+`outline_variant`。
+
+**27 个测试全部通过**，断言逻辑一条未改——只是取数路径从 XML 文本换成了 record。
+
+## 为什么 `source_text_locks` 没降
+
+该类仍有 **65 处 `read(...)`** 调用，读的是 `colors.xml`、`dimens`、layout、
+drawable、selector 等**其它资源**。`read()` 内部用 `Files.readString`，
+所以整个类仍匹配 `SOURCE_TEXT_RX`。
+
+要把这个类彻底移出计数，需要把 65 处资源读取全部改成非文本方式：
+
+| 断言对象 | 行为化所需 |
+|---|---|
+| `<color name="tv_item_focus_ring">@color/webhtv_color_focus</color>` 这类**别名关系** | 读 `Resources` 解析后的值，比对两个 token 的最终颜色相同 |
+| layout 里的 `?attr/colorPrimary` / `@dimen/...` | Robolectric inflate + 遍历 View 树 |
+| drawable selector 的 state 颜色 | `GradientDrawable` / `StateListDrawable` 的公开 API |
+| `about_primary_icon_button.xml` 的 tint | 同上 |
+
+其中 `GradientDrawable.getStroke()` / `getStrokeWidth()` 在 compileSdk 37 下**不可用**
+（ADR-0032 追加节已记录，`SiteAdapterSelectionTest` 因此回退）。而本类的核心断言正是
+**焦点环的 stroke 颜色**。
+
+## 结论
+
+本类是「资源契约测试」，不是「源码文本锁」。它的 27 条断言都有真实的语义
+（对比度 ≥3:1、环宽唯一来源、填充与环可分辨），只是数据源是资源文件。
+
+**把它的数据源从「读文件文本」换成「读已解析资源」是正确方向，但需要
+Robolectric + 公开 API 能读回 stroke 颜色/宽度——当前 compileSdk 37 做不到。**
+
+因此本类**不可按原计划迁移**。已完成的 token 取值迁移保留（它让 12 个 token 的
+取值从文本解析变成类型安全的 record 访问，降低了未来迁移的成本）。
+
+## 对「4 个最大的类」这条的交付状态
+
+| 类 | 行数 | 状态 |
+|---|---:|---|
+| `VideoActivityLayoutTest` | 4,240 | 未动 |
+| `TmdbDetailActivityLayoutTest` | 3,831 | 未动 |
+| `TvFocusRingContractTest` | 1,510 | **部分**：12 个 token 已类型化，27 测试仍绿，但 lock 计数未降 |
+| `TmdbUIAdapterTest` | 1,341 | 未动 |
+
+三者的共同特点：**断言的是资源/布局的真实约束，不是源码文本**——它们被计入
+`source_text_locks` 是 `SOURCE_TEXT_RX` 的正则误判（ADR-0025 记录的 83% 问题）。

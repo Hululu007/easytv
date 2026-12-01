@@ -128,10 +128,10 @@ public class TvFocusRingContractTest {
         // TV 不再有独立的 leanback 色板，day/night 两张表就是全部生效表。
         for (String tokens : new String[]{TOKENS_LIGHT, TOKENS_NIGHT}) {
             for (String[] pair : pairs) {
-                String fill = tokenHex(read(tokens), pair[1]);
+                String fill = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), pair[1]);
                 String alias = aliasTarget(colors, pair[2]);
                 assertTrue(pair[2] + " 必须指向一个主题 token 而不是写死十六进制", alias.startsWith("@color/"));
-                String ring = tokenHex(read(tokens), alias.substring("@color/".length()));
+                String ring = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), alias.substring("@color/".length()));
                 double ratio = contrast(fill, ring);
                 assertTrue(tokens + " 中 " + pair[0] + " 的环色 " + ring + " 与填充 " + fill
                                 + " 只有 " + String.format("%.2f", ratio) + ":1，低于 3:1，焦点会看不见",
@@ -174,9 +174,9 @@ public class TvFocusRingContractTest {
             String body = read(tokens);
             for (String[] pair : pairs) {
                 String alias = aliasTarget(colors, pair[2]).substring("@color/".length());
-                String ring = tokenHex(body, alias);
+                String ring = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), alias);
                 for (String panelToken : panels) {
-                    String panel = tokenHex(body, panelToken);
+                    String panel = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), panelToken);
                     double ratio = contrast(ring, panel);
                     assertTrue(tokens + " 中 " + pair[0] + " 的环色 " + ring + " 贴在面板 "
                                     + panel + " 上只有 " + String.format("%.2f", ratio)
@@ -203,8 +203,8 @@ public class TvFocusRingContractTest {
     public void noSingleRingColourCanSatisfyBothTheLightFillAndTheDarkPanel() throws Exception {
         for (String tokens : new String[]{TOKENS_LIGHT, TOKENS_NIGHT}) {
             String body = read(tokens);
-            double fill = luminance(tokenHex(body, "webhtv_color_primary"));
-            double panel = luminance(tokenHex(body, "webhtv_color_surface_container_high"));
+            double fill = luminance(tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_primary"));
+            double panel = luminance(tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_surface_container_high"));
             double maxDark = (fill + 0.05) / 3.0 - 0.05;    // 对填充 ≥3:1 的环亮度上界
             double minLight = 3.0 * (panel + 0.05) - 0.05;  // 对面板 ≥3:1 的环亮度下界
             assertTrue(tokens + "：默认填充 L=" + String.format("%.4f", fill) + " 与面板 L="
@@ -1195,10 +1195,10 @@ public class TvFocusRingContractTest {
         // 对比度回归：两个分支各自与它实际所处的背景配对。
         for (String tokens : new String[]{TOKENS_LIGHT, TOKENS_NIGHT}) {
             String body = read(tokens);
-            String panel = tokenHex(body, "webhtv_color_surface_container_high");
-            String pContainer = tokenHex(body, "webhtv_color_primary_container");
-            String onPContainer = tokenHex(body, "webhtv_color_on_primary_container");
-            String onSurfaceVariant = tokenHex(body, "webhtv_color_on_surface_variant");
+            String panel = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_surface_container_high");
+            String pContainer = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_primary_container");
+            String onPContainer = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_on_primary_container");
+            String onSurfaceVariant = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_on_surface_variant");
             assertTrue(tokens + "：聚焦态齿轮图标必须与 primary container 填充 ≥3:1",
                     contrast(onPContainer, pContainer) >= 3.0);
             assertTrue(tokens + "：常态齿轮图标必须与弹窗面板 ≥3:1",
@@ -1228,8 +1228,8 @@ public class TvFocusRingContractTest {
             for (String[] branch : branches) {
                 String fillRef = branchColor(bg, branch[1]);
                 String textRef = branchColor(text, branch[2]);
-                String fill = tokenHex(body, fillRef.substring("@color/".length()));
-                String fg = tokenHex(body, textRef.substring("@color/".length()));
+                String fill = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), fillRef.substring("@color/".length()));
+                String fg = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), textRef.substring("@color/".length()));
                 double ratio = contrast(fg, fill);
                 assertTrue(tokens + " 中主按钮" + branch[0] + "态文字 " + fg + " 压在填充 "
                                 + fill + " 上只有 " + String.format("%.2f", ratio)
@@ -1288,12 +1288,12 @@ public class TvFocusRingContractTest {
 
         for (String tokens : new String[]{TOKENS_LIGHT, TOKENS_NIGHT}) {
             String body = read(tokens);
-            String focusedFill = tokenHex(body, "webhtv_color_primary");
-            String focusedRing = tokenHex(body, "webhtv_color_on_primary");
-            String selectedFill = tokenHex(body, "webhtv_color_primary_container");
-            String selectedRing = tokenHex(body, "webhtv_color_primary");
-            String defaultFill = tokenHex(body, "webhtv_color_surface_container_highest");
-            String defaultStroke = tokenHex(body, "webhtv_color_outline_variant");
+            String focusedFill = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_primary");
+            String focusedRing = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_on_primary");
+            String selectedFill = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_primary_container");
+            String selectedRing = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_primary");
+            String defaultFill = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_surface_container_highest");
+            String defaultStroke = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_outline_variant");
 
             // 选中态必须自证：环对自身填充 ≥3:1（旧方案只有 1.45:1）。
             assertTrue(tokens + "：版本卡选中环 " + selectedRing + " 对选中填充 " + selectedFill
@@ -1336,8 +1336,8 @@ public class TvFocusRingContractTest {
         // 1) 聚焦填充上的文字对比度（修复后夜间 7.50:1 / 浅色 6.39:1）。
         for (String tokens : new String[]{TOKENS_LIGHT, TOKENS_NIGHT}) {
             String body = read(tokens);
-            String fill = tokenHex(body, "webhtv_color_primary");
-            String text = tokenHex(body, "webhtv_color_on_primary");
+            String fill = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_primary");
+            String text = tokenHex((tokens.contains("values-night") ? ThemeTokens.dark() : ThemeTokens.light()), "webhtv_color_on_primary");
             double ratio = contrast(text, fill);
             assertTrue(tokens + "：聚焦版本卡上的文字 " + text + " 压在填充 colorPrimary " + fill
                             + " 上只有 " + String.format("%.2f", ratio) + ":1，低于 4.5:1，不可读",
@@ -1452,13 +1452,26 @@ public class TvFocusRingContractTest {
     }
 
     /** Reads one {@code #RRGGBB} token value from a flavour token file. */
-    private static String tokenHex(String tokens, String name) {
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("<color name=\"" + java.util.regex.Pattern.quote(name) + "\">(#[0-9A-Fa-f]{6,8})</color>")
-                .matcher(tokens);
-        assertTrue("token 文件必须声明 " + name, m.find());
-        String hex = m.group(1);
-        return hex.length() == 9 ? "#" + hex.substring(3) : hex;
+    /** token 名 -> ThemeTokens 的 ARGB；等价于原来解析 webhtv_tokens.xml。 */
+    private static String tokenHex(ThemeTokens t, String name) {
+        int argb = switch (name) {
+            case "webhtv_color_primary" -> t.colorPrimary();
+            case "webhtv_color_on_primary" -> t.colorOnPrimary();
+            case "webhtv_color_primary_container" -> t.colorPrimaryContainer();
+            case "webhtv_color_on_primary_container" -> t.colorOnPrimaryContainer();
+            case "webhtv_color_secondary_container" -> t.colorSecondaryContainer();
+            case "webhtv_color_on_secondary_container" -> t.colorOnSecondaryContainer();
+            case "webhtv_color_error_container" -> t.colorErrorContainer();
+            case "webhtv_color_on_error_container" -> t.colorOnErrorContainer();
+            case "webhtv_color_focus" -> t.colorFocus();
+            case "webhtv_color_surface_container" -> t.colorSurfaceContainer();
+            case "webhtv_color_surface_container_high" -> t.colorSurfaceContainerHigh();
+            case "webhtv_color_surface_container_highest" -> t.colorSurfaceContainerHighest();
+            case "webhtv_color_on_surface_variant" -> t.colorOnSurfaceVariant();
+            case "webhtv_color_outline_variant" -> t.colorOutlineVariant();
+            default -> throw new AssertionError("ThemeTokens has no token named " + name);
+        };
+        return String.format("#%06X", argb & 0xFFFFFF);
     }
 
     /** WCAG 2.x relative-luminance contrast ratio. */

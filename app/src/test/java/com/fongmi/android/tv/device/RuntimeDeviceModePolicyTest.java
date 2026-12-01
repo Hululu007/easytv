@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config;
 /**
  * 设备形态判定契约（ADR-0003 三维谓词）。
  *
- * <p>判定本体在 {@link DeviceModeResolver}（public，跨模块可见），缓存语义在
+ * <p>判定本体在 {@link DeviceModePolicy#resolve(boolean, boolean, int)}（公开静态谓词），缓存语义在
  * {@link RuntimeDeviceModePolicy}。谓词的那一半刻意不碰 Android，所以能穷举每条边界；
  * 走真实系统查询的那一半靠 {@code UiModeManager} 覆盖。
  */
@@ -52,25 +52,25 @@ public class RuntimeDeviceModePolicyTest {
 
     @Test
     public void tvUiModeOrLeanbackGivesTv() {
-        assertEquals(DeviceMode.TV, DeviceModeResolver.resolve(true, false, 411));
-        assertEquals(DeviceMode.TV, DeviceModeResolver.resolve(false, true, 411));
-        assertEquals(DeviceMode.TV, DeviceModeResolver.resolve(true, true, 411));
+        assertEquals(DeviceMode.TV, DeviceModePolicy.resolve(true, false, 411));
+        assertEquals(DeviceMode.TV, DeviceModePolicy.resolve(false, true, 411));
+        assertEquals(DeviceMode.TV, DeviceModePolicy.resolve(true, true, 411));
         // TV 侧不看尺寸：720dp 的电视仍是 TV，不是 TABLET。
-        assertEquals(DeviceMode.TV, DeviceModeResolver.resolve(false, true, 1280));
+        assertEquals(DeviceMode.TV, DeviceModePolicy.resolve(false, true, 1280));
     }
 
     /** 指令里点名的那条：没有 LEANBACK 特性时绝不能判成 TV。 */
     @Test
     public void withoutLeanbackFeatureItIsNeverTv() {
-        assertFalse(DeviceModeResolver.resolve(false, false, 411) == DeviceMode.TV);
-        assertFalse(DeviceModeResolver.resolve(false, false, 1280) == DeviceMode.TV);
+        assertFalse(DeviceModePolicy.resolve(false, false, 411) == DeviceMode.TV);
+        assertFalse(DeviceModePolicy.resolve(false, false, 1280) == DeviceMode.TV);
     }
 
     @Test
     public void sizeSplitsTouchDevicesAt600dp() {
-        assertEquals(DeviceMode.PHONE, DeviceModeResolver.resolve(false, false, 599));
-        assertEquals(DeviceMode.TABLET, DeviceModeResolver.resolve(false, false, 600));
-        assertEquals(DeviceMode.TABLET, DeviceModeResolver.resolve(false, false, 800));
+        assertEquals(DeviceMode.PHONE, DeviceModePolicy.resolve(false, false, 599));
+        assertEquals(DeviceMode.TABLET, DeviceModePolicy.resolve(false, false, 600));
+        assertEquals(DeviceMode.TABLET, DeviceModePolicy.resolve(false, false, 800));
     }
 
     /**
@@ -79,7 +79,7 @@ public class RuntimeDeviceModePolicyTest {
      */
     @Test
     public void widePhoneStaysPhoneNotTv() {
-        assertEquals(DeviceMode.PHONE, DeviceModeResolver.resolve(false, false, 411));
+        assertEquals(DeviceMode.PHONE, DeviceModePolicy.resolve(false, false, 411));
     }
 
     // ------------------------------------------------ 走真实系统查询的那条路径
@@ -88,19 +88,19 @@ public class RuntimeDeviceModePolicyTest {
     @Config(qualifiers = "sw411dp-w411dp-h891dp")
     public void televisionUiModeAloneMakesItTv() {
         setUiModeType(Configuration.UI_MODE_TYPE_TELEVISION);
-        assertEquals(DeviceMode.TV, DeviceModeResolver.resolve(context));
+        assertEquals(DeviceMode.TV, DeviceModePolicy.resolve(context));
     }
 
     @Test
     @Config(qualifiers = "sw411dp-w411dp-h891dp")
     public void narrowTouchDeviceIsPhone() {
-        assertEquals(DeviceMode.PHONE, DeviceModeResolver.resolve(context));
+        assertEquals(DeviceMode.PHONE, DeviceModePolicy.resolve(context));
     }
 
     @Test
     @Config(qualifiers = "sw800dp-w800dp-h1280dp")
     public void wideTouchDeviceIsTablet() {
-        assertEquals(DeviceMode.TABLET, DeviceModeResolver.resolve(context));
+        assertEquals(DeviceMode.TABLET, DeviceModePolicy.resolve(context));
     }
 
     // ---------------------------------------------------------------- 契约
@@ -145,7 +145,7 @@ public class RuntimeDeviceModePolicyTest {
 
     @Test
     public void nullContextResolvesToPhoneWithoutThrowing() {
-        assertEquals(DeviceMode.PHONE, DeviceModeResolver.resolve(null));
+        assertEquals(DeviceMode.PHONE, DeviceModePolicy.resolve(null));
         assertFalse(new RuntimeDeviceModePolicy().isWideScreen(null));
     }
 }

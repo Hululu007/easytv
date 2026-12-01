@@ -1,7 +1,6 @@
 package com.fongmi.android.tv.cache;
 
-import com.fongmi.android.tv.plugin.PluginAuditStore;
-import com.fongmi.android.tv.plugin.PluginHttpCache;
+import com.fongmi.android.tv.core.CacheHooks;
 
 import com.github.catvod.crawler.diagnostics.RollingDiagnosticFile;
 
@@ -66,7 +65,7 @@ public final class CacheModuleRegistry {
             "webhtv-debug-log",
             "webhtv-diagnostic-incident",
             "webhtv-diagnostics.journal",
-            PluginAuditStore.FILE_NAME
+            CacheHooks.PLUGIN_AUDIT_FILE_NAME
     );
 
     /**
@@ -83,7 +82,7 @@ public final class CacheModuleRegistry {
      */
     private static final Set<String> DIAGNOSTIC_LOG_NAMES = Set.of(
             RollingDiagnosticFile.FILE_NAME,
-            PluginAuditStore.FILE_NAME
+            CacheHooks.PLUGIN_AUDIT_FILE_NAME
     );
 
     private CacheModuleRegistry() {
@@ -121,13 +120,13 @@ public final class CacheModuleRegistry {
                 // The audit trail is user-clearable but never evicted on its own: losing it silently
                 // would erase the evidence trail that D2 traded the domain allowlist for.
                 module(CacheModuleId.PLUGIN_AUDIT, CacheGroup.DIAGNOSTIC, List.of(
-                        CacheRoot.prefixedFiles(cache, Set.of(PluginAuditStore.FILE_NAME), Set.of())
+                        CacheRoot.prefixedFiles(cache, Set.of(CacheHooks.PLUGIN_AUDIT_FILE_NAME), Set.of())
                 ), CacheCleanability.SAFE_NOW, CacheEvictionPolicy.AGE_BASED, false, true, false, false),
                 // Transparent HTTP responses kept for webhtv.request(..., ttlSeconds). Not evicted on
                 // its own: an entry only has value inside the TTL the plugin asked for, and a silent
                 // eviction would turn a cached plugin into a network call the user never asked for.
                 module(CacheModuleId.PLUGIN_HTTP_CACHE, CacheGroup.PLUGIN, List.of(
-                        CacheRoot.tree(new File(cache, PluginHttpCache.DIRECTORY))
+                        CacheRoot.tree(new File(cache, CacheHooks.PLUGIN_HTTP_CACHE_DIRECTORY))
                 ), CacheCleanability.SAFE_NOW, CacheEvictionPolicy.AGE_BASED, false, true, false, false),
                 module(CacheModuleId.LEGACY_FILES, CacheGroup.LEGACY, CacheLegacyRules.roots(cache), CacheCleanability.SAFE_NOW, CacheEvictionPolicy.AGE_BASED, true, true, false, false),
                 module(CacheModuleId.UNCLASSIFIED, CacheGroup.UNCLASSIFIED, List.of(CacheRoot.orphanTree(cache,

@@ -1,0 +1,42 @@
+plugins {
+    alias libs.plugins.android.library
+}
+
+android {
+    namespace = 'com.fongmi.android.tv.cache'
+
+    compileSdk libs.versions.compileSdk.get().toInteger()
+
+    defaultConfig {
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    // cache 对 com.fongmi.android.tv.* 的 import 现在只有 :core（ADR-0043）。
+    // 原有 12 条出边逐条收口：
+    //   App.post ×11            -> ThreadingHooks.post（:core 已有契约）
+    //   RefreshEvent.cache()    -> CacheHooks.publishCacheChanged()
+    //   Updater.isDownloading() -> CacheHooks.isUpdating()
+    //   ApkUrlPush.isActive()   -> CacheHooks.isApkPushActive()
+    //   BaseLoader.get()...     -> CacheHooks.activePluginKeys()
+    //   WebHomeExtensionRegistry-> CacheHooks.clearWebHomeExtensions()
+    //   WebHomeRawAdapter       -> CacheHooks.clearWebHomeRawCache()
+    //   EpgParser.clearCache()  -> CacheHooks.clearEpgCache()
+    //   PluginAuditLog/Store    -> CacheHooks.clearPluginAuditLog / PLUGIN_AUDIT_FILE_NAME
+    //   PluginHttpCache.DIRECTORY -> CacheHooks.PLUGIN_HTTP_CACHE_DIRECTORY
+    //   MpvHlsCacheCoordinator  -> CacheHooks.clearMpvHlsCache()
+    //   Glide                   -> CacheHooks.clearGlideDiskCache()
+    // 包内零 R / 零 databinding。
+    api project(':core')
+    api project(':catvod')
+    api libs.gson
+    coreLibraryDesugaring libs.desugar
+}

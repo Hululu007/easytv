@@ -6,8 +6,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.os.StatFs;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.core.AppContext;
+import com.fongmi.android.tv.core.ThreadingHooks;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Prefers;
 
@@ -161,7 +161,7 @@ public final class CacheScheduler {
     private void submitConvergence(String reason, Runnable finished) {
         AtomicBoolean completed = new AtomicBoolean();
         Runnable complete = () -> {
-            if (completed.compareAndSet(false, true) && finished != null) App.post(finished);
+            if (completed.compareAndSet(false, true) && finished != null) ThreadingHooks.post(finished);
         };
         try {
             executor.execute(() -> {

@@ -1,18 +1,9 @@
 package com.fongmi.android.tv.cache;
 
-import androidx.media3.mpvplayer.MpvHlsCacheCoordinator;
 
-import com.bumptech.glide.Glide;
-import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.Updater;
-import com.fongmi.android.tv.api.loader.BaseLoader;
-import com.fongmi.android.tv.api.parser.EpgParser;
-import com.fongmi.android.tv.plugin.PluginAuditLog;
-import com.fongmi.android.tv.plugin.PluginHttpCache;
-import com.fongmi.android.tv.server.process.ApkUrlPush;
-import com.fongmi.android.tv.web.WebHomeRawAdapter;
-import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 import com.fongmi.android.tv.core.AppContext;
+import com.fongmi.android.tv.core.CacheHooks;
+import com.fongmi.android.tv.core.ThreadingHooks;
 import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.utils.Path;
 
@@ -91,13 +82,13 @@ public final class CacheCleanupManager {
                                Consumer<CacheCleanupProgress> progress,
                                Consumer<CacheCleanupResult> callback) {
         if (plan == null || plan.modules().isEmpty()) {
-            App.post(() -> callback.accept(new CacheCleanupResult(null, CacheCleanupStatus.NOT_ALLOWED,
+            ThreadingHooks.post(() -> callback.accept(new CacheCleanupResult(null, CacheCleanupStatus.NOT_ALLOWED,
                     0, 0, 0, 0, List.of("empty plan"))));
             return;
         }
         synchronized (RUN_LOCK) {
             if (running) {
-                App.post(() -> callback.accept(new CacheCleanupResult(plan.modules().get(0),
+                ThreadingHooks.post(() -> callback.accept(new CacheCleanupResult(plan.modules().get(0),
                         CacheCleanupStatus.FAILED, 0, 0, 0, 0, List.of("cleanup already running"))));
                 return;
             }
@@ -150,7 +141,7 @@ public final class CacheCleanupManager {
                     }
                     if (progress != null) {
                         int completed = index;
-                        App.post(() -> progress.accept(new CacheCleanupProgress(id, completed, total, 0, 0)));
+                        ThreadingHooks.post(() -> progress.accept(new CacheCleanupProgress(id, completed, total, 0, 0)));
                     }
                     results.add(cleanModule(id, plan.mode()));
                 }
@@ -173,9 +164,9 @@ public final class CacheCleanupManager {
         // Any cleanup mutates the disk, so the cached inventory is stale and every cache surface
         // (settings row, panel summary) must re-read it. Without this the settings row keeps the
         // pre-cleanup value until the user leaves and re-enters the page.
-        App.post(CacheCenter.get()::invalidate);
-        App.post(() -> callback.accept(result));
-        App.post(CacheCenter.get()::publishChanged);
+        ThreadingHooks.post(CacheCenter.get()::invalidate);
+        ThreadingHooks.post(() -> callback.accept(result));
+        ThreadingHooks.post(CacheCenter.get()::publishChanged);
     }
 
     /**
@@ -212,7 +203,7 @@ public final class CacheCleanupManager {
             CacheModuleId id = plan.modules().get(index);
             if (progress != null) {
                 int completed = index;
-                App.post(() -> progress.accept(new CacheCleanupProgress(id, completed, total, 0, 0)));
+                ThreadingHooks.post(() -> progress.accept(new CacheCleanupProgress(id, completed, total, 0, 0)));
             }
             CacheCleanupStatus gate = CachePolicyEngine.directCleanupStatus(id, PlaybackGate.isRunning());
             if (gate == CacheCleanupStatus.DEFERRED) {
@@ -237,11 +228,11 @@ public final class CacheCleanupManager {
         if (!cancelled) {
             if (progress != null) {
                 int completed = total - 1;
-                App.post(() -> progress.accept(new CacheCleanupProgress(
+                ThreadingHooks.post(() -> progress.accept(new CacheCleanupProgress(
                         CacheModuleId.UNCLASSIFIED, completed, total, 0, 0)));
             }
             preserved.addAll(activePluginScripts(cache));
-            sweepResidual(cache, preserved, Updater.isDownloading(), ApkUrlPush.isActive(), warnings);
+            sweepResidual(cache, preserved, CacheHooks.isUpdating(), CacheHooks.isApkPushActive(), warnings);
         }
         CacheUsage after = measureCache(cache);
         CacheCleanupStatus status = cancelled ? CacheCleanupStatus.CANCELLED
@@ -284,7 +275,7 @@ public final class CacheCleanupManager {
      */
     private static List<File> activePluginScripts(File cache) {
         ArrayList<File> scripts = new ArrayList<>();
-        for (String key : BaseLoader.get().activePluginKeys()) {
+        for (String key : CacheHooks.activePluginKeys()) {
             if (key == null || key.isEmpty()) continue;
             scripts.add(new File(new File(cache, "jar"), key + ".jar"));
             scripts.add(new File(new File(cache, "py"), key + ".py"));
@@ -373,7 +364,7 @@ public final class CacheCleanupManager {
         boolean now = explicitRequest(mode);
         return switch (id) {
             case EXO -> outcome(clearOwner("exo"));
-            case MPV_HLS -> outcome(MpvHlsCacheCoordinator.shared(Path.cache("mpv_hls")).clearIfIdle());
+            case MPV_HLS -> outcome(CacheHooks.clearMpvHlsCache());
             case MPV_DEMUXER -> clearTree(new File(cache, "mpv-demuxer-cache"));
             case MPV_RUNTIME -> clearTrees(new File(cache, "mpv_lut_shaders"), new File(cache, "fontconfig"));
             case LYRICS -> now
@@ -385,24 +376,24 @@ public final class CacheCleanupManager {
                     : outcome(CacheRetentionManager.applyLimit(new File(cache, "karaoke_tracks"), limit,
                     retention, System::currentTimeMillis, Set.of()));
             case WEBHOME_EXT -> {
-                WebHomeExtensionRegistry.get().clear();
+                CacheHooks.clearWebHomeExtensions();
                 yield new Outcome(true, List.of());
             }
-            case WEBHOME_RAW -> outcome(WebHomeRawAdapter.clearCache());
-            case EPG -> now ? outcome(EpgParser.clearCache())
+            case WEBHOME_RAW -> outcome(CacheHooks.clearWebHomeRawCache());
+            case EPG -> now ? outcome(CacheHooks.clearEpgCache())
                     : outcome(CacheRetentionManager.applyLimit(new File(cache, "epg"), limit,
                     Math.min(retention, 6L * 60L * 60L * 1000L), System::currentTimeMillis, Set.of()));
             case GLIDE -> {
-                Glide.get(AppContext.current().context()).clearDiskCache();
+                CacheHooks.clearGlideDiskCache();
                 yield new Outcome(true, List.of());
             }
             case PLUGIN_SCRIPTS -> clearPluginCache(explicitRetention(mode, retention),
-                    Set.copyOf(BaseLoader.get().activePluginKeys()));
+                    Set.copyOf(CacheHooks.activePluginKeys()));
             case TEMP_FILES -> clearTemporaryFiles(cache, explicitRetention(mode, TEMP_RETENTION_MS), limit,
-                    Updater.isDownloading(), ApkUrlPush.isActive(), System.currentTimeMillis());
+                    CacheHooks.isUpdating(), CacheHooks.isApkPushActive(), System.currentTimeMillis());
             case DIAGNOSTIC_LOGS -> outcome(clearDiagnosticLogs());
             case PLUGIN_AUDIT -> outcome(clearPluginAudit());
-            case PLUGIN_HTTP_CACHE -> clearTree(new File(cache, PluginHttpCache.DIRECTORY));
+            case PLUGIN_HTTP_CACHE -> clearTree(new File(cache, CacheHooks.PLUGIN_HTTP_CACHE_DIRECTORY));
             case LEGACY_FILES -> clearLegacyPaths(cache, mode);
             // Owner-managed and deliberately unreported: a cleanup must not guess at caches whose
             // owner is unknown, so this module is only ever measured. The full sweep is the one
@@ -488,7 +479,7 @@ public final class CacheCleanupManager {
      */
     private static boolean clearPluginAudit() {
         try {
-            PluginAuditLog.get().clear();
+            CacheHooks.clearPluginAuditLog();
             return true;
         } catch (Throwable error) {
             return false;

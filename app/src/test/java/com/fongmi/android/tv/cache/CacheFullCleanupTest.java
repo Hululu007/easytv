@@ -202,7 +202,9 @@ public class CacheFullCleanupTest {
                 execution.contains("boolean now = explicitRequest(mode);"));
         assertTrue(execution.contains("case LYRICS -> now"));
         assertTrue(execution.contains("case KARAOKE -> now"));
-        assertTrue(execution.contains("case EPG -> now ? outcome(EpgParser.clearCache())"));
+        // ADR-0043：EPG 的清理入口已从 EpgParser.clearCache() 反转为 CacheHooks.clearEpgCache()，
+        // 「按 mode 决定是否立即清」这条不变量不变，只是被调方换了。
+        assertTrue(execution.contains("case EPG -> now ? outcome(CacheHooks.clearEpgCache())"));
         assertTrue(execution.contains("case PLUGIN_SCRIPTS -> clearPluginCache(explicitRetention(mode, retention),"));
         assertTrue(execution.contains("case TEMP_FILES -> clearTemporaryFiles(cache, explicitRetention(mode, TEMP_RETENTION_MS), limit,"));
         assertTrue(execution.contains("case LEGACY_FILES -> clearLegacyPaths(cache, mode);"));
@@ -232,10 +234,17 @@ public class CacheFullCleanupTest {
     }
 
     private static String productionSource() throws Exception {
-        Path relative = Path.of("src", "main", "java", "com", "fongmi", "android", "tv",
+        // ADR-0043：cache 包已迁到独立 :cache 模块，源码不再位于 app/src/main/java 下。
+        // 依次尝试：模块内相对路径（工作目录 = app/）、仓库根相对路径、从 app/ 上跳一级。
+        Path moduleScoped = Path.of("src", "main", "java", "com", "fongmi", "android", "tv",
                 "cache", "CacheCleanupManager.java");
-        Path path = Files.exists(relative) ? relative : Path.of("..").resolve(relative).normalize();
-        return Files.readString(path, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        if (Files.exists(moduleScoped)) return Files.readString(moduleScoped, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        Path repoScoped = Path.of("cache", "src", "main", "java", "com", "fongmi", "android", "tv",
+                "cache", "CacheCleanupManager.java");
+        if (Files.exists(repoScoped)) return Files.readString(repoScoped, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        Path fromAppDir = Path.of("..").resolve(repoScoped).normalize();
+        assertTrue("缺少文件: " + repoScoped, Files.exists(fromAppDir));
+        return Files.readString(fromAppDir, StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     private static File write(File dir, String name, int size) throws Exception {

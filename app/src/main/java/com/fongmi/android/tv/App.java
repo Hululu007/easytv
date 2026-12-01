@@ -148,6 +148,28 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public void post(Runnable runnable) { App.post(runnable); }
             @Override public java.util.concurrent.Future<?> submit(Runnable task) { return com.fongmi.android.tv.utils.Task.submit(task); }
         });
+        // cache 模块的 12 条出边收口（ADR-0043）：11 处 App.post 走 ThreadingHooks，
+        // 其余 8 个能力调用走这里。实现在此注册，cache 只依赖 :core。
+        com.fongmi.android.tv.core.CacheHooks.install(new com.fongmi.android.tv.core.CacheHooks.Impl() {
+            @Override public boolean isUpdating() { return com.fongmi.android.tv.Updater.isDownloading(); }
+            @Override public boolean isApkPushActive() { return com.fongmi.android.tv.server.process.ApkUrlPush.isActive(); }
+            @Override public java.util.Set<String> activePluginKeys() { return com.fongmi.android.tv.api.loader.BaseLoader.get().activePluginKeys(); }
+            @Override public boolean clearWebHomeExtensions() {
+                com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry.get().clear();
+                return true;
+            }
+            @Override public boolean clearWebHomeRawCache() { return com.fongmi.android.tv.web.WebHomeRawAdapter.clearCache(); }
+            @Override public boolean clearEpgCache() { return com.fongmi.android.tv.api.parser.EpgParser.clearCache(); }
+            @Override public boolean clearMpvHlsCache() {
+                return androidx.media3.mpvplayer.MpvHlsCacheCoordinator
+                        .shared(com.github.catvod.utils.Path.cache("mpv_hls")).clearIfIdle();
+            }
+            @Override public void clearGlideDiskCache() {
+                com.bumptech.glide.Glide.get(App.this).clearDiskCache();
+            }
+            @Override public void clearPluginAuditLog() { com.fongmi.android.tv.plugin.PluginAuditLog.get().clear(); }
+            @Override public void publishCacheChanged() { com.fongmi.android.tv.event.RefreshEvent.cache(); }
+        });
         com.fongmi.android.tv.core.UiNavigationHooks.install(new com.fongmi.android.tv.core.UiNavigationHooks.Impl() {
             @Override public void openPlayback(Activity activity, String url) {
                 com.fongmi.android.tv.ui.activity.VideoActivity.start(activity, url);

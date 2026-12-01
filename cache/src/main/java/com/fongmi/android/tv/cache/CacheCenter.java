@@ -4,9 +4,9 @@ import android.content.Context;
 import android.os.Build;
 import android.os.storage.StorageManager;
 
-import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.core.AppContext;
+import com.fongmi.android.tv.core.CacheHooks;
+import com.fongmi.android.tv.core.ThreadingHooks;
 import com.github.catvod.utils.Prefers;
 
 import java.util.concurrent.ExecutorService;
@@ -48,7 +48,7 @@ public final class CacheCenter {
         long now = System.currentTimeMillis();
         CacheSnapshot current = snapshot;
         if (!force && current != null && now - snapshotAtMs < SNAPSHOT_CACHE_MS) {
-            App.post(() -> callback.accept(current));
+            ThreadingHooks.post(() -> callback.accept(current));
             return;
         }
         executor.execute(() -> {
@@ -60,7 +60,7 @@ public final class CacheCenter {
             Prefers.put("cache_mgmt_inventory_duration_ms", durationMs);
             Prefers.put("cache_mgmt_inventory_modules", next.modules().size());
             Prefers.put("cache_mgmt_inventory_warnings", next.warnings().size());
-            App.post(() -> callback.accept(next));
+            ThreadingHooks.post(() -> callback.accept(next));
         });
     }
 
@@ -83,7 +83,7 @@ public final class CacheCenter {
      * invisible until the page is left and re-entered.</p>
      */
     public void publishChanged() {
-        RefreshEvent.cache();
+        CacheHooks.publishCacheChanged();
     }
 
     /**
@@ -92,7 +92,7 @@ public final class CacheCenter {
      */
     public void notifyChanged() {
         invalidate();
-        RefreshEvent.cache();
+        CacheHooks.publishCacheChanged();
     }
 
     /**

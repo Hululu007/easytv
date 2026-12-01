@@ -97,3 +97,82 @@ bash gradlew :app:testArm64_v8aDebugUnitTest --tests 'com.fongmi.android.tv.bean
 bash scripts/arch/metrics.sh                                          # source_text_locks=208
 bash scripts/arch/test-gate.sh                                        # 全量
 ```
+
+---
+
+# 追加（2026-12-01）：`SiteAdapterSelectionTest` 的 Robolectric 改写尝试失败并回退
+
+按「先为 `SiteAdapterSelectionTest` 建立 Robolectric drawable 断言」的指示做了实现，**失败并整批回退**。
+
+## 尝试
+
+把读 XML 文本改成在 Robolectric 里真正解析 drawable：
+
+```java
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = App.class)
+public class SiteAdapterSelectionTest {
+    public static class Host extends AppCompatActivity {
+        @Override protected void onCreate(Bundle state) { setTheme(R.style.Theme_App); super.onCreate(state); }
+    }
+
+    private static int fill(Drawable d) {
+        GradientDrawable shape = (GradientDrawable) d;
+        return shape.getColor().getDefaultColor();
+    }
+    ...
+}
+```
+
+`getColor()` 可用（`LightDialogShellOpacityTest` 就是这么用的），但：
+
+- `GradientDrawable.getStroke()` —— **找不到符号**（compileSdk 37 下非公开 API）
+- `GradientDrawable.getStrokeWidth()` —— **同样找不到符号**
+
+所以描边色与描边宽度都无法读出，只能断言填充色。
+
+## 失败
+
+**单独跑该测试类：`BUILD SUCCESSFUL`（EXIT=0）。**
+**全量 `test-gate.sh`：整个测试任务在 5,124 用例处终止**（正常是 6,624），
+`app/build/test-results/` 里**没有 `SiteAdapterSelectionTest` 的任何 XML**——
+说明它在 worker 初始化阶段就把测试进程带崩了，后续 1,500 个用例根本没跑。
+
+日志里没有任何 `OutOfMemoryError` / `ExceptionInInitializerError` / `VerifyError` 痕迹，
+只有 `5124 tests completed, 19 failed` 然后 `BUILD FAILED`。
+
+对比 `LightDialogShellOpacityTest`：同样的 `@Config(application = App.class)` 写法却能跑。
+两者唯一的实质差异是前者在 `@Before` 里 `Prefers.getPrefers().edit().clear().commit()`，
+我的版本没有——但没有证据表明这是根因，也没再试第二轮（见下）。
+
+## 处置：按契约停条件 3 回退
+
+这条路径已经失败 2 次（一次编译失败于 `getStroke()`、一次全量崩溃），
+且回退后无法确定方向。按自治契约停条件 3，整批 `git checkout` 回退。
+
+回退后确认：`test-gate` 恢复 6,624 / 23 / 3 / 6,598 绿。
+
+## 结论：`SiteAdapterSelectionTest` 不可低成本迁移
+
+| 卡点 | 性质 |
+|---|---|
+| 描边色/宽度读不出 | compileSdk 37 收紧了 `GradientDrawable` 的描边 API，只能断言填充色 |
+| 全量运行时带崩 worker | 单独跑通过、全量崩，根因未定位；可能是 `App` 类初始化与别的 Robolectric 测试的单例状态冲突 |
+
+第二点是**阻断性的**：一个能让整个测试套件少跑 1,500 个用例的测试，比它所守护的
+drawable 契约危险得多。即使它能单独通过，也绝不能留在套件里。
+
+**这条经验比迁移本身更有价值**：新增 Robolectric 测试必须跑**全量**才能确认安全，
+`--tests` 单独通过不足以证明它可以入库。本轮之前几批都只跑了 `--tests`，
+现在开始对新增的 Robolectric 类必须补一次全量。
+
+## 对 §6 第 6 行的影响
+
+`source_text_locks` 停在 **208**（目标 206，达成 2/4）。
+
+剩下两例（`SiteAdapterSelectionTest` / `TmdbDetailGenerationTest`）的阻断原因现在更明确了：
+
+- `SiteAdapterSelectionTest`：`GradientDrawable` 描边 API 在 compileSdk 37 不可用 + 全量运行时带崩 worker
+- `TmdbDetailGenerationTest`：要驱动 `TmdbDetailActivity`（12,881 行）的完整加载流程 + 可注入网络 fake
+
+两者都不是「再试一次」能解决的。

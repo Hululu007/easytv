@@ -43,8 +43,10 @@ public class TmdbDetailPoolBlockingSourceTest {
 
         assertFalse("completeTmdbLoad must exist", complete.isEmpty());
         assertTrue("the continuation owns the blocking wait", complete.contains("tmdbFuture.get()"));
+        // 判定本体在 TmdbDetailActivity.isStaleLoad（T8-28 提取，行为由
+        // TmdbDetailGenerationTest 直接驱动）。这里仍守「每一处 UI 交接都做了这个检查」。
         assertTrue("every UI handoff must still check the load generation",
-                count(complete, "generation != loadGeneration") >= 4);
+                count(complete, "isStaleLoad(") >= 4);
         assertTrue("the single-pass branch must still preload the initial season",
                 complete.contains("preloadInitialStandaloneSeason(loadedResult, finalVod)"));
         assertTrue("the failure path must still fall back to the source detail",

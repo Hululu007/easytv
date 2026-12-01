@@ -2528,6 +2528,20 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         for (int i = 0; i < group.getChildCount(); i++) tintTextTree(group.getChildAt(i), colors);
     }
 
+    /**
+     * 一次异步加载是否已被更新的加载取代（或线程已被要求退出）。
+     *
+     * <p>每次 {@code loadContent} 开始都会自增 {@code loadGeneration} 并捕获快照；
+     * 网络/后台结果回来时用本方法判定——快照与当前值不等，说明用户已经翻到别的页面，
+     * 这次结果必须整体丢弃，包括随后的 UI 回填。
+     *
+     * <p>提取为静态纯函数是为了让这条并发不变量可以被行为断言直接验证，
+     * 而不是靠读 {@code loadContent} 的源码文本（见 TmdbDetailGenerationTest）。
+     */
+    static boolean isStaleLoad(int snapshot, int current, boolean interrupted) {
+        return snapshot != current || interrupted;
+    }
+
     private void loadContent(@Nullable TmdbBundle reusableBundle) {
         if (isOriginSession()) { loadOriginContent(); return; }
         int generation = ++loadGeneration;
@@ -2543,7 +2557,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         detailLoadStart = loadStart;
         SpiderDebug.log("tmdb-detail-flow", "load start mode=%d key=%s id=%s title=%s reusable=%s", mode, key, id, title, reusableBundle != null);
         detailTasks.submit(() -> {
-            if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+            if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
             boolean tmdbAllowed = isTmdbAllowedForCurrentSite();
             Vod loadedVod = null;
             String error = null;
@@ -2623,7 +2637,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     TmdbBundle networkBundle = TmdbSourceAdapter.fromNetwork(initialBundle.item(), detail, tmdbConfig);
                     TmdbBundle mergedBundle = TmdbSourceMerger.fillOnly(initialBundle, sourcePayload, networkBundle, TmdbLanguagePolicy.requestLanguage(tmdbConfig, Setting.getLanguage()));
                     SpiderDebug.log("tmdb-detail-flow", "source payload network fill cost=%dms groups=%s total=%dms", System.currentTimeMillis() - sourceFillStart, plan.missing(), System.currentTimeMillis() - loadStart);
-                    if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+                    if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
                     runOnAliveUi(() -> {
                         if (generation != loadGeneration || vod == null || !TmdbTextParsing.isSameItem(mergedBundle.item(), matchedTmdbItem)) return;
                         applyTmdbResultNow(new TmdbLoadResult(mergedBundle, List.of()));
@@ -2675,7 +2689,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         try {
             long tmdbWaitStart = System.currentTimeMillis();
             TmdbLoadResult result = tmdbFuture.get();
-            if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+            if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
             SpiderDebug.log("tmdb-detail-flow", "tmdb wait cost=%dms mode=%d bundle=%s search=%d total=%dms", System.currentTimeMillis() - tmdbWaitStart, mode, result != null && result.bundle() != null, result == null ? 0 : result.searchItems().size(), System.currentTimeMillis() - loadStart);
             if (result != null && result.bundle() == null && finalVod != null) {
                 String detailTitle = finalVod.getName();
@@ -2690,7 +2704,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                     }
                 }
             }
-            if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+            if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
             if (result != null && result.bundle() == null && finalVod != null) {
                 String query = TmdbTextParsing.cleanTmdbSearchQuery(finalVod.getName());
                 TmdbTextParsing.logTmdbMatch("基础匹配未命中，使用站源详情继续消歧：片名=%s，清洗后=%s，年份=%s，演员=%s，导演=%s，简介长度=%d",
@@ -2706,10 +2720,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 }
                 result = new TmdbLoadResult(bundle, matchedSearchItems);
             }
-            if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+            if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
             TmdbLoadResult loadedResult = result;
             if (singlePassStandaloneTmdb) loadedResult = preloadInitialStandaloneSeason(loadedResult, finalVod);
-            if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+            if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
             TmdbLoadResult finalResult = loadedResult;
             runOnAliveUi(() -> {
                 if (generation != loadGeneration || (!singlePassStandaloneTmdb && vod == null)) return;
@@ -2721,7 +2735,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 }
             });
         } catch (Throwable ignored) {
-            if (generation != loadGeneration || Thread.currentThread().isInterrupted()) return;
+            if (isStaleLoad(generation, loadGeneration, Thread.currentThread().isInterrupted())) return;
             SpiderDebug.log("tmdb-detail-flow", "tmdb wait failed mode=%d total=%dms", mode, System.currentTimeMillis() - loadStart);
             if (singlePassStandaloneTmdb) {
                 runOnAliveUi(() -> {

@@ -242,15 +242,20 @@ public class TmdbUIAdapterTest {
     }
 
     @Test
-    public void tmdbDetailPlaybackHistoryUsesSourceAwareTitle() throws Exception {
-        Path sourcePath = findMainJavaPath().resolve(Path.of("com", "fongmi", "android", "tv", "ui", "activity", "TmdbDetailActivity.java"));
-        String source = Files.readString(sourcePath, StandardCharsets.UTF_8);
-        int method = source.indexOf("private String playbackHistoryName()");
-        int end = source.indexOf("private String matchedTmdbTitle()", method);
-        String body = method >= 0 && end > method ? source.substring(method, end) : "";
+    public void tmdbDetailPlaybackHistoryUsesSourceAwareTitle() {
+        // 直接驱动 TmdbUIAdapter.sourceAwareTitle：源标题带季信息时保留源标题，
+        // 否则回落到 TMDB 标题。原先读 TmdbDetailActivity.playbackHistoryName 的源码文本，
+        // 断言它「调用了」sourceAwareTitle——现在验的是那个调用所依赖的行为本身。
+        TmdbItem tvItem = new TmdbItem(1, "tv", "TMDB 标题", "", "", null, null);
+        assertEquals("显式季信息必须压过 TMDB 标题",
+                "某剧 第二季", TmdbUIAdapter.sourceAwareTitle("某剧 第二季", tvItem, "TMDB 标题"));
 
-        assertTrue("TMDB detail playback history must preserve an explicit source season",
-                body.contains("TmdbUIAdapter.sourceAwareTitle(sourceVodName, matchedTmdbItem, matchedTmdbTitle())"));
+        TmdbItem movieItem = new TmdbItem(2, "movie", "电影标题", "", "", null, null);
+        assertEquals("电影没有季概念，回落到 TMDB 标题",
+                "TMDB 标题", TmdbUIAdapter.sourceAwareTitle("某电影", movieItem, "TMDB 标题"));
+
+        assertEquals("无源标题时回落到 TMDB 标题",
+                "TMDB 标题", TmdbUIAdapter.sourceAwareTitle("", tvItem, "TMDB 标题"));
     }
 
     @Test

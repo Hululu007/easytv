@@ -10,7 +10,6 @@ import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.bean.Vod;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public class FollowingSourceProbe {

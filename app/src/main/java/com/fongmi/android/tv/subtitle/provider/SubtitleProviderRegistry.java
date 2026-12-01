@@ -6,7 +6,6 @@ import com.fongmi.android.tv.subtitle.source.SubtitleScriptRuntimeFactory;
 import com.fongmi.android.tv.subtitle.source.SubtitleSourceManager;
 import com.github.catvod.utils.Asset;
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 

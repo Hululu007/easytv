@@ -2,7 +2,6 @@ package com.fongmi.android.tv.lab;
 
 import android.content.Context;
 
-import com.fongmi.android.tv.App;
 
 import java.util.HashMap;
 import java.util.Map;

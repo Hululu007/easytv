@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.setting;
 
-import android.content.SharedPreferences;
 
 import com.fongmi.android.tv.player.PlaybackProfileAbAcceptancePolicy;
 import com.fongmi.android.tv.player.PlaybackProfileAbIdentity;

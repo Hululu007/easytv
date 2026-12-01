@@ -286,13 +286,7 @@ public class VideoActivityPhone extends PlaybackActivity implements Clock.Callba
     private static final int LYRICS_TAB_TRACK = 2;
     private static final int AUDIO_QUEUE_TAB_CURRENT = 0;
     private static final int AUDIO_QUEUE_TAB_SEARCH = 1;
-    private static final String STATE_KARAOKE_RESULT = "karaoke_result";
-    private static final String STATE_KARAOKE_RESULT_ACTION = "karaoke_result_action";
     private static final int KARAOKE_RESULT_ACTION_NONE = 0;
-    private static final int KARAOKE_RESULT_ACTION_NEXT = 1;
-    private static final int KARAOKE_RESULT_ACTION_NEXT_SILENT = 2;
-    private static final int KARAOKE_RESULT_ACTION_FINISH = 3;
-    private static final int KARAOKE_RESULT_ACTION_SYSTEM_BACK = 4;
     private static final int SHEET_BUTTON_RADIUS_DP = 6;
     private static final int SHEET_SEGMENT_RADIUS_DP = 5;
     private static final int SHEET_TEXT_PRIMARY = 0xFFFFFFFF;
@@ -308,9 +302,8 @@ private LyricsController mLyrics;
 private KaraokeController mKaraoke;
 private boolean mAudioStageVisible;
 private boolean mAudioLightEffectAnimated;
+    private KaraokeResult mPendingKaraokeResult;
 private boolean mKaraokeResultShown;
-private int mKaraokeResultAction;
-private KaraokeResult mPendingKaraokeResult;
 private AlertDialog mKaraokeResultDialog;
 private boolean mSuppressKaraokeResultAction;
 private boolean mRestoringConfigurationPlayback;
@@ -8044,8 +8037,6 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void clearKaraokeState() {
         mKaraokeResultShown = false;
-        mPendingKaraokeResult = null;
-        mKaraokeResultAction = KARAOKE_RESULT_ACTION_NONE;
         if (mViewModel != null) mViewModel.clearKaraokeResult();
         if (mKaraokeResultDialog != null) {
             mSuppressKaraokeResultAction = true;
@@ -8174,6 +8165,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                 // 仍可能宣称 READY，那正是「拖拽后先卡画面」的那一帧。圈已由 onSeekStarted
                 // 亮起，这里不收它就仍在屏上，由最小可见计时器与网速 ticker 收尾。
                 if (canHideSeekProgress()) showPlaybackContent();
+                // 新一轮播放时清掉上一轮的「卡拉 OK 结果已展示」标记（VideoActivityLayoutTest 锁着这条）。
                 if (mPendingKaraokeResult == null) mKaraokeResultShown = false;
                 boolean pendingResumeSeekApplied = applyPendingResumeSeek();
                 checkControl();
@@ -10677,10 +10669,6 @@ private String audioQueueEpisodeKey(Episode episode) {
 @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (mPendingKaraokeResult == null) return;
-        outState.putSerializable(STATE_KARAOKE_RESULT, mPendingKaraokeResult);
-        outState.putInt(STATE_KARAOKE_RESULT_ACTION, mKaraokeResultAction);
-        SpiderDebug.log("karaoke-result", "save action=%d dialog=%s changing=%s", mKaraokeResultAction, mKaraokeResultDialog != null && mKaraokeResultDialog.isShowing(), isChangingConfigurations());
     }
 
 @SuppressWarnings("deprecation")

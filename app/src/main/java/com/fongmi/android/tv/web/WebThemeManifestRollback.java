@@ -2,7 +2,6 @@ package com.fongmi.android.tv.web;
 
 import android.content.Context;
 
-import com.fongmi.android.tv.BuildConfig;
 
 import java.io.IOException;
 

@@ -19,7 +19,6 @@ import com.fongmi.android.tv.player.ParseJob;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.Proxy;
 import com.github.catvod.net.OkHttp;
-import com.github.catvod.crawler.SpiderDebug;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

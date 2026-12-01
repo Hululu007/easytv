@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.plugin;
 
-import androidx.annotation.Nullable;
 
 /**
  * 插件运行时接口。形状照 {@code subtitle/source/SubtitleScriptRuntime}——那个接口已证明

@@ -7,7 +7,6 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
-import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.core.AppContext;
 
 import com.google.gson.Gson;

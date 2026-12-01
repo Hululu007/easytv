@@ -22,7 +22,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.view.ViewCompat;
 
-import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.core.AppContext;

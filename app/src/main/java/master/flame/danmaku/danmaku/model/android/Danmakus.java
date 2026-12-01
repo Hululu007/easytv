@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import master.flame.danmaku.danmaku.model.BaseDanmaku;
-import master.flame.danmaku.danmaku.model.IDanmakus;
 
 public class Danmakus {
 

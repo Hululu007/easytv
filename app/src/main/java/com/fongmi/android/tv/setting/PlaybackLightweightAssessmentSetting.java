@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.setting;
 
-import android.content.SharedPreferences;
 
 import com.fongmi.android.tv.player.PlaybackLightweightAssessmentPolicy;
 import com.fongmi.android.tv.player.PlaybackProfileAbCoordinator;

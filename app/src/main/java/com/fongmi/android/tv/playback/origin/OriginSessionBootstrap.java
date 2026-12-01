@@ -5,7 +5,6 @@ import android.content.Context;
 import android.os.Build;
 import android.webkit.WebView;
 
-import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.Init;
 import com.github.catvod.utils.Path;
 

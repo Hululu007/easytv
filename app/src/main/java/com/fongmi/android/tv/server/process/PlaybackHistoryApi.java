@@ -5,7 +5,6 @@ import android.text.TextUtils;
 import com.fongmi.android.tv.playback.PlaybackApi;
 import com.fongmi.android.tv.playback.PlaybackRecord;
 import com.fongmi.android.tv.playback.ViewingRecordSyncStore;
-import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.gson.JsonArray;

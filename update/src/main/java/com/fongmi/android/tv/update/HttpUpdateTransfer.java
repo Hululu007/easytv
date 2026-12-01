@@ -1,7 +1,6 @@
 package com.fongmi.android.tv.update;
 
-import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.ThreadingHooks;
 import com.github.catvod.utils.Path;
 
 import java.io.BufferedInputStream;
@@ -34,7 +33,7 @@ public final class HttpUpdateTransfer implements UpdateTransfer {
     @Override
     public void start(Callback callback) {
         canceled = false;
-        future = Task.submit(() -> download(callback));
+        future = ThreadingHooks.submit(() -> download(callback));
     }
 
     @Override
@@ -55,13 +54,13 @@ public final class HttpUpdateTransfer implements UpdateTransfer {
             if (expectedSize > 0 && body.contentLength() > 0 && body.contentLength() != expectedSize) throw new IOException("Download size mismatch");
             stream(body.byteStream(), body.contentLength(), callback);
             if (canceled) return;
-            App.post(() -> {
+            ThreadingHooks.post(() -> {
                 if (!canceled) callback.success(file);
             });
         } catch (Exception e) {
             Path.clear(file);
             if (canceled || isCanceled(e)) return;
-            App.post(() -> callback.error(message(e)));
+            ThreadingHooks.post(() -> callback.error(message(e)));
         } finally {
             call = null;
             future = null;
@@ -98,7 +97,7 @@ public final class HttpUpdateTransfer implements UpdateTransfer {
     }
 
     private void postProgress(Callback callback, int progress, long bytes, long total, long speed, long elapsed) {
-        App.post(() -> {
+        ThreadingHooks.post(() -> {
             if (!canceled) callback.progress(progress, bytes, total, speed, elapsed);
         });
     }

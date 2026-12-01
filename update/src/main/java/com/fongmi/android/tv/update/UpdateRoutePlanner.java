@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.update;
 
-import com.fongmi.android.tv.utils.GithubProxy;
+import com.fongmi.android.tv.core.GithubRewrite;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +10,7 @@ public final class UpdateRoutePlanner {
     private UpdateRoutePlanner() {
     }
 
-    public static List<UpdateTarget> plan(String source, String githubUrl, OciArtifact artifact, GithubProxy.Config githubProxy, String ociEndpoint) {
+    public static List<UpdateTarget> plan(String source, String githubUrl, OciArtifact artifact, GithubRewrite githubProxy, String ociEndpoint) {
         List<UpdateTarget> routes = new ArrayList<>();
         String normalized = UpdateSource.normalize(source);
         if (UpdateSource.GITHUB.equals(normalized)) {
@@ -23,7 +23,7 @@ public final class UpdateRoutePlanner {
         return routes;
     }
 
-    private static void addGithub(List<UpdateTarget> routes, String githubUrl, GithubProxy.Config proxy) {
+    private static void addGithub(List<UpdateTarget> routes, String githubUrl, GithubRewrite proxy) {
         if (githubUrl == null || githubUrl.trim().isEmpty()) return;
         try {
             routes.add(UpdateTarget.github(proxy.rewrite(githubUrl)));

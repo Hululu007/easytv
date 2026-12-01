@@ -129,7 +129,7 @@ public final class GithubProxy {
         return proxy + "https://github.com/hjdhnx/easytv/releases/download/update-channel/update.json";
     }
 
-    public static final class Config {
+    public static final class Config implements com.fongmi.android.tv.core.GithubRewrite {
 
         public final String id;
         public final String baseUrl;
@@ -141,6 +141,7 @@ public final class GithubProxy {
             this.mode = mode;
         }
 
+        @Override
         public String rewrite(String url) {
             String target = requireHttpsUrl(url);
             if (DIRECT.equals(id) || baseUrl.isEmpty()) return target;

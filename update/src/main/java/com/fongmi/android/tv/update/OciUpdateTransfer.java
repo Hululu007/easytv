@@ -1,7 +1,6 @@
 package com.fongmi.android.tv.update;
 
-import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.core.ThreadingHooks;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
@@ -28,7 +27,7 @@ public final class OciUpdateTransfer implements UpdateTransfer, OciRegistryClien
     public void start(Callback callback) {
         this.callback = callback;
         this.canceled = false;
-        this.future = Task.submit(this::pull);
+        this.future = ThreadingHooks.submit(this::pull);
     }
 
     @Override
@@ -43,14 +42,14 @@ public final class OciUpdateTransfer implements UpdateTransfer, OciRegistryClien
         try {
             new OciRegistryClient(UpdateHttp.ociClient()).pull(target.endpoint, target.artifact, file, this);
             if (canceled) return;
-            App.post(() -> {
+            ThreadingHooks.post(() -> {
                 if (!canceled) callback.success(file);
             });
         } catch (Exception e) {
             Path.clear(file);
             if (canceled || "Canceled".equals(e.getMessage())) return;
             String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-            App.post(() -> callback.error(message));
+            ThreadingHooks.post(() -> callback.error(message));
         } finally {
             call = null;
             future = null;
@@ -70,7 +69,7 @@ public final class OciUpdateTransfer implements UpdateTransfer, OciRegistryClien
 
     @Override
     public void onProgress(int progress, long bytes, long total, long speed, long elapsed) {
-        App.post(() -> {
+        ThreadingHooks.post(() -> {
             if (!canceled) callback.progress(progress, bytes, total, speed, elapsed);
         });
     }

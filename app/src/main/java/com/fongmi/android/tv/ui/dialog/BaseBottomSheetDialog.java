@@ -82,6 +82,24 @@ public abstract class BaseBottomSheetDialog extends BottomSheetDialogFragment {
         return false;
     }
 
+    /**
+     * 强制把窗口设为「稳定遮罩」形态：无遮罩变暗、不随软键盘调整、decor 不接管系统栏。
+     * 8 个子类原本各自复制了一份逐字相同的私有 configureWindow(Dialog)，提到这里后
+     * 它们只调用本方法，行为逐字保持不变。
+     *
+     * 名字刻意不叫 configureWindow：ControlDialogTv / LiveDialogPhone /
+     * DanmakuSettingDialog 各有一个**签名相同但实现不同**的私有 configureWindow，
+     * 同名会在 javac 里判成「试图用 private 覆盖 protected」。
+     */
+    protected void applyStableWindow(Dialog dialog) {
+        if (dialog == null || dialog.getWindow() == null) return;
+        Window window = dialog.getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND | WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        window.setDimAmount(0f);
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        WindowCompat.setDecorFitsSystemWindows(window, true);
+    }
+
     protected void setBehavior(BottomSheetDialog dialog) {
         FrameLayout sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
         if (sheet == null) return;

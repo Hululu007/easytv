@@ -21,6 +21,7 @@ import com.fongmi.android.tv.service.TmdbConfigTestService;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.ui.helper.SiteRuleMatcher;
 import com.fongmi.android.tv.utils.TmdbProxy;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -29,7 +30,6 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * TMDB 元数据增强配置弹窗。
@@ -582,7 +582,7 @@ public class TmdbSourceDialog {
             Site site = sites.get(i);
             labels[i] = site.getDisplayName() + "  " + site.getKey();
             boolean exactDisabled = matchesExactRule(disabledSites, site);
-            boolean matchedByRule = enableAll || matchesRule(enabledRules, site);
+            boolean matchedByRule = enableAll || SiteRuleMatcher.matchesRule(enabledRules, site);
             boolean forcedEnabled = matchesExactRule(enabledRules, site) || matchesExactRule(allowedSites, site);
             boolean matchedByExcludeKeyword = matchesKeywordRule(disabledSites, site);
             checked[i] = !exactDisabled && (forcedEnabled || (matchedByRule && !matchedByExcludeKeyword));
@@ -602,7 +602,7 @@ public class TmdbSourceDialog {
         List<String> newAllowed = new ArrayList<>(allowedSites);
         List<String> newDisabled = new ArrayList<>(disabledSites);
         for (String rule : enabledRules) {
-            if (findSite(rule) == null) newEnabled.add(rule);
+            if (SiteRuleMatcher.findSite(rule) == null) newEnabled.add(rule);
         }
 
         for (int i = 0; i < sites.size(); i++) {
@@ -613,7 +613,7 @@ public class TmdbSourceDialog {
             boolean matchedByExcludeKeyword = matchesKeywordRule(disabledSites, site);
 
             for (String rule : enabledRules) {
-                if (findSite(rule) == null && matchesRule(List.of(rule), site)) {
+                if (SiteRuleMatcher.findSite(rule) == null && SiteRuleMatcher.matchesRule(List.of(rule), site)) {
                     matchedByKeyword = true;
                     break;
                 }
@@ -644,22 +644,10 @@ public class TmdbSourceDialog {
         updateChipsDisplay();
     }
 
-    private boolean matchesRule(List<String> rules, Site site) {
-        String key = site.getKey() == null ? "" : site.getKey().toLowerCase(Locale.ROOT);
-        String name = site.getName() == null ? "" : site.getName().toLowerCase(Locale.ROOT);
-        for (String rule : rules) {
-            if (TextUtils.isEmpty(rule)) continue;
-            String r = rule.trim().toLowerCase(Locale.ROOT);
-            if (key.equals(r) || name.equals(r)) return true;
-            if (key.contains(r) || name.contains(r)) return true;
-        }
-        return false;
-    }
-
     private boolean matchesKeywordRule(List<String> rules, Site site) {
         for (String rule : rules) {
-            if (TextUtils.isEmpty(rule) || findSite(rule) != null) continue;
-            if (matchesRule(List.of(rule), site)) return true;
+            if (TextUtils.isEmpty(rule) || SiteRuleMatcher.findSite(rule) != null) continue;
+            if (SiteRuleMatcher.matchesRule(List.of(rule), site)) return true;
         }
         return false;
     }
@@ -673,17 +661,6 @@ public class TmdbSourceDialog {
             if (key.equalsIgnoreCase(r) || name.equalsIgnoreCase(r)) return true;
         }
         return false;
-    }
-
-    private Site findSite(String value) {
-        if (TextUtils.isEmpty(value)) return null;
-        String target = value.trim();
-        for (Site site : VodConfig.get().getSites()) {
-            if (site == null || site.isEmpty()) continue;
-            if (target.equalsIgnoreCase(site.getKey())) return site;
-            if (!TextUtils.isEmpty(site.getName()) && target.equalsIgnoreCase(site.getName())) return site;
-        }
-        return null;
     }
 
     private void removeExactRule(List<String> rules, Site site) {
@@ -728,7 +705,7 @@ public class TmdbSourceDialog {
             }
         }
         for (String key : tempAllowedSites) {
-            Site site = findSite(key);
+            Site site = SiteRuleMatcher.findSite(key);
             String name = site != null ? displayName(site) : key;
             Chip chip = createChip(name, false);
             chip.setTag(key);
@@ -741,7 +718,7 @@ public class TmdbSourceDialog {
         } else {
             disabledChips.setVisibility(View.VISIBLE);
             for (String key : tempDisabledSites) {
-                Site site = findSite(key);
+                Site site = SiteRuleMatcher.findSite(key);
                 String name = site != null ? displayName(site) : key;
                 Chip chip = createChip(name, true);
                 chip.setTag(key);
@@ -752,7 +729,7 @@ public class TmdbSourceDialog {
 
     private Chip createChip(String text, boolean isDisabled) {
         Chip chip = new Chip(dialogContext == null ? activity : dialogContext);
-        Site site = isDisabled ? null : findSite(text);
+        Site site = isDisabled ? null : SiteRuleMatcher.findSite(text);
         chip.setText(site != null ? displayName(site) : text);
         chip.setCloseIconVisible(true);
         chip.setCheckable(false);
@@ -777,7 +754,7 @@ public class TmdbSourceDialog {
     }
 
     private void removeEnabledRule(String rule) {
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         if (site != null) {
             tempEnabledRules.remove(site.getKey());
             tempAllowedSites.remove(site.getKey());
@@ -806,7 +783,7 @@ public class TmdbSourceDialog {
     private void addRule(EditText input) {
         String rule = input.getText().toString().trim();
         if (TextUtils.isEmpty(rule)) return;
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         String toAdd = site != null ? site.getKey() : rule;
         if (tempEnabledRules.contains(toAdd)) {
             input.setText("");
@@ -823,7 +800,7 @@ public class TmdbSourceDialog {
     private void addDisabledRule(EditText input) {
         String rule = input.getText().toString().trim();
         if (TextUtils.isEmpty(rule)) return;
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         String toAdd = site != null ? site.getKey() : rule;
         tempEnabledRules.remove(toAdd);
         tempAllowedSites.remove(toAdd);
@@ -838,8 +815,8 @@ public class TmdbSourceDialog {
         if (TextUtils.isEmpty(rule)) return;
         List<String> allowed = new ArrayList<>(tempAllowedSites);
         for (String key : allowed) {
-            Site site = findSite(key);
-            if (site != null && matchesRule(List.of(rule), site)) tempAllowedSites.remove(key);
+            Site site = SiteRuleMatcher.findSite(key);
+            if (site != null && SiteRuleMatcher.matchesRule(List.of(rule), site)) tempAllowedSites.remove(key);
         }
     }
 

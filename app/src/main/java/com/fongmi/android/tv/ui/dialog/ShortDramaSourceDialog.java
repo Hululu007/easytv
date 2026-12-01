@@ -16,12 +16,12 @@ import com.fongmi.android.tv.bean.ShortDramaConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.ui.helper.SiteRuleMatcher;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class ShortDramaSourceDialog {
 
@@ -107,7 +107,7 @@ public class ShortDramaSourceDialog {
             Site site = sites.get(i);
             labels[i] = site.getDisplayName() + "  " + site.getKey();
             boolean inBlacklist = disabledSites.contains(site.getKey());
-            boolean matchedByRule = matchesRule(enabledRules, site);
+            boolean matchedByRule = SiteRuleMatcher.matchesRule(enabledRules, site);
             checked[i] = matchedByRule && !inBlacklist;
         }
 
@@ -124,7 +124,7 @@ public class ShortDramaSourceDialog {
         List<String> newEnabled = new ArrayList<>();
         // 保留关键词（非站点条目）
         for (String rule : enabledRules) {
-            if (findSite(rule) == null) newEnabled.add(rule);
+            if (SiteRuleMatcher.findSite(rule) == null) newEnabled.add(rule);
         }
 
         for (int i = 0; i < sites.size(); i++) {
@@ -135,7 +135,7 @@ public class ShortDramaSourceDialog {
 
             // 检查是否被关键词匹配（只看关键词，不看显式站点）
             for (String rule : enabledRules) {
-                if (findSite(rule) == null && matchesRule(List.of(rule), site)) {
+                if (SiteRuleMatcher.findSite(rule) == null && SiteRuleMatcher.matchesRule(List.of(rule), site)) {
                     matchedByKeyword = true;
                     break;
                 }
@@ -164,34 +164,11 @@ public class ShortDramaSourceDialog {
         updateChipsDisplay();
     }
 
-    private boolean matchesRule(List<String> rules, Site site) {
-        String key = site.getKey() == null ? "" : site.getKey().toLowerCase(Locale.ROOT);
-        String name = site.getName() == null ? "" : site.getName().toLowerCase(Locale.ROOT);
-        for (String rule : rules) {
-            if (TextUtils.isEmpty(rule)) continue;
-            String r = rule.trim().toLowerCase(Locale.ROOT);
-            if (key.equals(r) || name.equals(r)) return true;
-            if (key.contains(r) || name.contains(r)) return true;
-        }
-        return false;
-    }
-
     // 显示文本：站点 key 转为站点名称，关键词原样保留
 
     // 保存时：站点名称转回 key，关键词原样保留
 
     // 按 key 或名称精确查找站点
-    private Site findSite(String value) {
-        if (TextUtils.isEmpty(value)) return null;
-        String target = value.trim();
-        for (Site site : VodConfig.get().getSites()) {
-            if (site == null || site.isEmpty()) continue;
-            if (target.equalsIgnoreCase(site.getKey())) return site;
-            if (!TextUtils.isEmpty(site.getName()) && target.equalsIgnoreCase(site.getName())) return site;
-        }
-        return null;
-    }
-
     private String displayName(Site site) {
         return site.getDisplayName();
     }
@@ -226,7 +203,7 @@ public class ShortDramaSourceDialog {
             disabledLabel.setVisibility(View.VISIBLE);
             disabledChips.setVisibility(View.VISIBLE);
             for (String key : tempDisabledSites) {
-                Site site = findSite(key);
+                Site site = SiteRuleMatcher.findSite(key);
                 String displayName = site != null ? displayName(site) : key;
                 Chip chip = createChip(displayName, true);
                 chip.setTag(key); // 保存 key 用于删除
@@ -239,7 +216,7 @@ public class ShortDramaSourceDialog {
         Chip chip = new Chip(activity);
 
         // 启用规则：key 转站点名显示，关键词原样；黑名单已是显示名
-        Site site = isDisabled ? null : findSite(text);
+        Site site = isDisabled ? null : SiteRuleMatcher.findSite(text);
         chip.setText(site != null ? displayName(site) : text);
 
         chip.setCloseIconVisible(true);
@@ -271,7 +248,7 @@ public class ShortDramaSourceDialog {
 
     private void removeEnabledRule(String rule) {
         // 尝试按显示名和 key 移除
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         if (site != null) {
             tempEnabledRules.remove(site.getKey());
             tempEnabledRules.remove(displayName(site));
@@ -293,7 +270,7 @@ public class ShortDramaSourceDialog {
         if (TextUtils.isEmpty(rule)) return;
 
         // 去重：站点 key/名称 或关键词已存在则不重复添加
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         String toAdd = site != null ? site.getKey() : rule;
         if (tempEnabledRules.contains(toAdd)) {
             input.setText("");

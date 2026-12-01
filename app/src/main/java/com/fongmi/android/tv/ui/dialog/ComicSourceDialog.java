@@ -14,12 +14,12 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.ComicSourceConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.ui.helper.SiteRuleMatcher;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * 漫画源配置对话框（对齐 AudioSourceDialog）。
@@ -100,7 +100,7 @@ public class ComicSourceDialog {
         for (int i = 0; i < sites.size(); i++) {
             Site site = sites.get(i);
             labels[i] = site.getDisplayName() + "  " + site.getKey();
-            checked[i] = matchesRule(enabledRules, site);
+            checked[i] = SiteRuleMatcher.matchesRule(enabledRules, site);
         }
 
         new WebHtvAlertDialogBuilder(activity)
@@ -123,7 +123,7 @@ public class ComicSourceDialog {
             String key = site.getKey();
             boolean matchedByKeyword = false;
             for (String rule : enabledRules) {
-                if (ComicSourceConfig.findSite(rule) == null && matchesRule(List.of(rule), site)) {
+                if (ComicSourceConfig.findSite(rule) == null && SiteRuleMatcher.matchesRule(List.of(rule), site)) {
                     matchedByKeyword = true;
                     break;
                 }
@@ -135,18 +135,6 @@ public class ComicSourceDialog {
 
         tempEnabledRules = newEnabled;
         updateChipsDisplay();
-    }
-
-    private boolean matchesRule(List<String> rules, Site site) {
-        String key = site.getKey() == null ? "" : site.getKey().toLowerCase(Locale.ROOT);
-        String name = site.getName() == null ? "" : site.getName().toLowerCase(Locale.ROOT);
-        for (String rule : rules) {
-            if (TextUtils.isEmpty(rule)) continue;
-            String r = rule.trim().toLowerCase(Locale.ROOT);
-            if (key.equals(r) || name.equals(r)) return true;
-            if (key.contains(r) || name.contains(r)) return true;
-        }
-        return false;
     }
 
     private void updateChipsDisplay() {

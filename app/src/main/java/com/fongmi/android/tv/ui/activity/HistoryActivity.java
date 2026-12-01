@@ -219,25 +219,6 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapterTv.On
         mPhoneAdapter.setMarqueeRange(range[0], range[1]);
     }
 
-    private int[] findMarqueeRange(RecyclerView recyclerView) {
-        int first = RecyclerView.NO_POSITION;
-        int last = RecyclerView.NO_POSITION;
-        int top = recyclerView.getPaddingTop();
-        int bottom = recyclerView.getHeight() - recyclerView.getPaddingBottom();
-        for (int i = 0; i < recyclerView.getChildCount(); i++) {
-            View child = recyclerView.getChildAt(i);
-            View info = child.findViewById(R.id.history_info);
-            int infoTop = child.getTop() + info.getTop();
-            int infoBottom = child.getTop() + info.getBottom();
-            if (infoBottom <= top || infoTop >= bottom) continue;
-            int position = recyclerView.getChildAdapterPosition(child);
-            if (position == RecyclerView.NO_POSITION) continue;
-            first = first == RecyclerView.NO_POSITION ? position : Math.min(first, position);
-            last = Math.max(last, position);
-        }
-        return new int[]{first, last};
-    }
-
     private void onSync() {
         SyncDialog.create().history().show(this);
     }

@@ -17,12 +17,12 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
+import com.fongmi.android.tv.ui.helper.SiteRuleMatcher;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class AudioSourceDialog {
 
@@ -108,7 +108,7 @@ public class AudioSourceDialog {
         for (int i = 0; i < sites.size(); i++) {
             Site site = sites.get(i);
             labels[i] = site.getDisplayName() + "  " + site.getKey();
-            checked[i] = matchesRule(enabledRules, site);
+            checked[i] = SiteRuleMatcher.matchesRule(enabledRules, site);
         }
 
         new WebHtvAlertDialogBuilder(activity)
@@ -123,7 +123,7 @@ public class AudioSourceDialog {
         List<String> newEnabled = new ArrayList<>();
         // 保留关键词（非站点条目）
         for (String rule : enabledRules) {
-            if (findSite(rule) == null) newEnabled.add(rule);
+            if (SiteRuleMatcher.findSite(rule) == null) newEnabled.add(rule);
         }
 
         for (int i = 0; i < sites.size(); i++) {
@@ -135,7 +135,7 @@ public class AudioSourceDialog {
 
             // 检查是否被关键词匹配
             for (String rule : enabledRules) {
-                if (findSite(rule) == null && matchesRule(List.of(rule), site)) {
+                if (SiteRuleMatcher.findSite(rule) == null && SiteRuleMatcher.matchesRule(List.of(rule), site)) {
                     matchedByKeyword = true;
                     break;
                 }
@@ -150,29 +150,6 @@ public class AudioSourceDialog {
         // 更新暂存数据
         tempEnabledRules = newEnabled;
         updateChipsDisplay();
-    }
-
-    private boolean matchesRule(List<String> rules, Site site) {
-        String key = site.getKey() == null ? "" : site.getKey().toLowerCase(Locale.ROOT);
-        String name = site.getName() == null ? "" : site.getName().toLowerCase(Locale.ROOT);
-        for (String rule : rules) {
-            if (TextUtils.isEmpty(rule)) continue;
-            String r = rule.trim().toLowerCase(Locale.ROOT);
-            if (key.equals(r) || name.equals(r)) return true;
-            if (key.contains(r) || name.contains(r)) return true;
-        }
-        return false;
-    }
-
-    private Site findSite(String value) {
-        if (TextUtils.isEmpty(value)) return null;
-        String target = value.trim();
-        for (Site site : VodConfig.get().getSites()) {
-            if (site == null || site.isEmpty()) continue;
-            if (target.equalsIgnoreCase(site.getKey())) return site;
-            if (!TextUtils.isEmpty(site.getName()) && target.equalsIgnoreCase(site.getName())) return site;
-        }
-        return null;
     }
 
     private String displayName(Site site) {
@@ -203,7 +180,7 @@ public class AudioSourceDialog {
         Chip chip = new Chip(activity);
 
         // 启用规则：key 转站点名显示，关键词原样
-        Site site = findSite(text);
+        Site site = SiteRuleMatcher.findSite(text);
         chip.setText(site != null ? displayName(site) : text);
 
         chip.setCloseIconVisible(true);
@@ -216,7 +193,7 @@ public class AudioSourceDialog {
 
     private void removeEnabledRule(String rule) {
         // 尝试按显示名和 key 移除
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         if (site != null) {
             tempEnabledRules.remove(site.getKey());
             tempEnabledRules.remove(displayName(site));
@@ -237,7 +214,7 @@ public class AudioSourceDialog {
         if (TextUtils.isEmpty(rule)) return;
 
         // 去重：站点 key/名称 或关键词已存在则不重复添加
-        Site site = findSite(rule);
+        Site site = SiteRuleMatcher.findSite(rule);
         String toAdd = site != null ? site.getKey() : rule;
         if (tempEnabledRules.contains(toAdd)) {
             input.setText("");

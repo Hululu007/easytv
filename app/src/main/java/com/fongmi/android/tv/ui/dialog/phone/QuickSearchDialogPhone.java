@@ -7,15 +7,12 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
@@ -115,14 +112,14 @@ public class QuickSearchDialogPhone extends BaseBottomSheetDialog implements Qui
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         Dialog dialog = super.onCreateDialog(savedInstanceState);
-        configureWindow(dialog);
+        applyStableWindow(dialog);
         return dialog;
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        configureWindow(getDialog());
+        applyStableWindow(getDialog());
     }
 
     @Override
@@ -171,15 +168,6 @@ public class QuickSearchDialogPhone extends BaseBottomSheetDialog implements Qui
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         behavior.setSkipCollapsed(true);
         behavior.setDraggable(false);
-    }
-
-    private void configureWindow(Dialog dialog) {
-        if (dialog == null || dialog.getWindow() == null) return;
-        Window window = dialog.getWindow();
-        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND | WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        window.setDimAmount(0f);
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
-        WindowCompat.setDecorFitsSystemWindows(window, true);
     }
 
     private int getPanelHeight() {

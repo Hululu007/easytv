@@ -148,7 +148,16 @@ import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class PlayerManager implements ParseCallback {
+/**
+ * 播放器门面。
+ *
+ * <p>实现 {@link com.fongmi.android.tv.core.player.PlayerHandle}（ADR-0047）——
+ * 那是 ui 层需要的成员子集。接口只覆盖「签名全部是标准类型」的部分：
+ * 返回 {@code bean.Danmaku} / {@code bean.Sub} / {@code bean.Result} /
+ * {@code PlayerEngine.VideoPlaybackDetails} 的方法不在接口内，因为那些 bean
+ * 自身依赖 {@code App} 或 {@code player.engine}，下沉到 {@code :core} 会造循环。
+ */
+public class PlayerManager implements ParseCallback, com.fongmi.android.tv.core.player.PlayerHandle {
 
     public static final String RELOAD_LUT_WARMUP = "__webhtv_lut_warmup_reload__";
     static final int FALLBACK_NONE = 0;

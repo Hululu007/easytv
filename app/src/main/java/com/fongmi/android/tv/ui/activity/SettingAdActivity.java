@@ -15,6 +15,7 @@ import com.fongmi.android.tv.api.config.RuleConfig;
 import com.fongmi.android.tv.api.config.UserAdRuleStore;
 import com.fongmi.android.tv.databinding.ActivitySettingAdBinding;
 import com.fongmi.android.tv.player.IntroSkipKinds;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.tv.AdBlockStatsDialogTv;
@@ -58,7 +59,7 @@ public class SettingAdActivity extends BaseActivity {
 
     private void setText() {
         if (!canSetText()) return;
-        safeSet("adblock", mBinding.adblockText, () -> getSwitch(Setting.isAdblock()));
+        safeSet("adblock", mBinding.adblockText, () -> getSwitch(SettingSource.current().getBoolean("adblock", true)));
         mBinding.aiAdDetection.setVisibility(Setting.isAiConfigReady() ? View.VISIBLE : View.GONE);
         safeSet("aiAdDetection", mBinding.aiAdDetectionText, () -> getSwitch(Setting.isAiAdDetection()));
         safeSet("adRuleManage", mBinding.adRuleManageText, () -> getString(R.string.ad_rule_count_with_pending,
@@ -137,7 +138,7 @@ public class SettingAdActivity extends BaseActivity {
     }
 
     private void setAdblock(View view) {
-        Setting.putAdblock(!Setting.isAdblock());
+        Setting.putAdblock(!SettingSource.current().getBoolean("adblock", true));
         setText();
     }
 

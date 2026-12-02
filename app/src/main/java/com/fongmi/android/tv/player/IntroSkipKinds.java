@@ -6,7 +6,6 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.service.IntroSkipService.Segment;
-import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;

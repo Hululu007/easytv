@@ -12,7 +12,9 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.FragmentSettingTmdbBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.LightDialog;
@@ -20,8 +22,8 @@ import com.fongmi.android.tv.ui.dialog.TmdbSourceDialog;
 
 public class SettingTmdbFragment extends BaseFragment {
 
-    private static final int[] DETAIL_OPEN_MODES = {Setting.DETAIL_OPEN_ORIGINAL_ENHANCED, Setting.DETAIL_OPEN_FUSION, Setting.DETAIL_OPEN_ENHANCED, Setting.DETAIL_OPEN_PLAYER, Setting.DETAIL_OPEN_DIRECT};
-    private static final int[] DETAIL_THEME_MODES = {Setting.DETAIL_STYLE_NATIVE, Setting.DETAIL_STYLE_PROFILE, Setting.DETAIL_STYLE_CINEMA};
+    private static final int[] DETAIL_OPEN_MODES = {SettingValues.DETAIL_OPEN_ORIGINAL_ENHANCED, SettingValues.DETAIL_OPEN_FUSION, SettingValues.DETAIL_OPEN_ENHANCED, SettingValues.DETAIL_OPEN_PLAYER, SettingValues.DETAIL_OPEN_DIRECT};
+    private static final int[] DETAIL_THEME_MODES = {SettingValues.DETAIL_STYLE_NATIVE, SettingValues.DETAIL_STYLE_PROFILE, SettingValues.DETAIL_STYLE_CINEMA};
 
     private FragmentSettingTmdbBinding mBinding;
     private String[] tmdbMatchMode;
@@ -60,7 +62,7 @@ public class SettingTmdbFragment extends BaseFragment {
         mBinding.detailThemeMode.setVisibility(Setting.isTmdbMode(Setting.getDetailOpenMode()) ? View.VISIBLE : View.GONE);
         mBinding.detailThemeModeText.setText(getDetailThemeModeText());
         mBinding.tmdbMatchModeText.setText((tmdbMatchMode = getResources().getStringArray(R.array.select_tmdb_match_mode))[Setting.getTmdbMatchMode()]);
-        mBinding.tmdbEpisodeFileSizeText.setText(getSwitch(Setting.isTmdbEpisodeFileSize()));
+        mBinding.tmdbEpisodeFileSizeText.setText(getSwitch(SettingSource.current().getBoolean("tmdb_episode_file_size", false)));
         mBinding.historyAggregation.setVisibility(Setting.isTmdbReady() ? View.VISIBLE : View.GONE);
         mBinding.historyAggregationText.setText(getSwitch(Setting.isHistoryAggregationByTmdb()));
     }
@@ -129,7 +131,7 @@ public class SettingTmdbFragment extends BaseFragment {
     }
 
     private void setTmdbEpisodeFileSize(View view) {
-        Setting.putTmdbEpisodeFileSize(!Setting.isTmdbEpisodeFileSize());
+        Setting.putTmdbEpisodeFileSize(!SettingSource.current().getBoolean("tmdb_episode_file_size", false));
         setText();
     }
 

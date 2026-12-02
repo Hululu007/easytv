@@ -46,6 +46,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.ActivityTmdbPersonBinding;
 import com.fongmi.android.tv.service.TmdbService;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.TmdbPersonPhotoAdapter;
@@ -944,7 +945,7 @@ public class TmdbPersonActivity extends BaseActivity {
     }
 
     private static int normalizeDetailMode(int mode) {
-        return Setting.isTmdbMode(mode) ? mode : Setting.DETAIL_OPEN_ENHANCED;
+        return Setting.isTmdbMode(mode) ? mode : SettingValues.DETAIL_OPEN_ENHANCED;
     }
 
     private record FilterButton(String key, MaterialButton button, int count) {

@@ -15,7 +15,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.ActivityHomePhoneBinding;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.web.WebHomeChrome;
@@ -53,7 +53,7 @@ final class WebHomeChromeController {
         this.binding = binding;
         this.host = host;
         this.navigationBaseHeight = binding.navigation.getLayoutParams().height;
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             this.mode = WebHomeChrome.NORMAL;
             this.previousMode = WebHomeChrome.NORMAL;
             this.options = WebHomeChromeOptions.normal();
@@ -144,7 +144,7 @@ final class WebHomeChromeController {
     }
 
     private void apply(WebHomeChromeOptions next) {
-        if (!Setting.isWebHomeFullscreen()) next = WebHomeChromeOptions.normal();
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) next = WebHomeChromeOptions.normal();
         String nextMode = WebHomeChrome.normalize(next.mode, WebHomeChrome.NORMAL);
         if (WebHomeChrome.IMMERSIVE.equals(nextMode) && !WebHomeChrome.IMMERSIVE.equals(mode)) previousMode = mode;
         if (!WebHomeChrome.IMMERSIVE.equals(nextMode)) previousMode = nextMode;

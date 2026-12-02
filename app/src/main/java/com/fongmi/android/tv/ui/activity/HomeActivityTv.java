@@ -42,6 +42,7 @@ import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.ActivityHomeTvBinding;
 import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.ConfigSyncPolicy;
 import com.fongmi.android.tv.event.CastEvent;
 import com.fongmi.android.tv.event.ConfigEvent;
@@ -254,7 +255,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
                 mSelectedTypeView.setSelected(true);
                 if (parent.hasFocus()) updateToolbarVisibility(true);
                 mTypeSelectionFromTouch = TouchOptimizationHelper.isTouchActive(parent);
-                if (Setting.isHomeVodAutoLoad() && !mTypeSelectionFromTouch) scheduleTypeSwitch(position);
+                if (SettingSource.current().getBoolean("home_vod_auto_load", true) && !mTypeSelectionFromTouch) scheduleTypeSwitch(position);
             }
         });
     }
@@ -336,7 +337,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
     }
 
     private void resumeTypeSwitch() {
-        if (!Setting.isHomeVodAutoLoad() || mTypeSelectionFromTouch || mBinding.typeRecycler.getVisibility() != View.VISIBLE) return;
+        if (!SettingSource.current().getBoolean("home_vod_auto_load", true) || mTypeSelectionFromTouch || mBinding.typeRecycler.getVisibility() != View.VISIBLE) return;
         int position = mBinding.typeRecycler.getSelectedPosition();
         if (position >= 0) scheduleTypeSwitch(position);
     }
@@ -344,7 +345,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
     private void switchType() {
         int position = mPendingTypePosition;
         if (isFinishing() || isDestroyed() || getSupportFragmentManager().isStateSaved()) return;
-        if (!Setting.isHomeVodAutoLoad() || position < 0 || position >= mTypeAdapter.getItemCount()) return;
+        if (!SettingSource.current().getBoolean("home_vod_auto_load", true) || position < 0 || position >= mTypeAdapter.getItemCount()) return;
         Class item = mTypeAdapter.get(position);
         if (item.isHome()) showHomeContent();
         else showCategoryContent(item);
@@ -907,7 +908,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
         mResult = Result.empty();
         mHomeResult = Result.empty();
         loadingHomeCategory = false;
-        if (!Setting.isHomeVodAutoLoad()) mBinding.typeRecycler.setVisibility(View.GONE);
+        if (!SettingSource.current().getBoolean("home_vod_auto_load", true)) mBinding.typeRecycler.setVisibility(View.GONE);
         clearRecommendRows();
         mAdapter.add("progress");
         mViewModel.homeContent();
@@ -929,7 +930,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
             return;
         }
         List<Class> items = new ArrayList<>();
-        if (Setting.isHomeVodAutoLoad()) items.add(createHomeType());
+        if (SettingSource.current().getBoolean("home_vod_auto_load", true)) items.add(createHomeType());
         items.addAll(result.getTypes());
         runTypeMutation(() -> applyTypes(items));
     }
@@ -942,7 +943,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
 
     private void applyTypes(List<Class> items) {
         mTypeAdapter.addAll(items);
-        if (Setting.isHomeVodAutoLoad()) {
+        if (SettingSource.current().getBoolean("home_vod_auto_load", true)) {
             mBinding.typeRecycler.setSelectedPosition(0);
             scheduleTypeSwitch(0);
         }
@@ -961,13 +962,13 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
     }
 
     private void updateTypeRecyclerVisibility(boolean headerVisible) {
-        boolean enabled = mTypeAdapter.getItemCount() > 0 && Setting.isHomeVodAutoLoad();
+        boolean enabled = mTypeAdapter.getItemCount() > 0 && SettingSource.current().getBoolean("home_vod_auto_load", true);
         mBinding.typeRecycler.setVisibility(enabled && headerVisible ? View.VISIBLE : View.GONE);
         if (!enabled) showHomeContent();
     }
 
     private void syncTypeItems() {
-        boolean enabled = Setting.isHomeVodAutoLoad();
+        boolean enabled = SettingSource.current().getBoolean("home_vod_auto_load", true);
         boolean hasHome = mTypeAdapter.getItemCount() > 0 && mTypeAdapter.get(0).isHome();
         if (mHomeResult != null && !mHomeResult.getTypes().isEmpty() && enabled != hasHome) setTypes(mHomeResult);
         else updateTypeRecyclerVisibility();
@@ -1262,7 +1263,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
     }
 
     private void openCategory(Class item) {
-        if (Setting.isHomeVodAutoLoad()) {
+        if (SettingSource.current().getBoolean("home_vod_auto_load", true)) {
             int position = mTypeAdapter.indexOf(item);
             if (position >= 0) {
                 mBinding.typeRecycler.setSelectedPosition(position);
@@ -1664,7 +1665,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
 
     @Override
     public void setToolbar(boolean visible) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyTvChrome(TV_NORMAL);
             return;
         }
@@ -1673,7 +1674,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
 
     @Override
     public void applyDefaultChrome(Site site) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             webDefaultChromeMode = TV_NORMAL;
             applyTvChrome(TV_NORMAL);
             return;
@@ -1684,7 +1685,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
 
     @Override
     public void setChrome(JsonObject payload) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyTvChrome(TV_NORMAL);
             return;
         }
@@ -1693,7 +1694,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
 
     @Override
     public void restoreChrome() {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyTvChrome(TV_NORMAL);
             return;
         }

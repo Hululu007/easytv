@@ -33,11 +33,12 @@
  "metric_counter": "regex-v1",
  "totals": {
   "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
-  "java_files_max": 2698,
-  "java_lines_max": 577912,
-  "main_java_lines_max": 404249,
+  "java_files_max": 2699,
+  "java_lines_max": 578040,
+  "main_java_lines_max": 404377,
   "_refreeze_note_adr_0046": "【ADR-0046 重冻 2026-12-02】三个行数目标的最终归宿：java_lines 只做回归护栏（不再是阶段目标），main_java_lines 是已达成目标（404,240，经 ADR-0037/0039 两次重定后由 360,000 收敛到此数值）。本次把 java_lines_max 从 577,365 重冻到实测 577,748（+383）：①:tts 模块（ADR-0040）与 :cache 模块（ADR-0043）搬迁时各自的 package/import/build.gradle 摊进了全仓计数（−5,437 的 main 收益对应 +116 的全仓开销）；②其余增长来自测试侧。main 侧已达标，故 java_lines 的 documented-drift 通道关闭。main_java_lines_max 从 414,624 收紧到 404,240（−10,384）。java_files_max 2701 -> 2697。",
-  "_refreeze_note_adr_0047": "【ADR-0047 微调 2026-12-02】新增 core/.../player/PlayerHandle.java（41 方法接口，约 160 行）与 PlayerManager 的 implements 声明。java_files 2697->2698，java_lines 577748->577912（+164），main_java_lines 404240->404249（+9）。这是 ADR-0047 显式接受的成本：接口本身未切换任何调用方，四个耦合指标（ui_to_player/bidir/setting/bean_history）均未变化。main_java_lines 的 +9 是 import 与 implements 声明，不是生产逻辑增长。"
+  "_refreeze_note_adr_0047": "【ADR-0047 微调 2026-12-02】新增 core/.../player/PlayerHandle.java（41 方法接口，约 160 行）与 PlayerManager 的 implements 声明。java_files 2697->2698，java_lines 577748->577912（+164），main_java_lines 404240->404249（+9）。这是 ADR-0047 显式接受的成本：接口本身未切换任何调用方，四个耦合指标（ui_to_player/bidir/setting/bean_history）均未变化。main_java_lines 的 +9 是 import 与 implements 声明，不是生产逻辑增长。",
+  "_refreeze_note_adr_0048_0049": "【ADR-0049/0048 重冻 2026-12-02】新增 setting/SettingValues.java（43 个公开常量），并把 113 处 Setting.CONSTANT 与 186 处纯 getter 调用改为 SettingValues / SettingSource。java_files 2699, java_lines -> 578040, main_java_lines -> 404377（多为 import 与常量声明）。耦合指标：setting_static_callsites 1055->801、setting_static_files 135->123，bidirectional_pairs 22->21（receiver<->utils 已断）。"
  },
  "extremes": {
   "_note": "Each of these may only go down (plan §6.1 ladder).",
@@ -248,7 +249,7 @@
  ],
  "deps": {
   "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-  "bidirectional_pairs_max": 52,
+  "bidirectional_pairs_max": 21,
   "ui_to_player_files_max": 49,
   "bidirectional_pairs": [
    [
@@ -462,10 +463,6 @@
    [
     "dlna",
     "service"
-   ],
-   [
-    "receiver",
-    "utils"
    ]
   ]
  },

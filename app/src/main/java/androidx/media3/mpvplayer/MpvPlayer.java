@@ -58,10 +58,10 @@ import com.fongmi.android.tv.player.mpv.MpvConfigStore;
 import com.fongmi.android.tv.player.mpv.MpvNetworkRecoveryPolicy;
 import com.fongmi.android.tv.player.mpv.MpvSubtitleStylePolicy;
 import com.fongmi.android.tv.player.mpv.PlaybackRecoveryMonitor;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.MpvPerformanceSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
-import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.AudioUtil;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.github.catvod.crawler.SpiderDebug;
@@ -855,7 +855,7 @@ public final class MpvPlayer extends SimpleBasePlayer implements MPVLib.EventObs
     private boolean handleHlsAdBoundaryEof() {
         if (hlsAdBoundary.pending()) return true;
         if (hlsAdBoundary.range() == null || !currentLikelyHls
-                || !Setting.isAdblock()) return false;
+                || !SettingSource.current().getBoolean("adblock", true)) return false;
         // EOF is at the last output frame, normally just before the clip end.
         // playback-time is not in the coalesced time-pos cache.
         long position = doubleSecondsToMs(doubleProperty("playback-time",

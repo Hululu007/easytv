@@ -26,14 +26,14 @@ public final class DetailRuntimeModePolicy {
     public static Decision resolve(Input input) {
         Objects.requireNonNull(input, "input");
         if (!Setting.isTmdbMode(input.configuredMode())) {
-            return new Decision(Setting.DETAIL_OPEN_DIRECT, false, false);
+            return new Decision(SettingValues.DETAIL_OPEN_DIRECT, false, false);
         }
         if (!input.siteAllowed()) {
-            return new Decision(Setting.DETAIL_OPEN_DIRECT, false, false);
+            return new Decision(SettingValues.DETAIL_OPEN_DIRECT, false, false);
         }
         boolean renderable = input.sourceState() == TmdbSourceState.RENDERABLE;
         if (!renderable && !input.tmdbReady()) {
-            return new Decision(Setting.DETAIL_OPEN_DIRECT, false, false);
+            return new Decision(SettingValues.DETAIL_OPEN_DIRECT, false, false);
         }
         return new Decision(
                 input.configuredMode(),

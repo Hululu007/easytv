@@ -6,6 +6,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
@@ -96,7 +97,7 @@ public final class CspWarmup {
     }
 
     private static List<Site> pickSites() {
-        if (Setting.getCspWarmupMode() == Setting.CSP_WARMUP_CUSTOM) return pickCustomSites();
+        if (Setting.getCspWarmupMode() == SettingValues.CSP_WARMUP_CUSTOM) return pickCustomSites();
         Site site = pickSite();
         return site == null ? Collections.emptyList() : Collections.singletonList(site);
     }
@@ -136,6 +137,6 @@ public final class CspWarmup {
 
     private static String configKey() {
         int mode = Setting.getCspWarmupMode();
-        return VodConfig.getCid() + ":" + VodConfig.getUrl() + ":" + mode + (mode == Setting.CSP_WARMUP_CUSTOM ? ":" + TextUtils.join(",", Setting.getCspWarmupSites()) : "");
+        return VodConfig.getCid() + ":" + VodConfig.getUrl() + ":" + mode + (mode == SettingValues.CSP_WARMUP_CUSTOM ? ":" + TextUtils.join(",", Setting.getCspWarmupSites()) : "");
     }
 }

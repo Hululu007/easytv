@@ -11,7 +11,7 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.RefreshEvent;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.Task;
 
 import java.util.Objects;
@@ -44,14 +44,14 @@ public final class AudioHistory {
     }
 
     public static void saveTrack(Record record, long position, long duration) {
-        if (Setting.isIncognito() || record == null || !record.canUse()) return;
+        if (SettingSource.current().getBoolean("incognito", false) || record == null || !record.canUse()) return;
         long targetPosition = normalizeTime(position);
         long targetDuration = normalizeTime(duration);
         Task.execute(() -> saveTrackSync(record, targetPosition, targetDuration));
     }
 
     public static void syncProgress(String playbackKey, String siteKey, long position, long duration) {
-        if (Setting.isIncognito() || !canUse(playbackKey, siteKey)) return;
+        if (SettingSource.current().getBoolean("incognito", false) || !canUse(playbackKey, siteKey)) return;
         if (position <= 0 || duration <= 0 || duration == C.TIME_UNSET) return;
         Task.execute(() -> {
             History history = findCurrent(playbackKey, siteKey);

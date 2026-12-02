@@ -14,6 +14,7 @@ import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.following.FollowingScheduler;
 import com.fongmi.android.tv.following.FollowingSettings;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.AppBranding;
 import com.fongmi.android.tv.setting.AutoBackupPolicy;
 import com.fongmi.android.tv.setting.GroupRuleConfig;
@@ -96,7 +97,7 @@ public class SettingPersonalActivity extends BaseActivity {
     }
 
     private void setText() {
-        mBinding.homeVodAutoLoadText.setText(getSwitch(Setting.isHomeVodAutoLoad()));
+        mBinding.homeVodAutoLoadText.setText(getSwitch(SettingSource.current().getBoolean("home_vod_auto_load", true)));
         mBinding.followingText.setText(getSwitch(FollowingSettings.isEnabled()));
         mBinding.homeSiteLockText.setText(getSwitch(Setting.isHomeSiteLock()));
         mBinding.autoBackupText.setText(getSwitch(isAutoBackupEnabled()));
@@ -133,7 +134,7 @@ public class SettingPersonalActivity extends BaseActivity {
     }
 
     private void setHomeVodAutoLoad(View view) {
-        Setting.putHomeVodAutoLoad(!Setting.isHomeVodAutoLoad());
+        Setting.putHomeVodAutoLoad(!SettingSource.current().getBoolean("home_vod_auto_load", true));
         setText();
     }
 

@@ -9,7 +9,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.RefreshEvent;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.utils.Task;
 
 import java.util.Objects;
@@ -90,7 +90,7 @@ public final class ReaderHistory {
      * @param total  锚点总数；<= 0 时视为无效位置，不保存
      */
     public static void save(Record record, String chapterName, String chapterUrl, int anchor, int total) {
-        if (Setting.isIncognito() || record == null || !record.canUse()) return;
+        if (SettingSource.current().getBoolean("incognito", false) || record == null || !record.canUse()) return;
         if (total <= 0) return;
         long duration = total;
         long position = toPosition(anchor, duration);

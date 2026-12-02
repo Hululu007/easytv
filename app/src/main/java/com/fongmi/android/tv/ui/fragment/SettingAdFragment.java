@@ -16,6 +16,7 @@ import com.fongmi.android.tv.api.config.RuleConfig;
 import com.fongmi.android.tv.api.config.UserAdRuleStore;
 import com.fongmi.android.tv.databinding.FragmentSettingAdBinding;
 import com.fongmi.android.tv.player.IntroSkipKinds;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.phone.AdBlockStatsDialogPhone;
@@ -60,7 +61,7 @@ public class SettingAdFragment extends BaseFragment {
     private void setText() {
         if (mBinding == null) return;
         if (!canSetText()) return;
-        safeSet("adblock", mBinding.adblockText, () -> getSwitch(Setting.isAdblock()));
+        safeSet("adblock", mBinding.adblockText, () -> getSwitch(SettingSource.current().getBoolean("adblock", true)));
         safeRun("aiAdDetection", () -> {
             mBinding.aiAdDetection.setVisibility(Setting.isAiConfigReady() ? View.VISIBLE : View.GONE);
             setSummary(mBinding.aiAdDetectionText, getSwitch(Setting.isAiAdDetection()));
@@ -136,7 +137,7 @@ public class SettingAdFragment extends BaseFragment {
     }
 
     private void setAdblock(View view) {
-        Setting.putAdblock(!Setting.isAdblock());
+        Setting.putAdblock(!SettingSource.current().getBoolean("adblock", true));
         setText();
     }
 

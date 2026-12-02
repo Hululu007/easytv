@@ -17,7 +17,7 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.databinding.AdapterEpisodeGridBinding;
 import com.fongmi.android.tv.databinding.AdapterEpisodeHoriBinding;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
 import com.fongmi.android.tv.bean.ViewType;
 import com.fongmi.android.tv.ui.custom.EpisodeTitlePopup;
@@ -73,7 +73,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
         if (titleReadyListener == null) {
             invalidateTitleRequest();
             ArrayList<Episode> snapshot = items == null ? new ArrayList<>() : new ArrayList<>(items);
-            EpisodeTitleCompact.apply(snapshot, Setting.isCompactEpisodeTitle());
+            EpisodeTitleCompact.apply(snapshot, SettingSource.current().getBoolean("compact_episode_title", false));
             mItems.clear();
             mItems.addAll(snapshot);
             notifyDataSetChanged();
@@ -85,7 +85,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
     public void refreshTitles() {
         if (titleReadyListener == null) {
             invalidateTitleRequest();
-            EpisodeTitleCompact.apply(mItems, Setting.isCompactEpisodeTitle());
+            EpisodeTitleCompact.apply(mItems, SettingSource.current().getBoolean("compact_episode_title", false));
             notifyDataSetChanged();
             return;
         }
@@ -123,7 +123,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
             mItems.addAll(snapshot);
         }
         notifyDataSetChanged();
-        boolean compact = Setting.isCompactEpisodeTitle();
+        boolean compact = SettingSource.current().getBoolean("compact_episode_title", false);
         if (!compact || snapshot.isEmpty()) {
             invalidateTitleRequest();
             notifyTitleReady();
@@ -268,7 +268,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
     }
 
     public static String getNativeDisplayTitle(Episode item) {
-        return getNativeDisplayTitle(item, Setting.isTmdbEpisodeFileSize());
+        return getNativeDisplayTitle(item, SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     public static String getNativeDisplayTitle(Episode item, boolean separateFileSize) {
@@ -278,7 +278,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
     }
 
     public static String getNativeFileSize(Episode item) {
-        return getNativeFileSize(item, Setting.isTmdbEpisodeFileSize());
+        return getNativeFileSize(item, SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     public static String getNativeFileSize(Episode item, boolean includeFileSize) {
@@ -288,7 +288,7 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
 
     private static String getTmdbTitle(Episode item, TmdbEpisode tmdbEpisode) {
         String title = getCardTitle(item);
-        return EpisodeTitleFormatter.withSourceFileSize(item.getRawDisplayName(), title, Setting.isTmdbEpisodeFileSize());
+        return EpisodeTitleFormatter.withSourceFileSize(item.getRawDisplayName(), title, SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     public static String getCardTitle(Episode item) {
@@ -300,13 +300,13 @@ public class EpisodeAdapterPhone extends RecyclerView.Adapter<BaseEpisodeHolder>
         if (tmdbEpisode == null) return getNativeTitle(item);
         int number = tmdbEpisode.getNumber();
         String label = number > 0 ? String.valueOf(number) : item.getName();
-        String title = EpisodeTitleFormatter.formatTmdbTitle(label, item.getName(), tmdbEpisode.getTitle(), Setting.getTmdbEpisodeShowScrapedName());
+        String title = EpisodeTitleFormatter.formatTmdbTitle(label, item.getName(), tmdbEpisode.getTitle(), SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true));
         if (TextUtils.isEmpty(title)) title = TextUtils.isEmpty(item.getName()) ? item.getDisplayName() : item.getName();
         return title;
     }
 
     public static String getCardFileSize(Episode item, String title) {
-        return getCardFileSize(item, title, Setting.isTmdbEpisodeFileSize());
+        return getCardFileSize(item, title, SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     public static String getCardFileSize(Episode item, String title, boolean includeFileSize) {

@@ -18,6 +18,7 @@ import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.ActivitySettingBinding;
 import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.ConfigSyncPolicy;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
@@ -91,7 +92,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener<Conf
 
     private void setOtherText() {
         mBinding.dohText.setText(getDohList()[getDohIndex()]);
-        mBinding.incognitoText.setText(getSwitch(Setting.isIncognito()));
+        mBinding.incognitoText.setText(getSwitch(SettingSource.current().getBoolean("incognito", false)));
     }
 
     private void setCacheText() {
@@ -297,8 +298,8 @@ public class SettingActivity extends BaseActivity implements ConfigListener<Conf
     }
 
     private void setIncognito(View view) {
-        Setting.putIncognito(!Setting.isIncognito());
-        mBinding.incognitoText.setText(getSwitch(Setting.isIncognito()));
+        Setting.putIncognito(!SettingSource.current().getBoolean("incognito", false));
+        mBinding.incognitoText.setText(getSwitch(SettingSource.current().getBoolean("incognito", false)));
     }
 
     private void setDoh(View view) {

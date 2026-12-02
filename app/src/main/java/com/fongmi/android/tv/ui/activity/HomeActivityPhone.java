@@ -39,6 +39,7 @@ import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.receiver.ShortcutReceiver;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.AutoBackupPolicy;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
@@ -388,7 +389,7 @@ public class HomeActivityPhone extends BaseActivity implements NavigationBarView
     }
 
     public void applyWebHomeDefaultChrome(Site site) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             if (mChrome != null) mChrome.setChrome(normalWebHomeChrome());
             return;
         }
@@ -396,7 +397,7 @@ public class HomeActivityPhone extends BaseActivity implements NavigationBarView
     }
 
     public void setWebHomeChrome(JsonObject payload) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             if (mChrome != null) mChrome.setChrome(normalWebHomeChrome());
             return;
         }
@@ -413,7 +414,7 @@ public class HomeActivityPhone extends BaseActivity implements NavigationBarView
     }
 
     public void restoreWebHomeChrome() {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             if (mChrome != null) mChrome.setChrome(normalWebHomeChrome());
             return;
         }
@@ -421,7 +422,7 @@ public class HomeActivityPhone extends BaseActivity implements NavigationBarView
     }
 
     public void setWebHomeLegacyToolbar(boolean visible) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             if (mChrome != null) mChrome.setChrome(normalWebHomeChrome());
             return;
         }

@@ -16,7 +16,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.databinding.AdapterTmdbEpisodeBinding;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.ui.helper.TmdbEpisodeGridPolicy;
 import com.fongmi.android.tv.ui.helper.TmdbEpisodeMatcher;
@@ -59,8 +59,8 @@ public class TmdbEpisodeAdapter extends RecyclerView.Adapter<TmdbEpisodeAdapter.
     private boolean compactPlain;
     private boolean nativeEnhanced;
     private boolean pageHasTmdbEpisodeData;
-    private boolean showScrapedName = Setting.getTmdbEpisodeShowScrapedName();
-    private boolean showFileSize = Setting.isTmdbEpisodeFileSize();
+    private boolean showScrapedName = SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
+    private boolean showFileSize = SettingSource.current().getBoolean("tmdb_episode_file_size", false);
     private int activeStrokeColor = 0xFF2CC56F;
     private int gridSpanCount = 2;
     private String fallbackStillUrl = "";
@@ -457,8 +457,8 @@ public class TmdbEpisodeAdapter extends RecyclerView.Adapter<TmdbEpisodeAdapter.
     }
 
     private boolean updateDisplaySettings() {
-        boolean currentShowScrapedName = Setting.getTmdbEpisodeShowScrapedName();
-        boolean currentShowFileSize = Setting.isTmdbEpisodeFileSize();
+        boolean currentShowScrapedName = SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
+        boolean currentShowFileSize = SettingSource.current().getBoolean("tmdb_episode_file_size", false);
         boolean changed = showScrapedName != currentShowScrapedName || showFileSize != currentShowFileSize;
         showScrapedName = currentShowScrapedName;
         showFileSize = currentShowFileSize;
@@ -604,19 +604,19 @@ public class TmdbEpisodeAdapter extends RecyclerView.Adapter<TmdbEpisodeAdapter.
     }
 
     public static String formatTitle(String label, String sourceName, String tmdbTitle) {
-        return EpisodeTitleFormatter.withSourceFileSize(sourceName, formatCleanTitle(label, sourceName, tmdbTitle), Setting.isTmdbEpisodeFileSize());
+        return EpisodeTitleFormatter.withSourceFileSize(sourceName, formatCleanTitle(label, sourceName, tmdbTitle), SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     public static String formatCleanTitle(String label, String sourceName, String tmdbTitle) {
-        return EpisodeTitleFormatter.formatTmdbTitle(label, sourceName, tmdbTitle, Setting.getTmdbEpisodeShowScrapedName());
+        return EpisodeTitleFormatter.formatTmdbTitle(label, sourceName, tmdbTitle, SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true));
     }
 
     private static String titleWithFileSize(Episode episode, String title) {
-        return EpisodeTitleFormatter.withSourceFileSize(episode.getRawDisplayName(), title, Setting.isTmdbEpisodeFileSize());
+        return EpisodeTitleFormatter.withSourceFileSize(episode.getRawDisplayName(), title, SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     private String episodeFileSize(Episode episode) {
-        if (!Setting.isTmdbEpisodeFileSize()) return "";
+        if (!SettingSource.current().getBoolean("tmdb_episode_file_size", false)) return "";
         return EpisodeTitleFormatter.extractFileSize(episode.getRawDisplayName());
     }
 

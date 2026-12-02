@@ -100,6 +100,7 @@ import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.service.IntroSkipService;
 import com.fongmi.android.tv.service.OmdbService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.MultiThreadProxySetting;
@@ -108,6 +109,7 @@ import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.FlagSwitchPlaybackPolicy;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.theme.PlaybackMenuScrim;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.DetailRuntimeModePolicy;
@@ -784,8 +786,8 @@ private boolean runtimeSourceOnly;
     public static void startDirectResolved(Activity activity, Vod vod) {
         if (activity == null || vod == null) return;
         Intent intent = new Intent(activity, VideoActivityTv.class);
-        intent.putExtra("detail_mode", Setting.DETAIL_OPEN_DIRECT);
-        intent.putExtra(EXTRA_DETAIL_RUNTIME_MODE, Setting.DETAIL_OPEN_DIRECT);
+        intent.putExtra("detail_mode", SettingValues.DETAIL_OPEN_DIRECT);
+        intent.putExtra(EXTRA_DETAIL_RUNTIME_MODE, SettingValues.DETAIL_OPEN_DIRECT);
         intent.putExtra("scan", false);
         intent.putExtra("collect", false);
         intent.putExtra("cast", false);
@@ -864,7 +866,7 @@ private boolean runtimeSourceOnly;
         long launch = System.currentTimeMillis();
         SpiderDebug.log("video-flow", "launch request key=%s id=%s name=%s collect=%s cast=%s", key, id, name, collect, cast);
         ImgUtil.preload(activity, pic);
-        if (Setting.isPlaybackArtworkWall() && !TextUtils.isEmpty(wallPic) && !TextUtils.equals(wallPic, pic)) ImgUtil.preload(activity, wallPic);
+        if (SettingSource.current().getBoolean("playback_artwork_wall", true) && !TextUtils.isEmpty(wallPic) && !TextUtils.equals(wallPic, pic)) ImgUtil.preload(activity, wallPic);
         if (dispatchToContentHandler(activity, key, id, name, pic, mark, cast)) {
             SpiderDebug.log("video-flow", "dispatched to content handler key=%s", key);
             return;
@@ -1137,7 +1139,7 @@ private boolean runtimeSourceOnly;
         intent.putExtra("pic", pic);
         String wallPic = item == null ? "" : item.getBackdropUrl();
         if (!TextUtils.isEmpty(wallPic)) intent.putExtra("wallPic", wallPic);
-        if (Setting.isPlaybackArtworkWall() && !TextUtils.isEmpty(wallPic)) ImgUtil.preload(activity, wallPic);
+        if (SettingSource.current().getBoolean("playback_artwork_wall", true) && !TextUtils.isEmpty(wallPic)) ImgUtil.preload(activity, wallPic);
         intent.putExtra("key", key);
         intent.putExtra("id", id);
         intent.putExtra(EXTRA_RESUME_FROM_HISTORY, resumeHistory != null);
@@ -1526,7 +1528,7 @@ private boolean runtimeSourceOnly;
     }
 
     private void applyRuntimeDetailMode(int mode) {
-        runtimeDetailMode = Setting.isTmdbMode(mode) || mode == Setting.DETAIL_OPEN_DIRECT ? mode : Setting.DETAIL_OPEN_DIRECT;
+        runtimeDetailMode = Setting.isTmdbMode(mode) || mode == SettingValues.DETAIL_OPEN_DIRECT ? mode : SettingValues.DETAIL_OPEN_DIRECT;
     }
 
     private int runtimeDetailMode() {
@@ -1535,19 +1537,19 @@ private boolean runtimeSourceOnly;
 
     private int policyConfiguredMode() {
         int override = getIntent().getIntExtra(EXTRA_DETAIL_RUNTIME_MODE, Integer.MIN_VALUE);
-        return override == Setting.DETAIL_OPEN_DIRECT ? Setting.DETAIL_OPEN_DIRECT : Setting.getDetailOpenMode();
+        return override == SettingValues.DETAIL_OPEN_DIRECT ? SettingValues.DETAIL_OPEN_DIRECT : Setting.getDetailOpenMode();
     }
 
     private boolean isRuntimeFusionMode() {
-        return runtimeDetailMode() == Setting.DETAIL_OPEN_FUSION || getIntent().getBooleanExtra("fusion", false);
+        return runtimeDetailMode() == SettingValues.DETAIL_OPEN_FUSION || getIntent().getBooleanExtra("fusion", false);
     }
 
     private boolean isRuntimeOriginalEnhancedMode() {
-        return runtimeDetailMode() == Setting.DETAIL_OPEN_ORIGINAL_ENHANCED;
+        return runtimeDetailMode() == SettingValues.DETAIL_OPEN_ORIGINAL_ENHANCED;
     }
 
     private boolean isRuntimeDirectMode() {
-        return runtimeDetailMode() == Setting.DETAIL_OPEN_DIRECT;
+        return runtimeDetailMode() == SettingValues.DETAIL_OPEN_DIRECT;
     }
 
     private boolean shouldUseUpstreamNativeEpisodeModule() {
@@ -3453,7 +3455,7 @@ private boolean runtimeSourceOnly;
             for (Episode episode : flag.getEpisodes()) {
                 String title = titles.get(episode.getNumber());
                 if (TextUtils.isEmpty(title)) continue;
-                String displayName = EpisodeTitleFormatter.withSourceFileSize(episode.getName(), EpisodeTitleFormatter.formatTmdbTitle(episode.getNumber(), title), Setting.isTmdbEpisodeFileSize());
+                String displayName = EpisodeTitleFormatter.withSourceFileSize(episode.getName(), EpisodeTitleFormatter.formatTmdbTitle(episode.getNumber(), title), SettingSource.current().getBoolean("tmdb_episode_file_size", false));
                 if (TextUtils.equals(episode.getDisplayName(), displayName)) continue;
                 episode.setDisplayName(displayName);
             }
@@ -4386,7 +4388,7 @@ private boolean runtimeSourceOnly;
 
     private void toggleEpisodeFileName() {
         if (mBinding.episodeFileName.getVisibility() != View.VISIBLE) return;
-        boolean showScraped = !Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = !SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         Setting.putTmdbEpisodeShowScrapedName(showScraped);
         // 原文件名只改变列表标题；工具栏可见性不应随这次重绑重新计算。
         setEpisodeAdapter(getFlag().getEpisodes(), true, false);
@@ -4425,7 +4427,7 @@ private boolean runtimeSourceOnly;
     }
 
     private void updateEpisodeFileNameButton() {
-        boolean showScraped = Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         mBinding.episodeFileName.setText(showScraped ? R.string.detail_episode_file_name_original : R.string.detail_episode_file_name_scraped);
     }
 
@@ -5217,13 +5219,13 @@ private boolean runtimeSourceOnly;
     }
 
     private void onShortDisplay() {
-        Setting.putCompactEpisodeTitle(!Setting.isCompactEpisodeTitle());
+        Setting.putCompactEpisodeTitle(!SettingSource.current().getBoolean("compact_episode_title", false));
         setShortDisplay();
         refreshEpisodeTitles();
     }
 
     private void setShortDisplay() {
-        mBinding.shortDisplay.setSelected(Setting.isCompactEpisodeTitle());
+        mBinding.shortDisplay.setSelected(SettingSource.current().getBoolean("compact_episode_title", false));
     }
 
     private void onCodecCapability() {
@@ -5822,7 +5824,7 @@ private boolean runtimeSourceOnly;
 
     private boolean isAdFeedbackEnabled() {
         // 功能开关 + 仅支持解析的格式(HLS/m3u8)才可反馈,因为去广分析依赖切片列表
-        return Setting.isAiConfigReady() && Setting.isAdblock() && Setting.isAiAdDetection() && isAdFeedbackSupportedFormat();
+        return Setting.isAiConfigReady() && SettingSource.current().getBoolean("adblock", true) && Setting.isAiAdDetection() && isAdFeedbackSupportedFormat();
     }
 
     private boolean isAdFeedbackSupportedFormat() {
@@ -6088,7 +6090,7 @@ private boolean runtimeSourceOnly;
         // TMDB 背景幻灯片激活时，contextWall 让位于底层跟随 TMDB 条目更新的 slideshow，
         // 不再翻回顶层遮挡（否则背景固定为进入页时的 wallPic，切换条目不生效）。
         if (mBackdropSlideshowActive) return;
-        if (!Setting.isPlaybackArtworkWall()) {
+        if (!SettingSource.current().getBoolean("playback_artwork_wall", true)) {
             mContextWallUrl = "";
             hideContextWall();
             return;
@@ -6185,7 +6187,7 @@ private boolean runtimeSourceOnly;
         // 文件夹点选需保留旧集身份，交给显式选集链路判断是否重置进度。
         if (!TextUtils.isEmpty(getMark()) && findFolderPlaybackEpisode(item) == null) mHistory.setVodRemarks(getMark());
         applyIntentPlaybackSelection(item);
-        if (resumeHistory == null && Setting.isIncognito() && mHistory.getKey().equals(getHistoryKey())) mHistory.delete();
+        if (resumeHistory == null && SettingSource.current().getBoolean("incognito", false) && mHistory.getKey().equals(getHistoryKey())) mHistory.delete();
         setOpeningEndingText();
         // 如果历史记录中已有有效倍速，使用历史倍速；否则使用默认播放倍速
         float speed = getPlaybackSpeed();
@@ -6455,8 +6457,8 @@ private boolean runtimeSourceOnly;
         if (isOriginSession()) { persistOriginProgress(exit); return; }
         android.util.Log.d("VideoActivityTv", "saveHistory: exit=" + exit + " mHistory=" + (mHistory != null) +
             " canSave=" + (mHistory != null ? mHistory.canSave() : "null") +
-            " incognito=" + Setting.isIncognito());
-        if (mHistory == null || Setting.isIncognito()) return;
+            " incognito=" + SettingSource.current().getBoolean("incognito", false));
+        if (mHistory == null || SettingSource.current().getBoolean("incognito", false)) return;
         if (service() != null && isOwner()) {
             if (!tmdbHistoryResumePending) {
                 // 播放位置缓存继续使用源站集名，避免刮削展示名变化后无法恢复。
@@ -6490,7 +6492,7 @@ private boolean runtimeSourceOnly;
 
     private void syncHistory() {
         if (isOriginSession()) { persistOriginProgress(false); return; }
-        if (mHistory == null || Setting.isIncognito()) return;
+        if (mHistory == null || SettingSource.current().getBoolean("incognito", false)) return;
         History history = mHistory.copy();
         Task.execute(history::save);
     }
@@ -6783,8 +6785,8 @@ private boolean runtimeSourceOnly;
         return EpisodeHistoryTitleResolver.resolve(
                 episode,
                 getEpisodeTitles(),
-                Setting.getTmdbEpisodeShowScrapedName(),
-                Setting.isTmdbEpisodeFileSize());
+                SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true),
+                SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     private String getCurrentHistoryEpisodeCacheName() {
@@ -6933,7 +6935,7 @@ private boolean runtimeSourceOnly;
 
     private void persistOriginProgress(boolean exit) {
         if (mOrigin == null || !mOrigin.isActive()) return;
-        if (mHistory != null && !Setting.isIncognito() && service() != null && isOwner() && !player().isEmpty()) {
+        if (mHistory != null && !SettingSource.current().getBoolean("incognito", false) && service() != null && isOwner() && !player().isEmpty()) {
             mOrigin.writeProgress(mHistory, player().getPosition(), player().getDuration());
         }
         if (exit && service() != null) PlaybackEventCollector.get().onStop(player());
@@ -9249,8 +9251,8 @@ private boolean runtimeSourceOnly;
         if (isFullscreen() && KeyUtil.isMenuKey(event)) {
             cancelKeySeek();
             int menuKey = Setting.getFullscreenMenuKey();
-            if (menuKey == Setting.FULLSCREEN_MENU_KEY_EPISODES) onEpisodes();
-            else if (menuKey == Setting.FULLSCREEN_MENU_KEY_NEXT_EPISODE) onMenuNextEpisode();
+            if (menuKey == SettingValues.FULLSCREEN_MENU_KEY_EPISODES) onEpisodes();
+            else if (menuKey == SettingValues.FULLSCREEN_MENU_KEY_NEXT_EPISODE) onMenuNextEpisode();
             else onToggle();
         }
         if (isVisible(mBinding.control.getRoot())) {

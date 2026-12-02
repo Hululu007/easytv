@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.utils;
 
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.bean.Episode;
 
 import java.util.ArrayList;
@@ -86,7 +87,7 @@ public final class EpisodeTitleCompact {
      * （主方案 §2.1）。所以这一层必须保持"不知道设置存在"，配置只能由上层传值。
      *
      * <p>调用方（两侧的 {@code EpisodeAdapter}）本来就在 UI 层，可以直接读
-     * {@code Setting.isCompactEpisodeTitle()} 后传进来，依赖方向仍然向下。
+     * {@code SettingSource.current().getBoolean("compact_episode_title", false)} 后传进来，依赖方向仍然向下。
      */
     public static void apply(List<Episode> episodes, boolean compactEnabled) {
         apply(episodes, compute(episodes, compactEnabled));

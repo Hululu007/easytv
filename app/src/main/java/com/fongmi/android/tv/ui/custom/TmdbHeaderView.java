@@ -22,6 +22,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.TmdbVideo;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.service.OmdbService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
 import com.fongmi.android.tv.ui.adapter.TmdbCastAdapter;
@@ -1486,9 +1487,9 @@ public class TmdbHeaderView {
             applyFusionTheme(style);
             return;
         }
-        boolean cinema = style == Setting.DETAIL_STYLE_CINEMA;
-        boolean light = cinema ? resolveLightTheme() : style == Setting.DETAIL_STYLE_PROFILE;
-        boolean dark = style == Setting.DETAIL_STYLE_NATIVE || (cinema && !light);
+        boolean cinema = style == SettingValues.DETAIL_STYLE_CINEMA;
+        boolean light = cinema ? resolveLightTheme() : style == SettingValues.DETAIL_STYLE_PROFILE;
+        boolean dark = style == SettingValues.DETAIL_STYLE_NATIVE || (cinema && !light);
         setCinemaRows(cinema, cinema, light);
         int background = cinema ? TmdbCinemaTheme.palette(light).background() : dark ? COLOR_NATIVE_BACKGROUND : COLOR_PROFILE_BACKGROUND;
         int primary = dark ? 0xFFFFFFFF : 0xFF15222B;
@@ -1528,7 +1529,7 @@ public class TmdbHeaderView {
         updateFusionRatingsVisibility();
         moveActionsForFusion();
 
-        boolean cinema = style == Setting.DETAIL_STYLE_CINEMA;
+        boolean cinema = style == SettingValues.DETAIL_STYLE_CINEMA;
         boolean light = cinema ? resolveLightTheme() : !isDarkDetailTheme();
         boolean dark = !light;
         int panel = dark ? 0xC914171C : 0xAFFFFFFF;
@@ -1570,7 +1571,7 @@ public class TmdbHeaderView {
         if (powered != null) styleFusionBackdropText(powered, COLOR_FUSION_BACKDROP_WATERMARK);
         styleRatingChipContainer(headerRoot.findViewById(R.id.tmdbRatingsContainer));
         styleRatingChipContainer(headerRoot.findViewById(R.id.tmdbOmdbRatings));
-        tintActions(dark ? Setting.DETAIL_STYLE_CINEMA : Setting.DETAIL_STYLE_PROFILE);
+        tintActions(dark ? SettingValues.DETAIL_STYLE_CINEMA : SettingValues.DETAIL_STYLE_PROFILE);
     }
 
     private void styleFusionSource(int titleColor, int mutedColor) {
@@ -1919,8 +1920,8 @@ public class TmdbHeaderView {
 
     private boolean isLightDetailChrome() {
         int style = Setting.getTmdbDetailStyle();
-        if (style == Setting.DETAIL_STYLE_CINEMA) return resolveLightTheme();
-        return style == Setting.DETAIL_STYLE_PROFILE && !Setting.isFusionDetailPage();
+        if (style == SettingValues.DETAIL_STYLE_CINEMA) return resolveLightTheme();
+        return style == SettingValues.DETAIL_STYLE_PROFILE && !Setting.isFusionDetailPage();
     }
 
     private void setTopMargin(int id, int topDp) {
@@ -1986,19 +1987,19 @@ public class TmdbHeaderView {
             return;
         }
         if (Setting.isFusionDetailPage()) {
-            boolean dark = style == Setting.DETAIL_STYLE_CINEMA;
+            boolean dark = style == SettingValues.DETAIL_STYLE_CINEMA;
             button.setTextColor(0xFFFFFFFF);
             button.setStrokeColor(ColorStateList.valueOf(dark ? 0x66FFFFFF : 0x55FFFFFF));
             button.setBackgroundTintList(ColorStateList.valueOf(dark ? 0xB314171C : 0xCC2B3036));
             return;
         }
-        if (style == Setting.DETAIL_STYLE_NATIVE) {
+        if (style == SettingValues.DETAIL_STYLE_NATIVE) {
             button.setTextColor(ContextCompat.getColor(activity, R.color.tmdb_action_button_text));
             button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.tmdb_action_button_stroke)));
             button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.tmdb_action_button_bg)));
             return;
         }
-        boolean cinema = style == Setting.DETAIL_STYLE_CINEMA;
+        boolean cinema = style == SettingValues.DETAIL_STYLE_CINEMA;
         if (cinema && resolveLightTheme()) {
             TmdbCinemaTheme.Palette palette = TmdbCinemaTheme.palette(true);
             button.setTextColor(palette.primary());
@@ -2423,7 +2424,7 @@ public class TmdbHeaderView {
         styleFusionAiReason(true);
         styleFusionExternalLinks(true);
         styleBackdropSurfaceRatingChips();
-        tintActions(Setting.DETAIL_STYLE_CINEMA);
+        tintActions(SettingValues.DETAIL_STYLE_CINEMA);
         styleTmdbPlaybackControls(COLOR_FUSION_BACKDROP_TEXT);
         TextView powered = findPoweredBy();
         if (powered != null) styleFusionBackdropText(powered, COLOR_FUSION_BACKDROP_WATERMARK);

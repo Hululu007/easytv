@@ -31,6 +31,7 @@ import com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogControlPhoneBinding;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.lut.LutPreset;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
@@ -437,15 +438,15 @@ public class ControlDialogPhone extends BaseBottomSheetDialog implements ParseAd
         int column = PlayerSetting.getEpisodeColumn();
         binding.episodeColumn1.setSelected(column == 1);
         binding.episodeColumn2.setSelected(column == 2);
-        binding.compactEpisodeTitle.setSelected(Setting.isCompactEpisodeTitle());
+        binding.compactEpisodeTitle.setSelected(SettingSource.current().getBoolean("compact_episode_title", false));
         boolean visible = controls.episodes != null && controls.episodes.getVisibility() == View.VISIBLE;
         binding.episodeColumnText.setVisibility(visible ? View.VISIBLE : View.GONE);
         binding.episodeColumnRow.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
     private void setCompactEpisodeTitle() {
-        Setting.putCompactEpisodeTitle(!Setting.isCompactEpisodeTitle());
-        binding.compactEpisodeTitle.setSelected(Setting.isCompactEpisodeTitle());
+        Setting.putCompactEpisodeTitle(!SettingSource.current().getBoolean("compact_episode_title", false));
+        binding.compactEpisodeTitle.setSelected(SettingSource.current().getBoolean("compact_episode_title", false));
         listener().onCompactEpisodeTitleChanged();
     }
 

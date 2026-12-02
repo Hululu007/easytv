@@ -20,6 +20,7 @@ import com.fongmi.android.tv.api.CspWarmup;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.device.DeviceModePolicy;
@@ -87,15 +88,15 @@ public final class CspWarmupDialog {
         modesParams.topMargin = dp(context, 18);
         root.addView(modes, modesParams);
 
-        MaterialButton defaultButton = modeButton(context, R.string.setting_csp_warmup_default, Setting.getCspWarmupSelectedMode() == Setting.CSP_WARMUP_DEFAULT);
+        MaterialButton defaultButton = modeButton(context, R.string.setting_csp_warmup_default, Setting.getCspWarmupSelectedMode() == SettingValues.CSP_WARMUP_DEFAULT);
         defaultButton.setOnClickListener(view -> {
-            Setting.putCspWarmupMode(Setting.CSP_WARMUP_DEFAULT);
+            Setting.putCspWarmupMode(SettingValues.CSP_WARMUP_DEFAULT);
             run(callback);
             if (holder[0] != null) holder[0].dismiss();
         });
         modes.addView(defaultButton, modeParams(context, 0));
 
-        MaterialButton customButton = modeButton(context, R.string.setting_csp_warmup_custom, Setting.getCspWarmupSelectedMode() == Setting.CSP_WARMUP_CUSTOM);
+        MaterialButton customButton = modeButton(context, R.string.setting_csp_warmup_custom, Setting.getCspWarmupSelectedMode() == SettingValues.CSP_WARMUP_CUSTOM);
         customButton.setOnClickListener(view -> {
             if (holder[0] != null) holder[0].dismiss();
             App.post(() -> showSitePicker(context, manager, callback), 120);
@@ -122,7 +123,7 @@ public final class CspWarmupDialog {
                 return;
             }
             Setting.putCspWarmupSites(keys);
-            Setting.putCspWarmupMode(Setting.CSP_WARMUP_CUSTOM);
+            Setting.putCspWarmupMode(SettingValues.CSP_WARMUP_CUSTOM);
             run(callback);
         });
     }

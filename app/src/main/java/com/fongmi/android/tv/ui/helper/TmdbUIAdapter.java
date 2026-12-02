@@ -24,6 +24,7 @@ import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.service.AiRecommendationService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
 import com.fongmi.android.tv.service.TmdbService;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.title.MediaTitleLearningStore;
@@ -2082,7 +2083,7 @@ public class TmdbUIAdapter {
             if (hasEpisodeMetadataChanged(episode.getTmdbEpisode(), tmdbEp)) changed = true;
             episode.setTmdbEpisode(tmdbEp);
             if (!tmdbEp.getTitle().isEmpty()) {
-                String displayName = EpisodeTitleFormatter.withSourceFileSize(episode.getName(), EpisodeTitleFormatter.formatTmdbTitle(tmdbEp.getNumber(), tmdbEp.getTitle()), Setting.isTmdbEpisodeFileSize());
+                String displayName = EpisodeTitleFormatter.withSourceFileSize(episode.getName(), EpisodeTitleFormatter.formatTmdbTitle(tmdbEp.getNumber(), tmdbEp.getTitle()), SettingSource.current().getBoolean("tmdb_episode_file_size", false));
                 if (TextUtils.equals(episode.getDisplayName(), displayName)) continue;
                 episode.setDisplayName(displayName);
                 changed = true;
@@ -2177,7 +2178,7 @@ public class TmdbUIAdapter {
                 String displayName = EpisodeTitleFormatter.withSourceFileSize(
                         episode.getName(),
                         EpisodeTitleFormatter.formatTmdbTitle(mappedNumber, tmdbEpisode.getTitle()),
-                        Setting.isTmdbEpisodeFileSize());
+                        SettingSource.current().getBoolean("tmdb_episode_file_size", false));
                 if (!TextUtils.equals(episode.getDisplayName(), displayName)) episode.setDisplayName(displayName);
             }
         }
@@ -2204,7 +2205,7 @@ public class TmdbUIAdapter {
             // 同上：已通过跨季映射校验，必须标记 mapped，否则源集号≠本季集号的条目会被严格匹配丢掉
             episode.setMappedTmdbEpisode(tmdbEpisode);
             if (!tmdbEpisode.getTitle().isEmpty()) {
-                String displayName = EpisodeTitleFormatter.withSourceFileSize(episode.getName(), EpisodeTitleFormatter.formatTmdbTitle(mappedNumber, tmdbEpisode.getTitle()), Setting.isTmdbEpisodeFileSize());
+                String displayName = EpisodeTitleFormatter.withSourceFileSize(episode.getName(), EpisodeTitleFormatter.formatTmdbTitle(mappedNumber, tmdbEpisode.getTitle()), SettingSource.current().getBoolean("tmdb_episode_file_size", false));
                 if (!TextUtils.equals(episode.getDisplayName(), displayName)) {
                     episode.setDisplayName(displayName);
                     changed = true;
@@ -2246,7 +2247,7 @@ public class TmdbUIAdapter {
                     String displayName = EpisodeTitleFormatter.withSourceFileSize(
                             episode.getName(),
                             EpisodeTitleFormatter.formatTmdbTitle(tmdbEpisode.getNumber(), tmdbEpisode.getTitle()),
-                            Setting.isTmdbEpisodeFileSize());
+                            SettingSource.current().getBoolean("tmdb_episode_file_size", false));
                     if (!TextUtils.equals(episode.getDisplayName(), displayName)) {
                         episode.setDisplayName(displayName);
                         changed = true;

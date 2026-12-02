@@ -19,7 +19,9 @@ import com.fongmi.android.tv.lab.LabActivity;
 import com.fongmi.android.tv.playback.ViewingRecordSyncStore;
 import com.fongmi.android.tv.plugin.PluginSourceConfig;
 import com.fongmi.android.tv.remote.RemoteStore;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.databinding.ActivitySettingEnhanceBinding;
 import com.fongmi.android.tv.setting.CustomCspSetting;
 import com.fongmi.android.tv.setting.ProxySetting;
@@ -154,9 +156,9 @@ public class SettingEnhanceActivity extends BaseActivity {
             return getSwitch(Setting.isWebHomeExtension()) + " · " + webHomeExtension.readyCount + "/" + webHomeExtension.installedCount;
         });
         safeSet("webHomeTheme", mBinding.webHomeThemeText, () -> WebHomeThemeDialog.summary(this));
-        safeSet("webHomeFullscreen", mBinding.webHomeFullscreenText, () -> getSwitch(Setting.isWebHomeFullscreen()));
+        safeSet("webHomeFullscreen", mBinding.webHomeFullscreenText, () -> getSwitch(SettingSource.current().getBoolean("web_home_fullscreen", true)));
         safeSet("cspWarmup", mBinding.cspWarmupText, this::getCspWarmupText);
-        safeSet("playbackArtworkWall", mBinding.playbackArtworkWallText, () -> getSwitch(Setting.isPlaybackArtworkWall()));
+        safeSet("playbackArtworkWall", mBinding.playbackArtworkWallText, () -> getSwitch(SettingSource.current().getBoolean("playback_artwork_wall", true)));
         safeSet("playbackWebhook", mBinding.playbackWebhookText, () -> ViewingRecordSyncStore.summary(this));
         safeSet("managePage", mBinding.managePageText, () -> getString(R.string.manage_page_web));
         safeSet("remoteTrust", mBinding.remoteTrustText, () -> RemoteStore.summary(this));
@@ -294,13 +296,13 @@ public class SettingEnhanceActivity extends BaseActivity {
     }
 
     private void setPlaybackArtworkWall(View view) {
-        Setting.putPlaybackArtworkWall(!Setting.isPlaybackArtworkWall());
-        setSummary(mBinding.playbackArtworkWallText, getSwitch(Setting.isPlaybackArtworkWall()));
+        Setting.putPlaybackArtworkWall(!SettingSource.current().getBoolean("playback_artwork_wall", true));
+        setSummary(mBinding.playbackArtworkWallText, getSwitch(SettingSource.current().getBoolean("playback_artwork_wall", true)));
     }
 
     private void setWebHomeFullscreen(View view) {
-        Setting.putWebHomeFullscreen(!Setting.isWebHomeFullscreen());
-        setSummary(mBinding.webHomeFullscreenText, getSwitch(Setting.isWebHomeFullscreen()));
+        Setting.putWebHomeFullscreen(!SettingSource.current().getBoolean("web_home_fullscreen", true));
+        setSummary(mBinding.webHomeFullscreenText, getSwitch(SettingSource.current().getBoolean("web_home_fullscreen", true)));
     }
 
     private void setCspWarmup(View view) {
@@ -309,8 +311,8 @@ public class SettingEnhanceActivity extends BaseActivity {
 
     private String getCspWarmupText() {
         int mode = Setting.getCspWarmupMode();
-        if (mode == Setting.CSP_WARMUP_CUSTOM) return getString(R.string.setting_csp_warmup_custom_count, Setting.getCspWarmupSites().size());
-        return getString(mode == Setting.CSP_WARMUP_DEFAULT ? R.string.setting_csp_warmup_default : R.string.setting_disable);
+        if (mode == SettingValues.CSP_WARMUP_CUSTOM) return getString(R.string.setting_csp_warmup_custom_count, Setting.getCspWarmupSites().size());
+        return getString(mode == SettingValues.CSP_WARMUP_DEFAULT ? R.string.setting_csp_warmup_default : R.string.setting_disable);
     }
 
     private boolean clearSiteHealth(View view) {

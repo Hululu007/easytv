@@ -40,7 +40,7 @@ import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.FilterListener;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.model.SiteViewModel;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.AppBranding;
 import com.fongmi.android.tv.ui.activity.HomeActivityPhone;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
@@ -336,7 +336,7 @@ public class VodFragment extends BaseFragment implements ConfigListener<Config>,
     }
 
     private void onWebHomeFullscreen() {
-        if (!Setting.isWebHomeFullscreen()) return;
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) return;
         if (mWeb == null || !mWeb.isVisible()) return;
         JsonObject payload = new JsonObject();
         payload.addProperty("mode", WebHomeChrome.EDGE);
@@ -346,7 +346,7 @@ public class VodFragment extends BaseFragment implements ConfigListener<Config>,
     private void updateToolbarMenu() {
         Menu menu = mBinding.toolbar.getMenu();
         MenuItem fullscreen = menu.findItem(R.id.web_home_fullscreen);
-        if (fullscreen != null) fullscreen.setVisible(Setting.isWebHomeFullscreen() && mWeb != null && mWeb.isVisible());
+        if (fullscreen != null) fullscreen.setVisible(SettingSource.current().getBoolean("web_home_fullscreen", true) && mWeb != null && mWeb.isVisible());
     }
 
     private void setSearchLongClick() {
@@ -630,7 +630,7 @@ public class VodFragment extends BaseFragment implements ConfigListener<Config>,
 
     @Override
     public void setToolbar(boolean visible) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
@@ -641,7 +641,7 @@ public class VodFragment extends BaseFragment implements ConfigListener<Config>,
 
     @Override
     public void applyDefaultChrome(Site site) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
@@ -651,7 +651,7 @@ public class VodFragment extends BaseFragment implements ConfigListener<Config>,
 
     @Override
     public void setChrome(JsonObject payload) {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }
@@ -661,7 +661,7 @@ public class VodFragment extends BaseFragment implements ConfigListener<Config>,
 
     @Override
     public void restoreChrome() {
-        if (!Setting.isWebHomeFullscreen()) {
+        if (!SettingSource.current().getBoolean("web_home_fullscreen", true)) {
             applyWebHomeChrome(WebHomeChrome.NORMAL);
             return;
         }

@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.following.FollowingSettings;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.utils.Prefers;
@@ -106,7 +107,7 @@ public class HomeButton implements Diffable<HomeButton> {
 
     private static String getDefaultButtons() {
         List<String> ids = new ArrayList<>();
-        if (!Setting.isHomeVodAutoLoad()) ids.add("0");
+        if (!SettingSource.current().getBoolean("home_vod_auto_load", true)) ids.add("0");
         ids.add("1");
         ids.add("2");
         ids.add("3");

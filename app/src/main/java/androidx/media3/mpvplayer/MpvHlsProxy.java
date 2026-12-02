@@ -23,11 +23,11 @@ import com.fongmi.android.tv.player.PlaybackSystemConditionMonitor;
 import com.fongmi.android.tv.player.PreloadPausePolicy;
 import com.fongmi.android.tv.player.cache.PlaybackDiskBufferStore;
 import com.fongmi.android.tv.player.mpv.MpvPreloadPolicy;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.PlaybackPerformanceCatalog;
 import com.fongmi.android.tv.setting.PlaybackPerformanceSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
-import com.fongmi.android.tv.setting.Setting;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
@@ -153,7 +153,7 @@ public final class MpvHlsProxy extends NanoHTTPD {
     }
 
     HlsAdTimeline adTimeline(long selectedBitsPerSecond) {
-        if (kernel != PlayerSetting.MPV || !Setting.isAdblock()) return HlsAdTimeline.NONE;
+        if (kernel != PlayerSetting.MPV || !SettingSource.current().getBoolean("adblock", true)) return HlsAdTimeline.NONE;
         SessionStats stats = sessionStats.get(sessionId);
         if (stats == null || !stats.vod) return HlsAdTimeline.NONE;
         return resolveAdTimeline(stats.directAdTimeline, stats.adTimelines,
@@ -920,7 +920,7 @@ public final class MpvHlsProxy extends NanoHTTPD {
 
     private String applyAdblock(String text, int session, String url,
             @Nullable HlsPlaylistRewriter.Variant variant, boolean videoPlaylist) {
-        if (!Setting.isAdblock() || !isVodPlaylist(text)) return text;
+        if (!SettingSource.current().getBoolean("adblock", true) || !isVodPlaylist(text)) return text;
         if (HlsAdblockPipeline.isCoreM3u8Proxy(url)) return text;
         if (kernel == PlayerSetting.MPV && !videoPlaylist) return text;
         try {

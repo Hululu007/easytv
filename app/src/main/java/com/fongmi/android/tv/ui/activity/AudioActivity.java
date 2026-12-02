@@ -41,6 +41,7 @@ import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.audio.AudioHistory;
 import com.fongmi.android.tv.ui.audio.AudioMiniPlayer;
@@ -980,7 +981,7 @@ public class AudioActivity extends PlaybackActivity {
         }
 
         // Green (legacy)
-        if (type == 0 && wall == Setting.WALL_GREEN) {
+        if (type == 0 && wall == SettingValues.WALL_GREEN) {
             binding.backdrop.setImageResource(R.drawable.wallpaper_1);
             return;
         }

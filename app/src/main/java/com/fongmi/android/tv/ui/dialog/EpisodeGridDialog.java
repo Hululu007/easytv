@@ -14,6 +14,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.DialogEpisodeGridBinding;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
@@ -95,7 +96,7 @@ public class EpisodeGridDialog extends BaseBottomSheetDialog {
     }
 
     private void onEpisodeFileNameToggle(View view) {
-        Setting.putTmdbEpisodeShowScrapedName(!Setting.getTmdbEpisodeShowScrapedName());
+        Setting.putTmdbEpisodeShowScrapedName(!SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true));
         updateEpisodeFileNameButton();
         setPager();
     }
@@ -104,7 +105,7 @@ public class EpisodeGridDialog extends BaseBottomSheetDialog {
         binding.episodeFileName.setVisibility(tmdbCard ? View.VISIBLE : View.GONE);
         if (!tmdbCard) return;
         // 图标表达当前标题状态，描述表达点击后的动作。
-        boolean showScraped = Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         binding.episodeFileName.setImageResource(showScraped ? R.drawable.ic_action_name_short : R.drawable.ic_action_name_full);
         binding.episodeFileName.setContentDescription(getString(showScraped ? R.string.detail_episode_file_name_original_action : R.string.detail_episode_file_name_scraped_action));
     }

@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -65,7 +66,7 @@ public final class TmdbLanguagePolicy {
     /**
      * 界面语言 → TMDB 语言。只处理中文变体；其它情况返回空串表示「不干预」。
      *
-     * <p>{@code 1}/{@code 2} 是 app 侧 {@code Setting.LANGUAGE_SIMPLIFIED} /
+     * <p>{@code 1}/{@code 2} 是 app 侧 {@code SettingValues.LANGUAGE_SIMPLIFIED} /
      * {@code LANGUAGE_TRADITIONAL} 的取值。这里刻意不直接依赖 Setting，保持本类为纯策略，
      * 便于在 JVM 单测里直接验证。
      */

@@ -3,8 +3,10 @@ package com.fongmi.android.tv.utils;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
 import android.app.RemoteAction;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.graphics.drawable.Icon;
@@ -19,7 +21,6 @@ import androidx.media3.ui.R;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.event.ActionEvent;
 import com.fongmi.android.tv.bean.VideoAspectMode;
-import com.fongmi.android.tv.receiver.ActionReceiver;
 import com.fongmi.android.tv.setting.BackgroundPlaybackPolicy;
 import com.fongmi.android.tv.setting.PlayerSetting;
 
@@ -43,7 +44,17 @@ public class PiP {
 
     @TargetApi(Build.VERSION_CODES.O)
     private RemoteAction buildRemoteAction(Activity activity, @DrawableRes int icon, @StringRes int title, String action) {
-        return new RemoteAction(Icon.createWithResource(activity, icon), activity.getString(title), "", ActionReceiver.getPendingIntent(activity, action));
+        return new RemoteAction(Icon.createWithResource(activity, icon), activity.getString(title), "", actionIntent(activity, action));
+    }
+
+    /**
+     * 把 action 转成 PendingIntent（原先调 ActionReceiver.getPendingIntent，ADR-0048）。
+     * 内联的理由：那是一个 3 行纯工厂方法，内联后 utils 不再 import receiver 包，
+     * 断开 receiver <-> utils 这一对双向依赖。广播接收方仍是 ActionReceiver，行为不变。
+     */
+    private static PendingIntent actionIntent(android.content.Context context, String action) {
+        return PendingIntent.getBroadcast(context, 0, new Intent(action).setPackage(context.getPackageName()),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private RemoteAction getPlayPauseAction(Activity activity, boolean play) {

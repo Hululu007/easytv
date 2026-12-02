@@ -124,6 +124,7 @@ import com.fongmi.android.tv.service.AiAdDetectionService;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
 import com.fongmi.android.tv.service.IntroSkipService;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.MultiThreadProxySetting;
@@ -134,6 +135,7 @@ import com.fongmi.android.tv.setting.FlagSwitchPlaybackPolicy;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.theme.PlaybackMenuScrim;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.DetailRuntimeModePolicy;
@@ -765,8 +767,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     public static void startDirectResolved(Activity activity, Vod vod) {
         if (activity == null || vod == null) return;
         Intent intent = new Intent(activity, VideoActivityPhone.class);
-        intent.putExtra("detail_mode", Setting.DETAIL_OPEN_DIRECT);
-        intent.putExtra(EXTRA_DETAIL_RUNTIME_MODE, Setting.DETAIL_OPEN_DIRECT);
+        intent.putExtra("detail_mode", SettingValues.DETAIL_OPEN_DIRECT);
+        intent.putExtra(EXTRA_DETAIL_RUNTIME_MODE, SettingValues.DETAIL_OPEN_DIRECT);
         intent.putExtra("scan", false);
         intent.putExtra("collect", false);
         intent.putExtra("cast", false);
@@ -843,7 +845,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     public static void start(Activity activity, String key, String id, String name, String pic, String mark, boolean collect, com.fongmi.android.tv.bean.TmdbItem tmdbItem, String wallPic, String content, String searchKeyword) {
         ImgUtil.preload(activity, pic);
-        if (Setting.isPlaybackArtworkWall() && !TextUtils.isEmpty(wallPic) && !TextUtils.equals(wallPic, pic)) ImgUtil.preload(activity, wallPic);
+        if (SettingSource.current().getBoolean("playback_artwork_wall", true) && !TextUtils.isEmpty(wallPic) && !TextUtils.equals(wallPic, pic)) ImgUtil.preload(activity, wallPic);
         if (dispatchToContentHandler(activity, key, id, name, pic, mark)) return;
         startSkippingDispatch(activity, key, id, name, pic, mark, collect, tmdbItem, wallPic, content, searchKeyword);
     }
@@ -1451,7 +1453,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void applyRuntimeDetailMode(int mode) {
-        runtimeDetailMode = Setting.isTmdbMode(mode) || mode == Setting.DETAIL_OPEN_DIRECT ? mode : Setting.DETAIL_OPEN_DIRECT;
+        runtimeDetailMode = Setting.isTmdbMode(mode) || mode == SettingValues.DETAIL_OPEN_DIRECT ? mode : SettingValues.DETAIL_OPEN_DIRECT;
     }
 
     private int runtimeDetailMode() {
@@ -1460,19 +1462,19 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private int policyConfiguredMode() {
         int override = getIntent().getIntExtra(EXTRA_DETAIL_RUNTIME_MODE, Integer.MIN_VALUE);
-        return override == Setting.DETAIL_OPEN_DIRECT ? Setting.DETAIL_OPEN_DIRECT : Setting.getDetailOpenMode();
+        return override == SettingValues.DETAIL_OPEN_DIRECT ? SettingValues.DETAIL_OPEN_DIRECT : Setting.getDetailOpenMode();
     }
 
     private boolean isRuntimeFusionMode() {
-        return runtimeDetailMode() == Setting.DETAIL_OPEN_FUSION || getIntent().getBooleanExtra("fusion", false);
+        return runtimeDetailMode() == SettingValues.DETAIL_OPEN_FUSION || getIntent().getBooleanExtra("fusion", false);
     }
 
     private boolean isRuntimeOriginalEnhancedMode() {
-        return runtimeDetailMode() == Setting.DETAIL_OPEN_ORIGINAL_ENHANCED;
+        return runtimeDetailMode() == SettingValues.DETAIL_OPEN_ORIGINAL_ENHANCED;
     }
 
     private boolean isRuntimeDirectMode() {
-        return runtimeDetailMode() == Setting.DETAIL_OPEN_DIRECT;
+        return runtimeDetailMode() == SettingValues.DETAIL_OPEN_DIRECT;
     }
 
     private void applySourceOnlyActionVisibility() {
@@ -1509,7 +1511,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private boolean shouldUseTmdbBackdropSurface() {
-        return !isRuntimeFusionMode() && (isRuntimeOriginalEnhancedMode() || shouldUseTmdbDetailLayout() && (runtimeDetailMode() == Setting.DETAIL_OPEN_ENHANCED || Setting.isTmdbNativeStyle()));
+        return !isRuntimeFusionMode() && (isRuntimeOriginalEnhancedMode() || shouldUseTmdbDetailLayout() && (runtimeDetailMode() == SettingValues.DETAIL_OPEN_ENHANCED || Setting.isTmdbNativeStyle()));
     }
 
     private com.fongmi.android.tv.bean.TmdbItem getTmdbItem() {
@@ -2960,7 +2962,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         java.util.Map<Integer, String> titles = getEpisodeTitles();
         if (vod == null || titles.isEmpty() || vod.getFlags() == null) return;
         int applied = 0;
-        boolean includeFileSize = Setting.isTmdbEpisodeFileSize();
+        boolean includeFileSize = SettingSource.current().getBoolean("tmdb_episode_file_size", false);
         for (Flag flag : vod.getFlags()) {
             for (Episode episode : flag.getEpisodes()) {
                 String title = titles.get(episode.getNumber());
@@ -3955,13 +3957,13 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void onShortDisplay() {
-        Setting.putCompactEpisodeTitle(!Setting.isCompactEpisodeTitle());
+        Setting.putCompactEpisodeTitle(!SettingSource.current().getBoolean("compact_episode_title", false));
         setShortDisplay();
         refreshEpisodeTitles();
     }
 
     private void setShortDisplay() {
-        mBinding.shortDisplay.setSelected(Setting.isCompactEpisodeTitle());
+        mBinding.shortDisplay.setSelected(SettingSource.current().getBoolean("compact_episode_title", false));
         // 原生模式下铅笔按钮就是短显开关，图标要跟着一起翻。
         updateEpisodeFileNameButton();
     }
@@ -4055,7 +4057,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             onShortDisplay();
             return;
         }
-        boolean showScraped = !Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = !SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         android.util.Log.d("VideoActivityPhone", "toggleEpisodeFileName - showScraped=" + showScraped + ", mTmdbControlsMoved=" + mTmdbControlsMoved);
         Setting.putTmdbEpisodeShowScrapedName(showScraped);
         updateEpisodeFileNameButton();
@@ -4086,13 +4088,13 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // 图标表达当前标题状态，描述表达点击后的动作。
         if (shouldUseUpstreamNativeEpisodeModule()) {
             // 原生模式没有刮削标题，这个按钮等同「短显」。
-            boolean compact = Setting.isCompactEpisodeTitle();
+            boolean compact = SettingSource.current().getBoolean("compact_episode_title", false);
             mBinding.episodeFileName.setImageResource(compact ? R.drawable.ic_action_name_short : R.drawable.ic_action_name_full);
             mBinding.episodeFileName.setContentDescription(getString(R.string.play_short_display));
             applyTmdbPlaybackControlColors();
             return;
         }
-        boolean showScraped = Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         // 刮削名是「序号 + 剧集标题」的规整短标题，原文件名则是完整长文件名。
         mBinding.episodeFileName.setImageResource(showScraped ? R.drawable.ic_action_name_short : R.drawable.ic_action_name_full);
         mBinding.episodeFileName.setContentDescription(getString(showScraped ? R.string.detail_episode_file_name_original_action : R.string.detail_episode_file_name_scraped_action));
@@ -6067,7 +6069,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void setContextWall(String url, boolean skipLock) {
-        if (!Setting.isPlaybackArtworkWall() && !isRuntimeFusionMode() && !shouldUseTmdbBackdropSurface()) {
+        if (!SettingSource.current().getBoolean("playback_artwork_wall", true) && !isRuntimeFusionMode() && !shouldUseTmdbBackdropSurface()) {
             mContextWallUrl = "";
             hideContextWall();
             return;
@@ -6117,7 +6119,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void restoreContextWall() {
-        if (!Setting.isPlaybackArtworkWall() && !isRuntimeFusionMode() && !shouldUseTmdbBackdropSurface()) return;
+        if (!SettingSource.current().getBoolean("playback_artwork_wall", true) && !isRuntimeFusionMode() && !shouldUseTmdbBackdropSurface()) return;
         String wall = getContextWall();
         if (TextUtils.isEmpty(wall)) {
             hideContextWall();
@@ -6175,7 +6177,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // 文件夹点选需保留旧集身份，交给显式选集链路判断是否重置进度。
         if (!TextUtils.isEmpty(getMark()) && findFolderPlaybackEpisode(item) == null) mHistory.setVodRemarks(getMark());
         applyIntentPlaybackSelection(item);
-        if (resumeHistory == null && Setting.isIncognito() && mHistory.getKey().equals(getHistoryKey())) mHistory.delete();
+        if (resumeHistory == null && SettingSource.current().getBoolean("incognito", false) && mHistory.getKey().equals(getHistoryKey())) mHistory.delete();
         setOpeningEndingText();
         // 如果历史记录中已有有效倍速，使用历史倍速；否则使用默认播放倍速
         float speed = getPlaybackSpeed();
@@ -6389,7 +6391,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void saveHistory(boolean exit) {
         if (isOriginSession()) { persistOriginProgress(exit); return; }
-        if (mHistory == null || Setting.isIncognito()) return;
+        if (mHistory == null || SettingSource.current().getBoolean("incognito", false)) return;
         boolean hasPlayback = service() != null && isOwner() && !player().isEmpty();
         if (hasPlayback) {
             if (!tmdbHistoryResumePending) {
@@ -6422,7 +6424,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void syncHistory() {
         if (isOriginSession()) { persistOriginProgress(false); return; }
-        if (mHistory == null || Setting.isIncognito()) return;
+        if (mHistory == null || SettingSource.current().getBoolean("incognito", false)) return;
         History history = mHistory.copy();
         Task.execute(history::save);
     }
@@ -6766,8 +6768,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         return EpisodeHistoryTitleResolver.resolve(
                 episode,
                 getEpisodeTitles(),
-                Setting.getTmdbEpisodeShowScrapedName(),
-                Setting.isTmdbEpisodeFileSize());
+                SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true),
+                SettingSource.current().getBoolean("tmdb_episode_file_size", false));
     }
 
     private String getCurrentHistoryEpisodeCacheName() {
@@ -6929,7 +6931,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void persistOriginProgress(boolean exit) {
         if (mOrigin == null || !mOrigin.isActive()) return;
-        if (mHistory != null && !Setting.isIncognito() && service() != null && isOwner() && !player().isEmpty()) {
+        if (mHistory != null && !SettingSource.current().getBoolean("incognito", false) && service() != null && isOwner() && !player().isEmpty()) {
             mOrigin.writeProgress(mHistory, player().getPosition(), player().getDuration());
         }
         if (exit && service() != null) PlaybackEventCollector.get().onStop(player());
@@ -10452,7 +10454,7 @@ private void checkOrientation() {
 
     private boolean isAdFeedbackEnabled() {
         // 功能开关 + 仅支持解析的格式(HLS/m3u8)才可反馈,因为去广分析依赖切片列表
-        return Setting.isAiConfigReady() && Setting.isAdblock() && Setting.isAiAdDetection() && isAdFeedbackSupportedFormat();
+        return Setting.isAiConfigReady() && SettingSource.current().getBoolean("adblock", true) && Setting.isAiAdDetection() && isAdFeedbackSupportedFormat();
     }
 
     private boolean isAdFeedbackSupportedFormat() {

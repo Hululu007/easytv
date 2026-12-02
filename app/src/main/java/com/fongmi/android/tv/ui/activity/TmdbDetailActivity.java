@@ -112,6 +112,7 @@ import com.fongmi.android.tv.following.FollowingSource;
 import com.fongmi.android.tv.following.FollowingStore;
 import com.fongmi.android.tv.following.FollowingUpdatePolicy;
 import com.fongmi.android.tv.event.ConfigEvent;
+import com.fongmi.android.tv.setting.SettingSource;
 import com.fongmi.android.tv.setting.DetailRuntimeModePolicy;
 import com.fongmi.android.tv.setting.TmdbSourceState;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
@@ -152,6 +153,7 @@ import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.MultiThreadProxySetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.setting.SettingValues;
 import com.fongmi.android.tv.api.TmdbSitePolicy;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
@@ -586,7 +588,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     public static void startPlayback(Activity activity, String key, String id, String name, String pic, String mark, boolean fusion) {
-        startPlayback(activity, key, id, name, pic, mark, fusion ? Setting.DETAIL_OPEN_FUSION : Setting.DETAIL_OPEN_ENHANCED);
+        startPlayback(activity, key, id, name, pic, mark, fusion ? SettingValues.DETAIL_OPEN_FUSION : SettingValues.DETAIL_OPEN_ENHANCED);
     }
 
     public static void startPlayback(Activity activity, String key, String id, String name, String pic, String mark, int detailMode) {
@@ -607,9 +609,9 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     public static Intent originHistoryIntent(Context context, History item) {
         Intent intent = new Intent(context, TmdbDetailActivity.class);
         int detailMode = Setting.getDetailOpenMode();
-        boolean cinemaStyle = detailMode == Setting.DETAIL_OPEN_CINEMA;
-        intent.putExtra("detail_mode", cinemaStyle ? Setting.DETAIL_OPEN_CINEMA : normalizeDetailMode(detailMode));
-        intent.putExtra("fusion", detailMode == Setting.DETAIL_OPEN_FUSION);
+        boolean cinemaStyle = detailMode == SettingValues.DETAIL_OPEN_CINEMA;
+        intent.putExtra("detail_mode", cinemaStyle ? SettingValues.DETAIL_OPEN_CINEMA : normalizeDetailMode(detailMode));
+        intent.putExtra("fusion", detailMode == SettingValues.DETAIL_OPEN_FUSION);
         intent.putExtra("auto_play", false);
         intent.putExtra("key", item.getSiteKey());
         intent.putExtra("id", item.getVodId());
@@ -668,10 +670,10 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             return;
         }
         Intent intent = new Intent(activity, TmdbDetailActivity.class);
-        boolean cinemaStyle = detailMode == Setting.DETAIL_OPEN_CINEMA;
+        boolean cinemaStyle = detailMode == SettingValues.DETAIL_OPEN_CINEMA;
         detailMode = normalizeDetailMode(detailMode);
-        intent.putExtra("detail_mode", cinemaStyle ? Setting.DETAIL_OPEN_CINEMA : detailMode);
-        intent.putExtra("fusion", detailMode == Setting.DETAIL_OPEN_FUSION);
+        intent.putExtra("detail_mode", cinemaStyle ? SettingValues.DETAIL_OPEN_CINEMA : detailMode);
+        intent.putExtra("fusion", detailMode == SettingValues.DETAIL_OPEN_FUSION);
         intent.putExtra("auto_play", autoPlay);
         intent.putExtra("key", key);
         intent.putExtra("id", id);
@@ -720,7 +722,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private static int normalizeDetailMode(int detailMode) {
-        return Setting.isTmdbMode(detailMode) ? detailMode : Setting.DETAIL_OPEN_ENHANCED;
+        return Setting.isTmdbMode(detailMode) ? detailMode : SettingValues.DETAIL_OPEN_ENHANCED;
     }
 
     @Override
@@ -1087,7 +1089,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     /** 原源进度按原 cid/key 写回，绝不落成当前配置记录。 */
     private void persistOriginProgress(boolean exit) {
         if (mOrigin == null || !mOrigin.isActive()) return;
-        if (history != null && !Setting.isIncognito() && service() != null && isOwner() && player() != null && !player().isEmpty()) {
+        if (history != null && !SettingSource.current().getBoolean("incognito", false) && service() != null && isOwner() && player() != null && !player().isEmpty()) {
             mOrigin.writeProgress(history, player().getPosition(), player().getDuration());
         }
         if (exit && isFinishing() && !isChangingConfigurations()) mOrigin.release();
@@ -2603,7 +2605,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
             ));
             SpiderDebug.log("tmdb-detail-flow", "runtime policy mode=%d runtime=%d source=%s tmdbReady=%s siteAllowed=%s sourceOnly=%s network=%s",
                     mode, decision.runtimeMode(), sourceState, tmdbReady, tmdbAllowed, decision.sourceOnly(), decision.networkAllowed());
-            if (decision.runtimeMode() == Setting.DETAIL_OPEN_DIRECT) {
+            if (decision.runtimeMode() == SettingValues.DETAIL_OPEN_DIRECT) {
                 detailPrefetch.cancel();
                 String reason = !tmdbAllowed ? "site_tmdb_disabled"
                         : sourceState == TmdbSourceState.IDENTITY_ONLY ? "source_identity_only_without_key"
@@ -4475,7 +4477,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private boolean rawCinemaMode() {
-        return getIntent().getIntExtra("detail_mode", Setting.getDetailOpenMode()) == Setting.DETAIL_OPEN_CINEMA || Setting.isTmdbCinemaStyle();
+        return getIntent().getIntExtra("detail_mode", Setting.getDetailOpenMode()) == SettingValues.DETAIL_OPEN_CINEMA || Setting.isTmdbCinemaStyle();
     }
 
     private TmdbCinemaTheme.ThemeColors currentThemeColors() {
@@ -5922,7 +5924,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void toggleEpisodeFileName() {
-        boolean showScraped = !Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = !SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         Setting.putTmdbEpisodeShowScrapedName(showScraped);
         updateEpisodeFileNameButton();
         updatePlayLabel();
@@ -5953,7 +5955,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     private void updateEpisodeFileNameButton() {
         // 图标表达当前标题状态，描述表达点击后的动作。
-        boolean showScraped = Setting.getTmdbEpisodeShowScrapedName();
+        boolean showScraped = SettingSource.current().getBoolean("tmdb_episode_show_scraped_name", true);
         binding.episodeFileName.setIconResource(showScraped ? R.drawable.ic_action_name_short : R.drawable.ic_action_name_full);
         binding.episodeFileName.setContentDescription(getString(showScraped ? R.string.detail_episode_file_name_original_action : R.string.detail_episode_file_name_scraped_action));
     }
@@ -6689,7 +6691,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
                 Episode episode = playbackEpisode();
                 if (history == null || selectedFlag == null || episode == null) return;
                 // 先保存已选集的现有历史快照，再关闭本页租约；payload 仍按原 cid/key 恢复。
-                if (!Setting.isIncognito()) mOrigin.writeProgress(history, Math.max(0, history.getPosition()), history.getDuration());
+                if (!SettingSource.current().getBoolean("incognito", false)) mOrigin.writeProgress(history, Math.max(0, history.getPosition()), history.getDuration());
                 Intent intent = VideoActivity.originHistoryIntent(this, history, selectedFlag, episode);
                 originPlaybackHandoff = true;
                 loadGeneration++;
@@ -7248,7 +7250,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private void refreshCurrentHistoryEpisodeTitle() {
-        if (selectedEpisode == null || history == null || Setting.isIncognito()) return;
+        if (selectedEpisode == null || history == null || SettingSource.current().getBoolean("incognito", false)) return;
         History saved = History.find(getHistoryKey());
         if (saved == null || !isHistoryEpisode(selectedEpisode, saved)) return;
         String title = historyEpisodeTitle(selectedEpisode);
@@ -7349,16 +7351,16 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private boolean rawFusionMode() {
-        return getDetailMode() == Setting.DETAIL_OPEN_FUSION || getIntent().getBooleanExtra("fusion", false);
+        return getDetailMode() == SettingValues.DETAIL_OPEN_FUSION || getIntent().getBooleanExtra("fusion", false);
     }
 
     private boolean rawPlayerMode() {
-        return getDetailMode() == Setting.DETAIL_OPEN_PLAYER;
+        return getDetailMode() == SettingValues.DETAIL_OPEN_PLAYER;
     }
 
     private int getDetailMode() {
         // 返回原始模式，不做 normalize，否则 modeController.isPlayerMode() 永远返回 false
-        if (getIntent().hasExtra("detail_mode")) return getIntent().getIntExtra("detail_mode", Setting.DETAIL_OPEN_ENHANCED);
+        if (getIntent().hasExtra("detail_mode")) return getIntent().getIntExtra("detail_mode", SettingValues.DETAIL_OPEN_ENHANCED);
         // 详情直放没有内嵌播放界面；若既无 detail_mode 也无 fusion 标记，只能按当前设置还原，
         // 不能把无标记默认成炫彩详情，否则点击播放会误走融合内嵌播放。
         return Setting.getDetailOpenMode();
@@ -8802,7 +8804,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     private boolean isInlineAdFeedbackEnabled() {
-        return Setting.isAiConfigReady() && Setting.isAdblock() && Setting.isAiAdDetection()
+        return Setting.isAiConfigReady() && SettingSource.current().getBoolean("adblock", true) && Setting.isAiAdDetection()
                 && isInlineAdFeedbackSupportedFormat();
     }
 
@@ -10420,8 +10422,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (KeyUtil.isMenuKey(event) && (inlineState.fullscreen || isInlineControlsVisible())) {
             int menuKey = Setting.getFullscreenMenuKey();
             if (isInlineControlsVisible()) hideInlineControls();
-            else if (menuKey == Setting.FULLSCREEN_MENU_KEY_EPISODES) showInlineEpisodes();
-            else if (menuKey == Setting.FULLSCREEN_MENU_KEY_NEXT_EPISODE) checkInlineNext();
+            else if (menuKey == SettingValues.FULLSCREEN_MENU_KEY_EPISODES) showInlineEpisodes();
+            else if (menuKey == SettingValues.FULLSCREEN_MENU_KEY_NEXT_EPISODE) checkInlineNext();
             else showInlineControls(true);
             return true;
         }
@@ -10562,7 +10564,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         if (history == null || !history.isNearEnding()) return;
         SpiderDebug.log("tmdb-inline", "reset near-end history position=%d duration=%d key=%s", history.getPosition(), history.getDuration(), getHistoryKey());
         history.resetPlaybackPosition();
-        if (!Setting.isIncognito()) Task.execute(() -> history.save());
+        if (!SettingSource.current().getBoolean("incognito", false)) Task.execute(() -> history.save());
     }
 
     private long getInlineStartPosition() {
@@ -11011,7 +11013,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         }
 
         updateInlineHistoryProgress();
-        if (history.canSave() && !Setting.isIncognito()) {
+        if (history.canSave() && !SettingSource.current().getBoolean("incognito", false)) {
             history.merge().save();
             // 持久化集数位置缓存
             Task.execute(() -> EpisodePositionCache.get().save());
@@ -11028,7 +11030,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     private void syncInlineHistory() {
         if (isOriginSession()) { persistOriginProgress(false); return; }
         updateInlineHistoryProgress();
-        if (history != null && !Setting.isIncognito()) Task.execute(() -> history.save());
+        if (history != null && !SettingSource.current().getBoolean("incognito", false)) Task.execute(() -> history.save());
     }
 
     @Override
@@ -11045,7 +11047,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      * 已有的字段快照（进度已由 {@code updateInlineHistory} 按新集重置好）。
      */
     private void persistHistorySubtitleSource() {
-        if (history == null || Setting.isIncognito()) return;
+        if (history == null || SettingSource.current().getBoolean("incognito", false)) return;
         History snapshot = history.copy();
         Task.execute(snapshot::save);
     }
@@ -11833,7 +11835,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         Intent intent = new Intent(this, TmdbDetailActivity.class);
         int detailMode = getDetailMode();
         intent.putExtra("detail_mode", detailMode);
-        intent.putExtra("fusion", detailMode == Setting.DETAIL_OPEN_FUSION);
+        intent.putExtra("fusion", detailMode == SettingValues.DETAIL_OPEN_FUSION);
         intent.putExtra("key", site.getKey());
         intent.putExtra("id", match.getId());
         intent.putExtra("name", match.getName());

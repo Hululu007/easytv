@@ -249,7 +249,7 @@
  ],
  "deps": {
   "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0.",
-  "bidirectional_pairs_max": 18,
+  "bidirectional_pairs_max": 17,
   "ui_to_player_files_max": 49,
   "bidirectional_pairs": [
    [
@@ -335,10 +335,6 @@
    [
     "bean",
     "impl"
-   ],
-   [
-    "setting",
-    "utils"
    ],
    [
     "api",

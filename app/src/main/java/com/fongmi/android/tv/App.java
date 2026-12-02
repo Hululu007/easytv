@@ -158,6 +158,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public java.util.List<Object> sniffRules() {
                 return new java.util.ArrayList<>(com.fongmi.android.tv.api.config.RuleConfig.get().getRules());
             }
+            @Override public int backgroundPlaybackMode() {
+                return com.fongmi.android.tv.setting.PlayerSetting.getBackground();
+            }
+            @Override public float customAspectRatio() {
+                return com.fongmi.android.tv.setting.PlayerSetting.getCustomAspectRatio();
+            }
             @Override public void reloadConfigsAfterRestore() {
                 com.fongmi.android.tv.api.config.VodConfig.get().clear("app-backup").init().load(null);
                 com.fongmi.android.tv.api.config.LiveConfig.get().clear().init().load();

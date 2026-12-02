@@ -37,6 +37,12 @@ public final class ConfigHooks {
 
         /** 备份恢复后重载三套配置（vod / live / wall）。 */
         void reloadConfigsAfterRestore();
+
+        /** 后台播放策略（PlayerSetting.getBackground()，含归一化写回）。 */
+        int backgroundPlaybackMode();
+
+        /** 自定义画面比例（PlayerSetting.getCustomAspectRatio()，宽度/高度复合计算）。 */
+        float customAspectRatio();
     }
 
     private static volatile Impl impl;
@@ -66,5 +72,15 @@ public final class ConfigHooks {
     public static void reloadConfigsAfterRestore() {
         Impl value = impl;
         if (value != null) value.reloadConfigsAfterRestore();
+    }
+
+    public static int backgroundPlaybackMode() {
+        Impl value = impl;
+        return value == null ? 0 : value.backgroundPlaybackMode();
+    }
+
+    public static float customAspectRatio() {
+        Impl value = impl;
+        return value == null ? 0f : value.customAspectRatio();
     }
 }

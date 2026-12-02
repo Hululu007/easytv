@@ -21,8 +21,8 @@ import androidx.media3.ui.R;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.event.ActionEvent;
 import com.fongmi.android.tv.bean.VideoAspectMode;
-import com.fongmi.android.tv.setting.BackgroundPlaybackPolicy;
-import com.fongmi.android.tv.setting.PlayerSetting;
+import com.fongmi.android.tv.core.ConfigHooks;
+import com.fongmi.android.tv.core.setting.BackgroundPlaybackPolicy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -140,14 +140,14 @@ public class PiP {
     }
 
     private boolean shouldUsePictureInPicture() {
-        return BackgroundPlaybackPolicy.shouldUsePictureInPicture(PlayerSetting.getBackground(), audioMode);
+        return BackgroundPlaybackPolicy.shouldUsePictureInPicture(ConfigHooks.backgroundPlaybackMode(), audioMode);
     }
 
     @SuppressLint("NewApi")
     private void setAspectRatio(Activity activity, int width, int height, int scale) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) builder.setSeamlessResizeEnabled(true);
         float viewportRatio = VideoAspectMode.isValidRatio(viewportAspectRatio) ? viewportAspectRatio : getViewportRatio(activity);
-        VideoAspectMode.Spec spec = VideoAspectMode.resolve(scale, viewportRatio, PlayerSetting.getCustomAspectRatio());
+        VideoAspectMode.Spec spec = VideoAspectMode.resolve(scale, viewportRatio, ConfigHooks.customAspectRatio());
         builder.setAspectRatio(spec.hasTargetAspectRatio() ? getRational(spec.targetAspectRatio()) : getRational(width, height));
     }
 

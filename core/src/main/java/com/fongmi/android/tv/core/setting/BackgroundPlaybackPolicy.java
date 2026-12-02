@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.setting;
+package com.fongmi.android.tv.core.setting;
 
 public final class BackgroundPlaybackPolicy {
 

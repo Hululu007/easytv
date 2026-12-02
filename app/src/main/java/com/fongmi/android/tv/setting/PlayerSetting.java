@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.setting;
 
+import com.fongmi.android.tv.core.setting.BackgroundPlaybackPolicy;
 import android.content.Intent;
 import android.provider.Settings;
 

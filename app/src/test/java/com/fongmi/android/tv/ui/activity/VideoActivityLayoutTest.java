@@ -3371,7 +3371,7 @@ public class VideoActivityLayoutTest {
 
         assertTrue(sourcePath + " is missing shouldUseTmdbBackdropSurface", predicate >= 0);
         assertTrue("colorful and native styled TMDB detail must opt into the dynamic backdrop surface",
-                source.indexOf("runtimeDetailMode() == Setting.DETAIL_OPEN_ENHANCED", predicate) > predicate
+                source.indexOf("runtimeDetailMode() == SettingValues.DETAIL_OPEN_ENHANCED", predicate) > predicate
                         && source.indexOf("Setting.isTmdbNativeStyle()", predicate) > predicate);
         assertTrue("dynamic backdrop surface must be allowed even when playback artwork wall is disabled",
                 source.indexOf("!shouldUseTmdbBackdropSurface()", setContextWall) > setContextWall);
@@ -3415,7 +3415,7 @@ public class VideoActivityLayoutTest {
         assertTrue("dynamic backdrop surface must style rating chips and action buttons as dark translucent glass",
                 source.contains("COLOR_BACKDROP_SURFACE_CONTROL_BG = 0x6610141A")
                         && source.contains("styleBackdropSurfaceRatingChips();")
-                        && source.contains("tintActions(Setting.DETAIL_STYLE_CINEMA);")
+                        && source.contains("tintActions(SettingValues.DETAIL_STYLE_CINEMA);")
                         && source.contains("if (backdropSurfaceMode) {")
                         && source.contains("button.setTextColor(COLOR_FUSION_BACKDROP_TEXT);"));
         assertTrue("rating chips created after backdrop mode starts must keep white text instead of source colors",

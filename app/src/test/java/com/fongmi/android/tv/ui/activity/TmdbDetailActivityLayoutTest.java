@@ -2475,7 +2475,7 @@ public class TmdbDetailActivityLayoutTest extends SourceTextAssertionGroup {
                         && source.contains("detailActionView(R.id.adFeedback, View.class).setOnClickListener(guarded(this::onInlineAdFeedback));"));
         assertTrue("detail inline playback must use the same HLS and AI availability gate as the native player",
                 source.contains("private boolean isInlineAdFeedbackEnabled()")
-                        && source.contains("Setting.isAiConfigReady() && Setting.isAdblock() && Setting.isAiAdDetection()")
+                        && source.contains("Setting.isAiConfigReady() && SettingSource.current().getBoolean(\"adblock\", true) && Setting.isAiAdDetection()")
                         && source.contains("PlaybackResourceClassifier.isHlsUrl(player().getUrl())"));
         assertTrue("detail inline playback must submit AI analysis and save confirmed user rules",
                 source.contains("private void submitInlineAdFeedback()")

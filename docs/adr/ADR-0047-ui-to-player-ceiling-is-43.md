@@ -193,3 +193,49 @@ bash scripts/arch/dep-graph.sh
 ui 里 player().xxx 的调用点: 741
 ui 实际用到的不同成员: 约 100（PlayerManager 有 173 个 public 方法）
 ```
+
+## 六、第三次复测（2026-12-02，严格口径）
+
+前面的上限模拟用的是「出边包数」，可能低估。本次改用**严格口径**重新测了一次：
+
+```
+可下沉 = 该项目 import 的项目内包 ⊆ {core}，且不 import 任何其它 player 子包
+```
+
+结果：
+
+| 分类 | 类数 |
+|---|---:|
+| 真正零依赖（可下沉 `:core`） | **29** |
+| 有项目依赖（硬阻断） | 33 |
+| 合计被 ui 引用的 player 类 | 62 |
+
+把这 29 个全部下沉后：
+
+```
+下沉后仍 import player 的文件: 43 / 47
+```
+
+**与第一次测量完全一致：47 → 43。** 两次独立测量同一结论。
+
+### 剩余 43 个文件的依赖分布（就是这 5 个类）
+
+| 类 | 文件数 | 阻断原因 |
+|---|---:|---|
+| `PlayerManager` | **30** | 173 public 方法，ui 用约 100 个；签名带 `bean.Danmaku`/`Sub`/`Result` |
+| `mpv.MpvConfigStore` | **9** | 1,444 行，用 `ResUtil.getString(R.string.mpv_config_*)` 做**用户可见文案**；改字符串常量会破坏多语言 |
+| `PlayerHelper` | 7 | 依赖 `App`/`BuildConfig`/`core`/`setting`/`utils` |
+| `lut.LutSetting` | 7 | 依赖 `App`/`R`/`utils` |
+| `lut.LutStore` | 6 | 依赖 `App`/`core`/`utils` |
+
+**`MpvConfigStore` 那 9 个文件尤其说明问题**：它只差一个 `R`，但那个 `R` 是
+8 处 `R.string.mpv_config_*` 的**本地化文案**。把它们换成硬编码字符串会让
+中/英/繁三套翻译失效——那是行为缺陷，不是解耦。
+
+### 结论强化
+
+`ui_to_player_files ≤ 15` 需要把 `PlayerManager`（30 文件）或 `MpvConfigStore`（9 文件）
+或 `LutSetting`+`LutStore`（13 文件）里的至少一个降下来。三者分别卡在
+**bean 类型循环**、**本地化资源**、**App 静态定位器**上。
+
+**这不是「还没做」，是三条路各自都有已实测的硬阻断。**

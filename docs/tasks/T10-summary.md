@@ -313,3 +313,33 @@ source_text_locks   267 （未变）
 | `6c8529c` | T10-10 `service↔ui` 断开（ADR-0052） |
 
 未 push。恢复标签 `recovery/T10-0` … `recovery/T10-7`。
+
+## 十、`ui_to_player` 的第三次复测（严格口径）
+
+前面用的是「出边包数」口径，可能低估。本次改用严格口径重测：
+
+```
+可下沉 = 项目内 import ⊆ {core}，且不 import 任何其它 player 子包
+```
+
+| 分类 | 类数 |
+|---|---:|
+| 真正零依赖（可下沉） | **29** |
+| 硬阻断 | 33 |
+
+29 个全部下沉后：**47 → 43**。与第一次测量**完全一致**。
+
+剩余 43 个文件的依赖就集中在这 5 个类：
+
+| 类 | 文件数 | 阻断 |
+|---|---:|---|
+| `PlayerManager` | 30 | 173 public 方法，签名带 `bean.Danmaku`/`Sub`/`Result` |
+| `mpv.MpvConfigStore` | 9 | 1,444 行，8 处 `R.string.mpv_config_*` **本地化文案** |
+| `PlayerHelper` | 7 | `App`/`BuildConfig`/`setting`/`utils` |
+| `lut.LutSetting` | 7 | `App`/`R`/`utils` |
+| `lut.LutStore` | 6 | `App`/`core`/`utils` |
+
+`MpvConfigStore` 那 9 个文件最能说明性质：它**只差一个 `R`**，但那个 `R` 是
+用户可见的多语言文案。改成硬编码会让中/英/繁三套翻译失效——行为缺陷，不是解耦。
+
+**三条路各自都有已实测的硬阻断，不是「还没做」。**

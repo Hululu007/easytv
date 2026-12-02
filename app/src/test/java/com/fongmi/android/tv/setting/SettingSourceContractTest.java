@@ -14,6 +14,7 @@ import org.robolectric.RuntimeEnvironment;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -82,6 +83,8 @@ public class SettingSourceContractTest {
         // 改为注册式，因此多了一个 install()。断言从「恰好一个静态入口」放宽为
         // 「恰好这两个，且都在这份白名单里」——仍然阻止接口随便长静态方法，
         // 只是把 install() 作为新契约显式登记。
+        // 顺序无关：getDeclaredMethods() 的返回顺序由编译器决定，不是契约的一部分。
+        Collections.sort(statics);
         assertEquals("SettingSource must expose exactly current() and install() as static entry points",
                 List.of("current", "install"), statics);
     }

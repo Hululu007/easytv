@@ -10,7 +10,7 @@ import com.google.gson.JsonParser;
  * 宿主向插件提供"当前剧集上下文"的唯一通道。
  *
  * <p><b>为什么单独一个类，而不是塞进事件 payload。</b>事件总线
- * {@link PluginEventBus} 的 payload 只能承载 {@code String -> String}，塞一份结构化上下文
+ * 插件事件总线的 payload 只能承载 {@code String -> String}，塞一份结构化上下文
  * 就得在每次页面切换时做一次序列化；而槽位点击时宿主需要的是"此刻这一页是哪部剧"，
  * 是状态而不是消息。把状态放在这里，点击时按需取一次，代价只落在真正发生的点击上。
  *

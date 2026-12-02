@@ -19,7 +19,7 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
  * {@code .ui.activity.LiveActivity}，{@code badging-gate.sh} 也对两个 APK 断言它在场。
  *
  * <p><b>为什么继承 {@code AppCompatActivity}。</b>本类不渲染任何界面，{@code BaseActivity} 的
- * 语言包装、主题绑定与 EventBus 注册作用在一个马上 {@code finish()} 的实例上没有意义。
+ * 语言包装、主题绑定与事件订阅作用在一个马上 {@code finish()} 的实例上没有意义。
  * 转发目标本身继承 {@code PlaybackActivity}，该做的初始化一步不少。
  *
  * <p><b>启动方有两类。</b>{@code HomeWebBridge} 通过 {@code LiveActivity.start(Activity)} 调用

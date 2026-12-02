@@ -272,7 +272,7 @@ public class ProgressLayout extends RelativeLayout {
                 if (mProgressView != null) mProgressView.setVisibility(GONE);
                 setContentVisibility(true);
                 // 宿主内容可见的埋点。本类被首页/文件/历史/收藏/播放等多页共用，
-                // 因此事件只带 Activity 身份，由订阅者按类型过滤（详见 PluginEventBus 类注释）。
+                // 因此事件只带 Activity 身份，由订阅者按类型过滤（详见插件事件总线的类注释）。
                 PluginHostEvents.uiContentShown(this);
                 break;
             case PROGRESS:

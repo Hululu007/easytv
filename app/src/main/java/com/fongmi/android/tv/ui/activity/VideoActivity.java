@@ -33,7 +33,7 @@ import java.util.ArrayList;
  * 触屏侧没有这个形参，转发时把它丢掉。
  *
  * <p><b>为什么继承 {@code AppCompatActivity}。</b>本类不渲染任何界面，{@code BaseActivity} 的
- * 语言包装、主题绑定与 EventBus 注册作用在一个马上 {@code finish()} 的实例上没有意义。
+ * 语言包装、主题绑定与事件订阅作用在一个马上 {@code finish()} 的实例上没有意义。
  * 转发目标本身继承 {@code PlaybackActivity}。
  */
 public class VideoActivity extends AppCompatActivity {

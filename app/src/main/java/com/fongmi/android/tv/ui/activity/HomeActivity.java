@@ -24,7 +24,7 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
  *
  * <p><b>为什么继承 {@code AppCompatActivity} 而不是 {@code BaseActivity}。</b>本类不渲染任何界面：
  * {@code BaseActivity} 的 {@code attachBaseContext} 会做语言/显示包装、{@code onCreate} 会绑主题、
- * 注册 EventBus 并调用 {@code initView}，这些副作用对一次纯转发的 Activity 全是浪费，而且会让
+ * 注册事件订阅并调用 {@code initView}，这些副作用对一次纯转发的 Activity 全是浪费，而且会让
  * 主题绑定作用在一个马上被 {@code finish()} 的实例上。转发目标自己继承 {@code BaseActivity}，
  * 该做的初始化一步不少。
  */

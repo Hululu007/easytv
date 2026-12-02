@@ -11,7 +11,7 @@ import java.util.concurrent.Executors;
  * 审计日志的落盘调度层：决定"这次写盘是同步做还是交给单线程写入器"，并保证旧快照永不覆盖新快照。
  *
  * <p><b>为什么必须区分线程。</b>这条路径**不**只跑在网络线程上：{@code PluginHost.onEvent}
- * 由 {@code PluginEventBus} 在主线程驱动，插件脚本一抛错就会走到
+ * 由插件事件总线在主线程驱动，插件脚本一抛错就会走到
  * {@code quarantine -> recordFailure -> append}。若在这里同步重写整份文件，那就是
  * StrictMode 磁盘写违规加掉帧，而审计只是观测面，不该拖慢 UI。所以：主线程只把最终内容
  * 排进写入器并立刻返回；网络线程 / JS 线程 / JVM 单测线程保持同步写，

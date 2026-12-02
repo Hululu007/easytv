@@ -8,7 +8,7 @@
 | 指标 | 起点 | 本轮结果 | 目标 | 达成 | 变化 |
 |---|---:|---:|---:|---|---:|
 | `ui_to_player_files` | 47 | **47** | ≤15 | ❌ | 0 |
-| `bidirectional_pairs` | 22 | **20** | ≤16 | ❌ | −2 |
+| `bidirectional_pairs` | 22 | **19** | ≤16 | ❌ | −3 |
 | `setting_static_callsites` | 1,055 | **801** | ≤900 | ✅ | **−254（−24.1%）** |
 | `bean_history_files` | 57 | **57** | ≤45 | ❌ | 0 |
 
@@ -20,7 +20,7 @@
 |---|---:|
 | `setting_static_callsites` | **100%**（801 ≤ 900，超额 99 处） |
 | `setting_static_files` | **100%**（123 ≤ 125） |
-| `bidirectional_pairs` | 33.3%（22 → 20，需 −6，做了 2） |
+| `bidirectional_pairs` | 50%（22 → 19，需 −6，做了 3） |
 | `ui_to_player_files` | 0%（实测可行下限 43，目标 15 不可达） |
 | `bean_history_files` | 0%（两次尝试均编译失败，需改跨包签名） |
 
@@ -114,6 +114,40 @@ static void install(SettingSource source) { } // App.attachBaseContext 注册
 `setting → utils` 仍有 8 条（`ImgUtil` / `UrlUtil` / `BrightnessPolicy` / `Util` /
 `AppCache` / `GithubProxy` / `WebViewUtil` / `Task`）。这对的较小边仍是 2。
 
+
+### 批次 2 第三对：`service ↔ ui`（ADR-0052）
+
+`service → ui` 的 3 条边全指向两个**放错包**的领域类：
+
+| 类 | 原位置 | 关键证据 |
+|---|---|---|
+| `TmdbMatcher`（607 行） | `ui/helper/` | **自身 import `service.TmdbService`** —— 既被 service 用，又用 service，循环的实体 |
+| `TmdbMatchPolicy`（69 行） | `ui/helper/` | `TmdbMatcher` 的依赖，零项目依赖 |
+| `AudioHistory`（147 行） | `ui/audio/` | 依赖 `App`/`VodConfig`/`AppDatabase`/`event`，零 UI 类型 |
+
+三者迁到 `com.fongmi.android.tv.service`。
+
+**为什么不会制造新问题**：`ui → service` 本来就有 68 条边、早已存在；
+把被 service 使用的类迁进去只增加那条单向边的计数，不新增任何双向对。
+
+一处可见性调整：`AudioHistory.isSameEpisode` 原为包私有（测试同包访问），
+迁包后改 `public static`（纯函数，只读入参）。
+
+```
+service -> ui   3 -> 0
+ui -> service  68 -> 71
+bidirectional_pairs  20 -> 19
+```
+
+### 试过但成本高于收益的对
+
+| 对 | 较小边 | 卡点 |
+|---|---:|---|
+| `node ↔ playback` | 1 | `NodeRuntime.openOrigin` 内部就用 `OriginSessionBootstrap` / `OriginMediaRelay`，是双向协作而非单向调用 |
+| `setting ↔ utils` | 2 | `PiP` 需要 `PlayerSetting.getBackground()`（带归一化写回）与 `getCustomAspectRatio()`（复合计算），复制进 utils 会造成逻辑重复 |
+| `api ↔ player` | 2 | `Source` 依赖 12 个 extractor + `bean`；`fetch(Result)` 的参数类型 `Result` 无法进 `:core` |
+| `api ↔ web` | 3 | `WebHomeInlineVodStore`(265) 与 `WebHomeExtensionRegistry`(615) 都依赖 `App`+`bean`，不可下沉 |
+
 ### 批次 3：`setting_static_callsites` 1,055 → 801 —— ADR-0049 ✅
 
 **发现指标里有 113 处根本不是方法调用**：`SETTING_MEMBER_RX` 只要求点号后是标识符，
@@ -171,7 +205,7 @@ setting_static_files       135 -> 123  (-12,  target <=125 ✅)
 或者在 `HistoryView` 里补上 `getKey()`（需重新评估当初「刻意不暴露存储键」的决定
 是否适用于存量消费方）。**无论哪条，都不能分批做。**
 
-### 3. `bidirectional_pairs` 剩余 20 对的成本分布
+### 3. `bidirectional_pairs` 剩余 19 对的成本分布
 
 最小的一对（`receiver ↔ utils`）已经做掉，剩下的最小边是 1（`node ↔ playback`、
 `dlna ↔ service`），但两者都不是「调用点反转」能解决的——需要下沉带 11 个消费者的
@@ -248,7 +282,7 @@ eventbus_files      26 （未变）
 
 ```
 ui_to_player_files      47 ->  47   （目标 ≤15，可达下限实测 43）
-bidirectional_pairs     22 ->  20   （目标 ≤16，做了 2/6）
+bidirectional_pairs     22 ->  19   （目标 ≤16，做了 3/6）
 setting_static_callsites 1,055 -> 801 （目标 ≤900 ✅）
 setting_static_files       135 -> 123 （目标 ≤125 ✅）
 bean_history_files         57 ->  57   （目标 ≤45，需改跨包签名）
@@ -272,5 +306,8 @@ source_text_locks   267 （未变）
 | `3e95d55` | T10-5 汇总（首版） |
 | `448f36a` | T10-6 `dlna↔service` + `SettingSource` 下沉（ADR-0051） |
 | `c6154ea` | T10-7 `eventbus_files` 26→20 |
+| `9e1b411` | T10-8 汇总（二版） |
+| `d4271da` | T10-9 同步 2 个布局测试断言（全量 test-gate 抓出） |
+| `6c8529c` | T10-10 `service↔ui` 断开（ADR-0052） |
 
 未 push。恢复标签 `recovery/T10-0` … `recovery/T10-7`。

@@ -28,12 +28,6 @@ dependencies {
     // UiNavigationHooks.applyDialogShell 的形参是 androidx.appcompat.app.AlertDialog
     // JsonHooks 暴露共享 Gson 实例（gitcloud 的仓库/账户持久化需要）
     api libs.gson
-    // PlayerHandle（ADR-0047）：ui 层通过接口访问播放器，不再 import
-    // com.fongmi.android.tv.player.PlayerManager。接口签名用到的类型
-    // （Player / MediaMetadata / Format / Tracks / MediaItem）全在 media3-common 里。
-    // 用 api 而不是 implementation：实现方（:app 的 PlayerManager）与消费方（ui）
-    // 都必须能在自己的编译单元里看到这些类型。
-    api libs.media3.common
     compileOnly libs.appcompat
     coreLibraryDesugaring libs.desugar
 }

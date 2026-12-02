@@ -151,13 +151,11 @@ import java.util.regex.Pattern;
 /**
  * 播放器门面。
  *
- * <p>实现 {@link com.fongmi.android.tv.core.player.PlayerHandle}（ADR-0047）——
- * 那是 ui 层需要的成员子集。接口只覆盖「签名全部是标准类型」的部分：
- * 返回 {@code bean.Danmaku} / {@code bean.Sub} / {@code bean.Result} /
- * {@code PlayerEngine.VideoPlaybackDetails} 的方法不在接口内，因为那些 bean
- * 自身依赖 {@code App} 或 {@code player.engine}，下沉到 {@code :core} 会造循环。
+ * <p>ADR-0053 删除了曾经的 {@code core.player.PlayerHandle}：43 个方法、唯一引用者是本类、
+ * {@code ui} 里 0 个使用者——「建了但没人接」的抽象不构成交付。
+ * {@code ui} 对播放器的依赖改用「搬类」解决（见 {@code T11-0}）。
  */
-public class PlayerManager implements ParseCallback, com.fongmi.android.tv.core.player.PlayerHandle {
+public class PlayerManager implements ParseCallback {
 
     public static final String RELOAD_LUT_WARMUP = "__webhtv_lut_warmup_reload__";
     static final int FALLBACK_NONE = 0;

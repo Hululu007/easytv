@@ -31,7 +31,7 @@ public class TmdbDetailSourceOnlyWiringTest {
 
         int classify = load.indexOf("TmdbSourceAvailability.classify(finalVod, sourcePayload, sourceBundle)");
         int resolve = load.indexOf("DetailRuntimeModePolicy.resolve(new DetailRuntimeModePolicy.Input");
-        int direct = load.indexOf("decision.runtimeMode() == Setting.DETAIL_OPEN_DIRECT");
+        int direct = load.indexOf("decision.runtimeMode() == SettingValues.DETAIL_OPEN_DIRECT");
         int sourceOnly = load.indexOf("if (!decision.networkAllowed()) return;");
         int future = load.indexOf("Future<TmdbLoadResult> tmdbFuture = decision.networkAllowed()");
 
@@ -64,7 +64,7 @@ public class TmdbDetailSourceOnlyWiringTest {
         for (String flavor : new String[]{"mobile", "leanback"}) {
             String source = read(flavor, Path.of("com", "fongmi", "android", "tv", "ui", "activity", "VideoActivity.java"));
             String start = method(source, "public static void startDirectResolved", "public static void start(Activity activity, String url)");
-            assertTrue(start.contains("EXTRA_DETAIL_RUNTIME_MODE, Setting.DETAIL_OPEN_DIRECT"));
+            assertTrue(start.contains("EXTRA_DETAIL_RUNTIME_MODE, SettingValues.DETAIL_OPEN_DIRECT"));
             assertTrue(start.contains("putDetailVodCache(intent, vod);"));
             assertTrue(start.contains("intent.putExtra(\"collect\", false);"));
             assertFalse(start.contains("auto_play"));

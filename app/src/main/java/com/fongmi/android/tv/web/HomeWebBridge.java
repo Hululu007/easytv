@@ -7,7 +7,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;

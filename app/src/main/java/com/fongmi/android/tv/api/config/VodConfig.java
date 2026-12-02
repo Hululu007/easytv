@@ -27,7 +27,7 @@ import com.fongmi.android.tv.setting.InterfaceFailoverPolicy;
 import com.fongmi.android.tv.setting.InterfaceFailoverState;
 import com.fongmi.android.tv.setting.GroupRuleConfig;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.Notify;

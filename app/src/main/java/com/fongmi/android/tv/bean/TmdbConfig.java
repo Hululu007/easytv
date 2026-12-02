@@ -3,7 +3,7 @@ package com.fongmi.android.tv.bean;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.config.SubscriptionTmdbCredentialStore;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.utils.TmdbProxy;
 import com.google.gson.Gson;

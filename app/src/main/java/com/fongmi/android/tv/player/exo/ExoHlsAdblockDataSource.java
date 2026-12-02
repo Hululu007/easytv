@@ -15,7 +15,7 @@ import com.fongmi.android.tv.utils.HlsAdblockPipeline;
 import com.fongmi.android.tv.utils.HlsManifestCleaner;
 import com.fongmi.android.tv.api.config.HlsRuleConfig;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.utils.Notify;
 import com.github.catvod.crawler.SpiderDebug;
 

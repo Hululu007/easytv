@@ -46,7 +46,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.ActivityTmdbPersonBinding;
 import com.fongmi.android.tv.service.TmdbService;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingValues;
+import com.fongmi.android.tv.core.setting.SettingValues;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.TmdbPersonPhotoAdapter;

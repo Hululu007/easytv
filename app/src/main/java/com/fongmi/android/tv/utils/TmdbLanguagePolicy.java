@@ -5,7 +5,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.fongmi.android.tv.setting.SettingValues;
+import com.fongmi.android.tv.core.setting.SettingValues;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

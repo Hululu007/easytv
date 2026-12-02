@@ -7,7 +7,7 @@ import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.server.impl.Process;
 import com.fongmi.android.tv.service.AiLogDiagnosisService;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.crawler.diagnostics.DiagnosticLogBuffer;

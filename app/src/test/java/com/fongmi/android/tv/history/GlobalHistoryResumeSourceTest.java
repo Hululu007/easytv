@@ -402,7 +402,7 @@ public class GlobalHistoryResumeSourceTest {
     public void explicitResumeDoesNotDeleteSourceHistoryInIncognitoMode() throws Exception {
         for (String mode : new String[]{"mobile", "leanback"}) {
             String source = readSideVideo(mode);
-            assertTrue(source.contains("resumeHistory == null && Setting.isIncognito()"));
+            assertTrue(source.contains("resumeHistory == null && SettingSource.current().getBoolean(\"incognito\", false)"));
         }
     }
 

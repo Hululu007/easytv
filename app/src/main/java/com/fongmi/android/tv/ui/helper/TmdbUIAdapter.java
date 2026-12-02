@@ -24,7 +24,7 @@ import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.service.AiRecommendationService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
 import com.fongmi.android.tv.service.TmdbService;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.title.MediaTitleLearningStore;

@@ -10,7 +10,7 @@ import com.fongmi.android.tv.playback.PlaybackProgressInput;
 import com.fongmi.android.tv.playback.PlaybackProgressWriter;
 import com.fongmi.android.tv.playback.ViewingRecordSyncStore;
 import com.fongmi.android.tv.server.impl.Process;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.gson.JsonObject;

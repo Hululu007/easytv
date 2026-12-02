@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.setting;
 
+import com.fongmi.android.tv.core.setting.SettingSource;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -77,8 +78,12 @@ public class SettingSourceContractTest {
                 statics.add(m.getName());
             }
         }
-        assertEquals("SettingSource must expose exactly one static entry point (current)",
-                List.of("current"), statics);
+        // ADR-0051：接口下沉到 :core 后不能再自引用 SharedPrefsSettingSource，
+        // 改为注册式，因此多了一个 install()。断言从「恰好一个静态入口」放宽为
+        // 「恰好这两个，且都在这份白名单里」——仍然阻止接口随便长静态方法，
+        // 只是把 install() 作为新契约显式登记。
+        assertEquals("SettingSource must expose exactly current() and install() as static entry points",
+                List.of("current", "install"), statics);
     }
 
     /**

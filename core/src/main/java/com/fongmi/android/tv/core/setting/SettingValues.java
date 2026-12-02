@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.setting;
+package com.fongmi.android.tv.core.setting;
 
 /**
  * {@code Setting} 的公开常量值（ADR-0049）。

@@ -17,7 +17,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.fongmi.android.tv.core.AppContext;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 
 /** Read-only application entry point for future theme adoption. */
 public final class ThemeController {
@@ -195,7 +195,7 @@ public final class ThemeController {
         // colours on every flavour (see resolvedDark(Context)).
         boolean systemDark = resolvedDark(context);
         ThemeMode themeMode = currentThemeMode();
-        int themeColor = com.fongmi.android.tv.setting.SettingSource.current().getInt(SettingKeys.THEME_COLOR, -1);
+        int themeColor = com.fongmi.android.tv.core.setting.SettingSource.current().getInt(SettingKeys.THEME_COLOR, -1);
         if (themeColor == -1) {
             return ThemeResolver.resolve(themeMode, ThemeSeed.NONE, 0, 0, profile, null, systemDark);
         }

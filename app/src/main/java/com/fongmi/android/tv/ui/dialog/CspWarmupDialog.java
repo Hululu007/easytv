@@ -20,7 +20,7 @@ import com.fongmi.android.tv.api.CspWarmup;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingValues;
+import com.fongmi.android.tv.core.setting.SettingValues;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.device.DeviceModePolicy;

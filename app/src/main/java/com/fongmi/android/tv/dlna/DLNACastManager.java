@@ -8,7 +8,6 @@ import android.os.IBinder;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.service.DLNACastService;
 
 import org.jupnp.android.AndroidUpnpService;
 import org.jupnp.controlpoint.ControlPoint;
@@ -74,7 +73,11 @@ public class DLNACastManager extends DefaultRegistryListener implements ServiceC
     }
 
     public void init(Context context) {
-        context.bindService(new Intent(context, DLNACastService.class), this, Context.BIND_AUTO_CREATE);
+        // ADR-0051：用 ComponentName 字符串而不是 Service 的 Class，断开 dlna -> service。
+        // 服务名与 AndroidManifest 的 android:name=".service.DLNACastService" 一一对应；
+        // 这是 Android 官方的跨进程/跨模块绑定方式，行为与传 Class 完全一致。
+        context.bindService(new Intent().setComponent(new android.content.ComponentName(
+                context, "com.fongmi.android.tv.service.DLNACastService")), this, Context.BIND_AUTO_CREATE);
     }
 
     public void search() {

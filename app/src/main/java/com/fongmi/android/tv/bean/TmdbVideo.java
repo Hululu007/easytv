@@ -1,7 +1,7 @@
 package com.fongmi.android.tv.bean;
 
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingValues;
+import com.fongmi.android.tv.core.setting.SettingValues;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;

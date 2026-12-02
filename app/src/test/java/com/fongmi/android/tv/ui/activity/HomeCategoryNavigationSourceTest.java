@@ -28,7 +28,7 @@ public class HomeCategoryNavigationSourceTest {
 
         assertTrue("home type must use the existing synthetic home id", source.contains("home.setTypeId(\"home\");"));
         assertTrue("home type must use the localized home label", source.contains("home.setTypeName(getString(R.string.home));"));
-        assertTrue("default VOD loading must gate the synthetic home item", setTypes.contains("if (Setting.isHomeVodAutoLoad()) items.add(createHomeType());"));
+        assertTrue("default VOD loading must gate the synthetic home item", setTypes.contains("if (SettingSource.current().getBoolean(\"home_vod_auto_load\", true)) items.add(createHomeType());"));
         assertTrue("source categories must follow the home item", setTypes.indexOf("items.add(createHomeType())") < setTypes.indexOf("items.addAll(result.getTypes())"));
     }
 
@@ -75,7 +75,7 @@ public class HomeCategoryNavigationSourceTest {
         assertTrue("right and left edges must select the adjacent category in opposite directions", adjacent.contains("int target = position + (towardEnd ? 1 : -1);"));
         assertTrue("the synthetic home item must not be treated as an adjacent category", adjacent.contains("candidate.isHome()"));
         assertTrue("every cross-category edge must return to the adjacent category button", edge.contains("focusCategoryButton(item);") && !edge.contains("focusFirstCard(item);"));
-        assertTrue("cross-category focus must not vary with default VOD loading", !edge.contains("Setting.isHomeVodAutoLoad()") && !edge.contains("contentRow == 0"));
+        assertTrue("cross-category focus must not vary with default VOD loading", !edge.contains("SettingSource.current().getBoolean(\"home_vod_auto_load\", true)") && !edge.contains("contentRow == 0"));
         assertTrue("cached category pages must be visible before receiving the first-card request", adjacent.contains("getSupportFragmentManager().executePendingTransactions();") && adjacent.contains("mFolder.requestContentFocus(0, focusGeneration);"));
     }
 

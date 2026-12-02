@@ -17,7 +17,7 @@ import com.fongmi.android.tv.bean.Update;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 
 import com.fongmi.android.tv.utils.PermissionUtil;

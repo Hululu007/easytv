@@ -44,7 +44,7 @@ import com.fongmi.android.tv.player.lyrics.LyricsResult;
 import com.fongmi.android.tv.ui.audio.AudioHistory;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.Futures;
@@ -132,7 +132,7 @@ private AudioHistory.Record audioHistoryRecord;
             com.fongmi.android.tv.playback.origin.OriginSessionClient lease = com.fongmi.android.tv.playback.origin.OriginLease.current();
             if (lease == null || lease.isClosed() || player == null || player.isReleased()) return;
             if (releaseOriginIfMediaReplaced()) return;
-            if (originHistory != null && !com.fongmi.android.tv.setting.SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)
+            if (originHistory != null && !com.fongmi.android.tv.core.setting.SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)
                     && com.fongmi.android.tv.playback.origin.OriginProgressWriter.write(originHistory,
                     player.getPlayer().getCurrentPosition(), player.getPlayer().getDuration())) {
                 if (lease != null) lease.progressCommitted();

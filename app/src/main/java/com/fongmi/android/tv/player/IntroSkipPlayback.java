@@ -5,7 +5,7 @@ import com.fongmi.android.tv.service.IntroSkipService;
 import com.fongmi.android.tv.service.IntroSkipService.IntroSkipPlan;
 import com.fongmi.android.tv.service.IntroSkipService.Segment;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.crawler.SpiderDebug;
 

@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.setting;
 
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.github.catvod.utils.Prefers;
 
 /**
@@ -13,7 +14,7 @@ import com.github.catvod.utils.Prefers;
  * <p>{@link Prefers} 的默认值重载已存在（{@code getString(key, def)} 等），
  * 无需在此重新实现一遍兜底逻辑。
  */
-final class SharedPrefsSettingSource implements SettingSource {
+public final class SharedPrefsSettingSource implements SettingSource {
 
     @Override
     public String getString(String key, String defaultValue) {

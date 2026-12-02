@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.setting;
+package com.fongmi.android.tv.core.setting;
 
 /**
  * 设置存储的读写契约（批次 2.1，主方案 §2.1 / §4.7）。
@@ -50,12 +50,40 @@ public interface SettingSource {
      * 下层包无法一次性改为构造注入，故保留；各包注入完成后必须删除。
      */
     static SettingSource current() {
-        return Holder.SOURCE;
+        SettingSource value = Holder.SOURCE;
+        return value != null ? value : Holder.FALLBACK;
     }
 
-    /** 延迟初始化：类加载时不触碰 Android 的 SharedPreferences。 */
+    /**
+     * 由上层（{@code App}）在启动时注册真正的实现（ADR-0051）。
+     *
+     * <p>本接口已下沉到 {@code :core}，不能再引用 {@code setting.SharedPrefsSettingSource}
+     * ——那会造 {@code :core → :app} 的循环。因此改为注册式，
+     * 与 {@code AppContext} / {@code CacheHooks} / {@code ThreadingHooks} 同一模式。
+     */
+    static void install(SettingSource source) {
+        Holder.SOURCE = source;
+    }
+
     final class Holder {
-        private static final SettingSource SOURCE = new SharedPrefsSettingSource();
+        private static volatile SettingSource SOURCE;
+
+        /**
+         * 未注册时的空实现：读返回默认值、写忽略。
+         *
+         * <p>只用于 {@code :app} 尚未调用 {@link #install} 的窗口（单测、或 Application
+         * 构造极早期）。真实运行期一定先注册，因此不会读到空值。
+         */
+        private static final SettingSource FALLBACK = new SettingSource() {
+            @Override public String getString(String key, String d) { return d; }
+            @Override public int getInt(String key, int d) { return d; }
+            @Override public long getLong(String key, long d) { return d; }
+            @Override public float getFloat(String key, float d) { return d; }
+            @Override public boolean getBoolean(String key, boolean d) { return d; }
+            @Override public boolean contains(String key) { return false; }
+            @Override public void put(String key, Object value) { }
+            @Override public void remove(String key) { }
+        };
 
         private Holder() {
         }

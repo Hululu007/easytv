@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.utils;
 
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.bean.Episode;
 
 import java.util.ArrayList;

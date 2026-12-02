@@ -20,7 +20,7 @@ import com.fongmi.android.tv.player.audio.PlaybackMediaAudioProcessor;
 import com.fongmi.android.tv.player.audio.PlaybackMediaClock;
 import com.fongmi.android.tv.player.audio.PlaybackMediaSignalHub;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.subtitle.RealtimeSubtitleModelCatalog.ModelFile;
 import com.fongmi.android.tv.subtitle.RealtimeSubtitleModelCatalog.ModelSpec;

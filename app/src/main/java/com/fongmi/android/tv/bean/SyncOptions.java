@@ -3,7 +3,7 @@ package com.fongmi.android.tv.bean;
 import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.google.gson.annotations.SerializedName;
 

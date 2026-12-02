@@ -143,6 +143,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
         com.fongmi.android.tv.core.AppContext.install(this);
         // 下层（player）需要打开播放页 / 恢复页时经这里回调；实现留在 ui 层，
         // 使 player 不再 import 任何 ui.*（断开 `player ↔ ui` 双向依赖，ADR-0029）。
+        // ADR-0051：SettingSource 已下沉到 :core，不能再自引用 setting 包的实现，
+        // 改为在此注册。必须先于任何 Setting.* 读取。
+        com.fongmi.android.tv.core.setting.SettingSource.install(
+                new com.fongmi.android.tv.setting.SharedPrefsSettingSource());
         com.fongmi.android.tv.core.JsonHooks.install(gson());
         com.fongmi.android.tv.core.ThreadingHooks.install(new com.fongmi.android.tv.core.ThreadingHooks.Impl() {
             @Override public void post(Runnable runnable) { App.post(runnable); }

@@ -26,7 +26,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.databinding.DialogEpisodeListPhoneBinding;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.adapter.phone.EpisodeAdapterPhone;
 import com.fongmi.android.tv.ui.adapter.EpisodeGroupAdapter;
@@ -318,7 +318,7 @@ public class EpisodeListDialogPhone extends AppCompatDialogFragment implements F
 
     private int getEpisodeSpan(List<Episode> episodes) {
         if (tmdbCard) return 2;
-        EpisodeTitleCompact.apply(episodes, com.fongmi.android.tv.setting.SettingSource.current().getBoolean("compact_episode_title", false));
+        EpisodeTitleCompact.apply(episodes, com.fongmi.android.tv.core.setting.SettingSource.current().getBoolean("compact_episode_title", false));
         int maxLen = 0;
         for (Episode item : episodes) maxLen = Math.max(maxLen, item.getDisplayName().length());
         if (maxLen >= 12) return PlayerSetting.getEpisodeColumn();

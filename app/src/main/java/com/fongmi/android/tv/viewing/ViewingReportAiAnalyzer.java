@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.bean.AiConfig;
 import com.fongmi.android.tv.ai.AiCompletionClient;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

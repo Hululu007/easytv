@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.setting;
 
+import com.fongmi.android.tv.core.setting.SettingValues;
 import java.util.Objects;
 
 /** Resolves the detail mode for one loaded detail session without touching Android UI or network state. */

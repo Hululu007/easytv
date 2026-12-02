@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.setting;
 
+import com.fongmi.android.tv.core.setting.SettingSource;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;

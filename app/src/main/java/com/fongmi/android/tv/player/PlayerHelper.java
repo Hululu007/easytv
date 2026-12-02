@@ -16,7 +16,7 @@ import androidx.media3.common.util.Util;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.setting.SettingSource;
+import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.core.AppContext;
 

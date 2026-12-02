@@ -118,7 +118,7 @@ public class TouchOptimizationHelperSourceTest {
         assertTrue(collect.contains("mBoundSearchSiteKey"));
         assertTrue(collect.contains("if (!siteKey.equals(mBoundSearchSiteKey))"));
         assertTrue(home.contains("mTypeSelectionFromTouch"));
-        assertTrue(home.contains("if (Setting.isHomeVodAutoLoad() && !mTypeSelectionFromTouch) scheduleTypeSwitch(position);"));
+        assertTrue(home.contains("if (SettingSource.current().getBoolean(\"home_vod_auto_load\", true) && !mTypeSelectionFromTouch) scheduleTypeSwitch(position);"));
         assertFalse(collect.contains("private void scrollSearchToTop()"));
         assertTrue(video.contains("private boolean onVideoTouch(View view, MotionEvent event)"));
         assertTrue(video.contains("if (!Setting.isTouchOptimized()) return mKeyDown.onTouchEvent(event);"));

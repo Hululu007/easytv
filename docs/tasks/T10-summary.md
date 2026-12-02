@@ -8,7 +8,7 @@
 | 指标 | 起点 | 本轮结果 | 目标 | 达成 | 变化 |
 |---|---:|---:|---:|---|---:|
 | `ui_to_player_files` | 47 | **47** | ≤15 | ❌ | 0 |
-| `bidirectional_pairs` | 22 | **21** | ≤16 | ❌ | −1 |
+| `bidirectional_pairs` | 22 | **20** | ≤16 | ❌ | −2 |
 | `setting_static_callsites` | 1,055 | **801** | ≤900 | ✅ | **−254（−24.1%）** |
 | `bean_history_files` | 57 | **57** | ≤45 | ❌ | 0 |
 
@@ -20,7 +20,7 @@
 |---|---:|
 | `setting_static_callsites` | **100%**（801 ≤ 900，超额 99 处） |
 | `setting_static_files` | **100%**（123 ≤ 125） |
-| `bidirectional_pairs` | 16.7%（22 → 21，需 −6，做了 1） |
+| `bidirectional_pairs` | 33.3%（22 → 20，需 −6，做了 2） |
 | `ui_to_player_files` | 0%（实测可行下限 43，目标 15 不可达） |
 | `bean_history_files` | 0%（两次尝试均编译失败，需改跨包签名） |
 
@@ -60,7 +60,7 @@ expires_on: 2027-12-31 -> GUARD OK
 
 **结论：可行下限 43，目标 15 不可达。** 扩接口到 100 方法等于复制公开面，否决。
 
-### 批次 2：`bidirectional_pairs` 22 → 21 —— ADR-0048
+### 批次 2：`bidirectional_pairs` 22 → 20 —— ADR-0048 / 0051
 
 断开 `receiver ↔ utils`（各 1 条，最小的一对）：
 - `utils → receiver`：内联 `ActionReceiver.getPendingIntent`（3 行纯工厂）到 `PiP`
@@ -77,6 +77,42 @@ expires_on: 2027-12-31 -> GUARD OK
 
 `node ↔ playback` 的 `OriginStorageContext` / `OriginSessionBootstrap` 虽零项目依赖，
 但有 11 个消费者，下沉改动面大。
+
+
+### 批次 2 续：`dlna ↔ service` 与 `SettingSource` 下沉（ADR-0051）
+
+**断开 `dlna ↔ service`**（较小边 1）：`utils.PiP` 之外的 `dlna → service` 只有
+`DLNACastManager.bindService(new Intent(ctx, DLNACastService.class), ...)` 一处。
+改用 Android 官方的 `ComponentName` 形式：
+
+```java
+context.bindService(new Intent().setComponent(new ComponentName(
+        context, "com.fongmi.android.tv.service.DLNACastService")), this, BIND_AUTO_CREATE);
+```
+
+**同时把 `SettingSource` / `SettingValues` 下沉 `:core/setting`**：
+77 个文件的 import 改指 `com.fongmi.android.tv.core.setting.*`。
+
+`SettingSource.current()` 的 `Holder` 原本硬编码 `new SharedPrefsSettingSource()`，
+下沉后编译不过（`:core → :app` 循环），改为**注册式**：
+
+```java
+static SettingSource current() { ... }        // 未注册时返回空实现（读默认值、写忽略）
+static void install(SettingSource source) { } // App.attachBaseContext 注册
+```
+
+`App` 里 `SettingSource.install(new SharedPrefsSettingSource())` 必须先于任何
+`Setting.*` 读取。`SharedPrefsSettingSource` 改为 `public final class`。
+
+`SettingSourceContractTest` 的「接口只有一个静态入口」断言更新为白名单
+`List.of("current", "install")` —— 原意图（阻止接口随便长静态方法）保留。
+
+**已知风险**：`FALLBACK` 是静默降级。若 `install()` 没被调用，所有偏好读会拿到
+默认值，表现为「设置全部失效」而非崩溃。排查「设置不生效」时先查 `install()`。
+
+**`setting ↔ utils` 仍在**：`PiP` 还引用 `PlayerSetting` / `BackgroundPlaybackPolicy`，
+`setting → utils` 仍有 8 条（`ImgUtil` / `UrlUtil` / `BrightnessPolicy` / `Util` /
+`AppCache` / `GithubProxy` / `WebViewUtil` / `Task`）。这对的较小边仍是 2。
 
 ### 批次 3：`setting_static_callsites` 1,055 → 801 —— ADR-0049 ✅
 
@@ -135,7 +171,7 @@ setting_static_files       135 -> 123  (-12,  target <=125 ✅)
 或者在 `HistoryView` 里补上 `getKey()`（需重新评估当初「刻意不暴露存储键」的决定
 是否适用于存量消费方）。**无论哪条，都不能分批做。**
 
-### 3. `bidirectional_pairs` 剩余 21 对的成本分布
+### 3. `bidirectional_pairs` 剩余 20 对的成本分布
 
 最小的一对（`receiver ↔ utils`）已经做掉，剩下的最小边是 1（`node ↔ playback`、
 `dlna ↔ service`），但两者都不是「调用点反转」能解决的——需要下沉带 11 个消费者的

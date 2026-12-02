@@ -162,8 +162,8 @@ public class TmdbEpisodeAdapterTest {
                         && update > method
                         && update < skip
                         && source.indexOf("if (!forceRefresh && !displaySettingsChanged && sameItems(episodes, tmdbEpisodes, numbers))", method) > method
-                        && displayBody.contains("Setting.getTmdbEpisodeShowScrapedName()")
-                        && displayBody.contains("Setting.isTmdbEpisodeFileSize()")
+                        && displayBody.contains("SettingSource.current().getBoolean(\"tmdb_episode_show_scraped_name\", true)")
+                        && displayBody.contains("SettingSource.current().getBoolean(\"tmdb_episode_file_size\", false)")
                         && displayBody.contains("showScrapedName = currentShowScrapedName;")
                         && displayBody.contains("showFileSize = currentShowFileSize;"));
     }

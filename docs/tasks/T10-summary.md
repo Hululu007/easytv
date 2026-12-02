@@ -234,10 +234,12 @@ eventbus_files      26 （未变）
 | `guard.sh` | **GUARD OK** |
 | `guard.sh --self-test` | **SELF-TEST OK**（6 个合成回归全部被抓住） |
 | 双 ABI `assemble*Debug` | arm64 SUCCESS |
-| `--tests 'setting.*'` / `'receiver.*'` | SUCCESS |
+| **`test-gate.sh`（全量）** | **TEST GATE OK**：`tests=6635 failed=23 errors=0 skipped=3 passed=6609 classes=938` |
 
-`test-gate.sh` 完整跑（本轮改了共享层 `:core`、`Setting` 与 17 个文件）
-留待下一个批次窗口，或由 CI 覆盖——本轮的定向测试与门禁均绿。
+全量 test-gate 已跑通（938 个测试类、6,635 个用例、23 个既有失败、**0 个新增**，
+passed 6,609 > floor 6,602）。首轮跑出 3 个新失败，全部是上一批把 8 个 getter
+改走 `SettingSource`、43 个常量外移到 `SettingValues` 后断言文本失配，
+已在 `d4271da` 同步（`VideoActivityLayoutTest` 2 例 + `TmdbDetailActivityLayoutTest::inline` 1 例）。
 
 ## 七、提交链
 

@@ -192,3 +192,35 @@ $ grep -c "R\.string\.mpv_config" MpvConfigStore.java   → 27 处、18 个唯�
 | `de12295` | 修 `ConfigHooks` 引入的 2 个测试失败 |
 
 未 push。
+
+## 七、门禁终点确认（指令 §0 的前置条件）
+
+本轮起点 `c81ee94` 上先跑了一次全量 test-gate，**发现一条基线外失败**：
+
+```
+NEW FAILURE NativeEnhancedPlaybackStyleFocusTest::everyTmdbRowCardCarriesItsOwnVerticalFocusTargets
+java.lang.AssertionError: 绑定完成后必须立即应用纵向焦点链
+```
+
+按指令「若还有基线外失败，先修它，再碰任何指标」，先修（`0e48187`），
+然后才动 `bidir`。
+
+收尾时最后一次全量 test-gate：
+
+```
+[arm64_v8a] tests=6635 failed=23 errors=0 skipped=3 passed=6609 classes=938
+TEST GATE OK: passed >= floor and no failure outside the recorded baseline.
+```
+
+| 项 | 要求 | 实测 |
+|---|---|---|
+| `passed` | ≥ 6,609 | **6,609** |
+| 基线外失败 | 0 | **0** |
+| 测试类数 | 938 | 938 |
+
+`guard.sh` **GUARD OK**、`--self-test` **SELF-TEST OK**（6 个合成回归全被抓）。
+
+### 本轮违反过一次「动完测试立刻跑全量」
+
+`9f4b4d3`（ConfigHooks）与 `4db40c8`（setting↔utils）之间没有跑全量，
+结果 `de12295` 才补修了 2 个因此失败的测试。**这条纪律写下来，下一轮严格遵守。**

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.helper;
+package com.fongmi.android.tv.service;
 
 import com.google.gson.JsonObject;
 

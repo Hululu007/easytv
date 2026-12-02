@@ -41,7 +41,7 @@ import com.fongmi.android.tv.player.engine.PlaySpec;
 import com.fongmi.android.tv.player.lyrics.DesktopLyricsWindow;
 import com.fongmi.android.tv.player.lyrics.LyricsLine;
 import com.fongmi.android.tv.player.lyrics.LyricsResult;
-import com.fongmi.android.tv.ui.audio.AudioHistory;
+import com.fongmi.android.tv.service.AudioHistory;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.core.setting.SettingSource;

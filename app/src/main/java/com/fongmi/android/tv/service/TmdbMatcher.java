@@ -1,11 +1,11 @@
-package com.fongmi.android.tv.ui.helper;
+package com.fongmi.android.tv.service;
 
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.service.TmdbService;
+
 import com.fongmi.android.tv.setting.Setting;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Trans;

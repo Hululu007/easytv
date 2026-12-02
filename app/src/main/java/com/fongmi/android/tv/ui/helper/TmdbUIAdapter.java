@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.helper;
 
+import com.fongmi.android.tv.service.TmdbMatcher;
+import com.fongmi.android.tv.service.TmdbMatchPolicy;
 import com.fongmi.android.tv.utils.EpisodeSeasonPolicy;
 import android.app.Activity;
 import android.text.TextUtils;

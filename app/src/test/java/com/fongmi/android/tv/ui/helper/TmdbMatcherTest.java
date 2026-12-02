@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.helper;
 
+import com.fongmi.android.tv.service.TmdbMatcher;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.service.TmdbService;

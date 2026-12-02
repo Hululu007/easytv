@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.audio;
+package com.fongmi.android.tv.service;
 
 import android.text.TextUtils;
 
@@ -103,7 +103,12 @@ public final class AudioHistory {
         if (refresh || changedTrack) App.post(RefreshEvent::history);
     }
 
-    static boolean isSameEpisode(History history, String episodeName, String episodeUrl) {
+    /**
+     * 判断两条记录是否指向同一集（ADR-0052 起由包私有改为 public：
+     * AudioHistory 从 ui.audio 迁到 service 后，原先同包可见的测试需要跨包访问）。
+     * 这是纯函数，只读入参，没有副作用。
+     */
+    public static boolean isSameEpisode(History history, String episodeName, String episodeUrl) {
         if (history == null) return false;
         return Episode.create(episodeName, episodeUrl).matchesPlayback(history.getEpisode());
     }

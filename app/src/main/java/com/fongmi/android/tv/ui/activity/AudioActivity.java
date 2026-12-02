@@ -43,7 +43,7 @@ import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.core.setting.SettingValues;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
-import com.fongmi.android.tv.ui.audio.AudioHistory;
+import com.fongmi.android.tv.service.AudioHistory;
 import com.fongmi.android.tv.ui.audio.AudioMiniPlayer;
 import com.fongmi.android.tv.ui.audio.AudioPlaybackReconciliation;
 import com.fongmi.android.tv.ui.audio.AudioPlaybackResolver;

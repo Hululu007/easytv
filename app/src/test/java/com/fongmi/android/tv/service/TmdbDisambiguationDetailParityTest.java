@@ -2,7 +2,7 @@ package com.fongmi.android.tv.service;
 
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbPerson;
-import com.fongmi.android.tv.ui.helper.TmdbMatchPolicy;
+import com.fongmi.android.tv.service.TmdbMatchPolicy;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 

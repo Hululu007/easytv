@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.helper;
 
+import com.fongmi.android.tv.service.TmdbMatchPolicy;
 import com.google.gson.JsonObject;
 
 import org.junit.Test;

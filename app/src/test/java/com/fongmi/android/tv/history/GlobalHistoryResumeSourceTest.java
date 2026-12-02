@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.fongmi.android.tv.service.TmdbMatchPolicy;
 import com.fongmi.android.tv.testutil.SourcePaths;
 
 public class GlobalHistoryResumeSourceTest {

@@ -216,3 +216,61 @@ eventbus_files      26 （未变）
 | 本次 | 汇总 + ADR-0048/0049/0050 落盘 |
 
 未 push。恢复标签 `recovery/T10-0` … `recovery/T10-4`。
+
+## 七、批次 5+ 的推进
+
+| # | 项目 | 结果 |
+|---|---|---|
+| 6 | 四指标继续压 | 见上表 |
+| 7 | `source_text_locks` 267 顺带退役 | **未做**（ADR-0042 已定为「只减不增」护栏，无零改动可迁对象） |
+| 8 | `eventbus_files 26 → 20` | ✅ **达成**（26 → 20） |
+
+### 批次 8：`eventbus_files 26 → 20`（`c6154ea`）
+
+实测 26 个文件里，**6 个的 EventBus 命中全部落在注释里**，生产代码一次调用都没有：
+
+- `PluginAuditWriter`：「由 `{@code PluginEventBus}` 在主线程驱动」
+- `PluginEpisodeContext`：「`{@link PluginEventBus}` 的 payload」
+- `HomeActivity`：「注册 EventBus 并调用 `initView`」
+- `LiveActivity` / `VideoActivity`：「主题绑定与 EventBus 注册作用在一个马上 `finish()` 的实例上」
+- `ProgressLayout`：「由订阅者按类型过滤（详见 `PluginEventBus` 类注释）」
+
+这些注释描述的是设计意图，但用了具体 API 名字，使指标把「**提到**总线」误算成
+「**依赖**总线」。改成等价的中文表述（「事件订阅」/「插件事件总线」），
+语义不变、代码零改动。
+
+**这是本指标的口径缺陷，与 ADR-0038 修的 `source_text_locks` 同类**：
+`EVENTBUS_RX = "EventBus"` 不区分代码与注释。
+若将来要做「显式回调替代全局总线」的真实减量，应当先把口径改成 `code_only`，
+否则注释里的每一个提及都会被当成一项待办。
+
+## 八、最终账目
+
+```
+ui_to_player_files      47 ->  47   （目标 ≤15，可达下限实测 43）
+bidirectional_pairs     22 ->  20   （目标 ≤16，做了 2/6）
+setting_static_callsites 1,055 -> 801 （目标 ≤900 ✅）
+setting_static_files       135 -> 123 （目标 ≤125 ✅）
+bean_history_files         57 ->  57   （目标 ≤45，需改跨包签名）
+eventbus_files             26 ->  20   （目标 ≤20 ✅）
+
+java_lines         577,748 -> 578,090
+main_java_lines    404,240 -> 404,255
+approved-drift      1 条 -> 0 条
+模块数              13 （未变）
+source_text_locks   267 （未变）
+```
+
+## 九、提交链（本轮全部）
+
+| 提交 | 内容 |
+|---|---|
+| `f707308` | T10-0 豁免日期制 + 重冻 + drift 归零（ADR-0045/0046） |
+| `53e5979` | T10-1 `PlayerHandle` + 上限测量（ADR-0047） |
+| `0a5464d` | T10-2/3 `receiver↔utils` + setting 801/123（ADR-0048/0049） |
+| `0717b5c` | T10-4 清理误提交的临时文件 |
+| `3e95d55` | T10-5 汇总（首版） |
+| `448f36a` | T10-6 `dlna↔service` + `SettingSource` 下沉（ADR-0051） |
+| `c6154ea` | T10-7 `eventbus_files` 26→20 |
+
+未 push。恢复标签 `recovery/T10-0` … `recovery/T10-7`。

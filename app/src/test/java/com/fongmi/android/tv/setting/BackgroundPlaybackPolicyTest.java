@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.setting;
 
+import com.fongmi.android.tv.core.setting.BackgroundPlaybackPolicy;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

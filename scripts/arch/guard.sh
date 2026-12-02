@@ -51,6 +51,7 @@ export BASH
 "$PY" - "$BASELINE_DIR" "$CURRENT" "$SELF_TEST" <<'PYEOF'
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -163,11 +164,22 @@ def check_subset(label, current_set, base_set, pinned_set=None):
 
 
 def check_drift_entries():
-    """豁免条目本身也要被守：字段缺失、越权、过了失效阶段都判红。"""
+    """豁免条目本身也要被守：字段缺失、越权、过了失效阶段/日期都判红。
+
+    ADR-0045：`expires_stage` 依赖手工维护的 `stage` 变量，而它停在 2——
+    项目已在阶段 5，于是 `expires_stage: 6` 永远不触发，豁免实际变成了永久基线。
+    因此新增日期制 `expires_on: "YYYY-MM-DD"`，与 `expires_stage` **任一到期即红**。
+    日期制不依赖任何手工维护的阶段号，是此后新豁免的推荐写法。
+    """
+    import datetime
+    today = datetime.date.today()
     for index, entry in enumerate(drift.get("entries", [])):
         where = "approved-drift[%d]" % index
         kind = entry.get("kind", "increment")
-        for field in ("metric", "batch", "reason", "expires_stage"):
+        # 至少要有一种到期条件；两者都给则任一到期即红。
+        if "expires_stage" not in entry and "expires_on" not in entry:
+            failures.append("%s: needs either 'expires_stage' or 'expires_on'" % where)
+        for field in ("metric", "batch", "reason"):
             if field not in entry:
                 failures.append("%s: missing field '%s'" % (where, field))
         if not str(entry.get("reason", "")).strip():
@@ -180,10 +192,27 @@ def check_drift_entries():
                 failures.append("%s: new_item must name the allowed item(s)" % where)
         else:
             failures.append("%s: unknown kind '%s'" % (where, kind))
+        # 到期检查 1：阶段制（仅在 stage 变量真的被维护时有意义）
         expires = entry.get("expires_stage")
         if isinstance(expires, int) and CURRENT_STAGE >= expires:
             failures.append("%s: drifted allowance expired at stage %s (current stage %s) — "
                             "delete the entry or close the debt" % (where, expires, CURRENT_STAGE))
+        # 到期检查 2：日期制（不依赖 stage 变量）
+        expires_on = entry.get("expires_on")
+        if expires_on is not None:
+            if not isinstance(expires_on, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", expires_on):
+                failures.append("%s: 'expires_on' must be a YYYY-MM-DD string, got %r"
+                                % (where, expires_on))
+            else:
+                try:
+                    deadline = datetime.date.fromisoformat(expires_on)
+                except ValueError:
+                    failures.append("%s: 'expires_on' is not a valid date: %r" % (where, expires_on))
+                    continue
+                if today >= deadline:
+                    failures.append("%s: drifted allowance expired on %s (today %s) — "
+                                    "delete the entry or close the debt"
+                                    % (where, expires_on, today.isoformat()))
 
 
 def guard(metrics, deps, dup, debt):

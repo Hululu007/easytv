@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "stage": 2,
+ "stage": 5,
  "_readme": [
   "门禁的『显式豁免』通道。只有在这里登记过的条目，guard.sh 才允许越过 pinned/工作基线。",
   "两种 kind：",
@@ -12,18 +12,7 @@
   "  3. 本条目不抬高 pinned 基线，也不改 debt-baseline.json；下一批仍要在这条增量之内运行。",
   "  4. 禁止用它把『基线改成现实』。只允许一次性、具名、可解释的漂移；说不清理由的增长应当被修掉。"
  ],
- "entries": [
-  {
-   "kind": "increment",
-   "metric": "totals.java_lines",
-   "increment": 2400,
-   "batch": "4.6-c6-single-package",
-   "supersedes": [
-    "4.6-c1",
-    "4.6-c6-dispatch"
-   ],
-   "reason": "【ADR-0026 重新表述到期条件 2026-12-01】原表述『阶段 6 前 java_lines 回落到 577,365 以下』锚在 450,000 这条不可达线索上——450k 的算式不成立（全仓 579k = main 414k + test 146k + androidTest 9k，减 129k 需删掉 main 的 31% 且测试一行不增，把 main 全删也只剩约 432k；当初 450k 是按删掉一份 flavour 重复实现估算的，而 c6 已经把 dup_files 归零、那部分额度已用掉）。故到期条件改为：阶段 6 前 main_java_lines <= 360,000（ADR-0026，当前 414,624，需减 54,624 / 13.2%）。totals.java_lines 本身降级为『不得增长』的回归护栏，不再是阶段目标。【原二次上调说明保留】+1,800 -> +2,400：首版把实测 579,037 记为 +1,672 并留 128 行余量；此后两笔真实增长把余量吃到只剩 13 行（实测 579,202，上限 579,215）：①单包化 dispatch 壳净新增功能码 +1,345；②546 条失败修复过程中新增的断言与夹具 +492。两笔都是净新增代码而非口径变化（metrics.sh 一直 walk_files 全仓），故按 drift 处理，不重冻。",
-   "expires_stage": 6
-  }
- ]
+ "entries": [],
+ "_closed_note": "【ADR-0046 2026-12-02】最后一条豁免（totals.java_lines +2,400）已关闭。关闭理由：main_java_lines 已达 404,240（相对基准 414,624 降 10,384，超过 -8,000 要求），totals.java_lines 的历史使命（承载 main 回收期间的临时增长）结束；本批把 java_lines_max 重冻到实测值，不再需要 drift 放行。approved-drift 从 1 条归零。此后任何增长都必须走显式重冻 + ADR，或新开一条带 expires_on 日期制的豁免。",
+ "_stage_note": "ADR-0045：stage 变量不再作为到期判据的唯一来源。guard.sh 现在同时接受 expires_stage 与 expires_on（YYYY-MM-DD），任一到期即红。此处更新为 5 仅为可读性对齐，日期制才是此后新豁免的推荐写法。"
 }

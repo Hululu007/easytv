@@ -6,7 +6,7 @@ import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
 
-import com.fongmi.android.tv.api.config.RuleConfig;
+import com.fongmi.android.tv.core.ConfigHooks;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Rule;
 import com.github.catvod.utils.Json;
@@ -49,7 +49,10 @@ public class Sniffer {
     private static Rule getRule(Uri uri) {
         if (uri.getHost() == null) return Rule.empty();
         String hosts = TextUtils.join(",", Arrays.asList(UrlUtil.host(uri), UrlUtil.host(uri.getQueryParameter("url"))));
-        for (Rule rule : RuleConfig.get().getRules()) for (String host : rule.getHosts()) if (Util.containOrMatch(hosts, host)) return rule;
+        for (Object item : ConfigHooks.sniffRules()) {
+            Rule rule = (Rule) item;
+            for (String host : rule.getHosts()) if (Util.containOrMatch(hosts, host)) return rule;
+        }
         return Rule.empty();
     }
 

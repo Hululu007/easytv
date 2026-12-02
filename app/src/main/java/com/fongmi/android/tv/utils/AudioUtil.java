@@ -2,8 +2,7 @@ package com.fongmi.android.tv.utils;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.api.SiteApi;
-import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.core.ConfigHooks;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 
@@ -32,8 +31,8 @@ public class AudioUtil {
      * key 与 name 两个字段才能判定——这是原实现就有的语义，没有新增能力。
      */
     public static boolean isAudioSiteEnabled(String key, java.util.function.BiPredicate<String, String> siteEnabled) {
-        if (TextUtils.isEmpty(key) || SiteApi.PUSH.equals(key)) return true;
-        Site site = VodConfig.get().getSite(key);
+        if (TextUtils.isEmpty(key) || ConfigHooks.PUSH_SITE_KEY.equals(key)) return true;
+        Site site = (Site) ConfigHooks.findSite(key);
         return siteEnabled.test(site.getKey(), site.getName());
     }
 

@@ -147,6 +147,23 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 改为在此注册。必须先于任何 Setting.* 读取。
         com.fongmi.android.tv.core.setting.SettingSource.install(
                 new com.fongmi.android.tv.setting.SharedPrefsSettingSource());
+        // ADR-0055：utils 的 4 处 api 依赖收口（AppBackup / AudioUtil / ImgUtil / Sniffer），
+        // 断掉 api <-> utils 这对双向依赖。Site/Rule 以 Object 传递，因为 :core 不能依赖 bean。
+        com.fongmi.android.tv.core.ConfigHooks.install(new com.fongmi.android.tv.core.ConfigHooks.Impl() {
+            @Override public Object findSite(String key) { return com.fongmi.android.tv.api.config.VodConfig.get().getSite(key); }
+            @Override public String configLogo() {
+                com.fongmi.android.tv.bean.Config config = com.fongmi.android.tv.api.config.VodConfig.get().getConfig();
+                return config == null || config.getLogo() == null ? "" : config.getLogo();
+            }
+            @Override public java.util.List<Object> sniffRules() {
+                return new java.util.ArrayList<>(com.fongmi.android.tv.api.config.RuleConfig.get().getRules());
+            }
+            @Override public void reloadConfigsAfterRestore() {
+                com.fongmi.android.tv.api.config.VodConfig.get().clear("app-backup").init().load(null);
+                com.fongmi.android.tv.api.config.LiveConfig.get().clear().init().load();
+                com.fongmi.android.tv.api.config.WallConfig.get().initPreservingSelection().load();
+            }
+        });
         com.fongmi.android.tv.core.JsonHooks.install(gson());
         com.fongmi.android.tv.core.ThreadingHooks.install(new com.fongmi.android.tv.core.ThreadingHooks.Impl() {
             @Override public void post(Runnable runnable) { App.post(runnable); }

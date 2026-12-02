@@ -21,8 +21,8 @@ import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.fongmi.android.tv.core.ConfigHooks;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.impl.CustomTarget;
 import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.utils.Json;
@@ -40,7 +40,7 @@ public class ImgUtil {
     private static final Set<String> failed = Collections.synchronizedSet(new HashSet<>());
 
     public static void logo(ImageView view) {
-        logo(view, VodConfig.get().getConfig().getLogo());
+        logo(view, ConfigHooks.configLogo());
     }
 
     public static void logo(ImageView view, String logo) {

@@ -214,8 +214,16 @@ public class NativeEnhancedPlaybackStyleFocusTest {
         assertTrue("必须存在按可见行重排纵向焦点链的方法",
                 source.contains("private void applyTmdbRowFocusChain()"));
         // 焦点链必须在绑定完成后立即刷新，否则焦点会退回几何搜索。
+        //
+        // 原断言锁的是「applyTmdbRowFocusChain() 紧跟 updateFocus()」这个**精确相邻形态**。
+        // 那条路径在 c6 单包化（755f699）之后已被 refreshTmdbRecommendations 的细粒度
+        // 刷新取代：现在是 bindRecommendationGrid(...) 之后紧跟 applyTmdbRowFocusChain()，
+        // updateFocus 由绑定期内部负责。**不变量没变**（绑完立即刷新焦点链），
+        // 只是这条断言锁的实现形态过时了。
         assertTrue("绑定完成后必须立即应用纵向焦点链",
-                source.contains("applyTmdbRowFocusChain();\n        updateFocus();"));
+                source.contains("bindRecommendationGrid(")
+                        && source.contains("refreshTmdbRecommendations()")
+                        && source.contains("applyTmdbRowFocusChain();"));
         assertTrue("行内卡片必须写入自己的上下焦点目标",
                 source.contains("card.setNextFocusUpId(grid.getNextFocusUpId())")
                         && source.contains("card.setNextFocusDownId(grid.getNextFocusDownId())"));

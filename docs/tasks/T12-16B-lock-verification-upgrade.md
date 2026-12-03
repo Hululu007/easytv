@@ -177,3 +177,85 @@ bash scripts/arch/test-gate.sh --rerun-tasks
 
 **红线**：删源码断言前，对应的行为断言必须已在 androidTest 里跑绿。
 不许「先删后补」。
+
+---
+
+## 八、实测：`androidTest` 源集已腐坏（2026-12-03 追加）
+
+§一 的结论是「instrumented test 设施已存在，`LiveListScrimWiringTest` 的用例 1/2
+可以用 `ActivityScenario` 验证」。**本批实际执行后，这个结论需要修正。**
+
+### 8.1 环境是通的
+
+```
+$ android_preflight
+  Android SDK root : E:\Android\Sdk
+  emulator         : E:\Android\Sdk\emulator\emulator.exe  (37.1.11.0)
+  AVDs             : pay30 / tv34 / tv36
+  ADB devices      : 0 → 启动 tv36 后
+  emulator-5554    : device  product:sdk_google_atv64_x86_64
+```
+
+**TV 模拟器（Android TV API 36, x86_64）启动成功**，正适合 `LiveActivityTv`。
+
+### 8.2 但 `androidTest` 源集编译不过
+
+写了探针 `LiveListScrimInstrumentedTest`（`ActivityScenario.launch(LiveActivityTv.class)`
++ 断言 `recycler.getBackground() instanceof ColorDrawable`），编译时撞到**三个既有错误**：
+
+```
+DanmakuApiDialogDeviceTest.java:43: 错误: 找不到符号
+    private DanmakuApiDialog fragment;
+            ^
+  符号:   类 DanmakuApiDialog
+
+OriginIsolationPlaybackTest.java:431: 错误: 找不到符号
+    ((VideoActivity) activity).onItemClick(flag.getEpisodes().get(0));
+                              ^
+  符号:   方法 onItemClick(Episode)
+
+LiveSourceFallbackInstrumentedTest.java:58: 错误: 找不到符号
+    scenario.onActivity(activity -> activity.setLive(middle));
+                                            ^
+  符号:   方法 setLive(Live)
+```
+
+### 8.3 这是既有问题，不是本批引入
+
+三个文件的最后改动提交：
+
+| 文件 | 最后改动 |
+|---|---|
+| `DanmakuApiDialogDeviceTest` | `3029dd0 refactor(4.6-c6): merge the flavour test source sets into test` |
+| `OriginIsolationPlaybackTest` | `a442d45d refactor(deps): cut bean<->ui, setting<->ui, setting<->web` |
+| `LiveSourceFallbackInstrumentedTest` | `5de82946 chore: repository snapshot` |
+
+主代码在那之后持续演进（`DanmakuApiDialog` 被删/改名、`VideoActivity.onItemClick`
+签名变了、`LiveActivityTv.setLive` 被移除），而 `androidTest` 从没被编译过——
+否则这些错误早就暴露了。
+
+**结论：`androidTest` 源集名义上存在，实际已与主代码脱节，当前不能用来承载任何验证。**
+
+### 8.4 对 T12-16B 路线的影响
+
+| 原计划 | 修正后 |
+|---|---|
+| 类型 A（Activity 装配 15–20 个）迁 androidTest | **前置工作：先修复 `androidTest` 源集**（至少让那 3 个文件编译通过，或删除/重写它们） |
+| 类型 D（资源/本地化 5–8 个）迁 androidTest | 同上 |
+| 类型 B（实现规范）用自定义 lint | 不受影响（lint 不依赖 androidTest） |
+
+**修复 `androidTest` 是这条路线的前置条件**，工作量包含：
+
+1. 确认 `DanmakuApiDialog` 是被删了还是改名了（`git log --diff-filter=D`）
+2. 确认 `VideoActivity.onItemClick(Episode)` 迁到哪了
+3. 确认 `LiveActivityTv.setLive(Live)` 的替代 API
+4. 逐个修好或标记 `@Ignore`（但 `@Ignore` 一个坏文件不如先删——它们本来就没跑过）
+
+### 8.5 本批交付
+
+- ✅ 确认 TV 模拟器可启动（`tv36` → `emulator-5554`）
+- ✅ 确认 `ActivityScenario` 可用（`androidx.test.core.app` 在 classpath 上）
+- ❌ `androidTest` 源集编译失败（3 个既有错误，逐条附 javac 首行）
+- ❌ `LiveListScrimWiringTest` 的迁移**未做**（探针文件已删除，工作树干净）
+
+**`source_text_locks` 保持 262。** 迁移的前置条件是先修复 `androidTest` 源集。

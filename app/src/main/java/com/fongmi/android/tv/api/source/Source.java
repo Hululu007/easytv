@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player;
+package com.fongmi.android.tv.api.source;
 
 import android.net.Uri;
 
@@ -8,16 +8,16 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.player.extractor.Force;
-import com.fongmi.android.tv.player.extractor.JianPian;
-import com.fongmi.android.tv.player.extractor.MpdEdlResolver;
-import com.fongmi.android.tv.player.extractor.MpdSanitizer;
-import com.fongmi.android.tv.player.extractor.Push;
-import com.fongmi.android.tv.player.extractor.Strm;
-import com.fongmi.android.tv.player.extractor.TVBus;
-import com.fongmi.android.tv.player.extractor.Thunder;
-import com.fongmi.android.tv.player.extractor.Video;
-import com.fongmi.android.tv.player.extractor.Youtube;
+import com.fongmi.android.tv.api.source.Force;
+import com.fongmi.android.tv.api.source.JianPian;
+import com.fongmi.android.tv.api.source.MpdEdlResolver;
+import com.fongmi.android.tv.api.source.MpdSanitizer;
+import com.fongmi.android.tv.api.source.Push;
+import com.fongmi.android.tv.api.source.Strm;
+import com.fongmi.android.tv.api.source.TVBus;
+import com.fongmi.android.tv.api.source.Thunder;
+import com.fongmi.android.tv.api.source.Video;
+import com.fongmi.android.tv.api.source.Youtube;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.github.catvod.crawler.SpiderDebug;
 import com.fongmi.android.tv.utils.Task;

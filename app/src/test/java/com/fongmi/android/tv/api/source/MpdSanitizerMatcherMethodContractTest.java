@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.extractor;
+package com.fongmi.android.tv.api.source;
 
 import org.junit.Test;
 
@@ -29,7 +29,7 @@ public class MpdSanitizerMatcherMethodContractTest {
 
     @Test
     public void everyMatcherAppendUsesTheApi1StringBufferOverload() throws Exception {
-        String source = read("app/src/main/java/com/fongmi/android/tv/player/extractor/MpdSanitizer.java");
+        String source = read("app/src/main/java/com/fongmi/android/tv/api/source/MpdSanitizer.java");
         List<String> targets = appendTargets(source);
         assertEquals("the sanitizer must keep all five replacement calls", 5, occurrences(source, ".appendReplacement("));
         assertEquals("the sanitizer must keep all five tail calls", 5, occurrences(source, ".appendTail("));

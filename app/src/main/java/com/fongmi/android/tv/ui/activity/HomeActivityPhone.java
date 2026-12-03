@@ -35,7 +35,7 @@ import com.fongmi.android.tv.following.FollowingScheduler;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.lab.LabActivity;
 import com.fongmi.android.tv.lab.LabConfig;
-import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.api.source.Source;
 import com.fongmi.android.tv.receiver.ShortcutReceiver;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.PlaybackService;

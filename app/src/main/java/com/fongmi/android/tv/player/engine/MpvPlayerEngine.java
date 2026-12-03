@@ -20,7 +20,7 @@ import androidx.annotation.Nullable;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Track;
 import com.fongmi.android.tv.player.AudioPlaybackDiagnostics;
-import com.fongmi.android.tv.player.PlayerHelper;
+import com.fongmi.android.tv.playstate.PlayerHelper;
 import com.fongmi.android.tv.player.PlaybackRoute;
 import com.fongmi.android.tv.player.PlaybackResourceClassifier;
 import com.fongmi.android.tv.trace.PlaybackTrace;

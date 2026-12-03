@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player;
+package com.fongmi.android.tv.playstate;
 
 import android.app.Activity;
 import android.content.ComponentName;
@@ -17,7 +17,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.core.setting.SettingSource;
-import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.core.AppContext;
 
 import java.util.ArrayList;
@@ -41,8 +40,19 @@ public class PlayerHelper {
         return TextUtils.isEmpty(ua) ? fallback.get() : ua;
     }
 
+    private static Uri shareUri(String path) {
+        return androidx.core.content.FileProvider.getUriForFile(
+                AppContext.current().context(),
+                AppContext.current().context().getPackageName() + ".provider",
+                new java.io.File(path.replace("file://", "")));
+    }
+
     public static String getSubtitleMimeType(String path) {
-        return FileUtil.getSubtitleMimeType(path);
+        if (TextUtils.isEmpty(path)) return "";
+        if (path.endsWith(".vtt")) return androidx.media3.common.MimeTypes.TEXT_VTT;
+        if (path.endsWith(".ssa") || path.endsWith(".ass")) return androidx.media3.common.MimeTypes.TEXT_SSA;
+        if (path.endsWith(".ttml") || path.endsWith(".xml") || path.endsWith(".dfxp")) return androidx.media3.common.MimeTypes.APPLICATION_TTML;
+        return androidx.media3.common.MimeTypes.APPLICATION_SUBRIP;
     }
 
     public static Bundle toBundle(Map<String, String> headers) {
@@ -90,7 +100,7 @@ public class PlayerHelper {
                 list.add(key);
                 list.add(value);
             });
-            Uri data = url.startsWith("file://") || url.startsWith("/") ? FileUtil.getShareUri(url) : Uri.parse(url);
+            Uri data = url.startsWith("file://") || url.startsWith("/") ? shareUri(url) : Uri.parse(url);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setDataAndType(data, "video/*");

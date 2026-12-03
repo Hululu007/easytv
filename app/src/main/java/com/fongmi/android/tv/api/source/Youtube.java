@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.extractor;
+package com.fongmi.android.tv.api.source;
 
 import android.net.Uri;
 import android.util.Base64;
@@ -11,7 +11,7 @@ import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.NewPipeImpl;
-import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.api.source.Source;
 import com.fongmi.android.tv.utils.UrlUtil;
 
 import org.schabi.newpipe.extractor.ListExtractor;

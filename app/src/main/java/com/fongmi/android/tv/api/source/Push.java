@@ -1,11 +1,11 @@
-package com.fongmi.android.tv.player.extractor;
+package com.fongmi.android.tv.api.source;
 
 import android.net.Uri;
 import android.os.SystemClock;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.core.UiNavigationHooks;
-import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.api.source.Source;
 import com.fongmi.android.tv.utils.UrlUtil;
 
 public class Push implements Source.Extractor {

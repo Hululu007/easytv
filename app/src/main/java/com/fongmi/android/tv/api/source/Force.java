@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.extractor;
+package com.fongmi.android.tv.api.source;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -7,7 +7,7 @@ import android.net.Uri;
 import android.os.IBinder;
 import android.os.SystemClock;
 
-import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.api.source.Source;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.core.AppContext;
 import com.forcetech.Util;

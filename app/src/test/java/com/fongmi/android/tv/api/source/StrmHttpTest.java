@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.extractor;
+package com.fongmi.android.tv.api.source;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -9,7 +9,7 @@ import android.app.Application;
 import android.net.Uri;
 
 import com.fongmi.android.tv.bean.Result;
-import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.api.source.Source;
 import com.fongmi.android.tv.setting.PlayerSetting;
 
 import org.junit.Rule;

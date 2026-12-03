@@ -45,7 +45,7 @@ public final class CacheCleanupManager {
         return clearer == null || clearer.clear();
     }
 
-    static void enforceCapacity(String owner) {
+    public static void enforceCapacity(String owner) {
         java.util.function.BooleanSupplier enforcer = ENFORCERS.get(owner);
         if (enforcer != null) enforcer.getAsBoolean();
     }

@@ -148,6 +148,7 @@ import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.fongmi.android.tv.trace.PlaybackTrace;
+import com.fongmi.android.tv.playstate.PlayerHelper;
 
 /**
  * 播放器门面。
@@ -157,7 +158,8 @@ import com.fongmi.android.tv.trace.PlaybackTrace;
  * {@code ui} 对播放器的依赖改用「搬类」解决（见 {@code T11-0}）。
  */
 public class PlayerManager implements ParseCallback, com.fongmi.android.tv.danmakuapi.DanmakuPlayer,
-        com.fongmi.android.tv.medialut.LutPlayer, com.fongmi.android.tv.playstate.MediaTuning {
+        com.fongmi.android.tv.medialut.LutPlayer, com.fongmi.android.tv.playstate.MediaTuning,
+        com.fongmi.android.tv.playstate.PlaybackControl {
 
     public static final String RELOAD_LUT_WARMUP = "__webhtv_lut_warmup_reload__";
     static final int FALLBACK_NONE = 0;
@@ -1521,8 +1523,7 @@ public class PlayerManager implements ParseCallback, com.fongmi.android.tv.danma
     }
 
     public static MediaMetadata buildMetadata(String title, String artist, String artUri) {
-        Uri artwork = TextUtils.isEmpty(artUri) ? null : Uri.parse(artUri);
-        return new MediaMetadata.Builder().setTitle(title).setArtist(artist).setArtworkUri(artwork).build();
+        return com.fongmi.android.tv.playstate.MediaMetadataFactory.build(title, artist, artUri);
     }
 
     public void setMetadata(MediaMetadata data) {

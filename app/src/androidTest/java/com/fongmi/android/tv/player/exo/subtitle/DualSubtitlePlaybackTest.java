@@ -20,7 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.bean.Track;
-import com.fongmi.android.tv.player.PlayerHelper;
+import com.fongmi.android.tv.playstate.PlayerHelper;
 import com.fongmi.android.tv.player.engine.PlaySpec;
 import com.fongmi.android.tv.player.exo.ass.AssPrototypeActivity;
 import com.fongmi.android.tv.player.exo.ass.ExoAssSession;

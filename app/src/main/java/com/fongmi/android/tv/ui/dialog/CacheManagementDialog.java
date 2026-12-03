@@ -40,7 +40,6 @@ import com.fongmi.android.tv.cache.CachePolicyStore;
 import com.fongmi.android.tv.cache.CacheScheduler;
 import com.fongmi.android.tv.cache.CacheSnapshot;
 import com.fongmi.android.tv.databinding.DialogCacheManagementBinding;
-import com.fongmi.android.tv.player.exo.MediaSourceFactory;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.FileUtil;
@@ -618,7 +617,7 @@ public class CacheManagementDialog extends DialogFragment {
      */
     private void applyPlaybackLimit() {
         Thread worker = new Thread(() -> {
-            MediaSourceFactory.enforceCapacityNow();
+            com.fongmi.android.tv.cache.CacheCleanupManager.enforceCapacity("exo");
             App.post(() -> {
                 if (binding == null || !isAdded()) return;
                 refresh(true);

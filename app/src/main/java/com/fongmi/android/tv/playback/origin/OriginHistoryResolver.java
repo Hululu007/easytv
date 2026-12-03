@@ -116,7 +116,7 @@ public final class OriginHistoryResolver {
             String raw = response.body() == null ? "" : response.body().string();
             com.fongmi.android.tv.api.TmdbSourceCredentialIngress.Ingress ingress = com.fongmi.android.tv.api.TmdbSourceCredentialIngress.extractRootAndStrip(raw);
             Result result = Result.fromType(site.getType(), ingress.getSanitizedJson());
-            com.fongmi.android.tv.player.Source.get().parse(result.getVod().setFlags());
+            com.fongmi.android.tv.api.source.Source.get().parse(result.getVod().setFlags());
             return result;
         }
     }

@@ -5,7 +5,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
-import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.api.source.Source;
 import com.fongmi.android.tv.utils.CookieBridge;
 import com.fongmi.android.tv.utils.HeaderPolicy;
 import com.github.catvod.crawler.SpiderDebug;

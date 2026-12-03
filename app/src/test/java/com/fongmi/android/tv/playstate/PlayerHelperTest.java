@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player;
+package com.fongmi.android.tv.playstate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

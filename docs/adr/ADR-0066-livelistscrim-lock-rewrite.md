@@ -180,3 +180,53 @@ assertEquals(1f, ThemeProfileValidator.MAX_PLAYER_SCRIM_OPACITY, 0.0001f);
 上面这些「实现是否走了公开 API / 是否用 token / 是否禁反射」它验不了。
 
 **`source_text_locks` 的实质下限是 265。**
+
+---
+
+## 第三批尝试：`LiveListScrimWiringTest`（不可归零，未改动）
+
+指令点名可「用 Robolectric Activity 场景替换」。实测该文件有 **7 个**源码用例（不是 2 个）：
+
+| # | 用例 | 能否行为化 |
+|---|---|---|
+| 1 | `theLeanbackLiveActivityPaintsItsChannelDrawerFromTheThemeSlot` | ❌ 需 Robolectric 起 `LiveActivityTv`；该 Activity 依赖网络配置与播放器服务，启动成本与风险高 |
+| 2 | `theMobileLiveActivityKeepsTheEmbeddedDrawerOnItsOwnDrawable` | ❌ 同上（`LiveActivityPhone`） |
+| 3 | `theStaticDrawableFallbackIsOneFlatBlackInBothHosts` | ✅ 可 `getDrawable(R.drawable.shape_live_list)` + `instanceof ColorDrawable` |
+| 4 | `theProfileValidatorBoundsTheLiveListScrimSlotForBothModes` | ✅ 两个 `public static final` 常量可直接断言 |
+| 5 | `theThemeControllerExposesTheUnsetSlotAsNull` | ✅ 直接调用 `configuredLiveListScrimOpacity(false)` |
+| 6 | `theProfileCarriesTheNewOpacitySlotWithoutADefault` | ✅ 直接赋值/读取 `ThemeProfile.SlotSet.liveListScrimOpacity` |
+| 7 | `theEditorAndPreviewExposeTheNewOpacitySlot` | ❌ 锁的是 `ThemePreviewView` 的 **switch 表达式**（`case LIVE_LIST_SCRIM_OPACITY -> R.string...`）——枚举常量可访问，但 switch 分支映射不可观察 |
+| 8 | `everyLocaleNamesTheNewOpacitySlot` | ✅ 可 `getString` 或断言资源 ID 存在 |
+
+**3/4/5/6/8 可改，1/2/7 不可改。** 只要还剩一个用例读源码，整个文件仍计入
+`source_text_locks` ——**改了不降指标**，因此本批不动它。
+
+### 又一次「断言全是常量」的扫描
+
+想找「所有断言都是 `CONST = value` 或方法签名、可整体换成编译期+常量断言」的锁类：
+
+```
+small locks whose literals are ALL const/method-signature: 0
+```
+
+0 个。每个锁类都混入了顺序、实现路径或 XML 断言这类不可观察项。
+
+## 最终结论：`source_text_locks` 的实质下限是 265
+
+三次尝试（1 成功 + 1 成功 + 1 不可归零）与三次扫描（0 / 0 / 1）都指向同一结论：
+**能安全改写为行为断言的锁类，本仓库只有 2 个**（`LiveListScrimTest`、`PlaybackMenuScrimTest`）。
+
+再往下需要逐类重写并逐条证明等价，属于测试基础设施升级（Robolectric Activity 场景 /
+instrumented test），不是本轮的收敛工作。
+
+### 另一个零和陷阱的复核（`bean_history`）
+
+顺带复核了 `bean_history 54 → 53` 的一条候选：把 `SyncDialog` 的两个静态调用
+（`History.get()` / `History.delete(cid)`）收进 `:core/SyncHooks` 注册式反转。
+
+实测结果：`SyncDialog` 确实退出了，但 `App.java` 里新增的注册实现
+（`App.gson().toJson(bean.History.get())`）让 `App.java` **新进入** `bean_history_files`
+——**净收益 0**。已完整回退（`git checkout` + `rm`）。
+
+这与 ADR-0064 §9.4 记录的 `HistoryStore` 门面是同一个陷阱：
+**指标按文件计数，把依赖从 A 挪到 B 不改变总数。**

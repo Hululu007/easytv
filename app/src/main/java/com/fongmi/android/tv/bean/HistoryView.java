@@ -74,4 +74,10 @@ public interface HistoryView {
 
     /** 记录创建时间（毫秒）。 */
     long getCreateTime();
+
+    /** 用户设置的播放倍速（{@code History} 落库值）。 */
+    float getSpeed();
+
+    /** 用户是否显式改过倍速（含 {@code speedOverride} 标记）。 */
+    boolean hasUserSpeed();
 }

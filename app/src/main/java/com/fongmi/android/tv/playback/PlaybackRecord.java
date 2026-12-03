@@ -9,7 +9,7 @@ import androidx.media3.common.Player;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Device;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.player.PlayerManager;
@@ -104,11 +104,11 @@ public class PlaybackRecord {
         this.clientKey = "";
     }
 
-    public static boolean canCreate(@Nullable History history) {
-        return history != null && !TextUtils.isEmpty(history.getKey()) && history.canSave() && validTime(history.getPosition()) && validTime(history.getDuration());
+    public static boolean canCreate(@Nullable HistoryView history) {
+        return history != null && !TextUtils.isEmpty(history.identity()) && history.canSave() && validTime(history.getPosition()) && validTime(history.getDuration());
     }
 
-    public static PlaybackRecord from(@Nullable History history, @Nullable PlayerManager player, @Nullable String event, String sessionId) {
+    public static PlaybackRecord from(@Nullable HistoryView history, @Nullable PlayerManager player, @Nullable String event, String sessionId) {
         PlaybackRecord record = new PlaybackRecord();
         record.event = event == null ? "" : event;
         record.eventId = TextUtils.isEmpty(record.event) ? "" : UUID.randomUUID().toString();
@@ -117,7 +117,7 @@ public class PlaybackRecord {
         record.cid = history.getCid();
         record.configKey = PlaybackConfigIdentity.keyForCid(record.cid);
         record.configName = PlaybackConfigIdentity.nameForCid(record.cid);
-        record.historyKey = safe(history.getKey());
+        record.historyKey = safe(history.identity());
         record.siteKey = part(record.historyKey, 0);
         record.vodId = part(record.historyKey, 1);
         record.siteName = siteName(record.siteKey);
@@ -171,7 +171,7 @@ public class PlaybackRecord {
         return record;
     }
 
-    static void applyTmdbIdentity(PlaybackRecord record, History history) {
+    static void applyTmdbIdentity(PlaybackRecord record, HistoryView history) {
         if (record == null || history == null) return;
         record.mediaType = safe(history.getMediaType()).trim().toLowerCase(Locale.ROOT);
         record.tmdbId = history.getTmdbId();
@@ -355,19 +355,19 @@ public class PlaybackRecord {
         clientKey = "";
     }
 
-    private static long position(History history, PlayerManager player) {
+    private static long position(HistoryView history, PlayerManager player) {
         long value = safePosition(player);
         if (value > 0) return value;
         return validTime(history.getPosition()) ? Math.max(0, history.getPosition()) : 0;
     }
 
-    private static long duration(History history, PlayerManager player) {
+    private static long duration(HistoryView history, PlayerManager player) {
         long value = safeDuration(player);
         if (value > 0) return value;
         return validTime(history.getDuration()) ? Math.max(0, history.getDuration()) : 0;
     }
 
-    private static float speed(History history, PlayerManager player) {
+    private static float speed(HistoryView history, PlayerManager player) {
         try {
             return player == null || player.isReleased() ? Math.max(history.getSpeed(), 0.25f) : player.getSpeed();
         } catch (Exception e) {

@@ -15,7 +15,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.databinding.DialogTitlePhoneBinding;
 import com.fongmi.android.tv.databinding.DialogTitleTvBinding;
 import com.fongmi.android.tv.device.DeviceModePolicy;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.MediaTuning;
 import com.fongmi.android.tv.ui.adapter.TitleAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.device.DeviceModePolicy;
@@ -26,7 +26,7 @@ public final class TitleDialog extends BaseBottomSheetDialog implements TitleAda
     private ViewBinding binding;
     private RecyclerView recycler;
     private android.widget.TextView title;
-    private PlayerManager player;
+    private MediaTuning player;
 
     public static TitleDialog create() {
         return new TitleDialog();
@@ -36,7 +36,7 @@ public final class TitleDialog extends BaseBottomSheetDialog implements TitleAda
         this.adapter = new TitleAdapter(this);
     }
 
-    public TitleDialog player(PlayerManager player) {
+    public TitleDialog player(MediaTuning player) {
         this.player = player;
         return this;
     }

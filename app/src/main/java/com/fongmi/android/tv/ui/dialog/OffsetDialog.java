@@ -12,20 +12,20 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.databinding.DialogOffsetPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogOffsetTvBinding;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.MediaTuning;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 
 public final class OffsetDialog {
 
-    private PlayerManager player;
+    private MediaTuning player;
     private int type;
 
     public static OffsetDialog create() {
         return new OffsetDialog();
     }
 
-    public OffsetDialog player(PlayerManager player) {
+    public OffsetDialog player(MediaTuning player) {
         this.player = player;
         return this;
     }
@@ -51,10 +51,10 @@ public final class OffsetDialog {
     public static final class BottomSheet extends BaseBottomSheetDialog {
 
         private ViewBinding binding;
-        private final PlayerManager player;
+        private final MediaTuning player;
         private final int type;
 
-        BottomSheet(PlayerManager player, int type) {
+        BottomSheet(MediaTuning player, int type) {
             this.player = player;
             this.type = type;
         }
@@ -83,10 +83,10 @@ public final class OffsetDialog {
     public static final class SideSheet extends BaseSideSheetDialog {
 
         private ViewBinding binding;
-        private final PlayerManager player;
+        private final MediaTuning player;
         private final int type;
 
-        SideSheet(PlayerManager player, int type) {
+        SideSheet(MediaTuning player, int type) {
             this.player = player;
             this.type = type;
         }

@@ -9,7 +9,7 @@ import androidx.media3.common.C;
 import com.fongmi.android.tv.databinding.DialogOffsetPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogOffsetTvBinding;
 import androidx.viewbinding.ViewBinding;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.MediaTuning;
 import com.google.android.material.slider.Slider;
 
 import java.util.Locale;
@@ -27,10 +27,10 @@ final class OffsetPanel {
     private final com.google.android.material.slider.Slider textSlider;
     private final androidx.appcompat.widget.LinearLayoutCompat textSection;
     private final com.google.android.material.button.MaterialButton reset;
-    private final PlayerManager player;
+    private final MediaTuning player;
     private final int type;
 
-    OffsetPanel(ViewBinding binding, PlayerManager player, int type) {
+    OffsetPanel(ViewBinding binding, MediaTuning player, int type) {
         this.binding = binding;
         this.player = player;
         if (binding instanceof DialogOffsetTvBinding tv) {

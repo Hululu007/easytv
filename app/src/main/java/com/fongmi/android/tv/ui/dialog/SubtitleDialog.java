@@ -16,7 +16,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.databinding.DialogSubtitleTvBinding;
 import com.fongmi.android.tv.databinding.DialogSubtitlePhoneBinding;
 import com.fongmi.android.tv.device.DeviceModePolicy;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.MediaTuning;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
@@ -39,7 +39,7 @@ public final class SubtitleDialog extends BaseBottomSheetDialog {
     private androidx.appcompat.widget.AppCompatImageView up;
     private SubtitleView subtitleView;
     private Runnable searchAction;
-    private PlayerManager player;
+    private MediaTuning player;
 
     public static SubtitleDialog create() {
         return new SubtitleDialog();
@@ -55,7 +55,7 @@ public final class SubtitleDialog extends BaseBottomSheetDialog {
         return this;
     }
 
-    public SubtitleDialog player(PlayerManager player) {
+    public SubtitleDialog player(MediaTuning player) {
         this.player = player;
         return this;
     }

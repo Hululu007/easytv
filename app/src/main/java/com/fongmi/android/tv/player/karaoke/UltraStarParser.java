@@ -3,6 +3,9 @@ package com.fongmi.android.tv.player.karaoke;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import com.fongmi.android.tv.karaokescore.KaraokeTrack;
+import com.fongmi.android.tv.karaokescore.KaraokeNote;
+import com.fongmi.android.tv.karaokescore.KaraokeNoteType;
 
 public class UltraStarParser {
 

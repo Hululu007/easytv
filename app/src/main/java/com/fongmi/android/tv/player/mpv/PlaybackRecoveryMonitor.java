@@ -14,7 +14,7 @@ import android.util.Log;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.core.UiNavigationHooks;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 import com.github.catvod.crawler.SpiderDebug;
 
 import java.io.DataInputStream;

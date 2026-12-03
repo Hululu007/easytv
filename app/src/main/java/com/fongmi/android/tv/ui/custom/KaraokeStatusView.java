@@ -17,12 +17,12 @@ import android.widget.LinearLayout;
 import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.player.karaoke.KaraokeNote;
-import com.fongmi.android.tv.player.karaoke.KaraokePitch;
-import com.fongmi.android.tv.player.karaoke.KaraokePitchSample;
-import com.fongmi.android.tv.player.karaoke.KaraokeScoreSnapshot;
-import com.fongmi.android.tv.player.karaoke.KaraokeStatus;
-import com.fongmi.android.tv.player.karaoke.KaraokeTrack;
+import com.fongmi.android.tv.karaokescore.KaraokeNote;
+import com.fongmi.android.tv.karaokescore.KaraokePitch;
+import com.fongmi.android.tv.karaokescore.KaraokePitchSample;
+import com.fongmi.android.tv.karaokescore.KaraokeScoreSnapshot;
+import com.fongmi.android.tv.karaokescore.KaraokeStatus;
+import com.fongmi.android.tv.karaokescore.KaraokeTrack;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.github.catvod.crawler.SpiderDebug;
 import com.google.android.material.textview.MaterialTextView;

@@ -30,7 +30,7 @@ import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogControlPhoneBinding;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.player.lut.LutPreset;
+import com.fongmi.android.tv.medialut.LutPreset;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;

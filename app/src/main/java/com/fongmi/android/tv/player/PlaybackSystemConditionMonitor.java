@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 /** Android adapter for session-scoped network cost, power saver and thermal facts. */
 public final class PlaybackSystemConditionMonitor {

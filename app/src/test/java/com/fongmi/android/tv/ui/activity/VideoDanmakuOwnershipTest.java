@@ -12,7 +12,7 @@ import com.fongmi.android.tv.bean.*;
 import com.fongmi.android.tv.databinding.ActivityVideoTvBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;

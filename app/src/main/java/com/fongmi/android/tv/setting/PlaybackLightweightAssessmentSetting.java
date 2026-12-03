@@ -6,7 +6,7 @@ import com.fongmi.android.tv.player.PlaybackProfileAbCoordinator;
 import com.fongmi.android.tv.player.PlaybackProfileAbIdentity;
 import com.fongmi.android.tv.player.PlaybackProfileAbPolicy;
 import com.fongmi.android.tv.player.PlaybackProfileAbStore;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 import com.github.catvod.utils.Prefers;
 
 import java.util.Map;

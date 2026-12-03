@@ -16,7 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.player.karaoke.KaraokeResult;
+import com.fongmi.android.tv.karaokescore.KaraokeResult;
 import com.google.android.material.textview.MaterialTextView;
 
 import java.util.ArrayList;

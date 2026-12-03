@@ -9,9 +9,9 @@ import androidx.fragment.app.FragmentManager;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.player.lut.LutPreset;
-import com.fongmi.android.tv.player.lut.LutSetting;
-import com.fongmi.android.tv.player.lut.LutStore;
+import com.fongmi.android.tv.medialut.LutPreset;
+import com.fongmi.android.tv.medialut.LutSetting;
+import com.fongmi.android.tv.medialut.LutStore;
 
 import java.util.List;
 

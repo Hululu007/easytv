@@ -676,7 +676,7 @@ public class Setting {
                 .observed("device", Build.DEVICE).observed("hardwareAccelerated", hardwareAccelerated)
                 .pin("device"));
         com.fongmi.android.tv.player.NativeLibraryDiagnostics.request();
-        com.fongmi.android.tv.player.PlaybackDiagnosticSession.captureActive(android.os.SystemClock.elapsedRealtime());
+        com.fongmi.android.tv.trace.PlaybackDiagnosticSession.captureActive(android.os.SystemClock.elapsedRealtime());
         SpiderDebug.log("env", "reason=%s app=%s(%s) mode=%s abi=%s debug=%s hardware=%s android=%s sdk=%s incremental=%s manufacturer=%s brand=%s model=%s device=%s product=%s supportedAbis=%s",
                 reason,
                 BuildConfig.VERSION_NAME,

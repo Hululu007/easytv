@@ -86,15 +86,15 @@ import com.fongmi.android.tv.playback.PlaybackEventCollector;
 import com.fongmi.android.tv.playback.HistoryResumePayload;
 import com.fongmi.android.tv.playback.origin.OriginHistoryPlayback;
 import com.fongmi.android.tv.playback.SubtitleRestoreCoordinator;
-import com.fongmi.android.tv.player.IntroSkipKinds;
-import com.fongmi.android.tv.player.IntroSkipPlayback;
+import com.fongmi.android.tv.introskip.IntroSkipKinds;
+import com.fongmi.android.tv.introskip.IntroSkipPlayback;
 import com.fongmi.android.tv.player.PlaybackAutoContext;
 import com.fongmi.android.tv.player.PlaybackExperimentPolicy;
 import com.fongmi.android.tv.player.PlaybackResourceClassifier;
 import com.fongmi.android.tv.player.PlayerHelper;
 import com.fongmi.android.tv.player.PlayerManager;
-import com.fongmi.android.tv.player.lut.LutPreset;
-import com.fongmi.android.tv.player.lut.LutStore;
+import com.fongmi.android.tv.medialut.LutPreset;
+import com.fongmi.android.tv.medialut.LutStore;
 import com.fongmi.android.tv.service.AiAdDetectionService;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.service.IntroSkipService;
@@ -237,7 +237,7 @@ import com.fongmi.android.tv.bean.CastVideo;
 import com.fongmi.android.tv.player.diagnostic.PanEndpointParser;
 import com.fongmi.android.tv.player.karaoke.KaraokeController;
 import com.fongmi.android.tv.player.karaoke.KaraokePitchTrackGenerator;
-import com.fongmi.android.tv.player.karaoke.KaraokeResult;
+import com.fongmi.android.tv.karaokescore.KaraokeResult;
 import com.fongmi.android.tv.player.karaoke.KaraokeTrackRepository;
 import com.fongmi.android.tv.player.lyrics.AudioPlaylistStore;
 import com.fongmi.android.tv.player.lyrics.LyricsController;
@@ -245,7 +245,7 @@ import com.fongmi.android.tv.player.lyrics.LyricsLine;
 import com.fongmi.android.tv.player.lyrics.LyricsRequest;
 import com.fongmi.android.tv.player.lyrics.LyricsRepository;
 import com.fongmi.android.tv.player.lyrics.LyricsResult;
-import com.fongmi.android.tv.player.lut.LutSetting;
+import com.fongmi.android.tv.medialut.LutSetting;
 import com.fongmi.android.tv.mpvconf.MpvConfigStore;
 import com.fongmi.android.tv.setting.LyricsSetting;
 import com.fongmi.android.tv.ui.custom.FlagSelectionListener;
@@ -483,7 +483,7 @@ private boolean runtimeSourceOnly;
         Episode episode = getEpisode();
         if (episode == null) return;
         String trace = manager.getPlaybackTraceId();
-        if (com.fongmi.android.tv.player.PlaybackTrace.NONE.equals(trace) || TextUtils.equals(beforeTrace, trace)
+        if (com.fongmi.android.tv.trace.PlaybackTrace.NONE.equals(trace) || TextUtils.equals(beforeTrace, trace)
                 || !DanmakuApi.canAutoSearch(result.getDanmaku())) return;
         AutoDanmakuToken token = new AutoDanmakuToken(service(), manager, result, getHistoryKey(), episode,
                 getEpisodePlayFlag(getFlag(), episode), mHistory.getVodName());
@@ -506,7 +506,7 @@ private boolean runtimeSourceOnly;
         String beforeTrace = token.trace;
         if (TextUtils.equals(beforeTrace, token.manager.getPlaybackTraceId())) {
             if (mAutoDanmakuCall != null && !mAutoDanmakuCall.canRetry()) return;
-            beforeTrace = com.fongmi.android.tv.player.PlaybackTrace.NONE;
+            beforeTrace = com.fongmi.android.tv.trace.PlaybackTrace.NONE;
         }
         invalidateAutoDanmaku();
         searchAutoDanmaku(token.result, token.manager, beforeTrace);
@@ -3910,7 +3910,7 @@ private boolean runtimeSourceOnly;
     }
 
     private void searchShortDramaDanmaku(Episode episode, List<Danmaku> siteDanmakus) {
-        searchAutoDanmaku(mAppliedPlayerResult, player(), com.fongmi.android.tv.player.PlaybackTrace.NONE);
+        searchAutoDanmaku(mAppliedPlayerResult, player(), com.fongmi.android.tv.trace.PlaybackTrace.NONE);
     }
 
     private Episode getEpisodeByIndex(int index) {
@@ -9414,7 +9414,7 @@ private boolean runtimeSourceOnly;
 
     @Override
     public String getSeekSession() {
-        return service() == null ? com.fongmi.android.tv.player.PlaybackTrace.NONE : player().getPlaybackTraceId();
+        return service() == null ? com.fongmi.android.tv.trace.PlaybackTrace.NONE : player().getPlaybackTraceId();
     }
 
     @Override

@@ -108,8 +108,8 @@ import com.fongmi.android.tv.playback.HistoryResumePayload;
 import com.fongmi.android.tv.playback.origin.OriginHistoryPlayback;
 import com.fongmi.android.tv.playback.PlaybackOrientation;
 import com.fongmi.android.tv.playback.SubtitleRestoreCoordinator;
-import com.fongmi.android.tv.player.IntroSkipKinds;
-import com.fongmi.android.tv.player.IntroSkipPlayback;
+import com.fongmi.android.tv.introskip.IntroSkipKinds;
+import com.fongmi.android.tv.introskip.IntroSkipPlayback;
 import com.fongmi.android.tv.player.PlaybackAutoContext;
 import com.fongmi.android.tv.player.PlaybackExperimentPolicy;
 import com.fongmi.android.tv.player.PlaybackResourceClassifier;
@@ -117,9 +117,9 @@ import com.fongmi.android.tv.player.PlayerHelper;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
 import com.fongmi.android.tv.player.engine.PlaySpec;
-import com.fongmi.android.tv.player.lut.LutPreset;
-import com.fongmi.android.tv.player.lut.LutSetting;
-import com.fongmi.android.tv.player.lut.LutStore;
+import com.fongmi.android.tv.medialut.LutPreset;
+import com.fongmi.android.tv.medialut.LutSetting;
+import com.fongmi.android.tv.medialut.LutStore;
 import com.fongmi.android.tv.service.AiAdDetectionService;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.service.PersonalRecommendationService;
@@ -247,7 +247,7 @@ import androidx.core.graphics.Insets;
 import androidx.palette.graphics.Palette;
 import com.fongmi.android.tv.player.karaoke.KaraokeController;
 import com.fongmi.android.tv.player.karaoke.KaraokePitchTrackGenerator;
-import com.fongmi.android.tv.player.karaoke.KaraokeResult;
+import com.fongmi.android.tv.karaokescore.KaraokeResult;
 import com.fongmi.android.tv.player.karaoke.KaraokeTrackRepository;
 import com.fongmi.android.tv.player.lyrics.AudioPlaylistStore;
 import com.fongmi.android.tv.player.lyrics.LyricsController;
@@ -508,7 +508,7 @@ private int mAudioBackgroundRandomNonce;
         Episode episode = getEpisode();
         if (episode == null) return;
         String trace = manager.getPlaybackTraceId();
-        if (com.fongmi.android.tv.player.PlaybackTrace.NONE.equals(trace) || TextUtils.equals(beforeTrace, trace)
+        if (com.fongmi.android.tv.trace.PlaybackTrace.NONE.equals(trace) || TextUtils.equals(beforeTrace, trace)
                 || !DanmakuApi.canAutoSearch(result.getDanmaku())) return;
         AutoDanmakuToken token = new AutoDanmakuToken(service(), manager, result, getHistoryKey(), episode,
                 getEpisodePlayFlag(getFlag(), episode), mHistory.getVodName());
@@ -540,7 +540,7 @@ private int mAudioBackgroundRandomNonce;
         String beforeTrace = token.trace;
         if (TextUtils.equals(beforeTrace, token.manager.getPlaybackTraceId())) {
             if (mAutoDanmakuCall != null && !mAutoDanmakuCall.canRetry()) return;
-            beforeTrace = com.fongmi.android.tv.player.PlaybackTrace.NONE;
+            beforeTrace = com.fongmi.android.tv.trace.PlaybackTrace.NONE;
         }
         invalidateAutoDanmaku();
         searchAutoDanmaku(token.result, token.manager, beforeTrace);
@@ -3308,7 +3308,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void searchShortDramaDanmaku(Episode episode, List<Danmaku> siteDanmakus) {
-        searchAutoDanmaku(mAppliedPlayerResult, player(), com.fongmi.android.tv.player.PlaybackTrace.NONE);
+        searchAutoDanmaku(mAppliedPlayerResult, player(), com.fongmi.android.tv.trace.PlaybackTrace.NONE);
     }
 
     private Episode getEpisodeByIndex(int index) {

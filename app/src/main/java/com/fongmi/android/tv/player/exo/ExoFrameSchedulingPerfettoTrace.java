@@ -3,7 +3,7 @@ package com.fongmi.android.tv.player.exo;
 import android.os.Build;
 import android.os.Trace;
 
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 /** Low-overhead Perfetto markers for one frame scheduling playback session. */
 final class ExoFrameSchedulingPerfettoTrace {

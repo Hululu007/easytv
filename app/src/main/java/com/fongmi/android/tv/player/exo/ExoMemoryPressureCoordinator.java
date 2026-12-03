@@ -3,7 +3,7 @@ package com.fongmi.android.tv.player.exo;
 import com.fongmi.android.tv.player.PlaybackAutoContext;
 import com.fongmi.android.tv.player.PlaybackAutoContextStore;
 import com.fongmi.android.tv.player.PlaybackMemoryCoordinator;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;

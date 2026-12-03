@@ -3,7 +3,7 @@ package com.fongmi.android.tv.player.exo;
 import androidx.media3.common.ColorInfo;
 import androidx.media3.common.Format;
 
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 import java.util.Locale;
 

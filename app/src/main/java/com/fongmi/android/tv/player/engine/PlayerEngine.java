@@ -14,8 +14,8 @@ import com.fongmi.android.tv.bean.Track;
 import com.fongmi.android.tv.player.AudioPlaybackDiagnostics;
 import com.fongmi.android.tv.player.PlaybackRoute;
 import com.fongmi.android.tv.player.PlaybackResourceClassifier;
-import com.fongmi.android.tv.player.PlaybackTrace;
-import com.fongmi.android.tv.player.lut.MpvLutShader;
+import com.fongmi.android.tv.trace.PlaybackTrace;
+import com.fongmi.android.tv.medialut.MpvLutShader;
 
 import java.util.Collections;
 import java.util.List;

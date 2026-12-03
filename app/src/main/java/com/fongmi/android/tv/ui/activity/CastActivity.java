@@ -497,7 +497,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
     @Override
     public String getSeekSession() {
-        return service() == null ? com.fongmi.android.tv.player.PlaybackTrace.NONE : player().getPlaybackTraceId();
+        return service() == null ? com.fongmi.android.tv.trace.PlaybackTrace.NONE : player().getPlaybackTraceId();
     }
 
     @Override

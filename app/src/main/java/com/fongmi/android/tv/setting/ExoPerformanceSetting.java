@@ -7,7 +7,7 @@ import androidx.media3.common.C;
 import com.fongmi.android.tv.player.PlaybackAutoContext;
 import com.fongmi.android.tv.player.PlaybackAutoContextStore;
 import com.fongmi.android.tv.player.PlaybackSystemConditionMonitor;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 import com.fongmi.android.tv.player.exo.ExoNetworkProtectionPolicy;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Prefers;

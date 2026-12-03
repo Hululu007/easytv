@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 import com.fongmi.android.tv.utils.KeyUtil;
 
 public class CustomKeyDownVod extends GestureDetector.SimpleOnGestureListener {

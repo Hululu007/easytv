@@ -1,5 +1,10 @@
 package com.fongmi.android.tv.player.karaoke;
 
+import com.fongmi.android.tv.karaokescore.KaraokeScoreSnapshot;
+import com.fongmi.android.tv.karaokescore.KaraokeTrack;
+import com.fongmi.android.tv.karaokescore.KaraokeNote;
+import com.fongmi.android.tv.karaokescore.KaraokePitch;
+
 public class KaraokeScorer {
 
     private static final double PERFECT_TOLERANCE_SEMITONES = 0.38;

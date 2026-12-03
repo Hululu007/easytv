@@ -9,6 +9,11 @@ import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.Task;
 
 import java.util.List;
+import com.fongmi.android.tv.karaokescore.KaraokeResult;
+import com.fongmi.android.tv.karaokescore.KaraokeScoreSnapshot;
+import com.fongmi.android.tv.karaokescore.KaraokeTrack;
+import com.fongmi.android.tv.karaokescore.KaraokePitchSample;
+import com.fongmi.android.tv.karaokescore.KaraokeStatus;
 
 public class KaraokeController implements KaraokeMicRecorder.Listener {
 

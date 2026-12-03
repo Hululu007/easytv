@@ -1359,7 +1359,7 @@ public class LiveActivityTv extends PlaybackActivity implements GroupAdapterTv.O
 
     @Override
     public String getSeekSession() {
-        return service() == null ? com.fongmi.android.tv.player.PlaybackTrace.NONE : player().getPlaybackTraceId();
+        return service() == null ? com.fongmi.android.tv.trace.PlaybackTrace.NONE : player().getPlaybackTraceId();
     }
 
     @Override

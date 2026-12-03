@@ -5,6 +5,9 @@ import com.fongmi.android.tv.player.lyrics.LyricsParser;
 import com.fongmi.android.tv.player.lyrics.LyricsWord;
 
 import java.util.List;
+import com.fongmi.android.tv.karaokescore.KaraokeScoreSnapshot;
+import com.fongmi.android.tv.karaokescore.KaraokePitch;
+import com.fongmi.android.tv.karaokescore.KaraokePitchSample;
 
 public class KaraokeFreeSingScorer {
 

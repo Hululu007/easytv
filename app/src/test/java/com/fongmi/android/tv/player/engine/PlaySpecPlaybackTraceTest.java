@@ -2,7 +2,7 @@ package com.fongmi.android.tv.player.engine;
 
 import com.fongmi.android.tv.player.PlaybackRoute;
 import com.fongmi.android.tv.player.PlaybackRouteRegistry;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 import org.junit.Test;
 

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 /** Bounded, privacy-safe inputs shared by decision logs and runtime telemetry. */
 public final class PlaybackTelemetry {

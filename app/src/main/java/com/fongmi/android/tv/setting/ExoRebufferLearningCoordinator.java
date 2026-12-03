@@ -1,7 +1,7 @@
 package com.fongmi.android.tv.setting;
 
 import com.fongmi.android.tv.player.PlaybackNetworkIdentityPolicy;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;

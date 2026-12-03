@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 import static com.github.catvod.crawler.diagnostics.DiagnosticEvent.Status.*;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 /** Per-engine evidence. Contexts are immutable and may safely outlive the current media. */
 public final class PlaybackDiagnosticCollector {

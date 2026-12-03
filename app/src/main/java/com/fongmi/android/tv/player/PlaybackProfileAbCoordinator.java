@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.player;
 
 import com.fongmi.android.tv.setting.PlaybackProfileAbSetting;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 /** Session-isolated collector that commits one bounded comparison sample. */
 public final class PlaybackProfileAbCoordinator {

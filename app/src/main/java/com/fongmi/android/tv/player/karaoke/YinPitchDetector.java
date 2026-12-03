@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.player.karaoke;
 
 import java.util.Arrays;
+import com.fongmi.android.tv.karaokescore.KaraokePitchSample;
 
 public class YinPitchDetector {
 

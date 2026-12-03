@@ -17,6 +17,7 @@ import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.core.AppContext;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.fongmi.android.tv.karaokescore.KaraokePitchSample;
 
 public class KaraokeMicRecorder {
 

@@ -2,6 +2,7 @@ package com.fongmi.android.tv.player;
 
 import java.util.EnumMap;
 import java.util.Map;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 /** Session-safe, rate-limited publisher for runtime facts, decision events and end summaries. */
 public final class PlaybackTelemetryCoordinator {

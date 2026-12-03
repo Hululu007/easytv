@@ -8,7 +8,7 @@ import android.os.Looper;
 import android.view.KeyEvent;
 
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.player.PlaybackTrace;
+import com.fongmi.android.tv.trace.PlaybackTrace;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

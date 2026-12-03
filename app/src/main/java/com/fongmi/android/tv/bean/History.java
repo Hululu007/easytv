@@ -17,7 +17,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.core.RefreshHooks;
 import com.fongmi.android.tv.following.FollowingStore;
 import com.fongmi.android.tv.bean.VideoAspectMode;
 import com.fongmi.android.tv.playback.PlaybackProgressWriter;
@@ -50,7 +50,7 @@ public class History implements Diffable<History>, HistoryView {
     private static final long HISTORY_REFRESH_DEBOUNCE = 500;
     /** 线路内核表用独立 Gson：历史记录在无 App 上下文的单元测试里也会被构造。 */
     private static final Gson KERNEL_JSON = new Gson();
-    private static final Runnable HISTORY_REFRESH = RefreshEvent::history;
+    private static final Runnable HISTORY_REFRESH = RefreshHooks::history;
     private static final long NEAR_END_MIN_MS = TimeUnit.SECONDS.toMillis(5);
     private static final long NEAR_END_MAX_MS = TimeUnit.SECONDS.toMillis(30);
     private static final long ENDING_MIN_PLAYED_MS = TimeUnit.MINUTES.toMillis(1);

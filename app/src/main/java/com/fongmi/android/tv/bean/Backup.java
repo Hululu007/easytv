@@ -14,8 +14,7 @@ import com.fongmi.android.tv.api.config.HlsRuleConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.event.ConfigEvent;
-import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.core.RefreshHooks;
 import com.fongmi.android.tv.following.Following;
 import com.fongmi.android.tv.following.FollowingBackupCodec;
 import com.fongmi.android.tv.following.FollowingDatabase;
@@ -172,16 +171,16 @@ public class Backup {
         if (options.isConfig() || options.isSpider() || options.isWebHome() || options.isLoginState()) BaseLoader.get().clear();
         if (options.isConfig() || options.isSpider() || options.isWebHome() || options.isLoginState()) reloadConfig();
         if (options.isWebHome()) refreshWebHomeExtensions();
-        if (options.isKeep()) RefreshEvent.keep();
-        if (options.isHistory()) RefreshEvent.history();
-        RefreshEvent.home();
+        if (options.isKeep()) RefreshHooks.keep();
+        if (options.isHistory()) RefreshHooks.history();
+        RefreshHooks.home();
     }
 
     private void reloadConfig() {
         VodConfig.get().clear("sync-restore").init().load();
         LiveConfig.get().clear().init().load();
         WallConfig.get().initPreservingSelection().load();
-        ConfigEvent.common();
+        RefreshHooks.configCommon();
     }
 
     private Map<Integer, Integer> restoreConfig() {

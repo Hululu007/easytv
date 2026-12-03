@@ -176,6 +176,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public java.util.concurrent.Future<?> submit(Runnable task) { return com.fongmi.android.tv.utils.Task.submit(task); }
         });
         // cache 模块的 12 条出边收口（ADR-0043）：11 处 App.post 走 ThreadingHooks，
+        com.fongmi.android.tv.core.RefreshHooks.install(new com.fongmi.android.tv.core.RefreshHooks.Impl() {
+            @Override public void keep() { com.fongmi.android.tv.event.RefreshEvent.keep(); }
+            @Override public void history() { com.fongmi.android.tv.event.RefreshEvent.history(); }
+            @Override public void home() { com.fongmi.android.tv.event.RefreshEvent.home(); }
+            @Override public void configCommon() { com.fongmi.android.tv.event.ConfigEvent.common(); }
+        });
         // 其余 8 个能力调用走这里。实现在此注册，cache 只依赖 :core。
         com.fongmi.android.tv.core.CacheHooks.install(new com.fongmi.android.tv.core.CacheHooks.Impl() {
             @Override public boolean isUpdating() { return com.fongmi.android.tv.Updater.isDownloading(); }

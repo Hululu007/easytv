@@ -18,8 +18,8 @@
  "metric_counter": "regex-v1",
  "totals": {
   "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
-  "java_files_max": 2701,
-  "java_lines_max": 578170,
+  "java_files_max": 2702,
+  "java_lines_max": 578240,
   "main_java_lines_max": 404360,
   "_main_note": "ADR-0026：阶段 5 的回收目标是 main_java_lines <= 360,000（当前 414,624，需减 54,624 / 13.2%）。全仓 java_lines 含 test 146,384 与 androidTest 9,182，把它们算进回收目标等于要求删测试换数字。java_lines_max 只保留为「不得增长」的回归护栏。"
  },
@@ -151,7 +151,7 @@
  ],
  "deps": {
   "_note": "52 pairs -> <=20 (stage 2) -> 0. ui_to_player_files 36 -> 0。T8-16：player -> ui 归零后摘除 player<->ui 这一对（23 -> 22），ui_to_player_files 49 -> 47。",
-  "bidirectional_pairs_max": 16,
+  "bidirectional_pairs_max": 15,
   "ui_to_player_files_max": 27,
   "bidirectional_pairs": [
    [
@@ -209,10 +209,6 @@
    [
     "player",
     "server"
-   ],
-   [
-    "bean",
-    "event"
    ],
    [
     "node",

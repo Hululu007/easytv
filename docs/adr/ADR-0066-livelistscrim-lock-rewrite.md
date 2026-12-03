@@ -230,3 +230,80 @@ instrumented test），不是本轮的收敛工作。
 
 这与 ADR-0064 §9.4 记录的 `HistoryStore` 门面是同一个陷阱：
 **指标按文件计数，把依赖从 A 挪到 B 不改变总数。**
+
+---
+
+## 第四批：Robolectric Activity 场景实测（失败，证据如下）
+
+上一批把 `LiveListScrimWiringTest` 的用例 1/2 判为「启动成本与风险高」而跳过，
+那是**推断**。本批实际写了探针测试尝试：
+
+```java
+@RunWith(RobolectricTestRunner.class)
+public class LiveListScrimActivityProbeTest {
+    @Test
+    public void probe() {
+        ActivityController<LiveActivityPhone> c =
+                Robolectric.buildActivity(LiveActivityPhone.class);
+        LiveActivityPhone activity = c.setup().get();
+        assertTrue(activity != null);
+    }
+}
+```
+
+**编译期就撞了两道墙：**
+
+1. `import androidx.test.core.app.ApplicationProvider;` → `错误: 程序包androidx.test.core.app不存在`
+   （`androidx.test` 不在 test classpath，先删掉该 import 重试）
+
+2. 去掉后能编译，`setup()` 运行时抛：
+
+```
+android.view.InflateException: Binary XML file line #44: Binary XML file line #21:
+You must supply a layout_width attribute.
+Caused by: java.lang.UnsupportedOperationException: Binary XML file line #21:
+You must supply a layout_width attribute.
+    at android.content.res.TypedArray.getLayoutDimension(TypedArray.java:779)
+    at android.view.ViewGroup$LayoutParams.setBaseAttributes(ViewGroup.java:7757)
+```
+
+**根因：`LiveActivityPhone` 的布局依赖自定义 ViewGroup 属性**（`autosize` 一类），
+Robolectric 的 inflater 不认这些属性，膨胀到一半就抛 `InflateException`。
+
+**结论：用例 1/2 的 Activity 场景路径在本仓库不可行**——不是「成本高」，是
+「Robolectric 无法 inflate 这两个 Activity 的布局」。探针已删除。
+
+### 用例 7 的复核
+
+```java
+assertTrue(preview.contains(
+        "case LIVE_LIST_SCRIM_OPACITY -> R.string.theme_editor_slot_live_list_scrim_opacity;"));
+```
+
+目标是 `ThemePreviewView.OpacityRow.render()` 里的 switch 分支。`render()` 是包内方法
+但需要构造 `ThemeTokens`（解析后的整套主题令牌），且它输出的是**百分比字符串**
+（`Math.round(opacity * 100) + "%"`），不是 `R.string` 本身。
+
+要观察这个分支，得构造完整 `ThemeTokens` 再读 `OpacityRow` 的文本控件——
+`ThemeTokens` 的构造依赖主题解析链路。而它锁的 `R.string` 映射，**用例 8
+（三语字符串存在性断言）已经覆盖**。
+
+**用例 7 可改（删掉 switch 断言，保留 `ThemeEditor.Slot.LIVE_LIST_SCRIM_OPACITY`
+的编译期引用），但用例 1/2 不可改。**
+
+### 最终判断：`LiveListScrimWiringTest` 无法归零
+
+| 用例 | 状态 |
+|---|---|
+| 1 Leanback Activity 装配 | ❌ Robolectric 无法 inflate |
+| 2 手机 Activity 装配 | ❌ 同上 |
+| 3 XML drawable 纯黑 | ✅ 可改 |
+| 4 validator 常量 | ✅ 可改 |
+| 5 ThemeController 方法 | ✅ 可改 |
+| 6 ThemeProfile 字段 | ✅ 可改 |
+| 7 编辑器/预览槽位 | ⚠️ 可改（但会丢失 switch 映射断言） |
+| 8 三语 strings | ✅ 可改 |
+
+**1/2 不可改 → 文件仍计入 → 改了不降指标 → 本批不动。**
+
+`source_text_locks` 实质下限仍是 **265**。

@@ -99,3 +99,49 @@ bash gradlew :app:testArm64_v8aDebugUnitTest --rerun-tasks                  # �
 bash scripts/arch/metrics.sh   # locks 264→262, lock_cases 1890→1888
 bash scripts/arch/guard.sh     # GUARD OK
 ```
+
+---
+
+## 第三批：47 个候选的全量分类（不再有可改写项）
+
+对修正后的 47 个「仅 1 个源码用例」候选做完整分类：
+
+| 类别 | 数量 | 代表 | 为什么不可行为化 |
+|---|---:|---|---|
+| 分支 / switch / 实现链 | 12 | `FlagMergeEpisodesTest` 的 `if (items == getEpisodes()) return;` + `IdentityHashMap` | 实现方式，结果可相同 |
+| private 字段声明 | 6 | `LoaderNamespaceSlotTest` 的 `private transient String namespace;` | 行为化需 `private`→`public` |
+| 实现调用链 | 6 | `SearchExecutorRecoveryTest` 的 `searchExecutor = Task.newSearchExecutor(...)` | 同上 |
+| View / 渲染细节 | 1 | `AiConfigPromptLayoutTest` 的 `@+id/groupRulePrompt` | 需真实渲染 |
+| 装配断言 | 1 | `DanmakuSearchIntentTest` 的 `searchIntent.getResultKeyword()` | 需 Activity |
+| 其它（19 个抽样核对） | 19 | `ClassParcelableSourceTest` 的 `createTypedArrayList` / `HistoryDaoTest` 的 SQL / `LabRunnerProcessCompatTest` 的 `process.exitValue()` / `NodeRuntimeServingTest` 的 `serviceAlive()` / `VideoActivityDanmakuNullSafetyTest` 的 `episode == null ?` 分支 | 均为实现细节 |
+
+**47 个里没有第二个符合 ADR-0068/0069 的三种可改形态**：
+
+1. 断言靶子在 public 面上（`LiveListScrimTest` / `PlaybackMenuScrimTest`）
+2. 纯负面断言（`TmdbSourceCredentialContractTest`）
+3. 整文件单用例 + 目标是 public 方法（`ChannelUserAgentTest` / `SettingTmdbEpisodeFileSizeTest`）
+
+## `source_text_locks` 的最终下限：262
+
+| 批次 | 提交 | 降幅 |
+|---|---|---:|
+| 1 | `1e4b635` `LiveListScrimTest` | −1 |
+| 2 | `ceed732` `PlaybackMenuScrimTest` | −1 |
+| 3 | `03fccb0` `TmdbSourceCredentialContractTest` | −1 |
+| 4 | `3068dd6` `ChannelUserAgentTest` + `SettingTmdbEpisodeFileSizeTest` | −2 |
+| **合计** | | **267 → 262（−5）** |
+
+`lock_cases`：1,905 → 1,888（−17，全程未回升）。
+
+### 剩下的 262 个为什么动不了
+
+它们是**「行为测试覆盖不到的实现契约」集合**。三类：
+
+| 类型 | 例子 | 需要的基建 |
+|---|---|---|
+| 装配断言（谁调了什么） | `LiveListScrimWiringTest` 的 2 个 Activity 用例 | instrumented test 或能 inflate 的 Robolectric |
+| 实现规范（禁反射 / 必须用 token / 不得写死尺寸） | `ThemeBinderFocusRingTest` | 静态分析（detekt/lint 自定义规则），不是单测 |
+| 私有实现细节（字段名、switch 分支、调用顺序） | 上表 47 个中的 41 个 | 需放宽生产可见性——比源码断言更糟 |
+
+**结论：再降 `source_text_locks` 的前提是引入新的验证手段（instrumented test 或
+自定义 lint 规则），而不是改现有的单元测试。**

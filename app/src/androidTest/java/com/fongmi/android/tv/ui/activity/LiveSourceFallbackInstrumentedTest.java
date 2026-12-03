@@ -102,8 +102,42 @@ public class LiveSourceFallbackInstrumentedTest {
         }
     }
 
-    private static void waitForService(ActivityScenario<LiveActivityTv> scenario) throws Exception {
-        long deadline = SystemClock.uptimeMillis() + 15_000;
+    /**
+     * 原文锁 {@code LiveActivitySourceFallbackSourceTest#selectingCurrentSourceKeepsRenderedGroupsUntilParseCompletes}
+     * 断言的是「没有一行 {@code if (item.isSelected()) item.getGroups().clear();}」。
+     * 行为等价物：选中**当前已渲染**的源时，它的分组在 parse 完成前后都不得被清空。
+     */
+    @Test
+    public void selectingTheCurrentSourceKeepsItsRenderedGroups() throws Exception {
+        List<Live> originalLives = new ArrayList<>(LiveConfig.get().getLives());
+        Live originalHome = LiveConfig.get().getHome();
+        try (PlaylistServer server = new PlaylistServer()) {
+            Live first = new Live("instrumented-current", server.url());
+            Live second = new Live("instrumented-other", server.url());
+            setCustomLives(List.of(first, second), first);
+            Context context = ApplicationProvider.getApplicationContext();
+            Intent intent = new Intent(context, LiveActivityTv.class)
+                    .putExtra("empty", false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try (ActivityScenario<LiveActivityTv> scenario = ActivityScenario.launch(intent)) {
+                waitForService(scenario);
+                waitUntil(() -> !first.getGroups().isEmpty(), 15_000);
+                int groupsBefore = first.getGroups().size();
+
+                // 重新选中当前源：分组不得被清空（清空会让抽屉在 parse 期间闪空）。
+                scenario.onActivity(activity -> activity.setLive(first));
+
+                assertEquals("re-selecting the already-rendered source must not clear its groups",
+                        groupsBefore, first.getGroups().size());
+                waitUntil(() -> !first.getGroups().isEmpty(), 15_000);
+                assertEquals("groups must still be there once parsing settles",
+                        groupsBefore, first.getGroups().size());
+            } finally {
+                restore(originalLives, originalHome, LiveSetting.isSourceFallback());
+            }
+        }
+    }
+
+    private static void waitForService(ActivityScenario<LiveActivityTv> scenario) throws Exception {        long deadline = SystemClock.uptimeMillis() + 15_000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean ready = new AtomicBoolean(false);
             scenario.onActivity(activity -> ready.set(activity.isServiceReady()));

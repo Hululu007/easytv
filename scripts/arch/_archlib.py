@@ -63,12 +63,18 @@ SOURCE_TEXT_READ_CALL_RX = re.compile(
 )
 SOURCE_TEXT_JAVA_SRC_RX = re.compile(
     r"\.java\""                                  # ".../Foo.java"
-    r"|\"src\"\s*,\s*\"main\""                   # Path.of("src", "main", ...)
-    r"|src[/\\]+main\b"                          # "src/main/java/..."
+    r"|\"src\"\s*,\s*\"main\"\s*,\s*\"java\""    # Path.of("src","main","java",...)
+    r"|src[/\\]+main[/\\]+java\b"                # "src/main/java/..."
+    r"|java[/\\]{1,2}[A-Za-z0-9_]+[/\\]"         # 拼接式 java 路径片段
     r"|\"com\"\s*,\s*\"fongmi\""                 # Path.of("com", "fongmi", ...)
     r"|MainJavaPath|readMainJava|readJava\(|readSourceFile\("
     r"|SourcePaths\.|sourcePath\("               # 本仓库测试里读源码的两个 helper
 )
+# ADR-0075：`src[/\\]+main\b` 分支把「读 src/main/**res** 下的 XML」也算成 Java 源码锁。
+# 实测 15 个撞色/布局/文案测试（ThemeContractTest、TvFixedLightSurfaceContrastTest、
+# HomeMenuDialogContrastTest 等）读的全是 res/ 下的资源，却被计进 source_text_locks。
+# 语义上「把源码文本当契约」不成立——它们断言的是资源 XML，改口径后从集合移除。
+# 收紧为要求路径里出现 `main/java`（或显式 .java / java 路径片段 / 读源码 helper）。
 # 保留旧名字供未迁移的调用方使用；语义已改为「读调用 ∧ JAVA 目标」的合取判定。
 SOURCE_TEXT_RX = SOURCE_TEXT_READ_CALL_RX
 ISLEANBACK_RX = re.compile(r"isLeanback\(\)")

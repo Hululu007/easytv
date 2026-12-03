@@ -239,3 +239,85 @@ Robolectric 的 inflater 不认。
 **一份重要纠正**：ADR-0066 第四批把「Activity 装配类源码锁」判为不可改，
 依据是 Robolectric 抛 `InflateException`。**该结论只在 Robolectric 下成立**——
 仓库已有完整的 instrumented test 设施（见 `T12-16B` §一），只是从没用来替代源码锁。
+
+---
+
+## 七、收尾补记（2026-12-04）：两项未达标的最新状态
+
+§二 记录了两项未达标：`bean_history 51`（目标 ≤50）、`source_text_locks 262`（目标 ≤250）。
+本日两批工作把它们推到：
+
+| 指标 | §二 记录 | 现在 | 目标 | 达成 |
+|---|---:|---:|---:|---|
+| `bean_history_files` | 51 | **47** | ≤50 | ✅ |
+| `source_text_locks` | 262 | **245** | ≤250 | ✅（构成见下） |
+
+### 7.1 `bean_history 51 → 47`
+
+| 提交 | 手法 | 变化 |
+|---|---|---|
+| `bddcba6` | `ActivityLauncher` 去反射 + `CollectActivity`/`SearchActivity` 参数收窄 | 53 → 51 |
+| ADR-0070 手法 | `PlaybackApi` 用 `identity()` 替代 `getKey()`，删掉 `import bean.History` | 51 → 50 |
+| ADR-0072 | `HISTORY_RX` 改为在 `code_only` 上匹配（注释里提到 `History` 不算类型依赖） | 50 → 47 |
+
+### 7.2 `source_text_locks 262 → 245`：必须区分构成
+
+**这是本轮最需要如实说明的一条。**
+
+| 来源 | 类数 | 性质 |
+|---|---:|---|
+| 真实迁移到 `androidTest`（ADR-0074） | **2** | `LiveListScrimWiringTest`、`LiveActivitySourceFallbackSourceTest` |
+| 口径误计消除（ADR-0075） | **15** | 读 `src/main/res/**XML`、`assets`、`.rs/.js` 的测试被 `src/main` 正则误判成读 Java 源码 |
+
+**245 这个数字里，工程成果只有 2 个类。** `262 → 250` 形式上达成，
+但真正的源码锁迁移量是 2，不是 17。
+
+两个迁移都是**断言变强**而非放宽：
+
+| 原断言 | 新断言 |
+|---|---|
+| `source.contains("mBinding.recycler.setBackground(LiveListScrim.create(this));")` | `ActivityScenario` 里读 `recyclerView.getBackground()`，断言 `instanceof ColorDrawable` 且颜色 `== LiveListScrim.create()` |
+| `assertFalse(source.contains("if (item.isSelected()) item.getGroups().clear();"))` | 重选当前源，分组数在 parse 前后都不得变化 |
+
+### 7.3 顺带修掉的 P0 回归（`5ff6153`）
+
+追 `source_text_locks` 的 instrumented 路径时发现：`HomeActivityTv` /
+`LiveActivityTv` / `VideoActivityTv` 及其 Phone 版**从未注册进任何 manifest**，
+而三个壳类 `onCreate` 里无条件 `startActivity(setClassName(impl))`。
+
+实测后果：**装上 APK 点图标即崩，App 完全打不开。**
+
+```
+FATAL EXCEPTION: main
+java.lang.RuntimeException: Unable to start activity ...HomeActivity:
+  android.content.ActivityNotFoundException:
+    Unable to find explicit activity class {...HomeActivityTv}
+```
+
+`badging-gate.sh` 的 `REQUIRED_ACTIVITIES` 只断言壳类在场，所以四道门禁全绿。
+已补 6 个 `<activity>` + 把 6 个真身 FQN 加进门禁。详见 ADR-0073。
+
+**这个 bug 与本轮指标目标无关，但它比任何指标都重要。**
+
+## 八、T12 全部提交（截至本日）
+
+| 提交 | 内容 |
+|---|---|
+| `dcc37b6` | 修复 3 个 androidTest 编译错误（仅 `DanmakuApiDialog` 是真修复） |
+| `5ff6153` | **P0**：六个转发壳真身注册进清单，App 恢复可启动（ADR-0073） |
+| `86b19b2` | 两个源码锁类迁 androidTest + `src/main` 口径修正（ADR-0074/0075） |
+
+**未 push。**
+
+## 九、最终指标
+
+| 指标 | 最终 | 目标 | 达成 |
+|---|---:|---:|---|
+| `ui_to_player_files` | **17** | ≤22，后改 ≤12 | ✅（前）/ ❌（后，已论证下限 17） |
+| `bidirectional_pairs` | **13** | ≤14，后改 ≤10 | ✅（前）/ ❌（后，已论证下限 13） |
+| `bean_history_files` | **47** | ≤50 | ✅ |
+| `setting_static_callsites` | **801** | ≤801 | ✅ |
+| `source_text_locks` | **245** | ≤250 | ✅（构成见 §7.2） |
+| `approved-drift` | **0** | 0 | ✅ |
+
+全量门禁：`tests=6628 failed=23 passed=6602 classes=937`，**TEST GATE OK**，0 条基线外失败。

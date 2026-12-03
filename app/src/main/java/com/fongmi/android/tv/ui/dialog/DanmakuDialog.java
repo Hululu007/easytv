@@ -17,7 +17,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.databinding.DialogDanmakuBinding;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.danmakuapi.DanmakuPlayer;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.ui.adapter.DanmakuAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -28,7 +28,7 @@ public final class DanmakuDialog extends BaseBottomSheetDialog implements Danmak
 
     private final DanmakuAdapter adapter;
     private DialogDanmakuBinding binding;
-    private PlayerManager player;
+    private DanmakuPlayer player;
     private String siteKey;
     private String vodId;
     private String rawTitle;
@@ -49,7 +49,7 @@ public final class DanmakuDialog extends BaseBottomSheetDialog implements Danmak
         this.adapter = new DanmakuAdapter(this);
     }
 
-    public DanmakuDialog player(PlayerManager player) {
+    public DanmakuDialog player(DanmakuPlayer player) {
         this.player = player;
         return this;
     }

@@ -14,7 +14,7 @@ import com.fongmi.android.tv.databinding.DialogDanmakuSettingTvBinding;
 import com.fongmi.android.tv.databinding.ViewDanmakuAppearanceTvBinding;
 import com.fongmi.android.tv.databinding.ViewDanmakuTimingTvBinding;
 import androidx.viewbinding.ViewBinding;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.danmakuapi.DanmakuPlayer;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.button.MaterialButton;
@@ -35,10 +35,10 @@ final class DanmakuSettingPanel {
     private final android.widget.TextView tabAppearance;
     private final android.widget.TextView tabTiming;
     private final android.view.View reset;
-    private final PlayerManager player;
+    private final DanmakuPlayer player;
     private int currentTab;
 
-    DanmakuSettingPanel(ViewBinding binding, PlayerManager player) {
+    DanmakuSettingPanel(ViewBinding binding, DanmakuPlayer player) {
         this.binding = binding;
         this.player = player;
         // 两个子布局也按形态拆过，binding.appearance / binding.timing 的具体类型不同；

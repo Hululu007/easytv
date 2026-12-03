@@ -156,7 +156,8 @@ import com.fongmi.android.tv.trace.PlaybackTrace;
  * {@code ui} 里 0 个使用者——「建了但没人接」的抽象不构成交付。
  * {@code ui} 对播放器的依赖改用「搬类」解决（见 {@code T11-0}）。
  */
-public class PlayerManager implements ParseCallback {
+public class PlayerManager implements ParseCallback, com.fongmi.android.tv.danmakuapi.DanmakuPlayer,
+        com.fongmi.android.tv.medialut.LutPlayer {
 
     public static final String RELOAD_LUT_WARMUP = "__webhtv_lut_warmup_reload__";
     static final int FALLBACK_NONE = 0;

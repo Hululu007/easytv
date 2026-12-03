@@ -42,7 +42,7 @@ import com.fongmi.android.tv.api.DanmakuApi;
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.bean.DanmakuMatchCache;
 import com.fongmi.android.tv.bean.DanmakuTitle;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.danmakuapi.DanmakuPlayer;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.title.MediaTitleLearningStore;
@@ -80,7 +80,7 @@ public final class DanmakuSearchInputDialog extends DialogFragment implements Ca
     private CustomRecyclerView recycler;
     private CircularProgressIndicator progress;
     private TextView empty;
-    private PlayerManager player;
+    private DanmakuPlayer player;
     private volatile Call activeCall;
     private boolean selected;
     private boolean restoreParent;
@@ -102,7 +102,7 @@ public final class DanmakuSearchInputDialog extends DialogFragment implements Ca
         this.groups = new LinkedHashMap<>();
     }
 
-    public DanmakuSearchInputDialog player(PlayerManager player) {
+    public DanmakuSearchInputDialog player(DanmakuPlayer player) {
         this.player = player;
         return this;
     }
@@ -211,7 +211,7 @@ public final class DanmakuSearchInputDialog extends DialogFragment implements Ca
         edit.setHint(R.string.search_keyword);
         edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT | InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE);
         edit.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        CharSequence title = player == null || player.getMetadata() == null ? "" : player.getMetadata().title;
+        CharSequence title = player == null ? "" : player.metadataText(false);
         edit.setText(title == null ? "" : title);
         if (edit.getText() != null) edit.setSelection(edit.getText().length());
         return edit;
@@ -384,13 +384,11 @@ public final class DanmakuSearchInputDialog extends DialogFragment implements Ca
     }
 
     private String getEpisode() {
-        CharSequence episode = player == null || player.getMetadata() == null ? "" : player.getMetadata().artist;
-        return episode == null ? "" : episode.toString().trim();
+        return player == null ? "" : player.metadataText(true).trim();
     }
 
     private String getTitle() {
-        CharSequence title = player == null || player.getMetadata() == null ? "" : player.getMetadata().title;
-        return title == null ? "" : title.toString().trim();
+        return player == null ? "" : player.metadataText(false).trim();
     }
 
     private String getKeyword() {
@@ -460,9 +458,7 @@ public final class DanmakuSearchInputDialog extends DialogFragment implements Ca
     }
 
     private String getSelectedDanmakuUrl() {
-        if (player == null || player.getDanmakus() == null) return "";
-        for (Danmaku item : player.getDanmakus()) if (item != null && item.isSelected()) return item.getUrl();
-        return "";
+        return player == null ? "" : player.selectedDanmakuUrl();
     }
 
     private String chooseInitialSource() {

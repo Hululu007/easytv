@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.medialut.LutPlayer;
 import com.fongmi.android.tv.medialut.LutPreset;
 import com.fongmi.android.tv.medialut.LutSetting;
 import com.fongmi.android.tv.medialut.LutStore;
@@ -40,7 +40,7 @@ public class LutQuickPanel extends FrameLayout {
     private final List<MaterialTextView> chips = new ArrayList<>();
     private final PanelAdapter adapter;
     private final View panel;
-    private PlayerManager player;
+    private LutPlayer player;
     private PlayerView playerView;
     private Runnable refresh;
     private ImportCallback importCallback;
@@ -59,13 +59,13 @@ public class LutQuickPanel extends FrameLayout {
         addView(panel);
     }
 
-    public void toggle(PlayerManager player, PlayerView playerView, Runnable refresh, ImportCallback importCallback) {
+    public void toggle(LutPlayer player, PlayerView playerView, Runnable refresh, ImportCallback importCallback) {
         bind(player, playerView, refresh, importCallback);
         if (getVisibility() == VISIBLE) hide();
         else show();
     }
 
-    public void bind(PlayerManager player, PlayerView playerView, Runnable refresh, ImportCallback importCallback) {
+    public void bind(LutPlayer player, PlayerView playerView, Runnable refresh, ImportCallback importCallback) {
         this.player = player;
         this.playerView = playerView;
         this.refresh = refresh;
@@ -103,7 +103,7 @@ public class LutQuickPanel extends FrameLayout {
         refreshChipTextColors();
     }
 
-    public void selectImported(LutPreset preset, PlayerManager player, PlayerView playerView, Runnable refresh) {
+    public void selectImported(LutPreset preset, LutPlayer player, PlayerView playerView, Runnable refresh) {
         favoriteOnly = false;
         bind(player, playerView, refresh, importCallback);
         setVisibility(VISIBLE);

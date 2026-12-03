@@ -23,7 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.medialut.LutPlayer;
 import com.fongmi.android.tv.medialut.LutPreset;
 import com.fongmi.android.tv.medialut.LutSetting;
 import com.fongmi.android.tv.medialut.LutStore;
@@ -55,7 +55,7 @@ public class LutPanelDialog extends BaseBottomSheetDialog {
     private MaterialTextView empty;
     private RecyclerView recycler;
     private PanelAdapter adapter;
-    private PlayerManager player;
+    private LutPlayer player;
     private boolean favoriteOnly;
     private String lastClickId;
     private long lastClickTime;
@@ -64,7 +64,7 @@ public class LutPanelDialog extends BaseBottomSheetDialog {
         return new LutPanelDialog();
     }
 
-    public LutPanelDialog player(PlayerManager player) {
+    public LutPanelDialog player(LutPlayer player) {
         this.player = player;
         return this;
     }

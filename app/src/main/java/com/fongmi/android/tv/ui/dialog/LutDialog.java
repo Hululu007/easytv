@@ -8,7 +8,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.medialut.LutPlayer;
 import com.fongmi.android.tv.medialut.LutPreset;
 import com.fongmi.android.tv.medialut.LutSetting;
 import com.fongmi.android.tv.medialut.LutStore;
@@ -23,11 +23,11 @@ public class LutDialog {
         show(fragment.requireContext(), fragment.getChildFragmentManager(), null, callback);
     }
 
-    public static void show(FragmentActivity activity, PlayerManager player, Runnable callback) {
+    public static void show(FragmentActivity activity, LutPlayer player, Runnable callback) {
         show(activity, activity.getSupportFragmentManager(), player, callback);
     }
 
-    private static void show(Context context, FragmentManager manager, PlayerManager player, Runnable callback) {
+    private static void show(Context context, FragmentManager manager, LutPlayer player, Runnable callback) {
         List<LutPreset> presets = LutStore.refreshPresets();
         ChoiceDialog.showSingle(manager, titleText(context, player, presets), labels(context, presets), checkedIndex(presets), strengthText(context), () -> {
             LutSetting.putStrength(nextStrength());
@@ -45,7 +45,7 @@ public class LutDialog {
         });
     }
 
-    private static void applyChange(PlayerManager player, Runnable callback) {
+    private static void applyChange(LutPlayer player, Runnable callback) {
         if (player != null) player.applyLut(true);
         if (callback != null) callback.run();
     }
@@ -70,7 +70,7 @@ public class LutDialog {
         return 0;
     }
 
-    private static String titleText(Context context, PlayerManager player, List<LutPreset> presets) {
+    private static String titleText(Context context, LutPlayer player, List<LutPreset> presets) {
         String title = context.getString(R.string.lut_title_value, context.getString(R.string.player_lut), LutSetting.getSummary());
         String message = messageText(context, player, presets);
         return TextUtils.isEmpty(message) ? title : title + "\n" + message;
@@ -80,7 +80,7 @@ public class LutDialog {
         return context.getString(R.string.lut_strength_value, LutSetting.getStrength());
     }
 
-    private static String messageText(Context context, PlayerManager player, List<LutPreset> presets) {
+    private static String messageText(Context context, LutPlayer player, List<LutPreset> presets) {
         StringBuilder builder = new StringBuilder();
         if (player != null && !TextUtils.isEmpty(player.getLutUnavailableReason())) builder.append(player.getLutUnavailableReason());
         if (presets.isEmpty()) {

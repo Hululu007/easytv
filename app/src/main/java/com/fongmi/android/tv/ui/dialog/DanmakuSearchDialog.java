@@ -42,7 +42,7 @@ import com.fongmi.android.tv.api.DanmakuApi;
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.bean.DanmakuMatchCache;
 import com.fongmi.android.tv.bean.DanmakuTitle;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.danmakuapi.DanmakuPlayer;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.MediaTitleLearningExample;
 import com.fongmi.android.tv.title.MediaTitleLearningStore;
@@ -82,7 +82,7 @@ public final class DanmakuSearchDialog extends DialogFragment implements Callbac
     private CircularProgressIndicator progress;
     private TextView empty;
     private CharSequence keyword;
-    private PlayerManager player;
+    private DanmakuPlayer player;
     private volatile Call activeCall;
     private boolean autoSearch;
     private boolean hideKeyword;
@@ -106,7 +106,7 @@ public final class DanmakuSearchDialog extends DialogFragment implements Callbac
         this.sourceViews = new ArrayList<>();
     }
 
-    public DanmakuSearchDialog player(PlayerManager player) {
+    public DanmakuSearchDialog player(DanmakuPlayer player) {
         this.player = player;
         return this;
     }
@@ -423,11 +423,11 @@ public final class DanmakuSearchDialog extends DialogFragment implements Callbac
     }
 
     private CharSequence getTitle() {
-        return player == null || player.getMetadata() == null || player.getMetadata().title == null ? "" : player.getMetadata().title;
+        return player == null ? "" : player.metadataText(false);
     }
 
     private CharSequence getEpisode() {
-        return player == null || player.getMetadata() == null || player.getMetadata().artist == null ? "" : player.getMetadata().artist;
+        return player == null ? "" : player.metadataText(true);
     }
 
     private void showProgress() {
@@ -486,9 +486,7 @@ public final class DanmakuSearchDialog extends DialogFragment implements Callbac
     }
 
     private String getSelectedDanmakuUrl() {
-        if (player == null || player.getDanmakus() == null) return "";
-        for (Danmaku item : player.getDanmakus()) if (item != null && item.isSelected()) return item.getUrl();
-        return "";
+        return player == null ? "" : player.selectedDanmakuUrl();
     }
 
     private void buildGroups(List<Danmaku> items) {

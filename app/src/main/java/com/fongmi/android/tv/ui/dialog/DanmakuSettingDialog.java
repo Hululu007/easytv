@@ -25,7 +25,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogDanmakuSettingPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogDanmakuSettingTvBinding;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.danmakuapi.DanmakuPlayer;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.device.DeviceModePolicy;
@@ -34,14 +34,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public final class DanmakuSettingDialog {
 
-    private PlayerManager player;
+    private DanmakuPlayer player;
     private boolean restoreParent;
 
     public static DanmakuSettingDialog create() {
         return new DanmakuSettingDialog();
     }
 
-    public DanmakuSettingDialog player(PlayerManager player) {
+    public DanmakuSettingDialog player(DanmakuPlayer player) {
         this.player = player;
         return this;
     }
@@ -72,10 +72,10 @@ public final class DanmakuSettingDialog {
     public static final class BottomSheet extends BaseBottomSheetDialog {
 
         private ViewBinding binding;
-        private final PlayerManager player;
+        private final DanmakuPlayer player;
         private final boolean restoreParent;
 
-        BottomSheet(PlayerManager player, boolean restoreParent) {
+        BottomSheet(DanmakuPlayer player, boolean restoreParent) {
             this.player = player;
             this.restoreParent = restoreParent;
         }
@@ -162,10 +162,10 @@ public final class DanmakuSettingDialog {
     public static final class SideSheet extends AppCompatDialogFragment {
 
         private ViewBinding binding;
-        private final PlayerManager player;
+        private final DanmakuPlayer player;
         private final boolean restoreParent;
 
-        SideSheet(PlayerManager player, boolean restoreParent) {
+        SideSheet(DanmakuPlayer player, boolean restoreParent) {
             this.player = player;
             this.restoreParent = restoreParent;
         }
@@ -229,7 +229,7 @@ public final class DanmakuSettingDialog {
         }
     }
 
-    private static void restoreParent(Fragment fragment, PlayerManager player, boolean restoreParent) {
+    private static void restoreParent(Fragment fragment, DanmakuPlayer player, boolean restoreParent) {
         FragmentActivity activity = fragment.getActivity();
         if (!restoreParent || activity == null || activity.isFinishing()) return;
         DanmakuDialog.create().player(player).show(activity);

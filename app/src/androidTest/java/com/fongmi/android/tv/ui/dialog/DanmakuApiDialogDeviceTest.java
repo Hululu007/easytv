@@ -20,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.theme.TmdbScrimHostActivity;
+import com.fongmi.android.tv.ui.dialog.phone.DanmakuApiDialogPhone;
 import com.fongmi.android.tv.ui.fragment.SettingDanmakuFragment;
 
 import org.junit.After;
@@ -40,7 +41,7 @@ public class DanmakuApiDialogDeviceTest {
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private ActivityScenario<TmdbScrimHostActivity> scenario;
     private SettingDanmakuFragment settings;
-    private DanmakuApiDialog fragment;
+    private DanmakuApiDialogPhone fragment;
     private AlertDialog dialog;
     private EditText input;
     private ClipboardManager clipboard;
@@ -189,9 +190,9 @@ public class DanmakuApiDialogDeviceTest {
     }
 
     private void openDialog() {
-        DanmakuApiDialog.show(settings);
+        DanmakuApiDialogPhone.show(settings);
         settings.getChildFragmentManager().executePendingTransactions();
-        fragment = (DanmakuApiDialog) settings.getChildFragmentManager().getFragments().get(0);
+        fragment = (DanmakuApiDialogPhone) settings.getChildFragmentManager().getFragments().get(0);
         dialog = (AlertDialog) fragment.requireDialog();
         input = dialog.findViewById(R.id.text);
         assertNotNull(input);

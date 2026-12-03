@@ -259,3 +259,212 @@ LiveSourceFallbackInstrumentedTest.java:58: 错误: 找不到符号
 - ❌ `LiveListScrimWiringTest` 的迁移**未做**（探针文件已删除，工作树干净）
 
 **`source_text_locks` 保持 262。** 迁移的前置条件是先修复 `androidTest` 源集。
+
+---
+
+## 九、修复 `androidTest` 编译 + 壳架构的硬阻断（2026-12-03 追加）
+
+### 9.1 三个编译错误已全部修复
+
+| 错误 | 根因 | 修法 |
+|---|---|---|
+| `DanmakuApiDialogDeviceTest:43 找不到符号 类 DanmakuApiDialog` | `DanmakuApiDialog` 已拆成 `DanmakuApiDialogPhone`/`Tv` 两版 | 改用 `DanmakuApiDialogPhone` + 加 import |
+| `OriginIsolationPlaybackTest:431 找不到符号 方法 onItemClick(Episode)` | 变量静态类型是 `Activity`，强转成**壳** `VideoActivity` 后调不到 | 强转目标改成 `VideoActivityTv` |
+| `LiveSourceFallbackInstrumentedTest:58 找不到符号 方法 setLive(Live)` | `ActivityScenario<LiveActivity>` 拿到的是**壳**，`setLive` 只在 `LiveActivityTv` | 直接 launch `LiveActivityTv`，并传 `putExtra("empty", false)` |
+
+**`app/src/androidTest` 现在编译通过**（`compileArm64_v8aDebugAndroidTestJavaWithJavac` BUILD SUCCESSFUL）。
+
+### 9.2 但 `LiveListScrimWiringTest` 的迁移仍不可行——壳架构硬冲突
+
+写了 `LiveListScrimInstrumentedTest` 尝试在真机上验证「`LiveActivityTv` 的 recycler 背景是 `ColorDrawable`」，
+连续撞了三道墙：
+
+**第一道：`ActivityScenario.launch(LiveActivityTv.class)`**
+
+```
+RuntimeException: Unable to resolve activity for: Intent {
+  act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER]
+  cmp=com.hjdhnx.android.easytv.test/com.fongmi.android.tv.ui.activity.LiveActivityTv }
+```
+
+`ActivityScenario.launch(Class)` 要求 Activity 在 **androidTest APK 的 manifest** 里。
+
+**第二道：`startActivitySync(LiveActivityTv)`**
+
+```
+RuntimeException: Unable to resolve activity for: Intent {
+  flg=0x14000000 cmp=com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.LiveActivityTv }
+```
+
+`LiveActivityTv` **不在主 manifest 里**——只有壳 `LiveActivity` 在
+（`AndroidManifest.xml:481`）。
+
+**第三道：启动壳 + 从 `ActivityLifecycleMonitorRegistry` 抓实现**
+
+```java
+// 壳的实现（LiveActivity.java）
+private void dispatchToImpl() {
+    String impl = DeviceModePolicy.current().isTv() ? TV_IMPL : PHONE_IMPL;
+    startActivity(new Intent(getIntent()).setClassName(this, impl));
+    finish();
+}
+```
+
+壳 `startActivity(impl)` 这一步在 instrumented 环境里抛：
+
+```
+android.content.ActivityNotFoundException: Unable to find explicit activity class
+  {com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.LiveActivityTv};
+  have you declared this activity in your AndroidManifest.xml,
+  or does your intent not match its declared <intent-filter>?
+```
+
+### 9.3 为什么这是硬冲突
+
+`LiveActivity` / `VideoActivity` 是 **Activity 转发壳**（`dispatchToImpl()` → `startActivity(impl)` → `finish()`）。
+这个设计**依赖 impl 类在 manifest 里注册**才能 `startActivity`——但 impl 显然**不在** manifest 里
+（否则壳就没有存在的必要）。
+
+**核实结果：`LiveActivityTv` / `LiveActivityPhone` 在任何 manifest 里都没有注册。**
+
+```
+$ grep -n "LiveActivity" app/src/main/AndroidManifest.xml
+481:            android:name=".ui.activity.LiveActivity"        ← 只有壳
+
+$ grep -rn "LiveActivityTv|VideoActivityTv" app/src/*/AndroidManifest.xml
+（无输出）
+
+$ grep -c "activity-alias" app/src/main/AndroidManifest.xml
+4          ← 都是 launcher 入口别名，不指向 impl
+```
+
+而壳的 `onCreate` 是**无条件**调用：
+
+```java
+@Override
+protected void onCreate(@Nullable Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    dispatchToImpl();          // → startActivity(impl) + finish()
+}
+```
+
+**即：在 Android TV 设备上打开直播页，壳会 `startActivity(LiveActivityTv)`，
+而该类未在 manifest 注册 → `ActivityNotFoundException`。**
+
+### ⚠️ 这是一个疑似既有 bug，但本批不修
+
+模拟器上的 instrumented 测试已经复现了这个异常：
+
+```
+android.content.ActivityNotFoundException: Unable to find explicit activity class
+  {com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.LiveActivityTv};
+  have you declared this activity in your AndroidManifest.xml
+```
+
+**已排除构建期注入**：
+
+```
+$ grep -c "LiveActivityTv"     app/build/intermediates/merged_manifest/arm64_v8aDebug/processArm64_v8aDebugMainManifest/AndroidManifest.xml
+0
+
+$ grep -o 'android:name="[^"]*LiveActivity[^"]*"' <同一个 merged manifest>
+android:name="com.fongmi.android.tv.ui.activity.LiveActivity"      ← 只有壳
+
+$ grep -c "tools:node" app/src/main/AndroidManifest.xml
+4      ← 全部是 provider（autosize / CAOC / androidx-startup），与 impl 无关
+
+$ ls app/src/*/AndroidManifest.xml
+app/src/debug/AndroidManifest.xml
+app/src/main/AndroidManifest.xml        ← 没有 leanback/mobile 专属 manifest
+```
+
+**merged manifest 里确实只有壳，没有 impl。**
+
+### 结论：这是一个**产品级既有 bug**
+
+`LiveActivity.onCreate` 无条件 `dispatchToImpl()` → `startActivity(LiveActivityTv)`，
+而该类未注册 → **在 Android TV 设备上打开直播页会 `ActivityNotFoundException`**。
+
+同一个模式也存在于 `VideoActivity`（`TV_IMPL`/`PHONE_IMPL` 同样未注册）。
+
+**本批不修**，原因：
+1. 修 manifest 是独立任务（要加 4 个 `<activity>` 条目，且要逐个核对
+   `configChanges`/`launchMode`/`exported`/`screenOrientation` 是否与壳一致）；
+2. 需要 `badging-gate.sh` + 双 ABI assemble 验证；
+3. 这个 bug 与本轮「耦合收敛」目标无关，属于**发现的既有缺陷**。
+
+**建议单独立项**：`docs/tasks/` 下新建「Activity 转发壳 impl 未注册」任务，
+优先级高于本轮任何指标——**直播页打不开是功能性故障**。
+
+### 9.4 对 `source_text_locks` 的影响
+
+`LiveListScrimWiringTest` 的 7 个用例**仍无法迁移**：
+
+| 用例 | 阻塞 |
+|---|---|
+| 1/2 Activity 装配 | **壳架构 + manifest 未注册 impl**，instrumented 起不来 |
+| 3 XML drawable | 可迁（`getDrawable` + `instanceof`） |
+| 4/5/6 常量/方法/字段 | 可改（直接访问 public 成员） |
+| 7 编辑器 switch | 可改（渲染 `ThemePreviewView`） |
+| 8 三语 strings | 可迁（`@Config` qualifiers） |
+
+**3/4/5/6/7/8 六个可改，但 1/2 不可改 → 文件仍计入 → 改了不降指标。**
+
+### 9.5 本批交付
+
+| 项 | 状态 |
+|---|---|
+| `androidTest` 三个编译错误 | ✅ **全部修好，源集恢复可编译** |
+| `LiveListScrimWiringTest` 迁移 | ❌ 壳架构阻断（三道墙，逐条附异常） |
+| 探针文件 | 已删除，工作树干净 |
+
+**`source_text_locks` 保持 262。**
+
+### 9.6 下一步
+
+1. **先核实壳转发在真机上如何工作**——若 impl 真不在 manifest，那是个既有 bug；
+   若有 alias/merge，则测试可以用同样的入口启动；
+2. 若无法启动，则类型 A 的迁移**永久不可行**，`source_text_locks` 的下限要重新评估
+   （可能真的就是 262，除非把 Activity 装配断言换成别的验证方式）。
+
+---
+
+## 十、三个「修复」的实际成色（诚实记录）
+
+§9.1 说「三个编译错误已全部修复」。**实测后必须区分：只有一个是真修复。**
+
+| 文件 | 改动 | 编译 | 实跑 |
+|---|---|---|---|
+| `DanmakuApiDialogDeviceTest` | 改用 `DanmakuApiDialogPhone` + import | ✅ | ✅ **3/3 通过** |
+| `LiveSourceFallbackInstrumentedTest` | `ActivityScenario<LiveActivity>` → `<LiveActivityTv>` + `putExtra("empty", false)` | ✅ | ❌ **2/2 失败** |
+| `OriginIsolationPlaybackTest` | 强转 `VideoActivity` → `VideoActivityTv` | ✅ | 未跑（同样依赖未注册的 impl） |
+
+### 两个失败的实际异常
+
+```
+java.lang.RuntimeException: Unable to resolve activity for: Intent {
+  flg=0x10000000 cmp=com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.LiveActivityTv (has extras) }
+at androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:405)
+at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+```
+
+**和我写的 `LiveListScrimInstrumentedTest` 撞的是同一个墙。**
+
+### 正确的判断
+
+**`setLive` / `onItemClick` 那两处不是「修复」，只是把编译期的「找不到符号」
+换成了运行期的「找不到 Activity」。** 根因是 §9.3 记录的产品级 bug：
+`LiveActivityTv` / `VideoActivityTv` 未在 manifest 注册。
+
+**在 manifest 修好之前，这两个 instrumented 测试无法运行**——
+它们从 `5de82946` 之后就一直是这样（从未跑过，所以没人发现）。
+
+### 结论
+
+| 项 | 状态 |
+|---|---|
+| `androidTest` 源集可编译 | ✅（三个错误都消除了编译阻碍） |
+| `androidTest` 源集可运行 | ❌ **2/3 的类跑不起来**（依赖未注册的 impl Activity） |
+| `source_text_locks` | 262（迁移仍被阻断） |
+
+**`androidTest` 恢复「可编译」是本批唯一真实的成果；「可运行」还需要先修 manifest。**

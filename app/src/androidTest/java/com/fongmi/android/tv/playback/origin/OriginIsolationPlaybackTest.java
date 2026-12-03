@@ -38,6 +38,7 @@ import com.fongmi.android.tv.node.NodeRuntime;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.api.TmdbSitePolicy;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
+import com.fongmi.android.tv.ui.activity.VideoActivityTv;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.TmdbDetailActivity;
 import com.github.catvod.Proxy;
@@ -428,7 +429,7 @@ public class OriginIsolationPlaybackTest extends junit.framework.TestCase {
             invokeVideo("onRefresh");
             assertVideoRejection("retry");
             Object retryEpisodeKey = videoField("mPlaybackEpisodeKey");
-            ((VideoActivity) activity).onItemClick(flag.getEpisodes().get(0));
+            ((VideoActivityTv) activity).onItemClick(flag.getEpisodes().get(0));
             assertFalse("episode callback must really enter getPlayer for the other episode, not reuse the retry error",
                     Objects.equals(retryEpisodeKey, videoField("mPlaybackEpisodeKey")));
             assertVideoRejection("episode");

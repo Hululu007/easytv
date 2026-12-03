@@ -50,8 +50,8 @@ public class LiveSourceFallbackInstrumentedTest {
             Live last = new Live("instrumented-last", server.url());
             setCustomLives(List.of(first, middle, last), first);
             Context context = ApplicationProvider.getApplicationContext();
-            Intent intent = new Intent(context, LiveActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try (ActivityScenario<LiveActivity> scenario = ActivityScenario.launch(intent)) {
+            Intent intent = new Intent(context, LiveActivityTv.class).putExtra("empty", false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try (ActivityScenario<LiveActivityTv> scenario = ActivityScenario.launch(intent)) {
                 waitForService(scenario);
                 waitUntil(() -> !first.getGroups().isEmpty(), 15_000);
 
@@ -83,8 +83,8 @@ public class LiveSourceFallbackInstrumentedTest {
             Live last = new Live("instrumented-last", server.url());
             setCustomLives(List.of(first, invalid, nextValid, last), first);
             Context context = ApplicationProvider.getApplicationContext();
-            Intent intent = new Intent(context, LiveActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try (ActivityScenario<LiveActivity> scenario = ActivityScenario.launch(intent)) {
+            Intent intent = new Intent(context, LiveActivityTv.class).putExtra("empty", false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try (ActivityScenario<LiveActivityTv> scenario = ActivityScenario.launch(intent)) {
                 waitForService(scenario);
                 waitUntil(() -> !first.getGroups().isEmpty(), 15_000);
 
@@ -102,7 +102,7 @@ public class LiveSourceFallbackInstrumentedTest {
         }
     }
 
-    private static void waitForService(ActivityScenario<LiveActivity> scenario) throws Exception {
+    private static void waitForService(ActivityScenario<LiveActivityTv> scenario) throws Exception {
         long deadline = SystemClock.uptimeMillis() + 15_000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean ready = new AtomicBoolean(false);

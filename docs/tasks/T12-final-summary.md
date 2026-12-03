@@ -9,12 +9,12 @@
 |---|---:|---:|---:|---:|---|---:|
 | `ui_to_player_files` | 47 | 17 | **17** | ≤22 | ✅ | 0 |
 | `bidirectional_pairs` | 17 | 13 | **13** | ≤14 | ✅ | 0 |
-| `bean_history_files` | 57 | 55 | **53** | ≤50 | ❌ | **−2** |
+| `bean_history_files` | 57 | 55 | **51** | ≤50 | ❌ | **−4** |
 | `setting_static_callsites` | 801 | 801 | **801** | ≤801 | ✅ | 0 |
-| `source_text_locks` | 267 | 267 | **265** | ≤250 | ❌ | **−2** |
+| `source_text_locks` | 267 | 267 | **262** | ≤250 | ❌ | **−5** |
 | `approved-drift` | 0 | 0 | **0** | 0 | ✅ | 0 |
 
-**四项达成，两项未达。**
+**四项达成，两项未达（差距已从 3/15 收到 1/12）。**
 
 ### 起点修正
 
@@ -27,7 +27,7 @@ T12 开工实测已是 `17 / 13 / 55`——前两轮（ADR-0054～0063，T11 共
 
 ## 二、两项未达成的完整证据链
 
-### 2.1 `bean_history_files 55 → 53`（目标 ≤50，差 3）
+### 2.1 `bean_history_files 55 → 51`（目标 ≤50，差 1）
 
 **本轮取得的 2 个下降：**
 
@@ -35,6 +35,7 @@ T12 开工实测已是 `17 / 13 / 55`——前两轮（ADR-0054～0063，T11 共
 |---|---|---|
 | `PlaybackRecord` | 7 处 `History` 参数改 `HistoryView`；`getKey()` → `identity()`；`HistoryView` 补 `getSpeed()` / `hasUserSpeed()` | `4935cb7` |
 | `ViewingReportGenerator` | `HistoryView` 补 4 个只读 getter（`getTypeName`/`getArea`/`getActor`/`getDirector`）；`ViewingReportCache` 加 `historySnapshot()` 包装；泛型改 `List<? extends HistoryView>` | `7d1a5b8` |
+| `ActivityLauncher` + `CollectActivity` + `SearchActivity` | 去掉 `Class.forName` 反射改直调；`HistoryResumePayload.encode` 与 `TmdbSeasonProgressStore.isEligible` 收窄；`HistoryView` 补 `getWallPic` | `bddcba6` |
 
 **3 类阻断（逐条 javac / 结构证据）：**
 
@@ -104,7 +105,7 @@ public class HistoryAdapterPhone extends BaseDiffAdapter<History, HistoryAdapter
 **只要「从 DAO 取历史实体」与「写回历史」这两件事存在，就必然有一批文件 import `bean.History`。**
 53 是这两件事在当前代码结构下的实际投影面。
 
-### 2.2 `source_text_locks 267 → 265`（目标 ≤250，差 15）
+### 2.2 `source_text_locks 267 → 262`（目标 ≤250，差 12）
 
 **5 批尝试的完整账：**
 

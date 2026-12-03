@@ -45,7 +45,7 @@ public final class PlaybackRuntime {
     static History currentHistoryFor(@Nullable String historyKey) {
         History history = currentHistory();
         if (history == null) return null;
-        if (!TextUtils.isEmpty(historyKey) && !TextUtils.equals(history.getKey(), historyKey)) return null;
+        if (!TextUtils.isEmpty(historyKey) && !TextUtils.equals(history.identity(), historyKey)) return null;
         return history;
     }
 
@@ -87,7 +87,7 @@ public final class PlaybackRuntime {
 
     public record PlaybackIdentity(String vodName, String lineName, String episodeName) {}
 
-    static synchronized String ensureSession(History history) {
+    static synchronized String ensureSession(com.fongmi.android.tv.bean.HistoryView history) {
         String signature = signature(history);
         if (TextUtils.isEmpty(sessionId) || !TextUtils.equals(sessionSignature, signature)) {
             sessionId = UUID.randomUUID().toString();
@@ -105,9 +105,9 @@ public final class PlaybackRuntime {
         sessionSignature = null;
     }
 
-    private static String signature(History history) {
+    private static String signature(com.fongmi.android.tv.bean.HistoryView history) {
         if (history == null) return "";
-        return safe(history.getKey()) + '\n' + safe(history.getVodFlag()) + '\n' + safe(history.getVodRemarks());
+        return safe(history.identity()) + '\n' + safe(history.getVodFlag()) + '\n' + safe(history.getVodRemarks());
     }
 
     private static String safe(String value) {

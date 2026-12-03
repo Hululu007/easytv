@@ -5,7 +5,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.api.config.VodConfig;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.core.setting.SettingSource;
@@ -30,10 +30,10 @@ public final class PlaybackApi {
     @Nullable
     public static PlaybackRecord current(String callerSiteKey) {
         if (TextUtils.isEmpty(callerSiteKey) || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return null;
-        History history = PlaybackRuntime.currentHistory();
+        HistoryView history = PlaybackRuntime.currentHistory();
         if (!PlaybackRecord.canCreate(history)) return null;
         if (!TextUtils.equals(callerSiteKey, history.getSiteKey())) return null;
-        PlayerManager player = PlaybackRuntime.playerFor(history.getKey());
+        PlayerManager player = PlaybackRuntime.playerFor(history.identity());
         String sessionId = PlaybackRuntime.ensureSession(history);
         return PlaybackRecord.from(history, player, null, sessionId).copyFor(PlaybackFieldPolicy.apiSafe());
     }
@@ -60,7 +60,7 @@ public final class PlaybackApi {
     public static List<PlaybackRecord> history(String siteKey, int limit) {
         if (TextUtils.isEmpty(siteKey) || SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false)) return Collections.emptyList();
         int effective = effectiveHistoryLimit(limit);
-        List<History> rows;
+        List<? extends HistoryView> rows;
         try {
             rows = AppDatabase.get().getHistoryDao()
                     .findBySiteKey(VodConfig.getCid(), siteKey + AppDatabase.SYMBOL, effective);
@@ -77,7 +77,7 @@ public final class PlaybackApi {
         }
         if (rows == null || rows.isEmpty()) return Collections.emptyList();
         List<PlaybackRecord> records = new ArrayList<>(rows.size());
-        for (History history : rows) {
+        for (HistoryView history : rows) {
             try {
                 if (!PlaybackRecord.canCreate(history)) continue;
                 // player 传 null：这些记录不在播放中，没有实时位置可读，

@@ -46,16 +46,24 @@ public class TmdbSourceCredentialContractTest {
         cacheRoundTrip("c16-t4-" + System.nanoTime(), "t4-cache", t4Raw);
     }
 
+    /**
+     * 持久化模型不得把凭据落成字段。原实现读四份源码做文本断言；这里改为反射查
+     * **声明字段名**——比文本匹配更精确（文本会误命中注释与无关字符串，也会漏掉
+     * 用常量间接命名的字段）。
+     */
     @Test
-    public void credentialFieldIsAbsentFromPersistedDetailModels() throws Exception {
-        for (String path : new String[]{
-                "src/main/java/com/fongmi/android/tv/bean/Vod.java",
-                "src/main/java/com/fongmi/android/tv/bean/Result.java",
-                "src/main/java/com/fongmi/android/tv/bean/TmdbSourcePayload.java",
-                "src/main/java/com/fongmi/android/tv/utils/VodDetailCache.java"
-        }) {
-            String source = Files.readString(Path.of(path));
-            assertFalse(path, source.contains(TmdbSourceCredentialIngress.ROOT_FIELD));
+    public void credentialFieldIsAbsentFromPersistedDetailModels() {
+        Class<?>[] models = {
+                com.fongmi.android.tv.bean.Vod.class,
+                Result.class,
+                TmdbSourcePayload.class,
+                VodDetailCache.class,
+        };
+        for (Class<?> model : models) {
+            for (java.lang.reflect.Field field : model.getDeclaredFields()) {
+                assertFalse(model.getName() + " must not persist the credential field",
+                        field.getName().equals(TmdbSourceCredentialIngress.ROOT_FIELD));
+            }
         }
     }
 

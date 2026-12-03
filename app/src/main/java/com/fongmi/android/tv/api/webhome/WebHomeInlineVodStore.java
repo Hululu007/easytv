@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.web;
+package com.fongmi.android.tv.api.webhome;
 
 import android.text.TextUtils;
 import com.fongmi.android.tv.App;
@@ -41,7 +41,7 @@ public class WebHomeInlineVodStore {
         return put(payload, resolver, null);
     }
 
-    static String put(JsonObject payload, Resolver resolver, Site originSite) {
+    public static String put(JsonObject payload, Resolver resolver, Site originSite) {
         Vod vod = App.gson().fromJson(payload, Vod.class);
         if (vod == null) vod = new Vod();
         String id = first(vod.getId(), Json.safeString(payload, "vodId"), Json.safeString(payload, "id"), "webhome-" + UUID.randomUUID());

@@ -43,8 +43,8 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.WebViewUtil;
-import com.fongmi.android.tv.web.ext.WebHomeExtension;
-import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
+import com.fongmi.android.tv.api.webhome.WebHomeExtension;
+import com.fongmi.android.tv.api.webhome.WebHomeExtensionRegistry;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.google.common.net.HttpHeaders;
 import com.google.gson.JsonObject;
@@ -183,7 +183,7 @@ public class HomeWebController {
         // import the web package (bean -> web was a bidirectional edge). See Backup's
         // onWebHomeRestored comment.
         com.fongmi.android.tv.bean.Backup.onWebHomeRestored(() -> {
-            com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry.get().clear();
+            com.fongmi.android.tv.api.webhome.WebHomeExtensionRegistry.get().clear();
             requestExtensionReload();
         });
     }

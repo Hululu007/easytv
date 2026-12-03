@@ -56,7 +56,7 @@ import com.fongmi.android.tv.utils.LoginStateSync;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.github.catvod.crawler.SpiderDebug;
-import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
+import com.fongmi.android.tv.api.webhome.WebHomeExtensionRegistry;
 import com.google.gson.JsonObject;
 
 public class SettingEnhanceFragment extends BaseFragment {

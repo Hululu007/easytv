@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.fongmi.android.tv.api.webhome.WebHomeExtensionRegistry;
 
 /**
  * 按配置标识读取站源清单，且<b>不触碰当前激活配置</b>。

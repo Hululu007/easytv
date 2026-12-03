@@ -5,7 +5,7 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
-import com.fongmi.android.tv.web.WebHomeInlineVodStore;
+import com.fongmi.android.tv.api.webhome.WebHomeInlineVodStore;
 
 /** Resolves the real site identity behind synthetic playback routes before applying TMDB rules. */
 public final class TmdbSitePolicy {

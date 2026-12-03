@@ -33,7 +33,7 @@ import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
-import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
+import com.fongmi.android.tv.api.webhome.WebHomeExtensionRegistry;
 import com.fongmi.android.tv.core.AppContext;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.bean.Header;

@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.web;
+package com.fongmi.android.tv.api.webhome;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;

@@ -188,7 +188,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
             @Override public boolean isApkPushActive() { return com.fongmi.android.tv.server.process.ApkUrlPush.isActive(); }
             @Override public java.util.Set<String> activePluginKeys() { return com.fongmi.android.tv.api.loader.BaseLoader.get().activePluginKeys(); }
             @Override public boolean clearWebHomeExtensions() {
-                com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry.get().clear();
+                com.fongmi.android.tv.api.webhome.WebHomeExtensionRegistry.get().clear();
                 return true;
             }
             @Override public boolean clearWebHomeRawCache() { return com.fongmi.android.tv.web.WebHomeRawAdapter.clearCache(); }

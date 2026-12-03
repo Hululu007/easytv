@@ -244,7 +244,7 @@ import com.fongmi.android.tv.medialut.LutStore;
 import com.fongmi.android.tv.plugin.PluginController;
 import com.fongmi.android.tv.plugin.PluginHostEvents;
 import com.fongmi.android.tv.plugin.PluginSurface;
-import com.fongmi.android.tv.web.WebHomeInlineVodStore;
+import com.fongmi.android.tv.api.webhome.WebHomeInlineVodStore;
 import com.fongmi.android.tv.device.DeviceModePolicy;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.button.MaterialButton;

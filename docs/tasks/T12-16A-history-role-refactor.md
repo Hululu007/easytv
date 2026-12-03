@@ -190,3 +190,141 @@ bash scripts/arch/test-gate.sh --rerun-tasks   # 动过 bean / event / ui 必须
 - `Backup` 的 JSON 格式红线相邻
 
 **这是一次独立重构，不是「再改几个文件」。** 本文件作为交接立项书。
+
+---
+
+## 八、步骤 4 实测：设计前提有误（2026-12-03 追加）
+
+本文件 §三 步骤 4 写的是：
+
+> 用命令对象替代 setter
+> ```java
+> HistoryCommands.setUserSpeed(historyKey, speed);
+> HistoryCommands.deleteDisplayItem(historyKey);
+> ```
+
+**实测两个方法的真实语义与此假设不符。**
+
+### `setUserSpeed` 是内存写，不是落库
+
+```java
+// bean/History.java:814
+public void setUserSpeed(float speed) {
+    this.speed = speed;
+    this.speedOverride = true;   // ← 只改 this 的两个字段，不碰 DAO
+}
+```
+
+调用方 `ControlDialogPhone.applySpeed`：
+
+```java
+if (history != null) history.setUserSpeed(player.getSpeed());
+```
+
+`history` 来自 `activity.inlineControlDialogHistory()`（`TmdbDetailActivity` 持有的**同一实例**）。
+后续这个 Activity 会读 `history.getScale()` / `history.hasUserSpeed()`。
+
+**若改成 `HistoryCommands.setUserSpeed(historyKey, speed)`（按 key 查库再改），
+改的是 DAO 返回的另一个实例——调用方手里那个不变，语义破坏。**
+
+要让命令对象等价，它必须**接受并修改调用方持有的那个实例**，也就是参数得是 `History`——
+那命令对象就没有存在意义了。
+
+### `deleteDisplayItem` 返回实体
+
+```java
+// bean/History.java:1307
+public History deleteDisplayItem() { return deleteRelated(Setting.isGlobalHistoryEnabled()); }
+```
+
+唯一调用方 `HomeActivityTv:1323`：
+
+```java
+mHistoryAdapter.remove(item.deleteDisplayItem());   // ← 返回值喂给 adapter.remove
+```
+
+返回值是 `History`（删除后的副本），必须保持实体类型。
+`HistoryCommands.deleteDisplayItem(key)` 若返回 `HistoryView`，`adapter.remove(...)` 就收不了。
+
+### 正确解法（若还要做）
+
+| 方法 | 可行路径 |
+|---|---|
+| `setUserSpeed` | **不迁移**。它是内存写，调用方必须持有实例。除非把「倍速」从 `History` 上剥离成独立的 `PlaybackSpeedState`（那是另一个重构） |
+| `deleteDisplayItem` | 可改成 `HistoryCommands.deleteDisplayItem(String key)` **返回 `void`**，并让 `adapter.remove(...)` 改签名收 `String key`。这要连锁改 `BaseDiffAdapter` 的调用方式——比预期大 |
+
+### 结论
+
+**步骤 4 的净收益 +1 估算不成立。** 本文件的目标状态（`bean_history ≤ 50`）
+需要另找路径——例如步骤 1（DAO 之上加 Repository）与步骤 2（`CastEvent` 载荷）
+组合，而不是依赖命令对象。
+
+---
+
+## 九、步骤 2 实测：`CastEvent` 载荷也不可收窄
+
+步骤 4 证伪后，尝试步骤 2（`CastEvent` 的 record 字段改 `HistoryView`）。
+
+### `VideoActivityTv.cast` 本身可以收窄
+
+```java
+public static void cast(Activity activity, History history) {
+    start(activity, history.getSiteKey(), history.getVodId(), history.getVodName(),
+          history.getVodPic(), null, false, true, (TmdbItem) null, history.getWallPic());
+}
+```
+
+只读 5 个成员（`getSiteKey` / `getVodId` / `getVodName` / `getVodPic` / `getWallPic`）——
+**全在 `HistoryView` 里**。`cast` 收窄本身没问题。
+
+### 但消费方的 `.save()` 是写操作
+
+```java
+// HomeActivityTv.java:1171
+VideoActivity.cast(this, event.history().save(VodConfig.getCid()));
+```
+
+```java
+// bean/History.java:1242
+public History save(int cid) {
+    return cid(cid).merge(true).save();     // ← 落库 + 返回实体
+}
+```
+
+`save(cid)` 既是**写操作**（`merge` + 落库），又**返回 `History`**（供 `cast` 用）。
+`CastEvent` 载荷若改成 `HistoryView`，这里两样都做不了。
+
+### 三个 `onCastEvent` 消费方
+
+| 文件 | 用法 |
+|---|---|
+| `HomeActivityTv:1169` | `event.history().save(VodConfig.getCid())` ← 写 + 返回实体 |
+| `VideoActivityPhone:8339` | （需核，但同为播放页） |
+| `VodFragment:541` | （需核） |
+
+只要有一个消费方要 `.save()`，`CastEvent` 的字段就必须是 `History`。
+
+## 十、四步方案的最终账
+
+| 步骤 | 状态 | 结论 |
+|---|---|---|
+| 1 DAO 之上加 Repository | 未做 | **零和**——Repository 自己占一个名额，只有调用方 ≥2 才有净收益 |
+| 2 `CastEvent` 载荷改 `HistoryView` | 实测证伪 | ❌ `HomeActivityTv` 的 `.save(cid)` 是写操作且返回 `History` |
+| 3 去掉 `ActivityLauncher` 反射 | **已完成**（`bddcba6`） | ✅ **−3 个文件**（`ActivityLauncher` / `CollectActivity` / `SearchActivity`） |
+| 4 用命令对象替代 setter | 实测证伪 | ❌ `setUserSpeed` 是内存写；`deleteDisplayItem` 返回实体 |
+
+**立项书估算的 +3~+4 净收益，实际只兑现了步骤 3 的 +3。**
+`bean_history_files` 从 53 降到 **51**，距 ≤50 差 1。
+
+### 差的那 1 个需要什么
+
+`History` 的**写面**必须先从实体上剥离：
+
+| 写方法 | 现状 | 要改的话 |
+|---|---|---|
+| `setUserSpeed(float)` | 内存写 `this.speed`/`this.speedOverride` | 倍速得变成独立的 `PlaybackSpeedState`（不在 `History` 上） |
+| `deleteDisplayItem()` | 落库 + 返回 `History` | 返回 `void`，调用方 `adapter.remove(...)` 改签名或改用 key 查找 |
+| `save(int cid)` | 落库 + 返回 `History` | 拆成 `save(cid): void` + `find(cid, key): History`，调用方两步走 |
+
+这三处横跨 `bean` / `ui` / `event`，且 `save` 的改动会波及 `CastEvent` 的三个消费方。
+**这是一次独立的「`History` 写面剥离」重构，不是本立项书的四步能覆盖的。**

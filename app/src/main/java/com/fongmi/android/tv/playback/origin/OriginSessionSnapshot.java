@@ -6,6 +6,7 @@ import android.os.ParcelFileDescriptor;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.github.catvod.utils.Path;
@@ -110,8 +111,8 @@ public final class OriginSessionSnapshot {
         if (config == null) return "missing";
         return digest(App.gson().toJson(config));
     }
-    public static String resumeVersion(History history) {
-        return history == null ? "missing" : digest(history.getCid() + "\n" + history.getKey() + "\n" + history.getCreateTime() + "\n" + history.getPosition() + "\n" + history.getDuration() + "\n" + history.getEpisodeUrl() + "\n" + history.getSourceBindingKey() + "\n" + history.getTmdbId() + "\n" + history.getTmdbSeasonNumber() + "\n" + history.getTmdbEpisodeNumber());
+    public static String resumeVersion(HistoryView history) {
+        return history == null ? "missing" : digest(history.getCid() + "\n" + history.identity() + "\n" + history.getCreateTime() + "\n" + history.getPosition() + "\n" + history.getDuration() + "\n" + history.getEpisodeUrl() + "\n" + history.getSourceBindingKey() + "\n" + history.getTmdbId() + "\n" + history.getTmdbSeasonNumber() + "\n" + history.getTmdbEpisodeNumber());
     }
     private static String digest(String value) {
         try { byte[] bytes = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)); StringBuilder out = new StringBuilder(); for (byte item : bytes) out.append(String.format(java.util.Locale.ROOT, "%02x", item & 255)); return out.toString(); }

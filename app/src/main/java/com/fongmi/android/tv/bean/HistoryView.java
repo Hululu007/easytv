@@ -71,4 +71,7 @@ public interface HistoryView {
 
     /** 有可保存的播放位置（{@code getPosition() > 0}）。 */
     boolean canSave();
+
+    /** 记录创建时间（毫秒）。 */
+    long getCreateTime();
 }

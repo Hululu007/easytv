@@ -11,7 +11,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Flag;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.node.NodeRuntime;
@@ -40,7 +40,7 @@ public class OriginSessionService extends Service {
     private volatile long generation;
     private Bundle opened;
     private OriginStorageContext storage;
-    private History history;
+    private HistoryView history;
     private Config config;
     private IBinder owner;
     private Vod detail;

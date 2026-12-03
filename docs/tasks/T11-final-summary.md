@@ -9,11 +9,11 @@
 |---|---:|---:|---:|---|---:|
 | `ui_to_player_files` | 47 | **17** | ≤18 | ✅ | **−30（64%）** |
 | `bidirectional_pairs` | 19 | **13** | ≤14 | ✅ | **−6（32%）** |
-| `bean_history_files` | 57 | **57** | ≤45 | ❌ | 0 |
+| `bean_history_files` | 57 | **56** | ≤45 | ❌ | **−1** |
 | `setting_static_callsites` | 801 | **801** | ≤801 | ✅ | 0 |
 | `approved-drift` | 0 | **0** | 0 | ✅ | 0 |
 
-**四条达成，一条未动。**
+**四条达成，一条推进 1 个。**
 
 ### 附带指标
 
@@ -85,30 +85,48 @@ isReleased / setSpeed / getSpeed            ← Phone + Tv
 | `FileUtil.getShareUri(url)` | 内联为 `FileProvider.getUriForFile(...)`（1 行） |
 | `utils.HeaderPolicy → PlayerHelper.getUa()` | 内联成 `SettingSource` + `Util.getUserAgent` |
 
-## 四、`bean_history` 未达成：根因在 DAO 返回值
+## 四、`bean_history` 57 → 56：按 §7 逐文件实测
 
-第四次取证（`T11-6-bean-history-fourth-attempt.md`）：
+第四次取证（`T11-6-bean-history-fourth-attempt.md` §六）记录了完整过程。
 
-按「访问了多少个 `History` 成员」重排 47 个 importer，**9 个文件成员访问数为 0**，
-但仍收不了——因为：
+### 成功的 1 个
 
-| 文件 | 为什么仍需 `History` 类型 |
+| 文件 | 改动 |
 |---|---|
-| `SyncDialog` | `History.get()` 返回 `List<History>` |
-| `db/AppDatabase` / `db/dao/HistoryDao` | `History` 是被持久化的实体 |
-| `event/CastEvent` | 事件载荷字段是 `History` |
-| `FollowingActivity` / `VideoActivity` | 转手传给要求 `History` 的下游 |
+| `ReceiveDialog` | `History item = event.history()` → `HistoryView item = ...`，随后 `import bean.History` 不再被引用，换成 `HistoryView` |
 
-**根因：`History` 同时是「持久化实体」与「跨层传输对象」。**
+`CastEvent.history()` 返回 `History`，赋给 `HistoryView` 是向上转型，编译通过。
 
-最硬的阻断是反射（`ActivityLauncher.java:97`）：
+### 失败的 6 个（javac 首行逐字）
 
-```java
-type.getMethod("startFromHistory", Activity.class,
-               com.fongmi.android.tv.bean.History.class, String.class, int.class)
+| 文件 | 阻断 |
+|---|---|
+| `PlaybackActivity` | `:341 找不到符号 方法 canSave()` → 把 `canSave()` 加进 `HistoryView` 后**编译通过**，但 `metrics.sh` 的 `HISTORY_RX = \bHistory\b` 会匹配注释里的「History 行」，指标不计它 |
+| `SearchActivity` | `:114 不兼容的类型: HistoryView无法转换为History`（`ActivityLauncher` 反射写死 `History.class`） |
+| `PlaybackApi` | `:34/37/38 不兼容`、`:36 找不到符号 方法 getKey()`（`HistoryView` 刻意不暴露存储键） |
+| `ControlDialogTv` | `:300 方法 setUserSpeed(float)`、`:321 方法 getScale()`（写操作） |
+| `ControlDialogPhone` | `:395` / `:416` 同上 |
+| `CollectActivity` | `:134 方法 getWallPic()`、`:136 HistoryResumePayload.encode(History)` |
+
+### 发现一个度量口径缺陷
+
+```python
+# scripts/arch/_archlib.py:81
+HISTORY_RX = re.compile(r"\bHistory\b")
 ```
 
-`History.class` 写死，收窄会抛 `NoSuchMethodException`——**运行时才炸**。
+`metrics.sh` 用它扫**整个文件文本**，注释里的 "History" 也算。所以
+「真的不再依赖 `History` 类型、但注释提到这个词」的文件无法从指标上体现。
+**本轮不改这个口径**（改它会重冻基线、影响历史可比性），但记录：
+`bean_history_files` 是「提及数」而非「类型依赖数」的上界。
+
+### 根因仍是三处
+
+| 根因 | 位置 | 影响 |
+|---|---|---|
+| DAO 返回 `List<History>` | `HistoryDao` / `AppDatabase` | 9 个成员访问为 0 的文件被锁死 |
+| 事件载荷字段是 `History` | `CastEvent.history()` | 除 `ReceiveDialog` 外还有 3 个消费者 |
+| 反射签名写死 `History.class` | `ActivityLauncher.java:97` | 收窄会抛 `NoSuchMethodException` |
 
 ## 五、`ui_to_player 17` 剩余 17 个文件
 

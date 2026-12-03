@@ -103,3 +103,126 @@ HistoryResumeCoordinator.java:52: 错误: 不兼容的类型: HistoryView无法�
 
 **建议**：下一轮单独立项，先改 `HistoryDao` 的返回类型为 `List<HistoryView>`，
 再逐层向上推；不要按文件收窄（已证明 0 可行解）。
+
+---
+
+## 六、按 §7 指令逐文件实测（第六次尝试）
+
+按指令要求，把成员访问最少的 7 个文件的 `History` 参数/局部变量类型改为 `HistoryView`，
+**逐个编译并抓 javac 首行**。结果：**1 个成功，6 个失败**。
+
+### 6.1 成功的：`ReceiveDialog`（57 → 56）
+
+```java
+// 改前
+History item = event.history();
+// 改后
+HistoryView item = event.history();
+```
+
+`CastEvent.history()` 返回 `History`，赋给 `HistoryView` 是向上转型，**编译通过**。
+随后 `import bean.History` 不再被任何符号引用，换成 `HistoryView` 后
+`bean_history_files` 从 57 降到 **56**——这是本轮该指标唯一的真实下降。
+
+### 6.2 失败的六个（javac 首行逐字）
+
+**① `PlaybackActivity`**
+
+```
+PlaybackActivity.java:341: 错误: 找不到符号
+        return MpvDiscMenuPolicy.canSaveHistory(history.canSave(), navigationStarted);
+                                                       ^
+  符号:   方法 canSave()
+```
+
+处置：把 `canSave()` 加进 `HistoryView`（它是纯只读，`getPosition() > 0`），
+签名收窄**编译通过**。但 `metrics.sh` 的 `HISTORY_RX = \bHistory\b` 会匹配
+**整个文件文本**（含注释），该文件第 235 行注释里有「History 行」，
+所以指标仍计它。**不为迎合口径改注释**，接受它不计入下降。
+
+**② `SearchActivity`**
+
+```
+SearchActivity.java:114: 错误: 不兼容的类型: HistoryView无法转换为History
+        ActivityLauncher.startCollectFromHistory(activity, history, keyword, targetCid);
+```
+
+`ActivityLauncher.java:97` 用 `getMethod("startFromHistory", Activity.class,
+History.class, String.class, int.class)` **反射写死**类型。
+
+**③ `PlaybackApi`**
+
+```
+PlaybackApi.java:34: 错误: 不兼容的类型: HistoryView无法转换为History
+        if (!PlaybackRecord.canCreate(history)) return null;
+PlaybackApi.java:36: 错误: 找不到符号
+        PlayerManager player = PlaybackRuntime.playerFor(history.getKey());
+                                                                ^
+  符号:   方法 getKey()
+PlaybackApi.java:37/38: 错误: 不兼容的类型: HistoryView无法转换为History
+```
+
+`getKey()` 是 `HistoryView` **刻意不暴露**的（存储键是持久化细节）。
+
+**④ `ControlDialogTv`**
+
+```
+ControlDialogTv.java:300: 错误: 找不到符号
+        if (history != null) history.setUserSpeed(player.getSpeed());
+                                    ^
+  符号:   方法 setUserSpeed(float)
+ControlDialogTv.java:321: 错误: 找不到符号
+        return history != null && history.getScale() != -1 ? ...
+                                         ^
+  符号:   方法 getScale()
+```
+
+`setUserSpeed` 是**写操作**，`HistoryView` 无 setter。
+
+**⑤ `ControlDialogPhone`**
+
+```
+ControlDialogPhone.java:395: 错误: 找不到符号 方法 setUserSpeed(float)
+ControlDialogPhone.java:416: 错误: 找不到符号 方法 getScale()
+```
+
+同 ④。
+
+**⑥ `CollectActivity`**
+
+```
+CollectActivity.java:134: 错误: 找不到符号
+        intent.putExtra("wallPic", history.getWallPic());
+                                          ^
+  符号:   方法 getWallPic()
+CollectActivity.java:136: 错误: 不兼容的类型: HistoryView无法转换为History
+        intent.putExtra("historyResumeKey", HistoryResumePayload.encode(history));
+```
+
+`getWallPic()` 可加进 `HistoryView`；`HistoryResumePayload.encode(History)` 是
+**编码器要求实体**，需连整条 payload 链一起改。
+
+### 6.3 一个度量口径缺陷（本轮发现）
+
+```python
+# scripts/arch/_archlib.py:81
+HISTORY_RX = re.compile(r"\bHistory\b")
+```
+
+`metrics.sh` 用它扫**整个文件文本**，注释里的 "History" 也算。
+因此「真的不再依赖 `History` 类型、但注释里提到这个词」的文件无法从指标上体现。
+
+本轮不改这个口径（改它会重冻基线、影响历史可比性），但记录在此：
+**`bean_history_files` 是「提及数」而非「类型依赖数」的上界**。
+
+### 6.4 结论
+
+`bean_history 57 → ≤45` 需要改的是**三处根因**，不是逐个文件收窄：
+
+| 根因 | 位置 | 影响 |
+|---|---|---|
+| DAO 返回 `List<History>` | `HistoryDao` / `AppDatabase` | 9 个成员访问为 0 的文件被锁死 |
+| 事件载荷字段是 `History` | `CastEvent.history()` | `ReceiveDialog` 之外还有 3 个消费者 |
+| 反射签名写死 `History.class` | `ActivityLauncher.java:97` | 收窄会抛 `NoSuchMethodException` |
+
+这三处横跨 `db` / `event` / `ui` / `playback`，是一次独立重构。

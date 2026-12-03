@@ -11,7 +11,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.api.config.VodConfig;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.databinding.DialogReceiveBinding;
 import com.fongmi.android.tv.event.CastEvent;
 import com.fongmi.android.tv.impl.Callback;
@@ -50,7 +50,7 @@ public class ReceiveDialog extends BaseBottomSheetDialog {
 
     @Override
     protected void initView() {
-        History item = event.history();
+        HistoryView item = event.history();
         binding.name.setText(item.getVodName());
         binding.from.setText(event.device().getName());
         ImgUtil.load(item.getVodName(), item.getVodPic(), binding.image);

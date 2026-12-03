@@ -37,7 +37,7 @@ import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.bean.Vod;
@@ -333,7 +333,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
                 && mpv.hasDiscNavigationTimeline();
     }
 
-    protected boolean canSavePlaybackHistory(History history) {
+    protected boolean canSavePlaybackHistory(HistoryView history) {
         if (history == null) return false;
         boolean navigationStarted = mService != null && isOwner()
                 && player().getPlayer() instanceof MpvPlayer mpv

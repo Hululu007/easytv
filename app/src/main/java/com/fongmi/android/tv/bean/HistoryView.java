@@ -68,4 +68,7 @@ public interface HistoryView {
     int getTmdbEpisodeNumber();
 
     long getUpdateTime();
+
+    /** 有可保存的播放位置（{@code getPosition() > 0}）。 */
+    boolean canSave();
 }

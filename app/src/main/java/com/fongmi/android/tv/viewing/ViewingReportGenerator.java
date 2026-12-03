@@ -2,7 +2,7 @@ package com.fongmi.android.tv.viewing;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -39,7 +39,7 @@ public class ViewingReportGenerator {
         long[] bounds = safe.getTimeBounds();
         long start = bounds[0];
         long end = bounds[1];
-        List<History> records = filterByRange(History.get(), start, end);
+        List<? extends HistoryView> records = filterByRange(ViewingReportCache.historySnapshot(), start, end);
 
         ViewingReport report = new ViewingReport();
         report.setRange(safe);
@@ -56,10 +56,10 @@ public class ViewingReportGenerator {
         return report;
     }
 
-    private List<History> filterByRange(List<History> all, long start, long end) {
-        List<History> result = new ArrayList<>();
+    private List<HistoryView> filterByRange(List<? extends HistoryView> all, long start, long end) {
+        List<HistoryView> result = new ArrayList<>();
         if (all == null) return result;
-        for (History h : all) {
+        for (HistoryView h : all) {
             if (h == null) continue;
             long t = h.getCreateTime();
             if (t <= 0) continue;
@@ -70,12 +70,12 @@ public class ViewingReportGenerator {
         return result;
     }
 
-    private void computeBasicStats(ViewingReport report, List<History> records) {
+    private void computeBasicStats(ViewingReport report, List<? extends HistoryView> records) {
         long totalMs = 0;
         int completed = 0;
         int valid = 0;
         Map<String, Boolean> uniqueVods = new HashMap<>();
-        for (History h : records) {
+        for (HistoryView h : records) {
             long pos = h.getPosition();
             long dur = h.getDuration();
             if (pos > 0) totalMs += pos;
@@ -93,13 +93,13 @@ public class ViewingReportGenerator {
         report.setAverageWatchMinutes(records.isEmpty() ? 0 : (double) (totalMs / 60000L) / records.size());
     }
 
-    private void computeTimePattern(ViewingReport report, List<History> records) {
+    private void computeTimePattern(ViewingReport report, List<? extends HistoryView> records) {
         Map<ViewingReport.TimeSlot, Integer> slots = new LinkedHashMap<>();
         for (ViewingReport.TimeSlot slot : ViewingReport.TimeSlot.values()) slots.put(slot, 0);
         int weekend = 0;
         int lateNight = 0;
         Calendar calendar = Calendar.getInstance();
-        for (History h : records) {
+        for (HistoryView h : records) {
             if (h.getCreateTime() <= 0) continue;
             calendar.setTimeInMillis(h.getCreateTime());
             int hour = calendar.get(Calendar.HOUR_OF_DAY);
@@ -135,12 +135,12 @@ public class ViewingReportGenerator {
         return top;
     }
 
-    private void computeContentPreference(ViewingReport report, List<History> records) {
+    private void computeContentPreference(ViewingReport report, List<? extends HistoryView> records) {
         Map<String, Integer> genres = new HashMap<>();
         Map<String, Integer> areas = new HashMap<>();
         int tv = 0;
         int movie = 0;
-        for (History h : records) {
+        for (HistoryView h : records) {
             for (String g : split(h.getTypeName())) inc(genres, g);
             for (String a : split(h.getArea())) inc(areas, a);
             String type = Objects.toString(h.getTypeName(), "");
@@ -154,10 +154,10 @@ public class ViewingReportGenerator {
         report.setMovieRatio(total == 0 ? 0 : (double) movie / total);
     }
 
-    private void computePeoplePreference(ViewingReport report, List<History> records) {
+    private void computePeoplePreference(ViewingReport report, List<? extends HistoryView> records) {
         Map<String, Integer> actors = new HashMap<>();
         Map<String, Integer> directors = new HashMap<>();
-        for (History h : records) {
+        for (HistoryView h : records) {
             for (String a : split(h.getActor())) inc(actors, a);
             for (String d : split(h.getDirector())) inc(directors, d);
         }
@@ -165,7 +165,7 @@ public class ViewingReportGenerator {
         report.setTopDirectors(topEntries(directors, TOP_DIRECTOR));
     }
 
-    private void computeBadges(ViewingReport report, List<History> records) {
+    private void computeBadges(ViewingReport report, List<? extends HistoryView> records) {
         List<ViewingReport.Badge> badges = new ArrayList<>();
         if (report.getLateNightCount() >= 10) {
             badges.add(new ViewingReport.Badge("night_owl", "深夜观影者", "深夜观影 " + report.getLateNightCount() + " 次", "🌙"));

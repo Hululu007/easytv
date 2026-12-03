@@ -80,4 +80,10 @@ public interface HistoryView {
 
     /** 用户是否显式改过倍速（含 {@code speedOverride} 标记）。 */
     boolean hasUserSpeed();
+
+    String getTypeName();
+    String getArea();
+    String getActor();
+    String getDirector();
+
 }

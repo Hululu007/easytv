@@ -73,6 +73,12 @@ public class ViewingReportCache {
     /**
      * 基于历史记录数量和最新时间戳计算指纹。history 变化后,指纹变化,缓存失效。
      */
+    /** 历史快照的只读视图（供 {@code ViewingReportGenerator} 使用，避免它 import 实体）。 */
+    public static java.util.List<com.fongmi.android.tv.bean.HistoryView> historySnapshot() {
+        java.util.List<com.fongmi.android.tv.bean.History> rows = com.fongmi.android.tv.bean.History.get();
+        return rows == null ? java.util.Collections.emptyList() : new java.util.ArrayList<>(rows);
+    }
+
     private static String historyFingerprint() {
         try {
             int count = com.fongmi.android.tv.bean.History.get().size();

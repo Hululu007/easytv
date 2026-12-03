@@ -14,12 +14,12 @@ public final class HistoryResumePayload {
     private HistoryResumePayload() {
     }
 
-    public static String encode(History history) {
+    public static String encode(com.fongmi.android.tv.bean.HistoryView history) {
         if (!TmdbSeasonProgressStore.isEligible(history)) {
-            return history == null ? "" : history.getKey();
+            return history == null ? "" : history.identity();
         }
         Reference reference = new Reference();
-        reference.key = history.getKey();
+        reference.key = history.identity();
         reference.tmdbId = history.getTmdbId();
         reference.mediaType = TmdbSeasonProgress.normalizeMediaType(history.getMediaType());
         reference.seasonNumber = history.getTmdbSeasonNumber();

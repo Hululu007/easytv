@@ -14,7 +14,7 @@ public final class TmdbSeasonProgressStore {
     private TmdbSeasonProgressStore() {
     }
 
-    public static boolean isEligible(History history) {
+    public static boolean isEligible(com.fongmi.android.tv.bean.HistoryView history) {
         return history != null
                 && history.getTmdbId() > 0
                 && "tv".equals(TmdbSeasonProgress.normalizeMediaType(history.getMediaType()))

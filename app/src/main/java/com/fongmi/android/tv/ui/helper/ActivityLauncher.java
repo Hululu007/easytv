@@ -88,19 +88,21 @@ public final class ActivityLauncher {
     }
 
     /**
-     * 调用 {@code CollectActivity.startFromHistory(Activity, History, String, int)}。
+     * 调用 {@code CollectActivity.startFromHistory(Activity, HistoryView, String, int)}。
+     *
+     * <p>ADR-0070：原实现走反射（{@code Class.forName} + {@code getMethod(..., History.class, ...)}）
+     * 以避免 {@code ui.helper → ui.activity} 的静态依赖；实测 {@code CollectActivity}
+     * 不反向依赖 {@code ActivityLauncher}（只被 {@code SearchActivity} 调用），
+     * 反射因此是多余的——直调后 {@code History} 也不再出现在本文件。
+     *
+     * <p>返回值恒 {@code true}：类存在性由编译期保证（原反射版的 {@code false}
+     * 分支只在 {@code CollectActivity} 被移除时才可达，那时本方法也编译不过）。
      */
-    public static boolean startCollectFromHistory(Activity activity, com.fongmi.android.tv.bean.History history,
+    public static boolean startCollectFromHistory(Activity activity,
+                                                  com.fongmi.android.tv.bean.HistoryView history,
                                                   String keyword, int targetCid) {
-        try {
-            Class<?> type = Class.forName("com.fongmi.android.tv.ui.activity.CollectActivity");
-            type.getMethod("startFromHistory", Activity.class, com.fongmi.android.tv.bean.History.class,
-                            String.class, int.class)
-                    .invoke(null, activity, history, keyword, targetCid);
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        com.fongmi.android.tv.ui.activity.CollectActivity.startFromHistory(activity, history, keyword, targetCid);
+        return true;
     }
 
     /**

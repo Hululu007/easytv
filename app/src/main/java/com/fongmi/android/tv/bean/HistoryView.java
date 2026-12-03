@@ -81,6 +81,9 @@ public interface HistoryView {
     /** 用户是否显式改过倍速（含 {@code speedOverride} 标记）。 */
     boolean hasUserSpeed();
 
+    /** 横版封面 URL（列表/详情用）。 */
+    String getWallPic();
+
     String getTypeName();
     String getArea();
     String getActor();

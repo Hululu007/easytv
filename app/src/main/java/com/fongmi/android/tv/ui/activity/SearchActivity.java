@@ -24,7 +24,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Word;
 import com.fongmi.android.tv.databinding.ActivitySearchPhoneBinding;
@@ -102,15 +102,15 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         activity.startActivity(intent);
     }
 
-    public static void directFromHistory(Activity activity, History history) {
+    public static void directFromHistory(Activity activity, HistoryView history) {
         directFromHistory(activity, history, history.getVodName(), VodConfig.getCid());
     }
 
-    public static void directFromHistory(Activity activity, History history, String keyword) {
+    public static void directFromHistory(Activity activity, HistoryView history, String keyword) {
         directFromHistory(activity, history, keyword, VodConfig.getCid());
     }
 
-    public static void directFromHistory(Activity activity, History history, String keyword, int targetCid) {
+    public static void directFromHistory(Activity activity, HistoryView history, String keyword, int targetCid) {
         com.fongmi.android.tv.ui.helper.ActivityLauncher.startCollectFromHistory(activity, history, keyword, targetCid);
     }
 

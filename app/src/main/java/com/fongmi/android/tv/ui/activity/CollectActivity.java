@@ -31,7 +31,7 @@ import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Collect;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.playback.HistoryResumePayload;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
@@ -119,15 +119,15 @@ public class CollectActivity extends BaseActivity implements CollectAdapterTv.On
         activity.startActivity(intent);
     }
 
-    public static void startFromHistory(Activity activity, History history) {
+    public static void startFromHistory(Activity activity, HistoryView history) {
         startFromHistory(activity, history, history.getVodName(), VodConfig.getCid());
     }
 
-    public static void startFromHistory(Activity activity, History history, String keyword) {
+    public static void startFromHistory(Activity activity, HistoryView history, String keyword) {
         startFromHistory(activity, history, keyword, VodConfig.getCid());
     }
 
-    public static void startFromHistory(Activity activity, History history, String keyword, int targetCid) {
+    public static void startFromHistory(Activity activity, HistoryView history, String keyword, int targetCid) {
         Intent intent = new Intent(activity, CollectActivity.class);
         intent.putExtra("keyword", keyword == null || keyword.isEmpty() ? history.getVodName() : keyword);
         intent.putExtra("pic", history.getVodPic());

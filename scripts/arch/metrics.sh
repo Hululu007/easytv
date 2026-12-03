@@ -181,7 +181,11 @@ for row in rows:
         # code_only, like isLeanback above: a javadoc that *names* App.get() is not a call
         if L.APP_GET_RX.search(L.code_only(text)): app_get_files.add(row["path"])
         if L.PLAYER_MANAGER_RX.search(text): player_manager_files.add(row["path"])
-        if L.HISTORY_RX.search(text): history_files.add(row["path"])
+        # code_only, 与上一行 APP_GET_RX 同口径（ADR-0072）：
+        # 注释里「提到 History」不是对实体的类型依赖。旧口径让
+        # PlaybackApi / PlaybackActivity / ActivityLauncher / HistoryView
+        # 四个已解耦的文件仍被计入。
+        if L.HISTORY_RX.search(L.code_only(text)): history_files.add(row["path"])
         if L.EVENTBUS_RX.search(text): eventbus_files.add(row["path"])
         if row["path"].startswith(L.MPV_NS_PREFIX + "/"): namespace_files.add(row["path"])
 

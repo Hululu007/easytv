@@ -227,3 +227,14 @@ Robolectric 的 inflater 不认。
 
 3. **`ui_to_player` 与 `bidir` 已达标且接近下限**（17 与 13，下限分别约 17 与 13），
    不建议再投入。
+
+### 两项未达标已各自立项
+
+| 立项书 | 目标 | 核心手段 |
+|---|---|---|
+| `docs/tasks/T12-16A-history-role-refactor.md` | `bean_history 53 → ≤50` | 四步：DAO 之上加 Repository / `CastEvent` 载荷改 `HistoryView` / 去掉 `ActivityLauncher` 反射 / 用命令对象替代 setter。合并净收益 +3~+4。 |
+| `docs/tasks/T12-16B-lock-verification-upgrade.md` | `source_text_locks 262 → ≤250` | 把 Activity 装配类与资源类源码锁迁到 **androidTest**（设施已存在：`ActivityScenario` + `AndroidJUnit4`，已有 `LiveSourceFallbackInstrumentedTest`）。类型 A 15–20 个 + 类型 D 5–8 个，做 A+D 即可到 242。 |
+
+**一份重要纠正**：ADR-0066 第四批把「Activity 装配类源码锁」判为不可改，
+依据是 Robolectric 抛 `InflateException`。**该结论只在 Robolectric 下成立**——
+仓库已有完整的 instrumented test 设施（见 `T12-16B` §一），只是从没用来替代源码锁。

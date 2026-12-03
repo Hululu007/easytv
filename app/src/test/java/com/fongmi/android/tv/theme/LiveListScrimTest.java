@@ -1,15 +1,21 @@
 package com.fongmi.android.tv.theme;
 
-import org.junit.Test;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(RobolectricTestRunner.class)
 public class LiveListScrimTest {
 
     @Test
@@ -56,20 +62,20 @@ public class LiveListScrimTest {
         assertEquals(0x00000000, LiveListScrim.withAlpha(0f));
     }
 
+    /**
+     * 遮盖层必须是「一整块纯色」。原实现用源码断言（{@code assertFalse(contains("GradientDrawable"))}）
+     * 保证这一点；这里改用可观察的返回类型——{@code ColorDrawable} 是纯色，
+     * {@code GradientDrawable} 才是渐变，二者在 {@code Drawable} 层面可区分。
+     */
     @Test
-    public void theScrimIsOneFlatColourThatFollowsTheThemeSlot() throws Exception {
-        String source = read("src/main/java/com/fongmi/android/tv/theme/LiveListScrim.java");
-        assertTrue(source.contains("ThemeController.configuredLiveListScrimOpacity("));
-        // A flat scrim, deliberately: the drawer must not fade out towards the right edge.
-        assertTrue(source.contains("new ColorDrawable("));
-        assertFalse(source.contains("GradientDrawable"));
-        assertFalse(source.contains("BASE_ALPHAS"));
-        // The live drawer must never borrow the playback menu hue.
-        assertFalse(source.contains("colorPlayerScrim"));
-    }
-
-    private static String read(String path) throws Exception {
-        Path root = Files.isDirectory(Path.of("src", "main", "java")) ? Path.of(".") : Path.of("app");
-        return Files.readString(root.resolve(path), StandardCharsets.UTF_8);
+    public void theScrimIsOneFlatColourNotAGradient() {
+        Drawable scrim = LiveListScrim.create(RuntimeEnvironment.getApplication());
+        assertNotNull("an unset theme slot must still produce a scrim", scrim);
+        assertTrue("the scrim must be a flat colour drawable, got " + scrim.getClass().getName(),
+                scrim instanceof ColorDrawable);
+        assertFalse("the scrim must never be a gradient drawable",
+                scrim instanceof GradientDrawable);
+        assertEquals("a flat scrim is uniform: the default alpha covers the whole rect",
+                0xCC000000, ((ColorDrawable) scrim).getColor());
     }
 }

@@ -468,3 +468,109 @@ at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:
 | `source_text_locks` | 262（迁移仍被阻断） |
 
 **`androidTest` 恢复「可编译」是本批唯一真实的成果；「可运行」还需要先修 manifest。**
+
+---
+
+## 十一、P0 修复：六个转发壳真身注册进 manifest（2026-12-04）
+
+§十 的结论「`androidTest` 恢复可运行还需要先修 manifest」已在本批完成。
+本节的实测证明：那不是「测试设施问题」，而是**产品级 P0 回归**。
+
+### 11.1 严重程度比 §9.3 记录的更高
+
+§9.3 记的是「`LiveActivityTv` 未注册导致 instrumented test 起不来」。
+实测发现影响面是**整个 App 打不开**：
+
+```bash
+$ adb shell am start -n com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivity
+E AndroidRuntime: FATAL EXCEPTION: main
+E AndroidRuntime: java.lang.RuntimeException: Unable to start activity
+    ComponentInfo{com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivity}:
+    android.content.ActivityNotFoundException: Unable to find explicit activity class
+    {com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivityTv};
+    have you declared this activity in your AndroidManifest.xml?
+E AndroidRuntime:   at ...HomeActivity.dispatchToImpl(HomeActivity.java:63)
+E AndroidRuntime:   at ...HomeActivity.onCreate(HomeActivity.java:45)
+```
+
+`HomeActivity` 是 **LAUNCHER 入口**（`AndroidManifest.xml:359`，两个 `activity-alias`
+的 `targetActivity` 都指向它），它 `onCreate` 无条件 `dispatchToImpl()` 后 `finish()`。
+目标类不在清单里 → **点图标即崩，App 完全无法使用**。
+
+六个实现类全部缺失：
+
+| 壳 | 真身 | 修复前 |
+|---|---|---|
+| `HomeActivity` | `HomeActivityTv` / `HomeActivityPhone` | ❌ 均未注册 |
+| `LiveActivity` | `LiveActivityTv` / `LiveActivityPhone` | ❌ 均未注册 |
+| `VideoActivity` | `VideoActivityTv` / `VideoActivityPhone` | ❌ 均未注册 |
+
+### 11.2 为什么一直没被发现
+
+1. **`badging-gate.sh` 只断言壳类在场**（`REQUIRED_ACTIVITIES` 只有 `HomeActivity` /
+   `VideoActivity` / `LiveActivity` / `SearchActivity`）。壳在清单里，断言就绿。
+2. **编译期无法发现**——`setClassName(this, "…HomeActivityTv")` 传的是字符串。
+3. **单元测试全在 Robolectric 里直接构造实现类**，从不经过壳的 `startActivity`。
+4. `dup_files` / `guard.sh` 等指标只看源码结构，不看清单完整性。
+
+`badging-gate.sh:121` 的注释恰好预言了这一幕（「全部是绿的。装上这样的包，
+点播放直接 ActivityNotFoundException」），但那层断言没覆盖实现类。
+
+### 11.3 修复
+
+`app/src/main/AndroidManifest.xml`：在 `HomeActivity` 块之后补 6 个 `<activity>`。
+
+- `android:exported="false"`——外部入口只有壳；壳承接 VIEW / SEND / SEARCH 等
+  intent-filter，转发时把同一份 Intent 原样带过来，真身不需要对外暴露。
+- `configChanges` / `launchMode` / `supportsPictureInPicture` / `windowSoftInputMode`
+  与各自的壳保持一致，否则旋转、画中画或软键盘会在真身上走重建路径，而壳只活一帧。
+
+`scripts/arch/badging-gate.sh`：`REQUIRED_ACTIVITIES` 追加 6 个真身 FQN，
+让这个 bug 不可能再以「壳在场即通过」的形态漏过。
+
+### 11.4 验证（全部实测）
+
+| 项 | 结果 |
+|---|---|
+| `assembleArm64_v8aDebug` + `assembleArmeabi_v7aDebug` | **BUILD SUCCESSFUL** |
+| `badging-gate.sh`（双 ABI） | **BADGING GATE OK**，10 个组件全部在场 |
+| merged manifest 六个真身 | **全部 OK** |
+| `am start …HomeActivity` | 无 FATAL，`topResumedActivity=HomeActivityTv` |
+| `am start …LiveActivity` | 无 FATAL，`topResumedActivity=LiveActivityTv` |
+| `LiveSourceFallbackInstrumentedTest` | **2/2 通过**（修复前 2/2 失败） |
+
+`VideoActivity` 的壳用 `am start` 启动会报 `Permission Denial: not exported`——
+这是**既有行为**（原清单也没给它 `exported`），说明它只接受 App 内显式启动，
+与本次修复无关。
+
+### 11.5 一个必须区分的边界
+
+`OriginIsolationPlaybackTest` 仍然 6/6 失败，但原因**与 Activity 无关**：
+
+| 失败信息 | 数量 |
+|---|---|
+| `configuration must actually load: Download failed: HTTP 404` | 4 |
+| `expected:<200> but was:<404>`（中继 HLS） | 1 |
+| `prepare-fixtures command must supply the locally compiled Dex Jar` | 1 |
+
+它需要外部夹具（本地编译的 `runtime/origin-fixture.jar`、真实 AVC HLS
+`media-fixture/preview.mp4`、可下载的配置源）。**这是端到端夹具测试，不是
+Activity 装配测试**，本次不修——它不在「让 `source_text_locks` 的 instrumented
+路径可用」这个目标里。
+
+### 11.6 对 `source_text_locks` 的意义
+
+T12-16B 的类型 A（Activity 装配类源码锁 → instrumented）**前置条件现在真正满足了**：
+
+- `ActivityScenario.launch(LiveActivityTv.class)` 不再抛 `Unable to resolve activity`；
+- `LiveSourceFallbackInstrumentedTest` 已用这套方式跑通 2 个用例。
+
+但本批**没有**迁移任何源码锁类（那是下一批的工作）。`source_text_locks` 保持 262。
+
+### 11.7 建议：这个 P0 应该独立于指标工作对待
+
+本轮目标是耦合收敛，这个 bug 是在追 `source_text_locks` 时顺带挖出来的。
+它已经存在了至少 5 个提交（从 `7057328` 删 mode 维度起），期间所有门禁都是绿的。
+
+**建议在 CI 里补一条「每个 `dispatchToImpl()` 的字符串目标都必须在 merged manifest 里」
+的断言**——`badging-gate.sh` 的硬编码列表能挡住这一次，但挡不住下一次新增壳。

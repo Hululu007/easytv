@@ -412,6 +412,79 @@
                 <data android:scheme="jianpian" />
             </intent-filter>
         </activity>
+
+        <!--
+          4.6-c6 转发壳的真身。壳（HomeActivity / LiveActivity / VideoActivity）在
+          onCreate 里 startActivity(new Intent(intent).setClassName(this, XxxTv|XxxPhone))
+          后 finish()，被转发的类必须自己也在清单里。
+
+          删 mode 维度时类改名迁进了 main，而清单里的名字留给了壳，这六个实现类从此
+          没有任何声明——装上 APK 点图标就崩：
+              java.lang.RuntimeException: Unable to start activity ...HomeActivity:
+                android.content.ActivityNotFoundException:
+                  Unable to find explicit activity class {...HomeActivityTv}
+          （badging-gate.sh 只断言壳类在场，所以一直是绿的。）
+
+          exported=false：外部入口只有壳。壳承接 VIEW / SEND / SEARCH 等 intent-filter，
+          转发时把同一份 Intent 原样带过来，实现类不需要也不应该再对外暴露。
+          configChanges / launchMode / PiP / softInput 与各自的壳保持一致——否则旋转、
+          画中画或横竖屏切换会在真身上走重建路径，而壳只活一帧。
+        -->
+        <activity
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:name=".ui.activity.HomeActivityPhone"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Splash"
+            android:windowSoftInputMode="adjustPan"
+            />
+        <activity
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:name=".ui.activity.HomeActivityTv"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Splash"
+            android:windowSoftInputMode="adjustPan"
+            />
+        <activity
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:name=".ui.activity.LiveActivityPhone"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true"
+            />
+        <activity
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:name=".ui.activity.LiveActivityTv"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true"
+            />
+        <activity
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:name=".ui.activity.VideoActivityPhone"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true"
+            />
+        <activity
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:name=".ui.activity.VideoActivityTv"
+            android:parentActivityName=".ui.activity.HomeActivity"
+            android:screenOrientation="fullUser"
+            android:supportsPictureInPicture="true"
+            />
+
         <activity-alias
             android:banner="@mipmap/ic_banner"
             android:enabled="true"

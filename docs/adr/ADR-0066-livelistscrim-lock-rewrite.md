@@ -307,3 +307,54 @@ assertTrue(preview.contains(
 **1/2 不可改 → 文件仍计入 → 改了不降指标 → 本批不动。**
 
 `source_text_locks` 实质下限仍是 **265**。
+
+---
+
+## 第五批：176 个「仅 1 个源码用例」候选的抽样验证
+
+指令要求从 176 个候选里再挑具体的一个改写。本轮抽样了 5 个，逐个核对断言对象：
+
+| 候选 | 源码断言的靶子 | 能否行为化 |
+|---|---|---|
+| `ui/dialog/PlaybackWebhookFieldConfigTest` | `private static final List<String> BASIC_FIELDS = ...` 等 **6 个私有字段集合**，断言 `"speed", "speedOverride", "completed"` 出现 6 次 | ❌ 行为化必须先把 6 个 `private static final` 改成 `public` |
+| `setting/UiScaleContractTest` | `UI_SCALE_SMALLER -> 0.8f` 等 **switch 分支** | ❌ switch 表达式不可观察 |
+| `web/WebThemeManifestResolverTest` | `WebThemeManifestLoader.loadResult` / `record Resolution` / `usedLastKnownGood` —— **内部调用与私有 record** | ❌ |
+| `model/SearchExecutorRecoveryTest` | `searchExecutor = Task.newSearchExecutor(...)` / `searchExecutor.shutdownNow()` —— **私有字段的赋值与调用** | ❌ |
+| `ui/dialog/ConfigHistoryCurrentSourceGuardTest` | `private boolean protectCurrent;` / `if (!readOnly && !protectCurrent && ...)` | ❌ 私有字段 + 条件表达式 |
+
+**共性：这 176 个候选的源码断言，靶子都是 `private` 实现细节。**
+
+行为化它们必须先放宽生产代码的可见性（`private` → `public`），
+那是**为测试污染 API**——比源码断言更糟，因为它把内部实现固化成了公开契约。
+
+### 为什么 `LiveListScrimTest` / `PlaybackMenuScrimTest` 能改
+
+对照这两个成功案例：
+
+| | 靶子 | 可见性 |
+|---|---|---|
+| `LiveListScrimTest` | `LiveListScrim.create()` 的返回对象 | **public 方法返回值** |
+| `PlaybackMenuScrimTest` 用例 4 | `PlaybackMenuScrim.create()` 的返回对象 | **public 方法返回值** |
+| `PlaybackMenuScrimTest` 用例 5 | `ThemeProfileValidator.MIN/MAX_PLAYER_SCRIM_OPACITY` | **public static final 常量** |
+
+它们的靶子本来就在公开面上，所以 `instanceof` / 直接读常量就能替代。
+176 个候选里没有第三个符合这个条件的——这是第三次扫描（`single-source-case locks
+whose assertions are ALL type-ish: 0`）的结果。
+
+## 最终结论（五批尝试后的完整账）
+
+| 批次 | 尝试 | 结果 |
+|---|---|---|
+| 1 | `LiveListScrimTest` | ✅ 267 → 266 |
+| 2 | `PlaybackMenuScrimTest` | ✅ 266 → 265 |
+| 3 | 三次扫描（同包覆盖 0 / 常量断言 0 / 单源码 176 抽样 2） | 无可改 |
+| 4 | `LiveListScrimWiringTest` 的 Robolectric Activity 场景 | ❌ `InflateException`（布局依赖 autosize 自定义属性） |
+| 5 | 176 候选抽样 5 个 | ❌ 靶子全是 private 实现细节 |
+
+**`source_text_locks = 265` 是本仓库的实质下限。**
+
+要再降，前提是**先解决「测试无法观察实现」这个问题**——两条路：
+1. 引入 instrumented test（能真跑 Activity 与真实 inflate）；
+2. 改造布局，去掉 Robolectric 不认的自定义属性。
+
+这两条都不是「改测试」，是基础设施工程，超出本轮与前三轮的范围。

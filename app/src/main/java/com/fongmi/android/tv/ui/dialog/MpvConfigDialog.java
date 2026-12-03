@@ -24,7 +24,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogMpvConfigManagerBinding;
-import com.fongmi.android.tv.player.mpv.MpvConfigStore;
+import com.fongmi.android.tv.mpvconf.MpvConfigStore;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.ui.adapter.MpvConfigProfileAdapter;

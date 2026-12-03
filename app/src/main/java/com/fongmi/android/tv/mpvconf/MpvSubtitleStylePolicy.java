@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.mpv;
+package com.fongmi.android.tv.mpvconf;
 
 public final class MpvSubtitleStylePolicy {
 

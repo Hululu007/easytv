@@ -7,6 +7,7 @@ import com.fongmi.android.tv.setting.MpvPerformanceSetting;
 import com.github.catvod.utils.Prefers;
 
 import java.util.Locale;
+import com.fongmi.android.tv.mpvconf.MpvConfigStore;
 
 /** Selects the low-power Vulkan import path while remembering proven driver failures. */
 public final class MpvVulkanBackendPolicy {

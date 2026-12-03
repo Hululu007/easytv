@@ -347,7 +347,7 @@
       "lines": 1468
     },
     {
-      "path": "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java",
+      "path": "app/src/main/java/com/fongmi/android/tv/mpvconf/MpvConfigStore.java",
       "lines": 1448
     },
     {

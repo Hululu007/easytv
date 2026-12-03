@@ -1,6 +1,5 @@
-package com.fongmi.android.tv.utils;
+package com.fongmi.android.tv.mpvconf;
 
-import com.fongmi.android.tv.player.mpv.MpvConfigStore;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
 

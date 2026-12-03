@@ -67,7 +67,7 @@
   "app/src/main/java/com/fongmi/android/tv/ui/activity/LiveActivityTv.java": 1479,
   "app/src/main/java/com/fongmi/android/tv/ui/activity/AudioActivity.java": 1474,
   "app/src/main/java/com/fongmi/android/tv/player/karaoke/KaraokePitchTrackGenerator.java": 1468,
-  "app/src/main/java/com/fongmi/android/tv/player/mpv/MpvConfigStore.java": 1444,
+  "app/src/main/java/com/fongmi/android/tv/mpvconf/MpvConfigStore.java": 1444,
   "app/src/main/java/com/fongmi/android/tv/player/PlaybackAutoContext.java": 1438,
   "app/src/main/java/com/fongmi/android/tv/ui/activity/PlaybackActivity.java": 1433,
   "app/src/main/java/com/fongmi/android/tv/player/exo/ExoCompressedAudioDirectPolicy.java": 1426,

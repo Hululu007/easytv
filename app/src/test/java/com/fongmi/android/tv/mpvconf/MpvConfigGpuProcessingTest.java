@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.player.mpv;
+package com.fongmi.android.tv.mpvconf;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;

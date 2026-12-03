@@ -21,7 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
-import com.fongmi.android.tv.bean.History;
+import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.service.ReaderTtsService;
 import com.fongmi.android.tv.ui.novel.NovelReaderHost;
 import com.fongmi.android.tv.ui.novel.NovelRouter;
@@ -1138,7 +1138,7 @@ public class WebReaderActivity extends AppCompatActivity {
      * 记下待恢复的章节 URL，等页面就绪后直接解析该章，不先渲染第一章再跳。
      */
     private void restoreFromHistory() {
-        History h = ReaderHistory.find(siteKey, vodId);
+        HistoryView h = ReaderHistory.find(siteKey, vodId);
         if (h == null) return;
         String url = h.getEpisodeUrl();
         if (TextUtils.isEmpty(url)) return;

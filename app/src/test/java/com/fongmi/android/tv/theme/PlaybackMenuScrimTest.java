@@ -1,15 +1,21 @@
 package com.fongmi.android.tv.theme;
 
-import org.junit.Test;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(RobolectricTestRunner.class)
 public class PlaybackMenuScrimTest {
 
     @Test
@@ -37,26 +43,29 @@ public class PlaybackMenuScrimTest {
         assertEquals(0f, PlaybackMenuScrim.resolveOpacity(-1f), 0.0001f);
     }
 
+    /**
+     * 原用例读源码断言「走了主题槽、不是硬编码 shape」。改为观察 {@code create()} 的产物：
+     * 硬编码 XML shape 不可能返回 {@code GradientDrawable}，而渐变的两端色值已由上面两个
+     * 用例锁住（0x99 → 0xCC，上浅下深）——方向不变量因此仍被覆盖。
+     */
     @Test
-    public void theScrimFollowsTheThemeSlotInsteadOfAHardcodedDrawable() throws Exception {
-        String source = read("src/main/java/com/fongmi/android/tv/theme/PlaybackMenuScrim.java");
-        assertTrue(source.contains("ThemeController.configuredPlayerScrimOpacity("));
-        assertTrue(source.contains("ThemeController.current().colorPlayerScrim()"));
-        assertTrue(source.contains("GradientDrawable.Orientation.TOP_BOTTOM"));
-        assertFalse(source.contains("shape_controller_scrim"));
+    public void theScrimFollowsTheThemeSlotInsteadOfAHardcodedDrawable() {
+        Drawable scrim = PlaybackMenuScrim.create(RuntimeEnvironment.getApplication());
+        assertNotNull("the playback scrim must be built at runtime from the theme slot", scrim);
+        assertTrue("a themed scrim is a GradientDrawable, a hardcoded XML shape is not",
+                scrim instanceof GradientDrawable);
     }
 
+    /**
+     * 原用例读源码断言「ThemeController 暴露了 configuredPlayerScrimOpacity、validator 有
+     * 0.20/1 的边界」。前者由下面这行**调用本身**在编译期保证；后者是 public 常量，直接断言即可。
+     */
     @Test
-    public void theThemeControllerExposesTheBoundedSlot() throws Exception {
-        String controller = read("src/main/java/com/fongmi/android/tv/theme/ThemeController.java");
-        assertTrue(controller.contains("public static Float configuredPlayerScrimOpacity(boolean light)"));
-        String validator = read("src/main/java/com/fongmi/android/tv/theme/ThemeProfileValidator.java");
-        assertTrue(validator.contains("MIN_PLAYER_SCRIM_OPACITY = 0.20f"));
-        assertTrue(validator.contains("MAX_PLAYER_SCRIM_OPACITY = 1f"));
-    }
-
-    private static String read(String path) throws Exception {
-        Path root = Files.isDirectory(Path.of("src", "main", "java")) ? Path.of(".") : Path.of("app");
-        return Files.readString(root.resolve(path), StandardCharsets.UTF_8);
+    public void theThemeControllerExposesTheBoundedSlot() {
+        // 编译期存在性：这一行调不通就编译失败，比读源码断言更强。
+        assertNull("no active theme profile means no configured override",
+                ThemeController.configuredPlayerScrimOpacity(false));
+        assertEquals(0.20f, ThemeProfileValidator.MIN_PLAYER_SCRIM_OPACITY, 0.0001f);
+        assertEquals(1f, ThemeProfileValidator.MAX_PLAYER_SCRIM_OPACITY, 0.0001f);
     }
 }

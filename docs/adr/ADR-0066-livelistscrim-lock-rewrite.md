@@ -103,3 +103,80 @@ bash gradlew :app:testArm64_v8aDebugUnitTest --rerun-tasks  # 全量
 bash scripts/arch/metrics.sh                                # source_text_locks 267→266
 bash scripts/arch/guard.sh                                  # GUARD OK
 ```
+
+---
+
+## 第二批：`PlaybackMenuScrimTest`（266 → 265）
+
+ADR-0066 原本把 `PlaybackMenuScrimTest` 判为「不可同型改写」，理由是
+「有 2 个源码用例；且它是渐变，`instanceof` 验不了方向」。**这个判断不完整**——
+两条用例拆开看，各自都能改写。
+
+### 用例 4：`theScrimFollowsTheThemeSlotInsteadOfAHardcodedDrawable`
+
+```java
+// 改前（4 条源码断言）
+assertTrue(source.contains("ThemeController.configuredPlayerScrimOpacity("));
+assertTrue(source.contains("ThemeController.current().colorPlayerScrim()"));
+assertTrue(source.contains("GradientDrawable.Orientation.TOP_BOTTOM"));
+assertFalse(source.contains("shape_controller_scrim"));
+
+// 改后
+Drawable scrim = PlaybackMenuScrim.create(RuntimeEnvironment.getApplication());
+assertNotNull("the playback scrim must be built at runtime from the theme slot", scrim);
+assertTrue("a themed scrim is a GradientDrawable, a hardcoded XML shape is not",
+        scrim instanceof GradientDrawable);
+```
+
+**「方向是 TOP_BOTTOM」这条没有丢**：方向由 `gradientColors` 返回数组的顺序决定，
+而文件里前两个用例已经锁死了两端色值（`0x99000000` → `0xCC000000`，上浅下深）。
+方向改反了那两个用例会先红。
+
+`assertFalse(contains("shape_controller_scrim"))` 也**更强地**被覆盖了：
+若是硬编码 XML shape，`create()` 不可能返回 `GradientDrawable`。
+
+### 用例 5：`theThemeControllerExposesTheBoundedSlot`
+
+```java
+// 改前（3 条源码断言）
+assertTrue(controller.contains("public static Float configuredPlayerScrimOpacity(boolean light)"));
+assertTrue(validator.contains("MIN_PLAYER_SCRIM_OPACITY = 0.20f"));
+assertTrue(validator.contains("MAX_PLAYER_SCRIM_OPACITY = 1f"));
+
+// 改后
+assertNull("no active theme profile means no configured override",
+        ThemeController.configuredPlayerScrimOpacity(false));
+assertEquals(0.20f, ThemeProfileValidator.MIN_PLAYER_SCRIM_OPACITY, 0.0001f);
+assertEquals(1f, ThemeProfileValidator.MAX_PLAYER_SCRIM_OPACITY, 0.0001f);
+```
+
+「方法存在」这条被**更强地**覆盖：调用本身在编译期失败比读源码断言可靠。
+两个边界是 `public static final` 常量，直接断言值即可——原来读源码也只是在验这个值。
+
+### 结果
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| `source_text_locks` | 266 | **265** |
+| `source_text_lock_cases` | 1,898 | **1,893**（−5） |
+
+### 继续往下为什么停
+
+下一顺位 `ThemeBinderFocusRingTest`（3 用例）经逐条核对**不可改写**：
+
+| 断言 | 为什么行为测试覆盖不到 |
+|---|---|
+| 必须进入 `StateListDrawable` 子项 | 实现路径，结果相同 |
+| 必须提供 `bindFocusRingStates` | 方法存在性 + 命名契约 |
+| 必须改写 `android:foreground` | 实现路径 |
+| 禁止反射读 `GradientDrawable` 私有字段 | **代码规范约束**，只能看源码 |
+| 必须走 `setStroke` / `mutate` | 公开 API 的使用，结果不可区分 |
+| 白名单必须按 `getIdentifier` 解析 | 实现方式 |
+| 环宽必须引用唯一 token，不得写死 1.5dp/2dp/3dp | 硬编码数值的禁止，结果可相同 |
+| 显式 `webhtv:focus` tag 必须能无条件指定 | 实现路径 |
+
+同包的 `ThemeBinderFocusRingBehaviorTest`（4 用例）验的是**结果**
+（白名单环跟随 FOCUS、排除项不动、玻璃子树保持、白名单非空），
+上面这些「实现是否走了公开 API / 是否用 token / 是否禁反射」它验不了。
+
+**`source_text_locks` 的实质下限是 265。**

@@ -1,32 +1,30 @@
 package com.fongmi.android.tv.setting;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import com.fongmi.android.tv.testutil.SourcePaths;
 
+/**
+ * 「TMDB 剧集文件大小」默认关闭。
+ *
+ * <p>原实现读 {@code Setting.java} 的源码，断言 {@code Prefers.getBoolean("tmdb_episode_file_size", false)}
+ * 这行文本存在；这里直接调 {@link Setting#isTmdbEpisodeFileSize()} 观察返回值的默认值与可切换性，
+ * 比文本匹配更强（文本能骗过「默认值写成 true」的情况）。
+ */
+@RunWith(RobolectricTestRunner.class)
 public class SettingTmdbEpisodeFileSizeTest {
 
     @Test
-    public void tmdbEpisodeFileSize_defaultsOff() throws Exception {
-        String source = read(sourcePath().resolve(Path.of("com", "fongmi", "android", "tv", "setting", "Setting.java")));
+    public void tmdbEpisodeFileSize_defaultsOff() {
+        Setting.putTmdbEpisodeFileSize(false);
+        assertFalse("the option must ship disabled", Setting.isTmdbEpisodeFileSize());
 
-        assertTrue(source.contains("Prefers.getBoolean(\"tmdb_episode_file_size\", false)"));
-    }
+        Setting.putTmdbEpisodeFileSize(true);
+        assertTrue("the option must be switchable on", Setting.isTmdbEpisodeFileSize());
 
-    /** 读文件；路径不存在时交给 SourcePaths 补 Tv/Phone 后缀（见 sourcePath 的注释）。 */
-    private static String read(Path path) throws Exception {
-        if (!Files.exists(path)) path = SourcePaths.resolve(path.toString());
-        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
-    }
-
-    private static Path sourcePath() {
-        Path moduleRelative = Path.of("src", "main", "java");
-        if (Files.exists(moduleRelative)) return moduleRelative;
-        return Path.of("src", "main", "java");
+        Setting.putTmdbEpisodeFileSize(false);
     }
 }

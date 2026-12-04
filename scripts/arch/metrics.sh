@@ -57,10 +57,17 @@ root = os.getcwd()
 rows = L.java_file_metrics(root)
 
 # ------------------------------------------------------------------ totals
-java_files = len(rows)
-java_lines = sum(r["lines"] for r in rows)
-# ADR-0026：生产代码行数（app/src/main/java）。阶段 5 的回收目标以它为准。
-main_java_lines = sum(r["lines"] for r in rows if r["path"].startswith("app/src/main/java/"))
+# ADR-0080：java_files / java_lines 只统计各模块 src/main/java，不含 test / androidTest。
+# 旧口径是「整棵树」，于是新增一个测试类也会撑爆总量指标，逼出一条条带 expires_on 的
+# 永久豁免（4 条里 2 条就是 T12-34 加的一个测试类）。债务门禁要守的是生产代码规模，
+# 测试代码增长本身不是债务。
+main_rows = [r for r in rows if L.MAIN_JAVA_RX.match(r["path"])]
+java_files = len(main_rows)
+java_lines = sum(r["lines"] for r in main_rows)
+# ADR-0026：app 单模块的生产代码行数，阶段 5 的回收目标以它为准。
+# ADR-0080 后它是 java_lines 的子集：java_lines 另含其余 12 个模块的 src/main。
+main_java_lines = sum(r["lines"] for r in main_rows
+                      if r["path"].startswith("app/src/main/java/"))
 
 xml_files = xml_lines = 0
 for path in L.walk_files(os.path.join(root, "app", "src"), (".xml",)):
@@ -229,11 +236,12 @@ report = {
     "commit": git("rev-parse", "HEAD"),
     "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
     "totals": {
+        # ADR-0080：两字段口径为「各模块 src/main/java」。api 消费者若需要全树规模
+        # （含 test / androidTest）请用 source_sets 自行求和，不要再改回全树。
         "java_files": java_files,
         "java_lines": java_lines,
-        # ADR-0026：阶段 5 的回收目标按 main 计量（target <= 360,000）。
-        # 全仓 java_lines 含 test（146k）与 androidTest（9k），把它们算进回收目标
-        # 等于要求「删测试换数字」；main 才是生产代码规模。
+        # ADR-0026：阶段 5 的回收目标只按 app 的 main 计量（target <= 360,000）。
+        # ADR-0080 后它是 java_lines 的子集，差额即 12 个已抽模块的 src/main。
         "main_java_lines": main_java_lines,
         "xml_files_app_src": xml_files,
         "xml_lines_app_src": xml_lines,

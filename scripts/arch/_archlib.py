@@ -39,6 +39,20 @@ TV_PREFIX = "com/fongmi/android/tv/"
 TEST_SETS = ("test", "testMobile", "testLeanback", "androidTest")
 PROD_SETS = ("main", "leanback", "mobile")
 
+# ADR-0080：生产源集口径。totals.java_files / totals.java_lines 只计量各模块的
+# `<module>/src/main/java/`，不含 test / androidTest —— 加测试是好事，不该触发
+# 债务门禁（旧的全树口径逼出了两条 2027 年到期的 approved-drift 永久豁免）。
+# 用「模块前缀 + src/main/java」而不是只认 app，是因为已抽出 12 个模块
+# （core/device/impl/update/gitcloud/tts/cache/catvod/quickjs/chaquo/nodejs/exception），
+# 它们的 src/main 同样是生产代码；只认 app 会让拆模块凭空「减少」行数。
+# 变体源集（app/src/debug 267、app/src/full 493、chaquo/src/full 477，共 6 文件
+# 1,237 行）不在此口径内，是 ADR-0080 记录的有意收窄：它们确实会打进特定构建，但
+# 总量指标守的是「常驻生产代码规模」，变体代码随构建类型增减会让数字失真。
+# ponytail: 上限是这 1,237 行变体代码不受总量门禁保护；若将来变体代码超过
+# 2,000 行或出现坦克级文件，升级路径是把 `src/(main|debug|full)` 纳入并单独出一个
+# `variant_java_lines` 指标，而不是把它们塞回全树口径。
+MAIN_JAVA_RX = re.compile(r"^[^/]+/src/main/java/")
+
 METHOD_RX = re.compile(r"^\s{0,8}(public|private|protected)[^;=]*\(")
 FIELD_RX = re.compile(
     r"^\s{4}(private|protected|public)\s+(?:static\s+)?(?:final\s+)?"

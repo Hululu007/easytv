@@ -11,9 +11,9 @@
 | 构建变体 | `:app:assembleArm64_v8aRelease`（**不带** `-PfastRelease`） |
 | 产物 | `Release/apk/arm64_v8a.apk`（26,723,543 B） |
 | 测试设备 | 电视盒子 `DBBOX5C`（Android 11 / arm64-v8a）+ 手机 `23049RAD8C` Redmi Note 12 Turbo（Android 13 / arm64-v8a） |
-| 关联 ADR | ADR-0081（完整 R8 首个可通行构建） |
+| 关联 ADR | ADR-0081（完整 R8 首个可通行构建）、ADR-0082（style 在 base 缺失导致手机崩溃） |
 | R8 keep 规则 | **本次 0 条新增**（失败点是 `lintVitalRelease`，非 R8 missing class） |
-| 结论 | **R8 包产出、两种设备形态均可安装启动、桌面入口各 1 个；详情页/起播/对话框待人工验收** |
+| 结论 | **R8 包产出；两种形态均可安装启动、桌面入口各 1 个；手机进播放页并起播已验证（§4B）；TMDB 详情页/音频/定时器待人工** |
 
 ---
 
@@ -775,6 +775,156 @@ AndroidRuntime + our pkg        hits = 0
 
 ---
 
+## 4B. 手机进详情页崩溃 —— 已定位并修复（ADR-0082）
+
+用户配置好源后点进任意详情页，应用崩溃跳到 `CrashActivity`。本节记录从崩溃页
+取证、定位根因、修复、复测的完整链路。
+
+### 4B.1 取证：按崩溃页给的地址取日志
+
+崩溃页（`docs/release/crash-2026-12-05-crash-activity.png`）给出的日志地址是
+`http://192.168.31.15:9978/debug/logs` —— 这是 App 内置的 NanoHTTPD 调试服务。
+
+```console
+$ curl -s --max-time 30 "http://192.168.31.15:9978/debug/logs.txt" -o crash-log.txt
+$ wc -l crash-log.txt
+692
+$ ls -la crash-log.txt
+-rw-r--r-- 1 root root 163288 Dec  5 01:01 crash-log.txt
+```
+
+完整日志已存档：`docs/release/crash-2026-12-05-video-detail.log`（163 KB）。
+
+### 4B.2 崩溃堆栈（原样摘录，未截断关键行）
+
+```console
+E AndroidRuntime: FATAL EXCEPTION: main
+E AndroidRuntime: Process: com.hjdhnx.android.easytv, PID: 10587
+E AndroidRuntime: java.lang.RuntimeException: Unable to start activity
+    ComponentInfo{com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.VideoActivityPhone}:
+    android.view.InflateException: Binary XML file line #410 in
+    com.hjdhnx.android.easytv:layout/activity_video_phone
+E AndroidRuntime: Caused by: java.lang.UnsupportedOperationException:
+    Binary XML file line #410: You must supply a layout_width attribute.
+E AndroidRuntime:   at android.content.res.TypedArray.getLayoutDimension
+E AndroidRuntime:   at android.view.ViewGroup$LayoutParams.setBaseAttributes
+E AndroidRuntime:   at android.view.ViewGroup$MarginLayoutParams.<init>
+E AndroidRuntime:   at android.widget.LinearLayout$LayoutParams.<init>
+E AndroidRuntime:   at androidx.appcompat.widget.LinearLayoutCompat.generateLayoutParams
+E AndroidRuntime:   at android.view.LayoutInflater.rInflate
+E AndroidRuntime:   at android.view.LayoutInflater.parseInclude
+E AndroidRuntime:   at com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding.inflate
+E AndroidRuntime:   at com.fongmi.android.tv.ui.activity.VideoActivityPhone.getBinding
+E AndroidRuntime:   at com.fongmi.android.tv.ui.base.BaseActivity.onCreate
+```
+
+### 4B.3 根因
+
+`activity_video_phone.xml:410` 附近的音频操作按钮：
+
+```xml
+<com.google.android.material.textview.MaterialTextView
+    android:id="@+id/audioCastAction"
+    style="@style/VideoActionButton"
+    android:layout_marginEnd="4dp"
+    android:text="@string/play_cast"
+    app:drawableTopCompat="@drawable/ic_control_cast_shadow" />
+```
+
+**自身不写 `layout_width`/`layout_height`**，靠 style 提供；而
+`VideoActionButton` 当时**只定义在 `app/src/main/res/values-television/styles.xml`**。
+手机走默认配置解析不到 → 无尺寸 → `LinearLayoutCompat` 抛异常。
+
+同源缺陷共 5 处（脚本扫描全部 base 布局后确认）：
+
+| style | 症状 | 受影响节点数 |
+|---|---|---:|
+| `VideoActionButton` | 只在 `values-television` 定义 | 50 |
+| `ControlSheetButton` | 同上 | 101 |
+| `ControlSheetTitle` | 同上 | 24 |
+| `Widget.WebHTV.TvGroupHeader` | 同上 | 4 |
+| `Control` | base 有定义但**缺两个尺寸**（television 版有） | 145 |
+
+合计 **179 个节点**（`Control` 的 145 个与其他有重叠统计口径，见 ADR-0082）。
+
+**为什么之前没发现**：c6 单包化（ADR-0020）把 leanback/mobile 合并成 `main` 时，
+这些 style 只留在了 television 一侧；`-PfastRelease` 跳过 lint 与 R8；
+lint 的 `MissingDefaultResource` 只认同名 layout/values 文件，**不检查 layout 引用的
+style 是否存在于默认 values**；Robolectric 单测不 inflate 真实布局；而电视设备
+（television 配置）解析正常 —— 所以只在手机上崩，恰好是本次发版验收之前
+从未被真机验证的那一侧。
+
+### 4B.4 修复
+
+`app/src/main/res/values/styles.xml`：给 `Control` 补 `layout_width/height`，
+并把另外 4 个 style 整份补进 base（值与 `values-television` 一致）。
+`values-television/styles.xml` **未改动**，继续覆盖电视专有项
+（`focusableInTouchMode`、`nextFocusDown`、`selector_chip` 背景）。
+详见 `docs/adr/ADR-0082-style-base-parity.md`。
+
+### 4B.5 复测（手机，安装修复后的 R8 包）
+
+```console
+$ adb -s <phone> shell am start -W -n .../HomeActivityCurrent
+Status: ok
+Activity: .../HomeActivityPhone
+TotalTime: 622
+
+# 点首页第一部剧（180,430）
+$ adb -s <phone> shell input tap 180 430
+$ adb -s <phone> shell dumpsys activity activities | grep -m1 topResumedActivity
+    topResumedActivity=...com.fongmi.android.tv.ui.activity.VideoActivityPhone} t8166}
+
+FATAL EXCEPTION                 0
+You must supply a layout_width   0
+InflateException                0
+CrashActivity                   0
+```
+
+**结果：进入播放页成功，视频实际起播**（截图
+`docs/release/detail-video-phone-fixed.png`：1080×1920、字幕「扶我去火葬场吧」、
+进度 00:55 / 01:57）。
+
+点屏幕中央调出控制面板，再次确认 `Control`/`VideoActionButton`/`ControlSheetButton`
+这批 style 的消费方全部正常：
+
+```console
+$ adb -s <phone> shell input tap 540 1200
+shot 1080x2400
+FATAL EXCEPTION          0
+InflateException         0
+You must supply          0
+CrashActivity            0
+```
+
+截图未单独存，目视确认：返回箭头、标题「下山整顿全家疯：第1集」+ 分辨率、
+右上月亮/电量、中央上一集/暂停/下一集、右侧 6 个功能键（锁屏/投屏/收藏/旋转/
+列表/设置/弹幕）、底部进度条 01:30 / 01:57 —— **全部在位**。
+
+### 4B.6 回归
+
+| 场景 | 结果 |
+|---|---|
+| 手机设置页（`Widget.WebHTV.TvGroupHeader` 消费方） | 正常渲染，且比修复前**多显示**了「点播 / 直播」当前源与更多条目 |
+| 手机首页 | 正常，零崩溃 |
+| 手机播放控制面板 | 正常，零崩溃 |
+| **电视**（DBBOX5C，television 覆盖回归） | `Status: ok` / `Activity: HomeActivityTv` / 1328 ms，零 FATAL、零 InflateException |
+| 完整 R8 重建（含 lintVital 全量重跑） | `BUILD SUCCESSFUL in 13m 7s`，产物 26,723,559 B |
+
+### 4B.7 这次崩溃说明了什么
+
+ADR-0081 修完了「构建能过」，但**构建能过 ≠ 能跑**。这次的缺陷在
+lint 视野之外（lint 不校验 style 的配置完整性），只有真机点进去才暴露。
+发版验收里「人工点详情页」这一项不该被当作可选项——它是唯一能覆盖
+「资源解析在默认配置下失败」的检查。
+
+**遗留缺口**：这类问题目前没有编译期门禁。建议后续加自定义 lint 规则
+（「layout 引用的 style 必须在默认 `values/` 有定义且提供尺寸」）；
+在那之前，任何新增 `style="@style/X"` 且不写尺寸的节点，都必须确认
+X 在 `values/` 下有完整定义。见 ADR-0082 Consequences。
+
+---
+
 ## 5. 人工验收（agent 做不了）
 
 请在目标设备上逐条勾选。已由 §4/§4A 自动覆盖的项标注为「已自动验证」，不重复搬运。
@@ -786,17 +936,23 @@ AndroidRuntime + our pkg        hits = 0
 - [x] 如果是手机：`DeviceModePolicy` 判定正确 — §4A.2 落 `HomeActivityPhone`
 - [x] 如果是手机：竖屏/横屏切换不崩 — §4A.4 完整周期，同一 pid 未重启
 - [x] 设置页 / 个性设置页正常打开不崩 — §4A.6（含 `setting_home_buttons` 引用方）
+- [x] **进详情/播放页并起播** — §4B.5：手机点首页卡片进 `VideoActivityPhone`，
+      视频实际起播（字幕 + 00:55/01:57 进度），零崩溃
+- [x] **手机形态打开「播放控制」面板不崩** — §4B.5：点屏幕中央调出，
+      返回/标题/上一集/暂停/下一集/右侧 6 键/进度条全部在位，零崩溃
+- [x] 电视形态回归（television style 覆盖仍生效） — §4B.6：`HomeActivityTv`，零崩溃
 
 **仍需人工（本次无法自动完成）**
 
 - [ ] 搜索一个关键词，出结果（电视盒子 §4.4 只到搜索页，未验证结果列表）
-- [ ] 进详情页，剧集/简介正常加载 ← 风险最高，`TmdbDetailActivity` 13k 行
-- [ ] 起播一次，画面与声音正常
+- [ ] **TMDB 详情页**（`TmdbDetailActivity`，13k 行）剧集/简介正常加载。
+      注意：§4B 验证的是点卡片直接起播的 `VideoActivityPhone`，
+      不是 TMDB 详情页那条路径 —— 后者仍未运行期验证
+- [ ] 声音实际可听（§4B.5 只证明了画面与字幕，未验证音频输出）
 - [ ] 退出再进，历史记录还在（验证 Room 未因单包化损坏）
 - [ ] 如果是 TV 设备：遥控器方向键/返回键正常（焦点模型）
-- [ ] **手机形态打开「定时器」对话框不崩** ← ADR-0081 修的就是这个。
-      资源表已证明 6 个 `timer_*` 键有 base 配置（§4A.5），但对话框 inflate 未经运行期验证
-- [ ] **手机形态打开「播放控制」面板不崩** ← 同上，`control_track/speed/scale` 有 base 配置
+- [ ] **手机形态打开「定时器」对话框不崩** ← §4A.5 已证明 6 个 `timer_*` 键有
+      base 配置，但 `TimerDialog` 的 inflate 仍未运行期验证
 - [ ] 手机横屏进**直播页**，布局正常（ADR-0081 改了
       `layout-land/activity_live_phone.xml` 的根结构；本次只验证了首页横屏）
 
@@ -806,9 +962,11 @@ AndroidRuntime + our pkg        hits = 0
 
 | 风险 | 说明 | 建议 |
 |---|---|---|
-| 详情页未验证 | `TmdbDetailActivity` 13k 行，本次只确认了它**没被 lint/R8 打掉**，没确认运行期 | 下一轮优先人工点一次 |
-| 定时器/控制面板**对话框**未运行期验证 | §4A.5 已证明 19 个键在 R8 产物里都有 base 配置（`getString()` 不会抛），但对话框的 inflate/绑定没跑过——需要先有可播放内容 | 手机起播一次后打开定时器与播放控制面板 |
-| 直播页横屏布局未验证 | ADR-0081 改了 `layout-land/activity_live_phone.xml` 的根结构；§4A.4 只验证了首页横屏，直播页要进播放才能到 | 手机横屏起播直播源一次 |
+| **style 配置完整性无编译期门禁** | ADR-0082 修了 5 处「style 只在 `values-television` 定义」的缺陷，但这类问题 lint 抓不到。本次用一次性脚本扫描清零，脚本不是门禁 | 加自定义 lint 规则；在那之前新增 `style="@style/X"` 必须确认 X 在 `values/` 有完整定义 |
+| TMDB 详情页未验证 | `TmdbDetailActivity` 13k 行。§4B 验证的是点卡片直接起播的 `VideoActivityPhone`，不是 TMDB 详情页那条路径 | 人工从 TMDB 入口点一次 |
+| 音频输出未验证 | §4B.5 截图证明了画面与字幕，未验证声音 | 人工听一次 |
+| 定时器对话框未运行期验证 | §4A.5 已证明 `timer_*` 6 个键在 R8 产物里都有 base 配置，但 `TimerDialog` 的 inflate 没跑过 | 起播后打开定时器 |
+| 直播页横屏布局未验证 | ADR-0081 改了 `layout-land/activity_live_phone.xml` 的根结构；§4A.4 只验证了首页横屏 | 手机横屏起播直播源一次 |
 | MIUI 安装拦截 | `adb install` 在这台 MIUI V14 上返回 `INSTALL_FAILED_USER_RESTRICTED`，必须走 install-session 通道（§4A.0）。自动化脚本若用 `adb install` 会在该机型上假失败 | CI/发布脚本改用 session API，或先在设备上开「USB 安装」 |
 | 无 release 签名 | `local.properties` 无 `storeFile`/`keyAlias`，R8 包用 debug 签名 | 正式发布前必须配 release keystore |
 | 变体源集不受总量门禁保护 | ADR-0080 有意收窄，1,237 行 `app/src/debug|full` 不在 `totals.java_lines` 内 | 见 ADR-0080 Decision §6 的升级路径 |
@@ -827,6 +985,10 @@ AndroidRuntime + our pkg        hits = 0
 | `scripts/arch/release-badging-check.sh` | 新增 | 对产物核对 applicationId / uses-feature / 6 真身 |
 | `docs/adr/ADR-0081-release-r8-first-passing-build.md` | 新增 | 记录三处 c6 遗留缺陷与判定依据 |
 | `.gitignore` | 加 `!docs/release/` | 既有 `Release/` 规则在大小写不敏感文件系统上把 `docs/release/` 一起忽略了 |
+| `app/src/main/res/values/styles.xml` | 补 `Control` 的两个尺寸 + `ControlSheetTitle`/`ControlSheetButton`/`VideoActionButton`/`Widget.WebHTV.TvGroupHeader` 整份定义 | ADR-0082：这些 style 原先只在 `values-television`，手机解析不到 → 进详情页 inflate 崩 |
+| `docs/adr/ADR-0082-style-base-parity.md` | 新增 | 记录崩溃堆栈、根因、179 个受影响节点与遗留缺口 |
+| `docs/release/crash-2026-12-05-*.{log,png}` | 新增 | 崩溃现场取证（日志 163 KB + 崩溃页截图） |
+| `docs/release/detail-video-phone-fixed.png` | 新增 | 修复后播放页渲染证据 |
 | `docs/release/*.png` | 新增 5 张截图 | §4.3 / §4A.3 / §4A.4 / §4A.6 的渲染证据 |
 
 ---

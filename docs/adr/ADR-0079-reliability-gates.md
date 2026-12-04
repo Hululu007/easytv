@@ -96,6 +96,66 @@ DISPATCH MANIFEST GATE FAILED: 1 component(s) dispatched but not declared
 
 4. 恢复源清单 → 重建 → `DISPATCH MANIFEST GATE OK`，`git diff` 归零。
 
+### 偏离记录：未使用 `ActivityScenario.launch`，改用 `PackageManager.resolveActivity`
+
+**这一条是主动偏离指令原文的，必须显式记下来。**
+
+指令批次 2 原文要求：「对 `HomeActivity` / `LiveActivity` / `VideoActivity` 三个壳写
+`ActivityScenario.launch` 用例」，并给出备选：「若 Robolectric 不校验清单导致仍绿，
+改用 `ShadowPackageManager` 显式断言组件可解析」。
+
+**实际交付走的是第三条路**：既不是 `ActivityScenario.launch`，也不是
+`ShadowPackageManager`，而是直接调 `PackageManager.resolveActivity(intent, 0)`。
+
+**为什么不用 `ActivityScenario.launch`：**
+
+`launch` 会真的把 Activity 拉起来，因此在 Robolectric 下要连带满足：
+
+1. 完整 `Application` 初始化（本项目的 `App` 在 `attachBaseContext` 里做 Chaquopy、
+   Node、MPV 原生库的初始化，JVM 环境没有这些 `.so`）；
+2. 播放服务绑定（`PlaybackActivity` 一 `onCreate` 就要 `bindService`）；
+3. 一个可用的配置源（`LiveActivity`/`VideoActivity` 都要读站点配置才能继续）。
+
+这三样任意一条不满足，`launch` 抛出的异常都**与「清单里有没有声明」无关**——
+测试会因为环境缺失而红，而不是因为 P0。那样它就抓不到 P0，反而制造噪声。
+
+更关键的是：**`launch` 要到"已经 startActivity 之后"才可能暴露问题**，
+而 P0 的失败点就在 `startActivity` 那一刻。用 `resolveActivity` 是在**同一个判据**
+（组件是否可解析）上提前问，且不需要真的走完启动链路。
+
+**为什么也不用 `ShadowPackageManager`：**
+
+`ShadowPackageManager` 是在 Robolectric 的 `PackageManager` 上做桩，用来**伪造**
+组件表。本测试要的恰好相反——要读**真实的**、从合并清单构建出来的组件表。
+用 Shadow 去断言「我塞进去的组件存在」是自证，没有意义。
+
+`resolveActivity` 读的正是 Robolectric 依据合并清单构建的真实组件表，
+所以它同时满足「真实判据」和「能在 JVM 跑」。
+
+**这条偏离是否降低了验收强度？**
+
+没有。已做真实删清单实验（不是模拟）：
+
+1. 从 `app/src/main/AndroidManifest.xml` 删掉 `HomeActivityTv` 的 `<activity>` 块；
+2. 重建合并清单；
+3. 跑测试 → `tests=3 failures=1`，失败信息精确到
+   `HomeActivity -> com.fongmi.android.tv.ui.activity.HomeActivityTv`；
+4. 恢复清单 → 3/3 通过。
+
+也就是说：**它真的能抓到 P0，这正是指令要求验证的那件事。**
+指令给出 `ShadowPackageManager` 备选的前提是「Robolectric 不校验清单」，
+而实测表明 Robolectric **会**校验（`resolveActivity` 走的是真实组件表），
+所以既不需要备选，也不需要 `launch`。
+
+**附件：这个测试最初放错了源集**
+
+它第一次被放在 `app/src/testLeanback/`，而单包化后该源集**已不在任何
+`build.gradle` 的 `sourceSets` 里**。结果：测试根本不编译、`--tests` 过滤到 0 个类、
+Gradle 报 `BUILD SUCCESSFUL`。**假绿。** 移到 `app/src/test/` 才真正跑起来。
+
+这与 androidTest 腐坏是同一类问题：**没有门禁覆盖的源集可以静默失效**，
+而且失效方式是「构建成功」，比报错更难发现。
+
 ### Robolectric 启动冒烟能抓 P0（ADR-0079 §2 的验证）
 
 `app/src/test/java/.../ForwardingShellManifestSmokeTest.java`（3 个用例）：

@@ -500,7 +500,7 @@ Status: ok / LaunchState: COLD / Activity: ...HomeActivityTv / TotalTime: 1195
 
 ### 4.3 首页截图
 
-`docs/release/launch-home.png`（1920×1080，250,095 字节）
+`docs/release/launch-home.jpg`（1920×1080，250,095 字节）
 
 目视确认：**不是白屏、不是 crash 对话框、有内容** —— logo「易影视」、
 4 个入口按钮（搜索/收藏/推送/设置）、「最近观看」「更新推荐」分区、TV 焦点框可见。
@@ -517,7 +517,7 @@ $ adb shell dumpsys activity activities | grep -m1 mResumedActivity
 # crash grep → 空
 ```
 
-截图 `/tmp/after-search.png`：键盘 +「电视榜 / 电影榜 / 综艺榜」三个榜单全部正常加载，
+截图 `/tmp/after-search.jpg`：键盘 +「电视榜 / 电影榜 / 综艺榜」三个榜单全部正常加载，
 说明网络层、Spider 解析、列表渲染都工作。
 
 ```console
@@ -528,7 +528,7 @@ $ adb shell dumpsys activity activities | grep -m1 mResumedActivity
 # crash grep → 空
 ```
 
-截图 `/tmp/collect.png`：`CollectActivity` 正常渲染（标题「伟大长征」的搜索结果、
+截图 `/tmp/collect.jpg`：`CollectActivity` 正常渲染（标题「伟大长征」的搜索结果、
 相似度 30%、右上角按钮在位）。列表为空是搜索返回 0 条，不是崩溃。
 
 ### 4.5 详情页 —— **未验证（需人工）**
@@ -666,7 +666,7 @@ Status: ok / COLD / ...HomeActivityPhone / TotalTime: 608
 
 ### 4A.3 首页截图
 
-`docs/release/launch-home-phone.png`（1080×2400）
+`docs/release/launch-home-phone.jpg`（1080×2400）
 
 目视确认：logo「易影视」+ 顶部三图标（搜索/最近观看/其它）+ 底部导航（点播/设置）
 全部渲染，无白屏、无崩溃对话框。内容区空白是因为新装无历史/推荐数据，属正常。
@@ -690,7 +690,7 @@ $ adb -s <phone> shell settings put system user_rotation 0      # 转回竖屏
 $ adb -s <phone> shell settings put system accelerometer_rotation 1   # 恢复自动旋转
 ```
 
-`docs/release/launch-home-phone-landscape.png`（2400×1080）已目视：logo、顶部图标、
+`docs/release/launch-home-phone-landscape.jpg`（2400×1080）已目视：logo、顶部图标、
 底部导航全部在位，布局自适应正常，无错位。
 
 竖→横→竖一个完整周期，`ActivityRecord` id（`670d10`）与 pid（`10587`）都没变
@@ -739,7 +739,7 @@ $ /e/Android/Sdk/build-tools/37.0.0/aapt2 dump resources Release/apk/arm64_v8a.a
 | 个性设置页（`SettingPersonalActivity`，布局引用 `@string/setting_home_buttons`） | 设置页点「个性设置」(165,1206) | 正常渲染，零崩溃；滚动列表内容完整 |
 | 横屏首页 | `user_rotation=1` | 正常渲染，零崩溃 |
 
-截图：`docs/release/launch-settings-phone.png`、`docs/release/launch-personal-settings-phone.png`
+截图：`docs/release/launch-settings-phone.jpg`、`docs/release/launch-personal-settings-phone.jpg`
 
 **`SettingPersonalActivity` 这一项直接命中 ADR-0081**：它的布局
 `activity_setting_personal.xml:143` 就是 `@string/setting_home_buttons` 的引用方之一。
@@ -782,7 +782,7 @@ AndroidRuntime + our pkg        hits = 0
 
 ### 4B.1 取证：按崩溃页给的地址取日志
 
-崩溃页（`docs/release/crash-2026-12-05-crash-activity.png`）给出的日志地址是
+崩溃页（`docs/release/crash-2026-12-05-crash-activity.jpg`）给出的日志地址是
 `http://192.168.31.15:9978/debug/logs` —— 这是 App 内置的 NanoHTTPD 调试服务。
 
 ```console
@@ -882,7 +882,7 @@ CrashActivity                   0
 ```
 
 **结果：进入播放页成功，视频实际起播**（截图
-`docs/release/detail-video-phone-fixed.png`：1080×1920、字幕「扶我去火葬场吧」、
+`docs/release/detail-video-phone-fixed.jpg`：1080×1920、字幕「扶我去火葬场吧」、
 进度 00:55 / 01:57）。
 
 点屏幕中央调出控制面板，再次确认 `Control`/`VideoActionButton`/`ControlSheetButton`
@@ -988,8 +988,8 @@ X 在 `values/` 下有完整定义。见 ADR-0082 Consequences。
 | `app/src/main/res/values/styles.xml` | 补 `Control` 的两个尺寸 + `ControlSheetTitle`/`ControlSheetButton`/`VideoActionButton`/`Widget.WebHTV.TvGroupHeader` 整份定义 | ADR-0082：这些 style 原先只在 `values-television`，手机解析不到 → 进详情页 inflate 崩 |
 | `docs/adr/ADR-0082-style-base-parity.md` | 新增 | 记录崩溃堆栈、根因、179 个受影响节点与遗留缺口 |
 | `docs/release/crash-2026-12-05-*.{log,png}` | 新增 | 崩溃现场取证（日志 163 KB + 崩溃页截图） |
-| `docs/release/detail-video-phone-fixed.png` | 新增 | 修复后播放页渲染证据 |
-| `docs/release/*.png` | 新增 5 张截图 | §4.3 / §4A.3 / §4A.4 / §4A.6 的渲染证据 |
+| `docs/release/detail-video-phone-fixed.jpg` | 新增 | 修复后播放页渲染证据 |
+| `docs/release/*.jpg` | 新增 5 张截图 | §4.3 / §4A.3 / §4A.4 / §4A.6 的渲染证据 |
 
 ---
 
@@ -1026,7 +1026,11 @@ adb shell am start -W -n com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.acti
 adb shell dumpsys activity activities | grep -m1 mResumedActivity
 #   电视盒子 -> HomeActivityTv；手机 -> HomeActivityPhone
 adb logcat -d -v brief | grep -E "FATAL EXCEPTION|ActivityNotFoundException"
-adb exec-out screencap -p > docs/release/launch-home.png
+
+# 截图：screencap 只能出 PNG（单张 3MB+），入库前必须压成 JPG。
+# 原始 PNG 已被 .gitignore 排除，仓库里只放压缩后的 JPG（7 张约 600KB）。
+adb exec-out screencap -p > /tmp/launch-home.png
+ffmpeg -loglevel error -y -i /tmp/launch-home.png -vf "scale=900:-1" -q:v 5 docs/release/launch-home.jpg
 
 # 5. 桌面入口（不歧义口径：按块计数，不按行）
 adb shell cmd package query-activities -a android.intent.action.MAIN \

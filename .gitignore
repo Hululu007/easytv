@@ -30,6 +30,9 @@ nostr_副本*.html
 *.log
 # 崩溃现场日志是发版验收的关键证据，必须进仓库（其余 *.log 仍忽略）。
 !docs/release/crash-*.log
+# 发版验收截图同理，但只提交压缩后的 JPG：原始 PNG 单张 3MB+，7 张就是 20MB，
+# 每次 clone 都要付这个代价。ffmpeg 压缩命令见 RELEASE_CHECKLIST.md §8。
+docs/release/*.png
 __pycache__/
 *.pyc
 third_party/sources/

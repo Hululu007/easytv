@@ -26,6 +26,20 @@
    "batch": "T12-31-playback-state-view",
    "reason": "上述接口本体 27 行 + PlayerManager 的 implements 声明 1 行；其余 7 个文件是 1:1 类型替换，行数不变。ADR-0047 有同类先例（新增 PlayerHandle.java 后 java_lines 577748->577912），但那次的接口零调用方；本次有 5 个真实接入。",
    "expires_on": "2027-03-31"
+  },
+  {
+   "metric": "totals.java_files",
+   "increment": 1,
+   "batch": "T12-34-reliability-gates",
+   "reason": "新增 app/src/test/java/.../ForwardingShellManifestSmokeTest.java（Robolectric 启动冒烟，3 用例）。这是 ADR-0079 要求的交付物：断言 6 个转发壳真身都能被 PackageManager 解析，是唯一能在 JVM 里抓到 2026-12 那类 P0 的手段。加测试类必然 +1 文件。",
+   "expires_on": "2027-06-30"
+  },
+  {
+   "metric": "totals.java_lines",
+   "increment": 140,
+   "batch": "T12-34-reliability-gates",
+   "reason": "ForwardingShellManifestSmokeTest.java 本体约 140 行。该测试用 PackageManager.resolveActivity 走与系统 startActivity 相同的解析路径，已实测能在删掉清单条目时变红。这是把「装上去能不能开」变成机器判定的最小代价。",
+   "expires_on": "2027-06-30"
   }
  ],
  "_closed_note": "【ADR-0046 2026-12-02】最后一条豁免（totals.java_lines +2,400）已关闭。关闭理由：main_java_lines 已达 404,240（相对基准 414,624 降 10,384，超过 -8,000 要求），totals.java_lines 的历史使命（承载 main 回收期间的临时增长）结束；本批把 java_lines_max 重冻到实测值，不再需要 drift 放行。approved-drift 从 1 条归零。此后任何增长都必须走显式重冻 + ADR，或新开一条带 expires_on 日期制的豁免。",

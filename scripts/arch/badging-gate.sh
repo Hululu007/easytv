@@ -156,3 +156,35 @@ if [[ $problems -gt 0 ]]; then
 fi
 echo ""
 echo "BADGING GATE OK: 所有目标 feature 均为 not-required，无残留 required"
+
+# ---------------------------------------------------------------------------
+# 派生式清单检查（ADR-0079）
+#
+# 上面那个 REQUIRED_ACTIVITIES 是**手写**清单。2026-12 的 P0 就是它漏了六个
+# 转发壳真身：壳用 setClassName 跳过去，真身从没注册进清单，而四个门禁全绿。
+# 手写清单能修这一次，修不了下一次——新增一组壳/真身对时没人会记得同步数组。
+#
+# dispatch-manifest-gate 从源码里的字符串派发目标反推「必须存在于清单的组件」，
+# 两套检查都过才算通过：手写的管已知关键组件，派生的管「下次新加的那对」。
+# ---------------------------------------------------------------------------
+if [[ -z "$APK" ]]; then
+  echo ""
+  echo "  -- 派生式清单检查（dispatch-manifest-gate）"
+  # 从 APK 路径推变体名：.../outputs/apk/<abi>/debug/app-<abi>-debug.apk -> <abi>Debug
+  for apk in "${apks[@]}"; do
+    abi="$(basename "$(dirname "$(dirname "$apk")")")"
+    [[ -n "$abi" ]] || continue
+    variant="${abi}Debug"
+    if ! bash scripts/arch/dispatch-manifest-gate.sh --variant "$variant"; then
+      echo "" >&2
+      echo "BADGING GATE FAILED: 派生式清单检查未通过（$variant）" >&2
+      exit 1
+    fi
+  done
+else
+  echo ""
+  echo "  -- 派生式清单检查已跳过（--apk 模式没有可用的合并清单产物）"
+fi
+
+echo ""
+echo "BADGING GATE OK: 手写清单 + 派生式清单双重通过"

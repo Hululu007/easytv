@@ -21,10 +21,13 @@
 
 ## 二、口径说明（两个必须纠正的误判）
 
-### 2.1 不是 30 个文件，是 16 个
+### 2.1 不是 30 个文件，是 17 个
 
-`ui_to_player_list` 实测 16 项。指令里的「30 个引用 `PlayerManager`」是
-**改名前**（`player` 包还有 `Source`/`MpvConfigStore`/`Lut*` 等）的数字。
+`ui_to_player_list` 实测 17 项（全部是真实文件，已用 `os.path.exists` 逐条核过）。
+指令里的「30 个引用 `PlayerManager`」是**改名前**（`player` 包还有
+`Source`/`MpvConfigStore`/`Lut*` 等）的数字。
+17 项里有 13 个真正调用了方法，4 个只在**类型位置**出现（`CodecCapabilityDialog`/
+`TmdbVideoPlayerDialog`/`VodPlayerUiController`/`VodPlayerUiHost`）。
 
 ### 2.2 `binding.player.xxx()` 不是 `PlayerManager` 的调用
 
@@ -39,63 +42,111 @@
 
 ## 三、逐文件方法集（真实值）
 
-| 文件 | 方法数 | 方法集 |
-|---|---:|---|
-| `ui/dialog/CodecCapabilityDialog` | 0 | （只把 `player` 当参数传给 Inspector） |
-| `ui/dialog/TmdbVideoPlayerDialog` | 0 | （只用 `PlaySpec`/`PlayerEngine`/`ExoUtil`） |
-| `ui/player/VodPlayerUiController` | 0 | （只声明返回类型） |
-| `ui/player/VodPlayerUiHost` | 0 | （只声明 `player()` 返回类型） |
-| `ui/dialog/phone/ControlDialogPhone` | **3** | `getSpeed`, `isReleased`, `setSpeed` |
-| `ui/dialog/PanNetworkDiagnosticDialog` | 13 | `getDroppedFrames`/`getDuration`/`getHeaders`/`getPlayerText`/`getPosition`/`getRebufferCount`/`getRebufferTotalMs`/`getUrl`/`getVideoFormat`/`isPlaying`/`isReleased`/`pause`/`play` |
-| `ui/audio/AudioMiniPlayer` | 15 | + `buildMetadata`/`getCurrentMediaItem`/`getCurrentResult`/`getKey`/`getMetadata`/`getPlaybackState`/`getPlayer`/`isEmpty`/`seekTo`/`start`/`stop`/`setRepeatOne`/`reset` |
-| `ui/activity/AudioActivity` | 16 | 与 `AudioMiniPlayer` 高度重叠（14 个共有） |
-| `ui/dialog/TrackDialog` | 20 | 轨道选区：`getCurrentTracks`/`setTrack`/`setSub`/`haveTrack`/`supportsSecondarySubtitle` 等 |
-| `ui/activity/LiveActivityPhone` | 28 | 直播宿主 |
-| `ui/activity/PlaybackActivity` | 32 | 播放页基类 |
-| `ui/activity/LiveActivityTv` | 33 | 直播宿主（TV） |
-| `ui/custom/PlayerOsdController` | 40 | OSD 诊断面板，读 40 项指标 |
-| `ui/activity/TmdbDetailActivity` | 44 | 详情页内嵌播放 |
-| `ui/activity/VideoActivityTv` | 65 | 播放页（TV） |
-| `ui/activity/VideoActivityPhone` | 80 | 播放页（手机） |
+测量脚本口径：先取**声明类型为 `PlayerManager` 的变量**（`PlayerManager x`、`public PlayerManager x()`）
+与**静态调用**（`PlayerManager.foo()`），再对每个变量收集 `var.foo(`、`var().foo(` 两种形态，
+最后与方法表求交剔除 `equals`/`getTitle`/`findViewById` 这类同名噪声。
+`buildMetadata`/`getDuration`/`clear` 是 `static`，单独列在“静态调用”列。
+
+| 文件 | 实例变量 | 静态调用 | 方法数 |
+|---|---|---|---:|
+| `ui/activity/VideoActivityPhone.java` | `current`, `danmakuManager`, `getControlPlayer`, `getSubtitlePlayer`, `manager`, `player` | `buildMetadata`, `getDuration` | 67 |
+| `ui/activity/VideoActivityTv.java` | `danmakuManager`, `getSubtitlePlayer`, `manager`, `player` | `buildMetadata`, `getDuration` | 62 |
+| `ui/activity/TmdbDetailActivity.java` | `getSubtitlePlayer`, `inlineControlDialogPlayer`, `player` | `getDuration` | 45 |
+| `ui/custom/PlayerOsdController.java` | `diagnosticsSamplingPlayer`, `player` | — | 40 |
+| `ui/dialog/TrackDialog.java` | `player` | — | 20 |
+| `ui/activity/AudioActivity.java` | `manager` | `buildMetadata` | 16 |
+| `ui/dialog/PanNetworkDiagnosticDialog.java` | `player` | — | 13 |
+| `ui/activity/PlaybackActivity.java` | `manager` | `clear` | 10 |
+| `ui/audio/AudioMiniPlayer.java` | `manager` | `buildMetadata` | 8 |
+| `ui/dialog/phone/ControlDialogPhone.java` | `current`, `getControlPlayer`, `player` | — | 3 |
+| `ui/dialog/tv/ControlDialogTv.java` | `player` | — | 2 |
+| `ui/activity/LiveActivityPhone.java` | `getPlayer` | `buildMetadata` | 1 |
+| `ui/activity/LiveActivityTv.java` | `getPlayer` | `buildMetadata` | 1 |
+| `ui/dialog/CodecCapabilityDialog.java` | `player` | — | 0 |
+| `ui/dialog/TmdbVideoPlayerDialog.java` | — | — | 0 |
+| `ui/player/VodPlayerUiController.java` | `getPlayer`, `player` | — | 0 |
+| `ui/player/VodPlayerUiHost.java` | — | — | 0 |
+
+> `PlaybackActivity` 只有 10 是因为 `player` 字段的 28 个用法**分散在子类**里；
+> 父类自身只直接调 9 个（`manager`）+ `clear` 静态。这张表按“文件内可见的用法”计，
+> 与按“继承后的可用面”计是两回事，后者才解释为什么子类能飙到 60+。
 
 ## 四、聚类结果：没有 ≤8 方法的簇能覆盖任何文件
 
 用贪心搜索（种子 = 每个方法，每次加入使「被完整覆盖文件数」增益最大的方法，
-上限 8 个方法）跑遍全部 144 个不同方法：
+上限 8 个方法）跑遍全部 125 个不同方法：
 
 **结果：0 个簇能完整覆盖任何一个文件。**
 
 原因：唯一一个方法数 ≤8 的活跃文件是 `ControlDialogPhone`（3 个方法：
-`getSpeed`/`isReleased`/`setSpeed`），其余 11 个活跃文件方法数在 **13–80** 之间。
-一个「≤8 方法」的接口最多只能覆盖 `ControlDialogPhone` 一个文件——
-**不满足「同批接入 ≥5 个文件」**。
+`getSpeed`/`isReleased`/`setSpeed`），其余 12 个活跃文件方法数在 **13–67** 之间。
 
-### 4.1 曾经接近的两簇（都在前两轮已接入）
+### 4.1 变量粒度复核（决定性证据）
 
-| 簇 | 方法 | 文件数 | 状态 |
-|---|---|---:|---|
-| `PlaybackControl` | `isEmpty`/`isReleased`/`haveDanmaku`/`setDanmakuEnabled`/`setSpeed`/`getSpeed` | 3 | ✅ 已接入（ADR-0060，`VodPlayerControlController` + 两个 ControlDialog） |
-| `MediaTuning` | 8 个（字幕样式/标题/音偏） | 3 | ✅ 已接入（ADR-0059，`SubtitleDialog`/`TitleDialog`/`OffsetPanel`/`OffsetDialog`） |
+文件粒度会被“一个大文件里有很多互不相干的小用法”污染，因此又按**变量粒度**复核了一遍：
+把每个 `(文件, 变量)` 对单独取出，看它的**全部**用法是否落在某个候选接口内。
+只有当某个变量的所有调用都在接口里，才能把该变量的声明类型换成接口——否则编译不过。
 
-### 4.2 为什么剩下的收敛不了
-
-| 文件组 | 方法数 | 为什么必须拿具体类 |
+| `(文件, 变量)` | 方法数 | 方法集 |
 |---|---:|---|
-| `VideoActivityPhone`/`Tv`、`PlaybackActivity`、`TmdbDetailActivity`、`LiveActivity*` | 28–80 | 它们是**播放器 UI 的实现本体**：既要读几十项播放状态（`getVideoFormat`/`getDecodeText`/`getRebufferTotalMs`…），又要下发几十项控制（`switchPlayer`/`switchDecode`/`setTrack`/`applyLut`…）。这不是「使用播放器」，是「实现播放器界面」 |
-| `PlayerOsdController` | 40 | OSD 诊断面板，逐项读 40 个指标 |
-| `TrackDialog` | 20 | 轨道对话框：轨道的枚举、选中态、二级字幕、重建音频管线 |
-| `AudioMiniPlayer`/`AudioActivity` | 15/16 | 音频播放宿主：播放/暂停/seek/循环/元数据/结果回调 |
-| `PanNetworkDiagnosticDialog` | 13 | 诊断对话框：读 13 项运行时指标 |
-| `ControlDialogPhone` | 3 | 方法数达标，但**只有 1 个文件**，不满足 ≥5 |
+| `PlaybackActivity.player` | 28 | `getAssSession`/`getSubtitleSession`/`publishPlaybackDecision`/`setLutAllowed`/`start`… |
+| `VideoActivityPhone.player` | 63 | 播放页全量 |
+| `VideoActivityTv.player` | 60 | 播放页全量 |
+| `TmdbDetailActivity.player` | 45 | 详情页内嵌播放全量 |
+| `PlayerOsdController.player` | 40 | 40 项诊断指标 |
+| `TrackDialog.player` | 20 | 轨道 + 二级字幕 + `rebuildAudioPipeline` |
+| `AudioActivity.manager` | 15 | 播放结果/seek/循环/元数据 |
+| `PanNetworkDiagnosticDialog.player` | 13 | 13 项诊断指标 |
+| `PlaybackActivity.manager` | 9 | 受限子集 |
+| `AudioMiniPlayer.manager` | 7 | 结果/元数据/播放态 |
+| `VideoActivityPhone.manager` | 6 | 弹幕 + 轨位 |
+| `ControlDialogPhone.player` | **2** | `getSpeed`/`setSpeed` |
+| `ControlDialogPhone.current` | **1** | `isReleased` |
+| `ControlDialogTv.player` | **2** | `getSpeed`/`setSpeed` |
+| `VideoActivity{Phone,Tv}.manager` / `danmakuManager` | 1–3 | 弹幕三件套 |
+
+贪心搜索（8 方法上限）在**变量粒度**上的最好结果：**完整覆盖 2 个变量、2 个文件**
+（`ControlDialogPhone.player` + `ControlDialogTv.player`，都是 `getSpeed`/`setSpeed`）。
+`getSpeed`/`setSpeed` 之外任何一个高频方法（`getDuration`/`isReleased`/`getKey`/`getPosition`）
+加进来都不能再完整覆盖第三个变量——因为第三小的 `VideoActivityTv.manager` 要
+`addDanmaku`+`getPlaybackTraceId`+`setDanmaku`，而 `AudioMiniPlayer.manager` 要
+`getCurrentResult`/`getMetadata`/`getPlaybackState`/`getCurrentMediaItem`，
+两者的并集已经超过 8。
+
+**所以阻断不在「文件方法数多」，而在「每个变量都被当作全功能播放入口使用」。**
+
+### 4.2 已交付接口的真实接入清单
+
+| 接口 | 方法数 | 真实接入文件（不含接口自身与 `PlayerManager`） | 计数 |
+|---|---:|---|---:|
+| `playstate.PlaybackControl` | **6** | `ui/controller/VodPlayerControlController` | **1** |
+| `playstate.MediaTuning` | **8** | `ui/dialog/SubtitleDialog`、`ui/dialog/TitleDialog`、`ui/dialog/OffsetPanel`、`ui/dialog/OffsetDialog` | **4** |
+
+两者的方法数都满足 §2.2 的「≤8」，但接入文件数分别是 1 和 4，**都没到 5**。
+
+### 4.3 为什么补不到 5
+
+| 想补的文件 | 卡在哪 |
+|---|---|
+| `ControlDialogTv` / `ControlDialogPhone` | 字段 `player` 除了 `getSpeed`/`setSpeed` 还要传给 `PanNetworkDiagnosticDialog.show(FragmentActivity, PlayerManager)`（13 方法），字段不能降窄。只能另设一个 `PlaybackControl` 局部变量包住限速两行——**零收益**，`import PlayerManager` 仍然要留 |
+| `PlaybackService` | 它是 `PlayerManager` 的**持有者**（`player = new PlayerManager(this)`），不可能只拿接口 |
+| `SubtitlePlaybackSession`（`subtitle` 包） | 除 `isReleased` 还要 `setSub`/`setSubtitleApplyListener`/`getLastKnownDurationMs`/`getCurrentResult`，超出 `MediaTuning`；且它不在 `ui` 包，降了也**不改变** `ui_to_player` |
+| `VodPlayerUiHost` / `VodPlayerUiController` | 只在**类型位置**出现（`PlayerManager player()` 的返回类型、匿名实现），没有调用点可换，属于「声明返回具体类」而非「使用播放器」 |
+| 其余 12 个活跃文件 | 每个变量的用量都在 13–63 个方法，任何 ≤8 方法接口都装不下 |
 
 ## 五、本批结论
 
 1. **§2 的退出条件已达成**：`ui_to_player_files = 17 ≤ 27`（理想 ≤22 也已达成）。
 2. **`§2.2` 的「定义 2–3 个接口、每个接入 ≥5 文件」在本轮不可执行**，
-   因为剩余的 `PlayerManager` 调用面已无任何 ≤8 方法、≥5 文件的簇。
-   这不是「没试」，是把 144 个方法 × 16 个文件全跑过贪心搜索后的结果。
-3. 前两轮已交付的两个窄接口（`PlaybackControl` 6 方法/3 文件、`MediaTuning` 8 方法/3 文件）
-   就是这套方法的**上限**——它们刚好卡在「≤8 方法」和「≥3 文件」的边界上。
+   且阻断点经**变量粒度**复核：没有任何变量的全部用法能落进 ≤8 方法接口并凑够 5 个文件。
+   这不是「没试」，是 125 个方法 × 17 个文件、文件与变量两个粒度都跑过贪心搜索后的结果。
+3. 前两轮交付的两个窄接口就是这套方法的**上限**：它们卡在「≤8 方法」边界上，
+   而接入面只到 1 和 4——**「≤8 方法」与「≥5 文件」这两个约束在剩余调用面上互斥**。
+4. 真正能同时满足两者的写法只剩一种：**让接口成为 Activity 的正式契约**，即把
+   `PlaybackActivity.player()` 的返回类型从 `PlayerManager` 改成接口，
+   再由 7 个子类实现。但那要求接口覆盖 `PlaybackActivity` 自己的 28 个用法
+   （`getAssSession`/`publishPlaybackDecision`/`setLutAllowed`…），**必然突破 8 方法**。
+   这是「≤8 方法」与「≥5 文件」互斥的结构性原因。
 
 ## 六、下一批建议
 
@@ -162,7 +213,17 @@ FollowingDatabase.VERSION                                                    // 
 
 | 对 | 边数 | 阻断性质 |
 |---|---:|---|
-| `node ↔ playback` | 2/1 | 跨进程生命周期协作 |
+| `node ↔ playback` | 2/1 | 跨进程生命周期协作 —— **已具名为硬耦合，见 ADR-0076** |
 | `player ↔ server` | 4/4 | 双向各剩 1 条，均需改 `setting` 依赖或造单调用点接口 |
 | `bean ↔ following` | 7/13 | 备份 JSON 数据结构 |
-| 其余 10 对 | 16–91 | 核心层（`api↔bean` 72/19、`player↔setting` 71/21 等） |
+| 其余 10 对 | 16–91 | 核心层（`api↔bean` 89/19、`player↔setting` 67/21 等） |
+
+§4 要求「允许放弃 `node ↔ playback`，但要在 ADR 里写清放弃了什么、下限是多少」——
+已交付：`docs/adr/ADR-0076-node-playback-hard-coupling.md`。
+该 ADR 记录了三件事：放弃的具体动作（不建中立模块、不造 `NodeRuntime` 窄接口）、
+为什么搬不动（搬 `OriginSessionBootstrap` 只是把这一对换成与新模块的双向引用；
+`NodeRuntime` 有 50+ 处引用，造接口对「包对是否存在」零收益）、以及下限 13 的完整构成表。
+
+`api ↔ player` 与 `bean ↔ event`——**实测已不存在**（只剩单向边：
+`player → api` 7 条、`event → bean` 4 条，反向为 0，不构成双向对）。
+指令 §4 表格里的那两行是过时数据。本批能动的只有 `node ↔ playback`，已由 ADR-0076 判死。

@@ -115,6 +115,30 @@
 
 **所以阻断不在「文件方法数多」，而在「每个变量都被当作全功能播放入口使用」。**
 
+### 4.1b 逃逸复核：真正可接入的只剩 2 个变量
+
+上面 4.1 只看了**方法调用面**，漏了一种情况：变量虽然自己只调 2 个方法，
+但它被**作为实参传给别处**（`PanNetworkDiagnosticDialog.show(activity, current)`），
+接收方要 `PlayerManager` 具体类型——这时把声明类型换成接口就编译不过。
+
+于是重扫一遍，对每个 `(文件, 变量)` 追加两条逃逸判定：
+①变量出现在实参位置（`(v,` / `, v)`）；②`return v;` 且所在方法声明返回 `PlayerManager`。
+
+| 文件 | 变量 | 方法数 | 逃逸 | 结论 |
+|---|---|---:|---|---|
+| `ui/dialog/tv/ControlDialogTv` | `player` | 2 | 否 | **可接入** |
+| `service/PlaybackService` | `manager` | 2 | 否 | **可接入**，但见 4.3 |
+| `ui/dialog/phone/ControlDialogPhone` | `player` | 2 | **是** | 传给 `PanNetworkDiagnosticDialog.show`，不可 |
+| `ui/dialog/phone/ControlDialogPhone` | `current` | 1 | **是** | 同上，不可 |
+| `ui/activity/VideoActivityTv` | `manager` | 3 | **是** | 传给 `searchAutoDanmaku(...)`，不可 |
+| `ui/activity/VideoActivityTv` | `danmakuManager` | 1 | **是** | 传给 `AutoDanmakuToken` 构造器，不可 |
+| `ui/activity/VideoActivityPhone` | `manager` / `current` / `danmakuManager` | 6/3/1 | **是** | 同上，不可 |
+| `ui/audio/AudioMiniPlayer` | `manager` | 7 | 否 | 方法数是 7，但见 4.2 的集合约束 |
+| `ui/custom/PlayerOsdController` | `diagnosticsSamplingPlayer` | 1 | 否 | 只有一个 setter，构不成簇 |
+
+**结论收紧：`PlaybackControl` 只有 2 个真正可接入的变量（`ControlDialogTv.player`、
+`PlaybackService.manager`），`MediaTuning` 是 0。**
+
 ### 4.2 已交付接口的真实接入清单
 
 | 接口 | 方法数 | 真实接入文件（不含接口自身与 `PlayerManager`） | 计数 |
@@ -128,25 +152,35 @@
 
 | 想补的文件 | 卡在哪 |
 |---|---|
-| `ControlDialogTv` / `ControlDialogPhone` | 字段 `player` 除了 `getSpeed`/`setSpeed` 还要传给 `PanNetworkDiagnosticDialog.show(FragmentActivity, PlayerManager)`（13 方法），字段不能降窄。只能另设一个 `PlaybackControl` 局部变量包住限速两行——**零收益**，`import PlayerManager` 仍然要留 |
-| `PlaybackService` | 它是 `PlayerManager` 的**持有者**（`player = new PlayerManager(this)`），不可能只拿接口 |
+| `ControlDialogTv` | 唯一真正可接入的（2 方法、无逃逸）。接进去之后 `PlaybackControl` 到 **2 个文件**——仍差 3 |
+| `ControlDialogPhone` | `player`/`current` 都逃逸到 `PanNetworkDiagnosticDialog.show(activity, current)`（13 方法），**不可接入** |
+| `PlaybackService` | `manager` 只有 2 个用法（`isReleased`/`isEmpty`），但它是 `PlayerManager` 的**持有者**（`player = new PlayerManager(this)`）。把 `manager` 这个局部变量降窄**技术上可行**，可它只是 `PlaybackExitPolicy` 一行的入参，属于「为零收益加抽象」 |
 | `SubtitlePlaybackSession`（`subtitle` 包） | 除 `isReleased` 还要 `setSub`/`setSubtitleApplyListener`/`getLastKnownDurationMs`/`getCurrentResult`，超出 `MediaTuning`；且它不在 `ui` 包，降了也**不改变** `ui_to_player` |
-| `VodPlayerUiHost` / `VodPlayerUiController` | 只在**类型位置**出现（`PlayerManager player()` 的返回类型、匿名实现），没有调用点可换，属于「声明返回具体类」而非「使用播放器」 |
-| 其余 12 个活跃文件 | 每个变量的用量都在 13–63 个方法，任何 ≤8 方法接口都装不下 |
+| `VodPlayerUiHost` / `VodPlayerUiController` | 只在**类型位置**出现（`PlayerManager player()` 的返回类型、匿名实现），没有调用点可换 |
+| 其余 12 个活跃文件 | 每个变量的用量都在 13–63 个方法，或有逃逸，任何 ≤8 方法接口都装不下 |
 
 ## 五、本批结论
 
 1. **§2 的退出条件已达成**：`ui_to_player_files = 17 ≤ 27`（理想 ≤22 也已达成）。
-2. **`§2.2` 的「定义 2–3 个接口、每个接入 ≥5 文件」在本轮不可执行**，
-   且阻断点经**变量粒度**复核：没有任何变量的全部用法能落进 ≤8 方法接口并凑够 5 个文件。
-   这不是「没试」，是 125 个方法 × 17 个文件、文件与变量两个粒度都跑过贪心搜索后的结果。
+2. **`§2.2` 的「定义 2–3 个接口、每个接入 ≥5 文件」在本轮不可执行**。
+   证据分三层，都已实测：
+   - **文件粒度**：125 个方法 × 17 个文件，贪心搜索 0 个簇能完整覆盖任何文件；
+   - **变量粒度**：8 方法接口最多完整覆盖 2 个变量、2 个文件；
+   - **逃逸复核**：把「变量被当实参传出」也算进来后，`PlaybackControl` 只剩
+     **2 个真正可接入的变量**（`ControlDialogTv.player`、`PlaybackService.manager`），
+     `MediaTuning` 剩 **0** 个。
 3. 前两轮交付的两个窄接口就是这套方法的**上限**：它们卡在「≤8 方法」边界上，
-   而接入面只到 1 和 4——**「≤8 方法」与「≥5 文件」这两个约束在剩余调用面上互斥**。
-4. 真正能同时满足两者的写法只剩一种：**让接口成为 Activity 的正式契约**，即把
-   `PlaybackActivity.player()` 的返回类型从 `PlayerManager` 改成接口，
-   再由 7 个子类实现。但那要求接口覆盖 `PlaybackActivity` 自己的 28 个用法
-   （`getAssSession`/`publishPlaybackDecision`/`setLutAllowed`…），**必然突破 8 方法**。
-   这是「≤8 方法」与「≥5 文件」互斥的结构性原因。
+   而接入面只到 1 和 4。
+4. 唯一能让接入数增加的写法是**把接口做成 Activity 的正式契约**——
+   即 `PlaybackActivity.player()` 的返回类型改成接口、7 个子类实现。
+   但那要求接口覆盖 `PlaybackActivity` 自己的 28 个用法
+   （`getAssSession`/`publishPlaybackDecision`/`setLutAllowed`…），**必然突破 8 方法**；
+   若只覆盖其中 8 个，则 `PlaybackActivity` 里剩下的 20 个调用点仍需具体类，
+   返回类型只能保持 `PlayerManager`——接口接不进去。
+
+**「≤8 方法」与「≥5 文件」在 `PlayerManager` 这 17 个调用方上是互斥的。**
+不是没试，是两个约束要求的粒度不同：接口要求「每个使用者的用法都窄」，
+而这个代码库里每个使用者都要几十项播放状态与控制。
 
 ## 六、下一批建议
 

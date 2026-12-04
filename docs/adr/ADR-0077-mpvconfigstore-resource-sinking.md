@@ -151,11 +151,10 @@ catvod -> (无模块依赖)
   这比普通 import 难读，但只影响 4 处。
 - **18 个键在 `:app` 里彻底消失**：任何没被扫到的引用都会在编译期报错
   （这也是本批能安全落地的原因——`nonTransitiveRClass` 让漏改立刻暴露）。
-- **`totals.java_lines` 净增 1 行**（实测 578381，基线闸门 578380 + 50 行容差内）：
-  `core/MpvSubtitleStylePolicy.java` 9 行是**新增文件**（原 `mpvconf` 那份 9 行已删，
-  两相抵消为 0），`MpvConfigStore` 从 1444 增至 1449（+5，是 `string()` helper
-  与 import 的净变化——16 处 `ResUtil.getString(` 换成 `string(` 本身长度不变）。
-  `guard.sh` 绿。
+- **`totals.java_lines` 净增 0 行**（实测 578377，闸门上限 578380，`guard.sh` 绿）：
+  `core/MpvSubtitleStylePolicy.java` 9 行是**新增文件**，原 `mpvconf` 那份 9 行已删，
+  两相抵消；`MpvConfigStore` 从 1444 增至 1449（+5，是 `string()` helper 与 import
+  的净变化——16 处 `ResUtil.getString(` 换成 `string(` 本身长度不变）。
 
 ## Alternatives considered
 

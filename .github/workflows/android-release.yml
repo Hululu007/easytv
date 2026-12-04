@@ -244,8 +244,15 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Verify bundled MPV native assets
-        run: bash scripts/verify_mpv_native_assets.sh --require-elf
+      # 单包化之后 MPV/FFmpeg/IJK 原生库不再打进 APK：它们作为外置内核包由
+      # ExternalCoreLoader 从 /sdcard/easytv/cores/*.zip 加载（见
+      # app/src/main/java/is/xyz/mpv/MPVLib.java 与 player/ExternalCoreLoader.java），
+      # 仓库里也没有 app/src/<abi>/assets/mpv-libs/ 了。
+      # 因此原来那条 `verify_mpv_native_assets.sh --require-elf` 断言的对象已经不存在，
+      # 它会让每个 matrix job 在编译前就失败（v1.0.0 当时是手工发版，从未跑过 CI）。
+      # MPV 构建仍由源码锁约束：这里只校验 lock 文件可解析，保证版本记录没被写坏。
+      - name: Verify MPV source lock
+        run: python3 scripts/verify_mpv_vulkan_shader_contract.py
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3

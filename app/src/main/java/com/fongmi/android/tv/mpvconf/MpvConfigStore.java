@@ -2,9 +2,9 @@ package com.fongmi.android.tv.mpvconf;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.core.R;
 import com.fongmi.android.tv.core.AppContext;
+import com.fongmi.android.tv.core.MpvSubtitleStylePolicy;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Prefers;
@@ -57,6 +57,11 @@ public final class MpvConfigStore {
     private static final String CUSTOM_BUTTONS_FILE = "custombuttons.json";
     private static final String CUSTOM_BUTTON_SCRIPT = "webhtv-custom-buttons.lua";
     private MpvConfigStore() {
+    }
+
+    /** 文案在 {@code :core} 的 R 里（ADR-0077）；等价于原先的 {@code ResUtil.getString}，少一层转发。 */
+    private static String string(int resId, Object... args) {
+        return AppContext.current().context().getResources().getString(resId, args);
     }
 
     public static File configDir() {
@@ -247,11 +252,11 @@ public final class MpvConfigStore {
         String type = Prefers.getString(key(KEY_TYPE, target), TYPE_DEFAULT);
         String name = getName(target);
         String source = getSource(target);
-        if (TextUtils.isEmpty(type) || TYPE_DEFAULT.equals(type)) return ResUtil.getString(R.string.mpv_config_default);
+        if (TextUtils.isEmpty(type) || TYPE_DEFAULT.equals(type)) return string(R.string.mpv_config_default);
         if (!TextUtils.isEmpty(name)) return name;
-        if (TYPE_FILE.equals(type)) return TextUtils.isEmpty(source) ? ResUtil.getString(R.string.mpv_config_local) : fileName(source);
-        if (TYPE_URL.equals(type)) return TextUtils.isEmpty(source) ? ResUtil.getString(R.string.mpv_config_url) : source;
-        return ResUtil.getString(R.string.mpv_config_untitled);
+        if (TYPE_FILE.equals(type)) return TextUtils.isEmpty(source) ? string(R.string.mpv_config_local) : fileName(source);
+        if (TYPE_URL.equals(type)) return TextUtils.isEmpty(source) ? string(R.string.mpv_config_url) : source;
+        return string(R.string.mpv_config_untitled);
     }
 
     public static void applyDefault() {
@@ -327,7 +332,7 @@ public final class MpvConfigStore {
         if (TARGET_MPV_CONF.equals(target)) {
             ConfigProfile defaultProfile = new ConfigProfile();
             defaultProfile.id = "default";
-            defaultProfile.name = ResUtil.getString(R.string.mpv_config_default);
+            defaultProfile.name = string(R.string.mpv_config_default);
             defaultProfile.type = TYPE_DEFAULT;
             result.add(defaultProfile);
         }
@@ -373,7 +378,7 @@ public final class MpvConfigStore {
     public static synchronized String saveTextProfile(String target, String id, String name, String content) throws IOException {
         validateContent(content);
         if (TextUtils.isEmpty(content) && !TARGET_INPUT_CONF.equals(target)) throw new IOException(AppContext.current().context().getString(R.string.mpv_config_empty));
-        String displayName = TextUtils.isEmpty(name) ? ResUtil.getString(R.string.mpv_config_untitled) : name.trim();
+        String displayName = TextUtils.isEmpty(name) ? string(R.string.mpv_config_untitled) : name.trim();
         if (TARGET_SCRIPTS.equals(target)) return saveScript(id, displayName, content);
         ensureProfiles(target);
         List<ConfigProfile> profiles = readProfiles(target);
@@ -557,7 +562,7 @@ public final class MpvConfigStore {
                 continue;
             }
             if (TextUtils.isEmpty(profile.name)) {
-                profile.name = ResUtil.getString(R.string.mpv_config_untitled);
+                profile.name = string(R.string.mpv_config_untitled);
                 changed = true;
             }
             if (!TextUtils.isEmpty(profile.content)) {
@@ -1026,7 +1031,7 @@ public final class MpvConfigStore {
 
     private static String label(History item) {
         String name = TextUtils.isEmpty(item.name) ? fileName(item.source) : item.name;
-        String type = TYPE_FILE.equals(item.type) ? ResUtil.getString(R.string.mpv_config_local) : ResUtil.getString(R.string.mpv_config_url);
+        String type = TYPE_FILE.equals(item.type) ? string(R.string.mpv_config_local) : string(R.string.mpv_config_url);
         return name + " · " + type;
     }
 
@@ -1034,8 +1039,8 @@ public final class MpvConfigStore {
         migrateManagedScripts();
         File[] files = scriptLibraryDir().listFiles(file -> file.isFile() && isUserScriptName(file.getName()));
         int count = files == null ? 0 : files.length;
-        if (count <= 0) return ResUtil.getString(R.string.mpv_config_default);
-        return ResUtil.getString(R.string.mpv_config_scripts_count, count);
+        if (count <= 0) return string(R.string.mpv_config_default);
+        return string(R.string.mpv_config_scripts_count, count);
     }
 
     public static synchronized List<CustomButton> customButtons() {
@@ -1418,11 +1423,11 @@ public final class MpvConfigStore {
         }
 
         public String typeLabel() {
-            if (isDefault()) return ResUtil.getString(R.string.mpv_config_default);
-            if (isCustomButton()) return ResUtil.getString(R.string.mpv_config_custom_buttons);
-            if (TYPE_URL.equals(type)) return ResUtil.getString(R.string.mpv_config_url);
-            if (TYPE_FILE.equals(type)) return ResUtil.getString(R.string.mpv_config_local);
-            return ResUtil.getString(R.string.mpv_config_text);
+            if (isDefault()) return string(R.string.mpv_config_default);
+            if (isCustomButton()) return string(R.string.mpv_config_custom_buttons);
+            if (TYPE_URL.equals(type)) return string(R.string.mpv_config_url);
+            if (TYPE_FILE.equals(type)) return string(R.string.mpv_config_local);
+            return string(R.string.mpv_config_text);
         }
     }
 

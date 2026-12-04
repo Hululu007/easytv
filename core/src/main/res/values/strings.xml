@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MpvConfigStore 自己要说的话。
+
+  这 18 个键原先住在 :app 的 res/values/strings.xml，导致想复用 MpvConfigStore
+  的模块必须反向依赖 :app 的资源命名空间。搬到 :core 之后，任何依赖 :core 的
+  模块都能拿到同一份文案，而 MpvConfigStore 不再 import com.fongmi.android.tv.R。
+
+  文案必须与原先 app/src/main/res/values*/strings.xml 里的逐字一致，
+  三语（default / zh-rCN / zh-rTW）同步维护。
+-->
+<resources>
+    <string name="mpv_config_default">Default</string>
+    <string name="mpv_config_local">Local mpv.conf</string>
+    <string name="mpv_config_url">URL mpv.conf</string>
+    <string name="mpv_config_history_empty">No MPV config history</string>
+    <string name="mpv_config_scripts_count">%1$d scripts</string>
+    <string name="mpv_config_custom_buttons">Script buttons</string>
+    <string name="mpv_config_text">Text config</string>
+    <string name="mpv_config_untitled">Untitled config</string>
+    <string name="mpv_config_empty">MPV config is empty</string>
+    <string name="mpv_config_download_empty">Downloaded mpv.conf is empty</string>
+    <string name="mpv_config_too_large">Config text must be smaller than 1 MB</string>
+    <string name="mpv_config_write_failed">Unable to write the MPV config file</string>
+    <string name="mpv_config_url_invalid">Invalid mpv.conf URL</string>
+    <string name="mpv_config_file_invalid">Invalid mpv.conf file</string>
+    <string name="mpv_config_name_required">Enter a config name</string>
+    <string name="mpv_config_profile_missing">The config no longer exists</string>
+    <string name="mpv_config_script_exists">A script with this name already exists</string>
+    <string name="mpv_config_custom_buttons_invalid">Invalid custom button id</string>
+</resources>

@@ -56,7 +56,7 @@ import com.fongmi.android.tv.medialut.MpvLutShader;
 import com.fongmi.android.tv.player.mpv.MpvDirectAudioPolicy;
 import com.fongmi.android.tv.mpvconf.MpvConfigStore;
 import com.fongmi.android.tv.player.mpv.MpvNetworkRecoveryPolicy;
-import com.fongmi.android.tv.mpvconf.MpvSubtitleStylePolicy;
+import com.fongmi.android.tv.core.MpvSubtitleStylePolicy;
 import com.fongmi.android.tv.playstate.PlaybackRecoveryMonitor;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerSetting;

@@ -483,7 +483,7 @@ public class MpvConfigCreateDialog extends BaseAlertDialog {
     private void importUrl() {
         String url = binding.url.getText() == null ? "" : binding.url.getText().toString().trim();
         if (!isHttpUrl(url)) {
-            binding.urlLayout.setError(getString(R.string.mpv_config_url_invalid));
+            binding.urlLayout.setError(getString(com.fongmi.android.tv.core.R.string.mpv_config_url_invalid));
             binding.url.requestFocus();
             return;
         }
@@ -506,7 +506,7 @@ public class MpvConfigCreateDialog extends BaseAlertDialog {
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) return;
         String path = FileChooser.getPathFromUri(result.getData().getData());
         if (TextUtils.isEmpty(path)) {
-            Notify.show(R.string.mpv_config_file_invalid);
+            Notify.show(com.fongmi.android.tv.core.R.string.mpv_config_file_invalid);
             return;
         }
         String name = binding == null ? "" : name();

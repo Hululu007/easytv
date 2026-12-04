@@ -85,7 +85,7 @@ public class MpvConfigRenameDialog extends BaseAlertDialog {
     private void rename() {
         String value = binding.name.getText() == null ? "" : binding.name.getText().toString().trim();
         if (TextUtils.isEmpty(value)) {
-            binding.nameLayout.setError(getString(R.string.mpv_config_name_required));
+            binding.nameLayout.setError(getString(com.fongmi.android.tv.core.R.string.mpv_config_name_required));
             binding.name.requestFocus();
             return;
         }

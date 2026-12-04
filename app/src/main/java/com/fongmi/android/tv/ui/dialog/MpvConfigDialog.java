@@ -290,7 +290,7 @@ public class MpvConfigDialog extends BaseAlertDialog implements MpvConfigProfile
         if (MpvConfigStore.TARGET_SCRIPTS.equals(target)) template = "-- WebHTV MPV script\n\n";
         else if (MpvConfigStore.TARGET_INPUT_CONF.equals(target)) template = "# WebHTV input.conf\n\n";
         else template = "# WebHTV mpv.conf\n\n";
-        String displayName = TextUtils.isEmpty(name) ? getString(R.string.mpv_config_untitled) : name;
+        String displayName = TextUtils.isEmpty(name) ? getString(com.fongmi.android.tv.core.R.string.mpv_config_untitled) : name;
         showEditor(null, displayName, template, true, buttonEnabled, trigger);
     }
 

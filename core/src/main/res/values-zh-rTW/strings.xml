@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MpvConfigStore 文案的 values-zh-rTW 版本（ADR-0077）。
+  内容从 :app 的同名键逐字搬来，不得改字，否则装主题前后/切语言时观感会变。
+-->
+<resources>
+    <string name="mpv_config_default">預設</string>
+    <string name="mpv_config_local">本機 mpv.conf</string>
+    <string name="mpv_config_url">URL mpv.conf</string>
+    <string name="mpv_config_history_empty">暫無 MPV 設定歷史</string>
+    <string name="mpv_config_scripts_count">%1$d 個腳本</string>
+    <string name="mpv_config_custom_buttons">腳本按鈕</string>
+    <string name="mpv_config_text">文字設定</string>
+    <string name="mpv_config_untitled">未命名設定</string>
+    <string name="mpv_config_empty">MPV 設定為空</string>
+    <string name="mpv_config_download_empty">下載到的 mpv.conf 為空</string>
+    <string name="mpv_config_too_large">設定文字不能超過 1 MB</string>
+    <string name="mpv_config_write_failed">無法寫入 MPV 設定檔</string>
+    <string name="mpv_config_url_invalid">mpv.conf URL 無效</string>
+    <string name="mpv_config_file_invalid">mpv.conf 檔案無效</string>
+    <string name="mpv_config_name_required">請輸入設定名稱</string>
+    <string name="mpv_config_profile_missing">設定檔已不存在</string>
+    <string name="mpv_config_script_exists">同名腳本已存在</string>
+    <string name="mpv_config_custom_buttons_invalid">自訂按鈕 ID 無效</string>
+</resources>

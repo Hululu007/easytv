@@ -8,7 +8,7 @@
 
 ## 项目简介
 
-WebHomeTV（WebHTV）是基于 [FongMi/TV](https://github.com/FongMi/TV) 和 CatVod 爬虫生态二次开发的 Android 影音应用（包名 `com.silent.android.webhtv`，Java 包 `com.fongmi.android.tv`）。保留了原有点播、直播、Spider 爬虫、解析、投屏、本地 HTTP 服务等能力，重点增强了 WebHome 自定义首页、App Native SDK、局域网管理页、远程托管、观影记录同步和 TMDB/Nostr 推荐首页。完整的中文功能说明见 `README.md`。
+WebHomeTV（WebHTV）是基于 [FongMi/TV](https://github.com/FongMi/TV) 和 CatVod 爬虫生态二次开发的 Android 影音应用（**applicationId `com.hjdhnx.android.easytv`**，见 `app/build.gradle`；Java 包 `com.fongmi.android.tv`）。保留了原有点播、直播、Spider 爬虫、解析、投屏、本地 HTTP 服务等能力，重点增强了 WebHome 自定义首页、App Native SDK、局域网管理页、远程托管、观影记录同步和 TMDB/Nostr 推荐首页。完整的中文功能说明见 `README.md`。
 
 ## 构建
 

@@ -199,10 +199,11 @@ android {
 androidComponents {
     onVariants(selector().withBuildType('release')) { variant ->
         def flavors = variant.productFlavors.collectEntries { [(it.first): it.second] }
-        def mode = flavors['mode'] ?: 'mode'
+        // mode 维度已在单包化中删除（ADR-0020），这里不能再回退成字面量 'mode'——
+        // 那会让每个 release 包都叫 mode-<abi>.apk，和 flavor 时代的 mobile-/leanback- 一样误导人。
         def abi = flavors['abi'] ?: 'abi'
         variant.outputs.each { output ->
-            output.outputFileName.set("${mode}-${abi}${apkSuffix}.apk")
+            output.outputFileName.set("${abi}${apkSuffix}.apk")
         }
     }
 }

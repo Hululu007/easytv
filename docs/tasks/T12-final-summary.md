@@ -339,17 +339,28 @@ java.lang.RuntimeException: Unable to start activity ...HomeActivity:
 >   `api ↔ player`、`bean ↔ event` 实测**已不是双向对**（只剩 `player → api` 7 条、
 >   `event → bean` 4 条单向边），因此本批可动的只有 `node ↔ playback` 一对。
 
-### §2.2 与 §3-3 两项未达成（需用户裁决）
+### §2.2 已达成；§3-3 仍未达成
 
 | 条目 | 要求 | 实际 | 详见 |
 |---|---|---|---|
-| §2.2 | 2–3 个接口，每个 **≤8 方法**且**接入 ≥5 文件** | `PlaybackControl` 6 方法/**1** 文件；`MediaTuning` 8 方法/**4** 文件 | `T12-1` §5.2 |
-| §3 第 3 项 | 搬完 `ui` 里 **6 个文件**的 import **自动消失** | `ui` 下仍有 **9 个**文件 import `MpvConfigStore` | `ADR-0077`「未达成」节 |
+| §2.2 | 2–3 个接口，每个 **≤8 方法**且**接入 ≥5 文件** | ✅ **已达成**：新增 `PlaybackStateView` **8 方法 / 6 个真实接入** | `T12-1` §5.4、`ADR-0078` |
+| §3 第 3 项 | 搬完 `ui` 里 **6 个文件**的 import **自动消失** | ❌ `ui` 下仍有 **9 个**文件 import `MpvConfigStore` | `ADR-0077`「未达成」节 |
 
-两项都不是「没做」，而是穷尽后确认**按原描述无法达成**：
+**§2.2 是怎么达成的**（执行 §5.3 选项 D 时发现的更简形态）：
 
-- §2.2：见上。`PlaybackControl`/`MediaTuning` 都是**前轮**（ADR-0059/0060）交付的，
-  本轮未新增接口——因为穷尽搜索表明没有第 3 个可用接口能让 5 个文件接入。
-- §3-3：该条的前提「把 18 个键搬进 `:core` 后 `ui` 的 import 会自动消失」不成立。
-  消失的只有 `mpvconf → R` 与 `mpvconf → utils` 两条边；`ui → MpvConfigStore` 的 9 条 import
-  要等 `mpvconf` 两个类**整体搬进 `:core`** 才会变（且是换包名，不是消失）。
+前轮的 `PlaybackControl`（1 文件）与 `MediaTuning`（4 文件）确实都不够。
+但不需要「给 4 个跨包接收方各定义接口」——只需要**换一组方法集**：
+`getVideoPlaybackDetails` 会把 `player.engine.PlayerEngine` 拖进 `playstate`，
+使 `bidir 13→14`（第一版实测如此，已推翻）。排除它之后，集合覆盖里仍有 **34 组**
+8 方法组合能覆盖 5 文件；选中的那组全部返回基本类型：
+
+```
+isReleased isPlaying getPlaybackState getKey getPosition getDuration getSpeed seekTo
+```
+
+6 个接入方：`PlaybackRecord`、`PlaybackEventCollector`、`PlaybackRuntime`、
+`PlaybackApi`、`IntroSkipPlayback`、`ControlDialogPhone`（前 5 个完全不再 import `PlayerManager`）。
+
+**§3-3 的前提本身不成立**：搬 18 个键只消掉 `mpvconf → R` 与 `mpvconf → utils`
+两条边；`ui → MpvConfigStore` 的 9 条 import 要等 `mpvconf` 两个类**整体搬进 `:core`**
+才会变（且是换包名，不是消失）。要推进得单独立项。

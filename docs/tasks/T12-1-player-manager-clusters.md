@@ -167,10 +167,13 @@
 2. **§2.1 的交付物达成**：本文档即「让方法 / 文件 / 代表文件」那张表 + 能否收敛的判断。
 3. 前两轮交付的两个窄接口仍在：`PlaybackControl`（6 方法 / 1 真实调用方）、
    `MediaTuning`（8 方法 / 4 真实调用方）。
+4. **§2.2 的「每个接口接入 ≥5 文件」已达成**——新增 `playstate.PlaybackStateView`
+   （8 方法 / **6 个真实接入**）。详见 §5.4。
 
-### 5.2 **未达成：§2.2 的「每个接口接入 ≥5 文件」**
+### 5.2 穷尽搜索过程（§2.2 未达成时的证据，保留）
 
-**这一条本轮没有交付，需要用户裁决。** 下面是穷尽搜索的全部证据。
+下面是「按原批次粒度做不到」的完整证据。**结论已被 §5.4 的进一步搜索推翻并解决**，
+但过程保留，因为它记录了「为什么第一版 5 文件簇不能直接用」。
 
 #### 证据 1：文件粒度穷尽搜索（`combinations`，不是贪心）
 
@@ -261,6 +264,37 @@ getCurrentMediaItem getCurrentResult getKey getMetadata getPlaybackState isPlayi
 比不交付更容易误导后续读者；D 的规模已经超过「批次 2 的 5 个文件接入」，
 应当作为独立任务立项（并且它的收益主要在 `bidir` 与包边界，不在 `ui_to_player`——
 因为 `PanNetworkDiagnosticDialog`/`PlaybackRecord` 等本来就不在 `ui_to_player` 里）。
+
+> **后续（同日，ADR-0078）**：用户裁决执行 **D**。实际执行时发现 D 的真实形态比
+> 上表写的简单得多——不需要「给 4 个接收方各定义一个接口」，只需要**换一组方法集**：
+> 排除 `getVideoPlaybackDetails`（它把 `player.engine.PlayerEngine` 拖进 `playstate`，
+> 会让 `bidir` 13→14）后，集合覆盖里仍有 **34 组** 8 方法组合能覆盖 5 文件。
+> 选中的那组只返回基本类型，5 个文件全部可直接接入。详见 §5.4 与 ADR-0078。
+
+### 5.4 **已达成：`PlaybackStateView` 8 方法 / 6 个真实接入**
+
+| 项 | 值 |
+|---|---|
+| 接口 | `com.fongmi.android.tv.playstate.PlaybackStateView` |
+| 方法数 | **8**（`isReleased` `isPlaying` `getPlaybackState` `getKey` `getPosition` `getDuration` `getSpeed` `seekTo`） |
+| 真实接入文件 | **6** |
+| `PlayerManager` 是否实现 | 是 |
+
+接入清单：
+
+| # | 文件 | 接入深度 |
+|---|---|---|
+| 1 | `playback/PlaybackRecord` | 7 处形参降窄，**不再 import `PlayerManager`** |
+| 2 | `playback/PlaybackEventCollector` | 7 处形参降窄，**不再 import `PlayerManager`** |
+| 3 | `playback/PlaybackRuntime` | `WeakReference` 泛型与返回类型同步降窄，**不再 import `PlayerManager`** |
+| 4 | `playback/PlaybackApi` | 局部变量类型跟随，**不再 import `PlayerManager`** |
+| 5 | `introskip/IntroSkipPlayback` | 3 处形参降窄，**不再 import `PlayerManager`** |
+| 6 | `ui/dialog/phone/ControlDialogPhone` | 3 处速率读取走接口；仍 import `PlayerManager`（要传给诊断对话框） |
+
+**关键教训（第一版踩过）**：接口若 import `player` 包的任何类型，
+`playstate → player` 会与既有的 `player → playstate` 构成新双向对，
+`bidir` 从 13 涨到 **14**。第一版含 `getCurrentTracks`/`getVideoPlaybackDetails`，
+实测涨到 14，整体推翻重做。**「只返回基本类型」是这类接口的硬约束。**
 
 ## 六、下一批建议
 

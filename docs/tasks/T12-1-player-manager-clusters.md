@@ -161,26 +161,106 @@
 
 ## 五、本批结论
 
-1. **§2 的退出条件已达成**：`ui_to_player_files = 17 ≤ 27`（理想 ≤22 也已达成）。
-2. **`§2.2` 的「定义 2–3 个接口、每个接入 ≥5 文件」在本轮不可执行**。
-   证据分三层，都已实测：
-   - **文件粒度**：125 个方法 × 17 个文件，贪心搜索 0 个簇能完整覆盖任何文件；
-   - **变量粒度**：8 方法接口最多完整覆盖 2 个变量、2 个文件；
-   - **逃逸复核**：把「变量被当实参传出」也算进来后，`PlaybackControl` 只剩
-     **2 个真正可接入的变量**（`ControlDialogTv.player`、`PlaybackService.manager`），
-     `MediaTuning` 剩 **0** 个。
-3. 前两轮交付的两个窄接口就是这套方法的**上限**：它们卡在「≤8 方法」边界上，
-   而接入面只到 1 和 4。
-4. 唯一能让接入数增加的写法是**把接口做成 Activity 的正式契约**——
-   即 `PlaybackActivity.player()` 的返回类型改成接口、7 个子类实现。
-   但那要求接口覆盖 `PlaybackActivity` 自己的 28 个用法
-   （`getAssSession`/`publishPlaybackDecision`/`setLutAllowed`…），**必然突破 8 方法**；
-   若只覆盖其中 8 个，则 `PlaybackActivity` 里剩下的 20 个调用点仍需具体类，
-   返回类型只能保持 `PlayerManager`——接口接不进去。
+### 5.1 已完成
 
-**「≤8 方法」与「≥5 文件」在 `PlayerManager` 这 17 个调用方上是互斥的。**
-不是没试，是两个约束要求的粒度不同：接口要求「每个使用者的用法都窄」，
-而这个代码库里每个使用者都要几十项播放状态与控制。
+1. **§2 的数值退出条件达成**：`ui_to_player_files = 17 ≤ 27`（理想 ≤22 也已达成）。
+2. **§2.1 的交付物达成**：本文档即「让方法 / 文件 / 代表文件」那张表 + 能否收敛的判断。
+3. 前两轮交付的两个窄接口仍在：`PlaybackControl`（6 方法 / 1 真实调用方）、
+   `MediaTuning`（8 方法 / 4 真实调用方）。
+
+### 5.2 **未达成：§2.2 的「每个接口接入 ≥5 文件」**
+
+**这一条本轮没有交付，需要用户裁决。** 下面是穷尽搜索的全部证据。
+
+#### 证据 1：文件粒度穷尽搜索（`combinations`，不是贪心）
+
+对全部 29 个有 `PlayerManager` 调用的文件，枚举任意 1–6 个文件方法集的并集，
+筛出「并集 ≤8 方法」的，再看它完整覆盖多少个文件。**能覆盖 ≥5 文件的只有一组**：
+
+| 覆盖文件数 | 方法数 | 方法集 |
+|---:|---:|---|
+| **6** | **8** | `getKey` `getPlaybackState` `getPosition` `getSpeed` `isEmpty` `isPlaying` `isReleased` `setSpeed` |
+
+覆盖的 6 个文件：
+
+| 文件 | 包 | 能否真正接入 |
+|---|---|---|
+| `playback/PlaybackEventCollector` | `playback` | ❌ 逃逸 5 处（`snapshot(history, player, …)`、`from(history, player, …)`） |
+| `playback/PlaybackRuntime` | `playback` | ✅ 唯一干净的 |
+| `player/karaoke/KaraokeController` | `player` | ❌ 逃逸 4 处（`signatureOf(player)`、`refresh(activity, player, available)`） |
+| `player/lyrics/DesktopLyricsWindow` | `player` | ❌ 逃逸 3 处（`update(player, true)`、`isAudioContent(player)`） |
+| `ui/dialog/phone/ControlDialogPhone` | **ui** | ❌ 逃逸 2 处（`CodecCapabilityDialog.show(activity, player)`、`PanNetworkDiagnosticDialog.show(activity, current)`） |
+| `ui/dialog/tv/ControlDialogTv` | **ui** | ✅ 干净（只用 `getSpeed`/`setSpeed`） |
+
+**6 个文件里只有 2 个能真正接入，其中 UI 文件只有 1 个。**
+
+#### 证据 2：`mediaTuning` 补第 5 个接入文件 —— 全仓没有
+
+`MediaTuning` 的 8 个方法（`supportsSubtitleStyle`/`setSubtitleStyle`/
+`getCurrentMediaEditions`/`setTitle`/`getAudioOffsetMs`/`setAudioOffsetMs`/
+`getTextOffsetMs`/`setTextOffsetMs`）在全仓（`app/src/main/java`）的所有
+`PlayerManager` 形态上，**没有任何第 5 个候选**：
+
+| 现有 4 个 | 用法 |
+|---|---|
+| `ui/dialog/SubtitleDialog` | `setSubtitleStyle` `supportsSubtitleStyle` |
+| `ui/dialog/TitleDialog` | `getCurrentMediaEditions` `setTitle` |
+| `ui/dialog/OffsetPanel` | `getAudioOffsetMs` `getTextOffsetMs` `setAudioOffsetMs` `setTextOffsetMs` |
+| `ui/dialog/OffsetDialog` | 仅转交（无直接调用） |
+
+其余全仓候选（`LyricsController`、`RealtimeSubtitleController`、`SubtitlePlaybackSession`）
+要的方法都没落在 `MediaTuning` 这 8 个上：
+
+- `subtitle/SubtitlePlaybackSession`：`getCurrentResult` `getLastKnownDurationMs`
+  `isReleased` `setSub` `setSubtitleApplyListener` —— 只有 `isReleased` 重合
+- `subtitle/RealtimeSubtitleController`：`disableSubtitleTrackForRealtime`
+  `mediaClock` `mediaSignals` `rebuildAudioPipeline` `restoreSubtitleTrackAfterRealtime`
+  `setSpeedChangeListener` —— **零重合**
+- `player/lyrics/LyricsController`：`getKey` `getMetadata` `getPosition` `getUrl`
+  `haveTrack` `isEmpty` `isPlaying` —— **零重合**
+
+**没有第 5 个文件可补。**
+
+#### 证据 3：为什么「逃逸」在这里不是可绕过的细节
+
+逃逸 = 该变量被当实参传给**别的**方法。要消除它，接收方也得降窄。
+但接收方要的方法数远超 8：
+
+| 接收方 | 需要的方法数 |
+|---|---:|
+| `PanNetworkDiagnosticDialog.show(FragmentActivity, PlayerManager)` | **13** |
+| `CodecCapabilityDialog.show(Activity, PlayerManager)` | 2（但它内部传给 `CodecCapabilityInspector`，需要 `getCurrentTracks`/`getVideoPlaybackDetails`） |
+| `PlaybackRecord.from(History, PlayerManager, String, String)` | 6 |
+| `LyricsController.isAudioContent(PlayerManager)` | 需要 `getUrl`/`haveTrack`/`isEmpty`/`getKey`/`getMetadata` |
+
+把接收方一起降窄，就是在同一次提交里改 4+ 个包——**那已经不是「接入 5 个文件」，
+而是「重构 4 个跨包契约」**，成本与风险都超出 §2.2 的意图。
+
+#### 证据 4：为什么不能靠「新增第 5 个文件」凑数
+
+唯一在方法面上「够窄」的文件是 `ui/audio/AudioMiniPlayer`（7 方法、无逃逸）：
+
+```
+getCurrentMediaItem getCurrentResult getKey getMetadata getPlaybackState isPlaying isReleased
+```
+
+它和 `ui/activity/AudioActivity`（15 方法）的交集只有 6 个，**并集 16 > 8**。
+把它接进 `MediaTuning`（字幕样式/标题/音偏）在语义上也讲不通——它是音频播放宿主，
+不做字幕样式也不做音画偏移。**为凑数把不相干的文件塞进接口，正是 §8 警告的反面。**
+
+### 5.3 交用户裁决的选项
+
+| 选项 | 代价 | 结果 |
+|---|---|---|
+| **A. 接受 §2.2 未达成**，保留现状 | 0 | 接口接入数停在 1 和 4；本轮其余目标已完成 |
+| **B. 放宽到「每个接口 ≥3 文件」** | 0 | `MediaTuning` 4 个已满足；`PlaybackControl` 仍需补到 3 |
+| **C. 建一个 8 方法的 `PlaybackLiveness` 接口**（`getKey`/`getPlaybackState`/`getPosition`/`getSpeed`/`isEmpty`/`isPlaying`/`isReleased`/`setSpeed`），先接 `ControlDialogTv` + `PlaybackRuntime` 两个干净文件，其余 4 个作为已知逃逸记账 | 中：新增一个只有 2 个真实接入的接口 | 形式上仍是 2 < 5，**不满足 §2.2**，但把「能被接口吸收的部分」固化下来 |
+| **D. 把 4 个跨包接收方一起降窄**（`PanNetworkDiagnosticDialog`、`CodecCapabilityDialog`、`PlaybackRecord`、`LyricsController`），让 6 文件簇真正接入 | 高：跨 4 个包、需为每个接收方定义它自己的接口 | 唯一能满足「≥5 文件」的路径，但已不是原批次的粒度 |
+
+**我的建议是 A。** 理由：C 交付的是「形式上一个新接口，实际接入 2 个」，
+比不交付更容易误导后续读者；D 的规模已经超过「批次 2 的 5 个文件接入」，
+应当作为独立任务立项（并且它的收益主要在 `bidir` 与包边界，不在 `ui_to_player`——
+因为 `PanNetworkDiagnosticDialog`/`PlaybackRecord` 等本来就不在 `ui_to_player` 里）。
 
 ## 六、下一批建议
 

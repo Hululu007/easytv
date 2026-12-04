@@ -159,7 +159,7 @@ import com.fongmi.android.tv.playstate.PlayerHelper;
  */
 public class PlayerManager implements ParseCallback, com.fongmi.android.tv.danmakuapi.DanmakuPlayer,
         com.fongmi.android.tv.medialut.LutPlayer, com.fongmi.android.tv.playstate.MediaTuning,
-        com.fongmi.android.tv.playstate.PlaybackControl {
+        com.fongmi.android.tv.playstate.PlaybackControl, com.fongmi.android.tv.playstate.PlaybackStateView {
 
     public static final String RELOAD_LUT_WARMUP = "__webhtv_lut_warmup_reload__";
     static final int FALLBACK_NONE = 0;

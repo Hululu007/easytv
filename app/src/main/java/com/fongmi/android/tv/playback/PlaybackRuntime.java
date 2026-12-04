@@ -7,7 +7,7 @@ import androidx.annotation.Nullable;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.PlaybackStateView;
 
 import java.lang.ref.WeakReference;
 import java.util.UUID;
@@ -15,19 +15,19 @@ import java.util.UUID;
 public final class PlaybackRuntime {
 
     private static volatile History currentHistory;
-    private static volatile WeakReference<PlayerManager> currentPlayer = new WeakReference<>(null);
+    private static volatile WeakReference<PlaybackStateView> currentPlayer = new WeakReference<>(null);
     private static String sessionId;
     private static String sessionSignature;
 
     private PlaybackRuntime() {
     }
 
-    static void setPlayer(@Nullable PlayerManager player) {
+    static void setPlayer(@Nullable PlaybackStateView player) {
         currentPlayer = new WeakReference<>(player);
     }
 
-    static PlayerManager playerFor(String historyKey) {
-        PlayerManager player = currentPlayer.get();
+    static PlaybackStateView playerFor(String historyKey) {
+        PlaybackStateView player = currentPlayer.get();
         if (player == null || player.isReleased()) return null;
         String key = player.getKey();
         return TextUtils.isEmpty(historyKey) || TextUtils.equals(key, historyKey) ? player : null;

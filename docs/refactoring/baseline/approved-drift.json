@@ -12,7 +12,22 @@
   "  3. 本条目不抬高 pinned 基线，也不改 debt-baseline.json；下一批仍要在这条增量之内运行。",
   "  4. 禁止用它把『基线改成现实』。只允许一次性、具名、可解释的漂移；说不清理由的增长应当被修掉。"
  ],
- "entries": [],
+ "entries": [
+  {
+   "metric": "totals.java_files",
+   "increment": 1,
+   "batch": "T12-31-playback-state-view",
+   "reason": "新增 playstate/PlaybackStateView.java（8 方法窄接口）。这是 ADR-0078 要求的交付物：5 个真实接入方（IntroSkipPlayback/PlaybackEventCollector/PlaybackRecord/PlaybackRuntime/ControlDialogPhone）从依赖 13000 行的 PlayerManager 改为依赖该接口。加接口必然 +1 文件，无法避免。",
+   "expires_on": "2027-03-31"
+  },
+  {
+   "metric": "totals.java_lines",
+   "increment": 30,
+   "batch": "T12-31-playback-state-view",
+   "reason": "上述接口本体 27 行 + PlayerManager 的 implements 声明 1 行；其余 7 个文件是 1:1 类型替换，行数不变。ADR-0047 有同类先例（新增 PlayerHandle.java 后 java_lines 577748->577912），但那次的接口零调用方；本次有 5 个真实接入。",
+   "expires_on": "2027-03-31"
+  }
+ ],
  "_closed_note": "【ADR-0046 2026-12-02】最后一条豁免（totals.java_lines +2,400）已关闭。关闭理由：main_java_lines 已达 404,240（相对基准 414,624 降 10,384，超过 -8,000 要求），totals.java_lines 的历史使命（承载 main 回收期间的临时增长）结束；本批把 java_lines_max 重冻到实测值，不再需要 drift 放行。approved-drift 从 1 条归零。此后任何增长都必须走显式重冻 + ADR，或新开一条带 expires_on 日期制的豁免。",
  "_stage_note": "ADR-0045：stage 变量不再作为到期判据的唯一来源。guard.sh 现在同时接受 expires_stage 与 expires_on（YYYY-MM-DD），任一到期即红。此处更新为 5 仅为可读性对齐，日期制才是此后新豁免的推荐写法。"
 }

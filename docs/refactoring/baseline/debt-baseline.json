@@ -18,10 +18,10 @@
   "metric_counter": "regex-v1",
   "totals": {
     "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
-    "java_files_max": 2705,
-    "java_lines_max": 578330,
-    "main_java_lines_max": 404450,
-    "_main_note": "ADR-0026：阶段 5 的回收目标是 main_java_lines <= 360,000（当前 414,624，需减 54,624 / 13.2%）。全仓 java_lines 含 test 146,384 与 androidTest 9,182，把它们算进回收目标等于要求删测试换数字。java_lines_max 只保留为「不得增长」的回归护栏。 ADR-0074/0075：新增 LiveListScrimContractTest（JVM 契约）与 LiveListScrimInstrumentedTest（androidTest），并删除两个源码锁类；java_lines 上限 578330->578385。"
+    "java_files_max": 2706,
+    "java_lines_max": 578423,
+    "main_java_lines_max": 404509,
+    "_main_note": "ADR-0026：阶段 5 的回收目标是 main_java_lines <= 360,000（当前 414,624，需减 54,624 / 13.2%）。全仓 java_lines 含 test 146,384 与 androidTest 9,182，把它们算进回收目标等于要求删测试换数字。java_lines_max 只保留为「不得增长」的回归护栏。 ADR-0074/0075：新增 LiveListScrimContractTest（JVM 契约）与 LiveListScrimInstrumentedTest（androidTest），并删除两个源码锁类；java_lines 上限 578330->578385。 ADR-0078：新增 playstate/PlaybackStateView.java（8 方法窄接口，33 行）与 PlayerManager 的 implements 声明，并按 5 个真实接入方（IntroSkipPlayback/PlaybackEventCollector/PlaybackRecord/PlaybackRuntime/ControlDialogPhone）把既有参数类型从 PlayerManager 放宽成接口。java_files 2705->2706，java_lines 578385->578423（+38），main_java_lines 404450->404509（+59）。这是加接口的固有成本，性质同 ADR-0047，但 ADR-0047 的接口零调用方，本次有 5 个真实接入；四项耦合指标 ui_to_player/bidir/bean_history/setting 均未上升。"
   },
   "extremes": {
     "_note": "Each of these may only go down (plan §6.1 ladder).",

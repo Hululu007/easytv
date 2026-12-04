@@ -30,6 +30,7 @@ import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.databinding.ActivityVideoPhoneBinding;
 import com.fongmi.android.tv.databinding.DialogControlPhoneBinding;
 import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.PlaybackStateView;
 import com.fongmi.android.tv.medialut.LutPreset;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
@@ -391,8 +392,9 @@ public class ControlDialogPhone extends BaseBottomSheetDialog implements ParseAd
     private void applySpeed(float speed) {
         controls.speed.setText(player.setSpeed(speed));
         setSpeedPresets();
-        binding.speed.setValue(Math.max(player.getSpeed(), 0.5f));
-        if (history != null) history.setUserSpeed(player.getSpeed());
+        PlaybackStateView state = player;
+        binding.speed.setValue(Math.max(state.getSpeed(), 0.5f));
+        if (history != null) history.setUserSpeed(state.getSpeed());
     }
 
     private void setSpeedPreset(View view) {
@@ -400,7 +402,8 @@ public class ControlDialogPhone extends BaseBottomSheetDialog implements ParseAd
     }
 
     private void setSpeedPresets() {
-        float speed = player.getSpeed();
+        PlaybackStateView playback = player;
+        float speed = playback.getSpeed();
         for (TextView view : speeds) view.setSelected(Math.abs(Float.parseFloat(view.getTag().toString()) - speed) < 0.01f);
     }
 
@@ -477,7 +480,8 @@ public class ControlDialogPhone extends BaseBottomSheetDialog implements ParseAd
 
     public void setPlayer() {
 if (binding == null || controls == null || player == null) return;
-        binding.speed.setValue(Math.max(player.getSpeed(), 0.5f));
+        PlaybackStateView state = player;
+        binding.speed.setValue(Math.max(state.getSpeed(), 0.5f));
         setSpeedPresets();
         binding.player.setText(controls.player.getText());
         binding.reset.setText(controls.reset.getText());

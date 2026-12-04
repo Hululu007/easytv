@@ -6,8 +6,8 @@ import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.HistoryView;
+import com.fongmi.android.tv.playstate.PlaybackStateView;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.github.catvod.crawler.SpiderDebug;
@@ -33,7 +33,7 @@ public final class PlaybackApi {
         HistoryView history = PlaybackRuntime.currentHistory();
         if (!PlaybackRecord.canCreate(history)) return null;
         if (!TextUtils.equals(callerSiteKey, history.getSiteKey())) return null;
-        PlayerManager player = PlaybackRuntime.playerFor(history.identity());
+        PlaybackStateView player = PlaybackRuntime.playerFor(history.identity());
         String sessionId = PlaybackRuntime.ensureSession(history);
         return PlaybackRecord.from(history, player, null, sessionId).copyFor(PlaybackFieldPolicy.apiSafe());
     }

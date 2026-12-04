@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.Player;
 
 import com.fongmi.android.tv.bean.History;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.PlaybackStateView;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.setting.SettingKeys;
 
@@ -32,7 +32,7 @@ public final class PlaybackEventCollector {
         return INSTANCE;
     }
 
-    public void setPlayer(@Nullable PlayerManager player) {
+    public void setPlayer(@Nullable PlaybackStateView player) {
         PlaybackRuntime.setPlayer(player);
     }
 
@@ -40,7 +40,7 @@ public final class PlaybackEventCollector {
         PlaybackRuntime.updateHistory(history);
     }
 
-    public synchronized void onProgress(@Nullable History history, @Nullable PlayerManager player) {
+    public synchronized void onProgress(@Nullable History history, @Nullable PlaybackStateView player) {
         updateHistory(history);
         PlaybackRecord record = snapshot(history, player, PROGRESS);
         if (record == null || player == null || !player.isPlaying()) return;
@@ -48,7 +48,7 @@ public final class PlaybackEventCollector {
         sender.scheduleProgress(record);
     }
 
-    public synchronized void onPlaybackStateChanged(@Nullable PlayerManager player, int state) {
+    public synchronized void onPlaybackStateChanged(@Nullable PlaybackStateView player, int state) {
         History history = current(player);
         PlaybackRecord record = snapshot(history, player, "");
         if (record == null) return;
@@ -61,7 +61,7 @@ public final class PlaybackEventCollector {
         }
     }
 
-    public synchronized void onIsPlayingChanged(@Nullable PlayerManager player, boolean isPlaying) {
+    public synchronized void onIsPlayingChanged(@Nullable PlaybackStateView player, boolean isPlaying) {
         History history = current(player);
         PlaybackRecord record = snapshot(history, player, "");
         if (record == null) return;
@@ -75,7 +75,7 @@ public final class PlaybackEventCollector {
         lastPlaying = isPlaying;
     }
 
-    public synchronized void onStop(@Nullable PlayerManager player) {
+    public synchronized void onStop(@Nullable PlaybackStateView player) {
         History history = current(player);
         PlaybackRecord record = snapshot(history, player, "");
         if (record != null && started) sender.sendFinalThen(record, STOP);
@@ -101,13 +101,13 @@ public final class PlaybackEventCollector {
         lastPlaying = true;
     }
 
-    private PlaybackRecord snapshot(@Nullable History history, @Nullable PlayerManager player, String event) {
+    private PlaybackRecord snapshot(@Nullable History history, @Nullable PlaybackStateView player, String event) {
         if (SettingSource.current().getBoolean(SettingKeys.INCOGNITO, false) || !PlaybackRecord.canCreate(history)) return null;
         String sessionId = PlaybackRuntime.ensureSession(history);
         return PlaybackRecord.from(history, player, event, sessionId);
     }
 
-    private History current(@Nullable PlayerManager player) {
+    private History current(@Nullable PlaybackStateView player) {
         String key = null;
         try {
             key = player == null || player.isReleased() ? null : player.getKey();

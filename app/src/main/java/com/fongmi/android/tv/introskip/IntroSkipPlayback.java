@@ -12,7 +12,7 @@ import com.github.catvod.crawler.SpiderDebug;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.WeakHashMap;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.PlaybackStateView;
 
 public class IntroSkipPlayback {
 
@@ -286,7 +286,7 @@ public class IntroSkipPlayback {
      * 按时间顺序逐段判定。四类片段（回顾、片头、片尾、预告）走同一条通路，差别只在
      * 「用户是否开了这一类」和「有没有可 seek 的落点」，不再按片头/片尾分两套逻辑。
      */
-    public boolean apply(PlayerManager player, EndingAction onEnding) {
+    public boolean apply(PlaybackStateView player, EndingAction onEnding) {
         if (player == null || player.isReleased() || plan == null || plan.isEmpty()) return false;
         int mode = SettingSource.current().getInt(SettingKeys.INTRO_SKIP_MODE, IntroSkipKinds.OFF);
         if (mode == IntroSkipKinds.OFF) return false;
@@ -359,7 +359,7 @@ public class IntroSkipPlayback {
      * 用户点确认时才决定怎么做。确认框可能挂很久：期间位置已推进，沿用检测时算好的落点会
      * 往回 seek；更要紧的是可能已经切集，此时按上一集的段落动作会把用户带到别处。
      */
-    private boolean confirmSkip(int expectedGeneration, PlayerManager player, Segment segment, EndingAction onEnding) {
+    private boolean confirmSkip(int expectedGeneration, PlaybackStateView player, Segment segment, EndingAction onEnding) {
         if (!isConfirmationPending(segment)) return false;
         if (expectedGeneration != generation || player == null || player.isReleased()) {
             cancelConfirmation(segment);
@@ -379,7 +379,7 @@ public class IntroSkipPlayback {
         return success;
     }
 
-    private boolean runSkip(PlayerManager player, Segment segment, long target, boolean canEnd, EndingAction onEnding) {
+    private boolean runSkip(PlaybackStateView player, Segment segment, long target, boolean canEnd, EndingAction onEnding) {
         boolean seeked = target > 0;
         if (player == null || player.isReleased()) return false;
         if (seeked) player.seekTo(target);

@@ -12,7 +12,7 @@ import com.fongmi.android.tv.bean.Device;
 import com.fongmi.android.tv.bean.HistoryView;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
-import com.fongmi.android.tv.player.PlayerManager;
+import com.fongmi.android.tv.playstate.PlaybackStateView;
 import com.fongmi.android.tv.bean.PlaybackConfigIdentity;
 import com.google.gson.JsonObject;
 
@@ -108,7 +108,7 @@ public class PlaybackRecord {
         return history != null && !TextUtils.isEmpty(history.identity()) && history.canSave() && validTime(history.getPosition()) && validTime(history.getDuration());
     }
 
-    public static PlaybackRecord from(@Nullable HistoryView history, @Nullable PlayerManager player, @Nullable String event, String sessionId) {
+    public static PlaybackRecord from(@Nullable HistoryView history, @Nullable PlaybackStateView player, @Nullable String event, String sessionId) {
         PlaybackRecord record = new PlaybackRecord();
         record.event = event == null ? "" : event;
         record.eventId = TextUtils.isEmpty(record.event) ? "" : UUID.randomUUID().toString();
@@ -355,19 +355,19 @@ public class PlaybackRecord {
         clientKey = "";
     }
 
-    private static long position(HistoryView history, PlayerManager player) {
+    private static long position(HistoryView history, PlaybackStateView player) {
         long value = safePosition(player);
         if (value > 0) return value;
         return validTime(history.getPosition()) ? Math.max(0, history.getPosition()) : 0;
     }
 
-    private static long duration(HistoryView history, PlayerManager player) {
+    private static long duration(HistoryView history, PlaybackStateView player) {
         long value = safeDuration(player);
         if (value > 0) return value;
         return validTime(history.getDuration()) ? Math.max(0, history.getDuration()) : 0;
     }
 
-    private static float speed(HistoryView history, PlayerManager player) {
+    private static float speed(HistoryView history, PlaybackStateView player) {
         try {
             return player == null || player.isReleased() ? Math.max(history.getSpeed(), 0.25f) : player.getSpeed();
         } catch (Exception e) {
@@ -375,7 +375,7 @@ public class PlaybackRecord {
         }
     }
 
-    private static String state(PlayerManager player) {
+    private static String state(PlaybackStateView player) {
         try {
             if (player == null || player.isReleased()) return "idle";
             int state = player.getPlaybackState();
@@ -388,7 +388,7 @@ public class PlaybackRecord {
         }
     }
 
-    private static long safePosition(PlayerManager player) {
+    private static long safePosition(PlaybackStateView player) {
         try {
             if (player == null || player.isReleased()) return 0;
             long value = player.getPosition();
@@ -398,7 +398,7 @@ public class PlaybackRecord {
         }
     }
 
-    private static long safeDuration(PlayerManager player) {
+    private static long safeDuration(PlaybackStateView player) {
         try {
             if (player == null || player.isReleased()) return 0;
             long value = player.getDuration();

@@ -313,11 +313,23 @@ java.lang.RuntimeException: Unable to start activity ...HomeActivity:
 
 | 指标 | 最终 | 目标 | 达成 |
 |---|---:|---:|---|
-| `ui_to_player_files` | **17** | ≤22，后改 ≤12 | ✅（前）/ ❌（后，已论证下限 17） |
-| `bidirectional_pairs` | **13** | ≤14，后改 ≤10 | ✅（前）/ ❌（后，已论证下限 13） |
+| `ui_to_player_files` | **17** | ≤22，后改 ≤12 | ✅（前）/ ❌（后，已论证下限 17，见 `docs/tasks/T12-1-player-manager-clusters.md` §4.1–4.3） |
+| `bidirectional_pairs` | **13** | ≤14，后改 ≤10 | ✅（前）/ ❌（后，下限 13，见 `docs/adr/ADR-0076-node-playback-hard-coupling.md`） |
 | `bean_history_files` | **47** | ≤50 | ✅ |
 | `setting_static_callsites` | **801** | ≤801 | ✅ |
 | `source_text_locks` | **245** | ≤250 | ✅（构成见 §7.2） |
 | `approved-drift` | **0** | 0 | ✅ |
 
 全量门禁：`tests=6628 failed=23 passed=6602 classes=937`，**TEST GATE OK**，0 条基线外失败。
+
+> 后两个「❌」的论证依据：
+> - `ui_to_player ≤12`：`T12-1` §4.1 给出**变量粒度**复核——把每个 `(文件, 变量)` 对单独取出，
+>   只有当某变量的**全部**用法都在接口内才能换声明类型。结果 8 方法接口最多完整覆盖
+>   2 个变量/2 个文件（`ControlDialogTv.player` 与 `ControlDialogPhone.player`，都是
+>   `getSpeed`/`setSpeed`）。§4.2 列出两个已交付接口的真实接入数（6 方法/1 文件、
+>   8 方法/4 文件），§4.3 逐条说明为什么补不到 5。
+>   **「≤8 方法」与「≥5 文件」在剩余调用面上互斥。**
+> - `bidir ≤10`：`ADR-0076` 记录 `node ↔ playback` 为跨进程协作硬耦合（放弃的具体动作、
+>   三条搬不动的理由、下限 13 的 13 对完整构成）。指令 §4 表格里的
+>   `api ↔ player`、`bean ↔ event` 实测**已不是双向对**（只剩 `player → api` 7 条、
+>   `event → bean` 4 条单向边），因此本批可动的只有 `node ↔ playback` 一对。

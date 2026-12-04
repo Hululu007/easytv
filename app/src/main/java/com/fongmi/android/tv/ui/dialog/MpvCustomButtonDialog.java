@@ -29,7 +29,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.mpvconf.MpvConfigStore;
+import com.fongmi.android.tv.core.mpvconf.MpvConfigStore;
 import com.fongmi.android.tv.theme.WebHtvAlertDialogBuilder;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;

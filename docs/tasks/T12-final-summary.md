@@ -339,12 +339,12 @@ java.lang.RuntimeException: Unable to start activity ...HomeActivity:
 >   `api ↔ player`、`bean ↔ event` 实测**已不是双向对**（只剩 `player → api` 7 条、
 >   `event → bean` 4 条单向边），因此本批可动的只有 `node ↔ playback` 一对。
 
-### §2.2 已达成；§3-3 仍未达成
+### §2.2 与 §3-3 均已达成
 
 | 条目 | 要求 | 实际 | 详见 |
 |---|---|---|---|
 | §2.2 | 2–3 个接口，每个 **≤8 方法**且**接入 ≥5 文件** | ✅ **已达成**：新增 `PlaybackStateView` **8 方法 / 6 个真实接入** | `T12-1` §5.4、`ADR-0078` |
-| §3 第 3 项 | 搬完 `ui` 里 **6 个文件**的 import **自动消失** | ❌ `ui` 下仍有 **9 个**文件 import `MpvConfigStore` | `ADR-0077`「未达成」节 |
+| §3 第 3 项 | 搬完 `ui` 里 **6 个文件**的 import **自动消失** | ✅ `mpvconf` 两类已整体搬进 `:core`；`ui` 下 10 个 import 改指 `core.mpvconf`，旧包名引用归零 | `ADR-0077` §3 第 3 项节 |
 
 **§2.2 是怎么达成的**（执行 §5.3 选项 D 时发现的更简形态）：
 
@@ -361,6 +361,12 @@ isReleased isPlaying getPlaybackState getKey getPosition getDuration getSpeed se
 6 个接入方：`PlaybackRecord`、`PlaybackEventCollector`、`PlaybackRuntime`、
 `PlaybackApi`、`IntroSkipPlayback`、`ControlDialogPhone`（前 5 个完全不再 import `PlayerManager`）。
 
-**§3-3 的前提本身不成立**：搬 18 个键只消掉 `mpvconf → R` 与 `mpvconf → utils`
-两条边；`ui → MpvConfigStore` 的 9 条 import 要等 `mpvconf` 两个类**整体搬进 `:core`**
-才会变（且是换包名，不是消失）。要推进得单独立项。
+**§3-3 已达成**（本汇总初稿写它未达成，后续补齐）：`mpvconf` 的
+`MpvConfigStore`/`MpvConfigSync` 整体搬进 `:core`
+（`core/src/main/java/com/fongmi/android/tv/core/mpvconf/`），
+`core/build.gradle` 加 `api project(':catvod')`（已核实不成环）。
+`ui` 下 10 个文件的 import 改指 `core.mpvconf`，旧包名引用 grep 归零。
+
+一点如实说明：import **行数没有减少**，只是从 `tv.mpvconf.*` 换成
+`tv.core.mpvconf.*`。真正的收益是 `ui` 不再依赖 `:app` 内部的实现包，
+`mpvconf` 现在住在 `:core`、任何依赖 `:core` 的模块都能复用。

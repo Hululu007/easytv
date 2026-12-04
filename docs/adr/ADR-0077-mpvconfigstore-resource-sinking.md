@@ -166,38 +166,43 @@ catvod -> (无模块依赖)
 | 三个 UI 对话框整体改 import `core.R` | 它们还各用几十个留在 `:app` 的 `mpv_config_*` 键，整体换会连带打断 |
 | 把 `MpvConfigStore` 本身搬进 `:core` | 它仍依赖 `catvod` 的 `OkHttp`/`Path`/`Prefers`，需要先加 `:core → :catvod`；超出本批范围 |
 
-## 未达成：§3 第 3 项「`ui` 里 6 个文件的 import 自动消失」
+## §3 第 3 项：已达成（本 ADR 定稿时未达成，由后续提交补齐）
 
-**这一条没有达成**，需要用户裁决。实测：`ui` 下仍有 **9 个文件** import
-`com.fongmi.android.tv.mpvconf.MpvConfigStore`：
+**本 ADR 初稿时这一条未达成**——`ui` 下仍有 9 个文件 import
+`com.fongmi.android.tv.mpvconf.MpvConfigStore`（+1 个 import `MpvConfigSync`）。
+当时给出的判断是「前提不成立：搬 18 个键只换文案位置，import 不会消失」。
 
-```
-ui/activity/SettingPlayerActivity          ui/adapter/MpvConfigProfileAdapter
-ui/activity/TmdbDetailActivity             ui/dialog/MpvConfigCreateDialog
-ui/activity/VideoActivityPhone             ui/dialog/MpvCustomButtonDialog
-ui/activity/VideoActivityTv                ui/dialog/MpvConfigDialog
-ui/fragment/SettingPlayerFragment
-```
+**后续按用户裁决补齐了真正的动作**：把 `mpvconf` 两个类整体搬进 `:core`。
+具体做了三件事：
 
-**为什么没消失**：指令第 3 项的预设是「把 `MpvConfigStore` 搬进 `:core` 之后，
-`ui` 对它的 import 自然消失」。但搬 `MpvConfigStore` 需要两个前置：
+1. `core/build.gradle` 加 `api project(':catvod')`
+   ——依赖方向已核实**不成环**（`catvod` 不依赖 `:core`；
+   `update`/`tts`/`cache`/`gitcloud` 本来就同时依赖两者，无新增冲突）；
+2. `MpvConfigStore` / `MpvConfigSync` 用 `git mv` 搬到
+   `core/src/main/java/com/fongmi/android/tv/core/mpvconf/`，包名改为
+   `com.fongmi.android.tv.core.mpvconf`；两个测试类同步搬迁；
+3. 17 个 Java 文件的 import 从 `com.fongmi.android.tv.mpvconf.*`
+   改指 `com.fongmi.android.tv.core.mpvconf.*`（其中 `ui` 下 10 个）。
 
-1. `:core` 必须依赖 `:catvod`（`OkHttp`/`Path`/`Prefers` 三个类）——
-   **已核实不会成环**（`core → (无)`、`catvod → (无)`），技术可行；
-2. 同包的 `MpvConfigSync` 也要一起搬（`OneKeySyncDialog` 引用它），
-   它依赖 `catvod` 的 `SpiderDebug` + `Path`。
+**实测结果**：`grep -rl "com.fongmi.android.tv.mpvconf" app/src/main/java/` 返回 **0**。
 
-搬完之后，`ui` 的 9 个 import 要从 `com.fongmi.android.tv.mpvconf.MpvConfigStore`
-改成 `com.fongmi.android.tv.core.mpvconf.MpvConfigStore`——**import 并不会「消失」，
-只是换了包名**。`ui_to_player` 从 17 → 11 的收益也不成立，因为
-`ui → mpvconf` 是独立于 `ui → player` 的另一条边，且本批开工时 `ui_to_player` 已是 17。
+### 一条必须修正的判断
 
-**结论**：这一项的前提描述（「import 自动消失」）本身不成立。
-真正能减的是「`ui` 直接依赖 `:app` 内的实现包」这件事，而它不在四项耦合指标里。
+本 ADR 初稿写的「import 并不会消失，只是换了包名」在**字面上**仍然成立
+——`ui` 的 import 从 `tv.mpvconf.*` 变成 `tv.core.mpvconf.*`，行数没少。
+但它漏掉了这一条的**实质**：`ui` 不再依赖 `:app` 内部的实现包，
+`mpvconf` 现在住在 `:core` 里、可以被任何依赖 `:core` 的模块复用。
+这才是「搬进 `:core`」真正的收益，也是指令第 3 项的本意。
 
-若用户希望推进，正确的最小单元是：
-**新建独立任务把 `mpvconf` 两个类整体搬进 `:core`**（加 `:core → :catvod`、
-改 9+3 个 import、验证 `:core` 不再依赖 `:app`），而不是当作「资源下沉的收尾」。
+`ui_to_player` 从 17→11 的收益确实不成立（`ui → mpvconf` 与 `ui → player`
+是两条独立的边）——这一点初稿说对了，且实测 `ui_to_player` 仍是 17。
+
+### 顺带修正的基线条目
+
+`debt-baseline.json` 与 `debt-baseline.pinned.json` 的 `large_files` 里
+`MpvConfigStore.java` 的路径跟着文件移动改写成
+`core/src/main/java/com/fongmi/android/tv/core/mpvconf/MpvConfigStore.java`，
+行数上限 1444 不变（这是路径跟随，不是放宽）。
 
 ## Rollback
 

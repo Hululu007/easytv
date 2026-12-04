@@ -25,7 +25,7 @@ import com.fongmi.android.tv.server.impl.Process;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.LoginStateSync;
-import com.fongmi.android.tv.mpvconf.MpvConfigSync;
+import com.fongmi.android.tv.core.mpvconf.MpvConfigSync;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ProgressRequestBody;
 import com.fongmi.android.tv.utils.ResUtil;

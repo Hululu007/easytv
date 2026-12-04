@@ -136,7 +136,7 @@ import com.fongmi.android.tv.introskip.IntroSkipPlayback;
 import com.fongmi.android.tv.player.PlaybackResourceClassifier;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.playstate.PlayerHelper;
-import com.fongmi.android.tv.mpvconf.MpvConfigStore;
+import com.fongmi.android.tv.core.mpvconf.MpvConfigStore;
 import com.fongmi.android.tv.service.AiAdDetectionService;
 import com.fongmi.android.tv.service.AiEpisodeSeasonService;
 import com.fongmi.android.tv.service.AiRecommendationService;

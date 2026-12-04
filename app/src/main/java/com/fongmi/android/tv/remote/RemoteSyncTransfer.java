@@ -9,7 +9,7 @@ import com.fongmi.android.tv.remote.RemoteModels.RemoteCommand;
 import com.fongmi.android.tv.remote.RemoteModels.RemoteCommandResult;
 import com.fongmi.android.tv.remote.RemoteModels.RemoteProfile;
 import com.fongmi.android.tv.utils.LoginStateSync;
-import com.fongmi.android.tv.mpvconf.MpvConfigSync;
+import com.fongmi.android.tv.core.mpvconf.MpvConfigSync;
 import com.fongmi.android.tv.utils.SyncFiles;
 import com.github.catvod.utils.Path;
 import com.google.gson.JsonObject;

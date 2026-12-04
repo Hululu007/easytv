@@ -28,6 +28,11 @@ dependencies {
     // UiNavigationHooks.applyDialogShell 的形参是 androidx.appcompat.app.AlertDialog
     // JsonHooks 暴露共享 Gson 实例（gitcloud 的仓库/账户持久化需要）
     api libs.gson
+    // MpvConfigStore/MpvConfigSync 从 :app 的 mpvconf 包下沉到 :core 后，
+    // 仍需要 catvod 的 OkHttp/Path/Prefers/SpiderDebug。依赖方向已核实：
+    // :catvod 不依赖 :core（见 catvod/build.gradle），因此不会成环；
+    // update/tts/cache/gitcloud 本来就同时依赖两者，无新增冲突。
+    api project(':catvod')
     compileOnly libs.appcompat
     coreLibraryDesugaring libs.desugar
 }

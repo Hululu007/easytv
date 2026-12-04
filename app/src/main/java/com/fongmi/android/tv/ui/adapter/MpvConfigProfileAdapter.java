@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.databinding.AdapterMpvConfigProfileBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.device.DeviceModePolicy;
-import com.fongmi.android.tv.mpvconf.MpvConfigStore;
+import com.fongmi.android.tv.core.mpvconf.MpvConfigStore;
 
 import java.text.DateFormat;
 import java.util.ArrayList;

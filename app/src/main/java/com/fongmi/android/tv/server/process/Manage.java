@@ -26,7 +26,7 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SettingKeys;
 import com.fongmi.android.tv.core.setting.SettingSource;
 import com.fongmi.android.tv.utils.LoginStateSync;
-import com.fongmi.android.tv.mpvconf.MpvConfigSync;
+import com.fongmi.android.tv.core.mpvconf.MpvConfigSync;
 import com.fongmi.android.tv.utils.ProgressRequestBody;
 import com.fongmi.android.tv.server.ScanTask;
 import com.fongmi.android.tv.utils.SyncFiles;

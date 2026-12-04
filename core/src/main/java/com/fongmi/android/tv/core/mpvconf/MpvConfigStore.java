@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.mpvconf;
+package com.fongmi.android.tv.core.mpvconf;
 
 import android.text.TextUtils;
 

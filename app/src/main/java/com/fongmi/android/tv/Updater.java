@@ -106,7 +106,11 @@ public class Updater implements UpdateTransfer.Callback, UpdateListener {
     }
 
     private String getName() {
-        return com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName() + "-" + BuildConfig.FLAVOR;
+        // lite 与 full 是两个独立安装包（chaquo 用属性开关，不是 flavor），共用同一个
+        // 清单名会让 full 用户被「升级」成 lite，装完 Python 站源消失。这里按构建类型
+        // 分开取清单：<mode>-<abi>[-full]。
+        String base = com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName() + "-" + BuildConfig.FLAVOR;
+        return BuildConfig.FULL_EDITION ? base + "-full" : base;
     }
 
     public Updater force() {

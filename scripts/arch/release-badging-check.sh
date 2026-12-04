@@ -19,7 +19,16 @@ set -uo pipefail
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "ERROR: not in a Git worktree" >&2; exit 2; }
 cd "$repo_root"
 
-APK="Release/apk/arm64_v8a.apk"
+# 默认取 arm64 的 lite 包。发版产物自 TN13-1 起改名为
+# easytv-<versionName>-b<versionCode>-arm64[-full].apk（见根 build.gradle），
+# 所以这里按模式挑最新的一个，不再写死旧文件名 arm64_v8a.apk。
+default_apk() {
+  local latest
+  latest="$(ls -t Release/apk/easytv-*-arm64.apk Release/apk/arm64_v8a.apk 2>/dev/null | head -1)"
+  printf '%s\n' "${latest:-Release/apk/arm64_v8a.apk}"
+}
+
+APK="$(default_apk)"
 EXPECTED_ID="com.hjdhnx.android.easytv"
 while [[ $# -gt 0 ]]; do
   case "$1" in

@@ -53,6 +53,10 @@ android {
         buildConfigField "String", "GIT_STATE", "\"${gitState}\""
         buildConfigField "String", "MPV_NATIVE_SOURCES", "\"${mpvSourceRevisions}\""
         buildConfigField "String", "MEDIA3_VERSION", "\"${libs.versions.media3.get()}\""
+        // lite 与 full 是两个独立安装包，更新清单必须分开取：否则装了 full 的用户
+        // 会被指向 lite 包「升级」，装完 Python 站源直接消失。Updater 用这个字段
+        // 决定请求 <mode>-<abi>-full.json 还是 <mode>-<abi>.json。
+        buildConfigField "boolean", "FULL_EDITION", "${fullEdition}"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]

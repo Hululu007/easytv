@@ -50,7 +50,9 @@ public class UpdateChannelTest {
         assertTrue("Both update channels must remain visible in mobile and TV release builds",
                 workflow.contains("--tests 'com.fongmi.android.tv.ui.dialog.UpdateDialogChannelVisibilityTest'"));
         assertTrue("TV release builds must verify that update actions stay inside the dialog window",
-                workflow.contains(":app:testLeanbackArm64_v8aDebugUnitTest")
+                // 单包化后没有 leanback/mobile 变体（ADR-0020），TV 与手机共用
+                // arm64_v8a；这里断言的仍是「同一变体上确实跑了布局契约用例」。
+                workflow.contains(":app:testArm64_v8aDebugUnitTest")
                         && workflow.contains("--tests 'com.fongmi.android.tv.ui.dialog.UpdateDialogLayoutTest'"));
         assertTrue("The fixed channel release must be a prerelease so it cannot replace the stable latest release",
                 publishStep.contains("--prerelease"));

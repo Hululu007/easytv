@@ -10,12 +10,31 @@ tasks.register('clean', Delete) {
     delete rootProject.layout.buildDirectory
 }
 
+// 发版产物命名：easytv-<versionName>-b<versionCode>-<abi>[-full].apk
+//
+// AGP 的输出名仍由 app/build.gradle 的 androidComponents 钩子固定为 `<abi>.apk`
+// （badging-gate.sh / release-badging-check.sh 按那个路径取包，改成别的名字会让
+// 门禁在找不到产物时静默跳过）。这里只在**复制到 Release/apk/** 这一步改名，
+// 那是真正发出去、用户看到的文件名。
+//
+// 为什么必须带 -full：lite 与 full 是两次独立的 Gradle 调用（chaquo 用属性开关，
+// 不是 flavor，见 chaquo/build.gradle 注释），两者输出同名 <abi>.apk，不加后缀会
+// 互相覆盖 —— 上一轮实测就是这样只剩最后一个包。
 project(':app').tasks.matching { it.name ==~ /assemble.+Release/ }.configureEach {
     doLast {
+        def versionName = project(':app').android.defaultConfig.versionName
+        def versionCode = project(':app').android.defaultConfig.versionCode
+        def fullEdition = (project.findProperty('fullEdition') ?: 'false').toString().toBoolean()
         copy {
             from fileTree("$rootDir/app/build/outputs/apk") { include '**/release/*.apk' }
             into "$rootDir/Release/apk"
-            eachFile { it.path = it.name }
+            // eachFile 的 delegate 是 FileCopyDetails，看不到脚本级方法，所以命名
+            // 逻辑内联在这里；ABI 取 <abi>/release/ 的父目录名，比解析文件名可靠。
+            eachFile { details ->
+                String abi = details.file.parentFile.parentFile.name
+                String shortAbi = abi == 'arm64_v8a' ? 'arm64' : abi == 'armeabi_v7a' ? 'arm32' : abi
+                details.path = "easytv-${versionName}-b${versionCode}-${shortAbi}${fullEdition ? '-full' : ''}.apk"
+            }
             includeEmptyDirs = false
         }
     }

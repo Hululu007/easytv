@@ -179,7 +179,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew \
-            :app:testMobileArm64_v8aDebugUnitTest \
+            :app:testArm64_v8aDebugUnitTest \
             --tests 'com.fongmi.android.tv.player.danmaku.*' \
             --tests 'com.fongmi.android.tv.UpdateChannelTest' \
             --tests 'com.fongmi.android.tv.UpdaterFutureTest' \
@@ -190,23 +190,35 @@ jobs:
             --tests 'com.fongmi.android.tv.ui.adapter.VodAdapterLayoutTest' \
             --no-daemon
           ./gradlew \
-            :app:testLeanbackArm64_v8aDebugUnitTest \
+            :app:testArm64_v8aDebugUnitTest \
             --tests 'com.fongmi.android.tv.ui.dialog.UpdateDialogLayoutTest' \
             --no-daemon
 
   build:
-    name: Build ${{ matrix.variant }} APK
+    name: Build ${{ matrix.variant }}${{ matrix.edition == 'full' && ' (full)' || '' }} APK
     needs: meta
     runs-on: ubuntu-latest
     timeout-minutes: 65
     strategy:
       fail-fast: false
+      # 单包化后只剩 abi 维度（ADR-0020 / ADR-0002），设备形态由 DeviceModePolicy
+      # 运行期判定，所以 TV 与手机是同一个包。lite/full 不是 flavor 而是属性开关
+      # （chaquo/build.gradle：Chaquopy 构建期硬注入，排除规则全部无效），
+      # 因此这里必须把它们列成独立的矩阵项，各自跑一次 Gradle。
       matrix:
-        variant:
-          - MobileArm64_v8a
-          - MobileArmeabi_v7a
-          - LeanbackArm64_v8a
-          - LeanbackArmeabi_v7a
+        include:
+          - variant: Arm64_v8a
+            edition: lite
+            full_flag: ""
+          - variant: Armeabi_v7a
+            edition: lite
+            full_flag: ""
+          - variant: Arm64_v8a
+            edition: full
+            full_flag: "-PfullEdition=true"
+          - variant: Armeabi_v7a
+            edition: full
+            full_flag: "-PfullEdition=true"
 
     env:
       WEBHTV_RELEASE_TAG: ${{ needs.meta.outputs.tag }}
@@ -284,6 +296,7 @@ jobs:
         timeout-minutes: 55
         env:
           VARIANT: ${{ matrix.variant }}
+          FULL_FLAG: ${{ matrix.full_flag }}
           BUILD_ATTEMPTS: "2"
           ATTEMPT_TIMEOUT_SECONDS: "1500"
         run: |
@@ -295,7 +308,7 @@ jobs:
             # build must fail inside this loop so the retry below can still run.
             set +e
             timeout --signal=TERM --kill-after=60s "${ATTEMPT_TIMEOUT_SECONDS}s" \
-              ./gradlew ":app:assemble${VARIANT}Release" --no-daemon
+              ./gradlew ":app:assemble${VARIANT}Release" ${FULL_FLAG} --no-daemon
             status=$?
             set -e
             if [ "$status" -eq 0 ]; then
@@ -326,10 +339,12 @@ jobs:
           cp "${apks[0]}" dist/
           ls -lh dist/
 
-      - name: Upload ${{ matrix.variant }} APK
+      - name: Upload ${{ matrix.variant }} ${{ matrix.edition }} APK
         uses: actions/upload-artifact@v4
         with:
-          name: apk-${{ matrix.variant }}
+          # 必须带 edition：lite 与 full 用同一个 variant，否则两个矩阵项的
+          # artifact 同名，publish 阶段 merge-multiple 后只剩一份。
+          name: apk-${{ matrix.variant }}-${{ matrix.edition }}
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 7
@@ -469,9 +484,33 @@ jobs:
                   data["downloads"]["oci"] = descriptor
               if notes:
                   data["notes"] = notes
-              with open(f"dist/{base}.json", "w", encoding="utf-8") as fh:
-                  json.dump(data, fh, ensure_ascii=False, indent=2)
-                  fh.write("\n")
+              # 清单名必须匹配 App 内 Updater.getName() 的查找键，不能直接用 APK
+              # 的友好名（easytv-1.0.0-b1-arm64）：APK 文件名是给人看的，清单名是
+              # 运行时契约。Updater 按 <mode>-<abi>[-full] 取清单，且单包化后同一个
+              # APK 在电视/手机上都跑，所以两种 mode 各写一份、指向同一个 APK。
+              if "-arm64" in base:
+                  abi_key, abi_suffix = "arm64_v8a", "-arm64"
+              elif "-arm32" in base:
+                  abi_key, abi_suffix = "armeabi_v7a", "-arm32"
+              else:
+                  raise SystemExit(f"cannot derive ABI for {base}.apk")
+              edition_suffix = "-full" if base.endswith("-full") else ""
+              # beta 频道的清单名是 <mode>-<abi>[-full]-beta.json —— -beta 在最后，
+              # 对应 Updater.getAssetName() 里 `getName() + suffix + ".json"` 的顺序。
+              channel_suffix = "-beta" if "${{ needs.meta.outputs.channel }}" == "beta" else ""
+              for mode in ("leanback", "mobile"):
+                  manifest = f"{mode}-{abi_key}{edition_suffix}{channel_suffix}"
+                  with open(f"dist/{manifest}.json", "w", encoding="utf-8") as fh:
+                      json.dump(data, fh, ensure_ascii=False, indent=2)
+                      fh.write("\n")
+
+          # 校验和清单：覆盖本版本全部 APK。用户下载后可直接
+          # sha256sum -c SHA256SUMS.txt 验证，不必逐个手工比对。
+          with open("dist/SHA256SUMS.txt", "w", encoding="utf-8") as fh:
+              for apk in sorted(glob.glob("dist/*.apk")):
+                  with open(apk, "rb") as af:
+                      digest = hashlib.sha256(af.read()).hexdigest()
+                  fh.write(f"{digest}  {os.path.basename(apk)}\n")
           PY
           ls -lh dist/
 

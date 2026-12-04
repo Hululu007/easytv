@@ -127,7 +127,7 @@ clone 仓库后直接打 debug 包：
 git clone https://github.com/fish2018/webhtv.git
 cd webhtv
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
-bash gradlew :app:assembleMobileArm64_v8aDebug :app:assembleLeanbackArmeabi_v7aDebug :app:assembleLeanbackArm64_v8aDebug
+bash gradlew :app:assembleArm64_v8aDebug :app:assembleArmeabi_v7aDebug
 ```
 
 如果构建指定开发分支，在 clone 后切换到对应分支再打包：
@@ -136,7 +136,7 @@ bash gradlew :app:assembleMobileArm64_v8aDebug :app:assembleLeanbackArmeabi_v7aD
 git fetch origin
 git switch beta
 bash gradlew clean
-bash gradlew :app:assembleMobileArm64_v8aDebug
+bash gradlew :app:assembleArm64_v8aDebug
 ```
 
 已 clone 仓库更新当前分支：
@@ -152,33 +152,54 @@ bash gradlew clean
 debug 包适合本地安装测试，构建速度更快：
 
 ```bash
-bash gradlew :app:assembleMobileArm64_v8aDebug
-bash gradlew :app:assembleMobileArmeabi_v7aDebug
-bash gradlew :app:assembleLeanbackArm64_v8aDebug
-bash gradlew :app:assembleLeanbackArmeabi_v7aDebug
+bash gradlew :app:assembleArm64_v8aDebug
+bash gradlew :app:assembleArmeabi_v7aDebug
+bash gradlew :app:assembleArm64_v8aDebug
+bash gradlew :app:assembleArmeabi_v7aDebug
 ```
 
-release 包适合分发测试或正式发布：
+release 包适合分发测试或正式发布。单包化之后只剩 `abi` 一个维度（TV 与手机共用
+同一个包，设备形态由运行期 `DeviceModePolicy` 判定），任务名是
+`assemble<Abi><Debug|Release>`：
 
 ```bash
-bash gradlew :app:assembleMobileArm64_v8aRelease
-bash gradlew :app:assembleMobileArmeabi_v7aRelease
-bash gradlew :app:assembleLeanbackArm64_v8aRelease
-bash gradlew :app:assembleLeanbackArmeabi_v7aRelease
+bash gradlew :app:assembleArm64_v8aRelease      # 主力，arm64
+bash gradlew :app:assembleArmeabi_v7aRelease    # 老设备，32 位 ARM
 ```
+
+`lite`（默认）与 `full`（`-PfullEdition=true`，内置 Python 3.10 + BasicPitch，
+支持 `.py` 站源）是**两次独立的构建调用**，不是 flavor：Chaquopy 在构建期把解释器
+硬注入 package task，排除规则全部无效（见 `chaquo/build.gradle`）。因此完整发版是
+4 个包 = 2 ABI × 2 版本：
+
+```bash
+bash gradlew :app:assembleArm64_v8aRelease                          # lite / arm64
+bash gradlew :app:assembleArmeabi_v7aRelease                        # lite / arm32
+bash gradlew :app:assembleArm64_v8aRelease   -PfullEdition=true     # full / arm64
+bash gradlew :app:assembleArmeabi_v7aRelease -PfullEdition=true     # full / arm32
+```
+
+产物会被复制到 `Release/apk/` 并按
+`easytv-<versionName>-b<versionCode>-<arm64|arm32>[-full].apk` 命名，
+例如 `easytv-1.0.0-b1-arm64-full.apk`。Gradle 原始输出仍是
+`app/build/outputs/apk/<abi>/release/<abi>.apk`（架构门禁按那个路径取包）。
+
+> ⚠️ 更新清单名是**运行时契约**，不要跟着 APK 文件名改：App 内 `Updater` 按
+> `<leanback|mobile>-<abi>[-full].json` 查找，单包化后同一 APK 在两种设备上都跑，
+> 所以 CI 会为每个包写两份清单指向同一个 APK。
 
 临时验证“仅 Release 包可用”的接口时，可以关闭 R8/资源压缩，获得接近 debug 的构建速度：
 
 ```bash
-bash gradlew :app:assembleMobileArm64_v8aRelease -PfastRelease=true
+bash gradlew :app:assembleArm64_v8aRelease -PfastRelease=true
 ```
 
 快速 Release 的版本标识为 `<versionName>-fast-yyyyMMddHHmm`（当前例如 `5.6.0-fast-202608101200`），时间使用上海时区；不传 `-PfastRelease=true` 时仍执行正常 Release 优化，版本标识保持 `<versionName>-yyyyMMddHHmm`。快速包只用于临时测试，不代替正式发布包。
 
-也可以一次打常用三包：手机 64 位、电视 32 位、电视 64 位。
+也可以一次打两个 ABI 的 debug 包：
 
 ```bash
-bash gradlew :app:assembleMobileArm64_v8aDebug :app:assembleLeanbackArmeabi_v7aDebug :app:assembleLeanbackArm64_v8aDebug
+bash gradlew :app:assembleArm64_v8aDebug :app:assembleArmeabi_v7aDebug
 ```
 
 ### MPV native/JNI 重建
@@ -211,7 +232,7 @@ bash gradlew :app:assembleMobileArm64_v8aDebug :app:assembleLeanbackArmeabi_v7aD
 
 ```bash
 scripts/build_mpv_native.sh --abi arm64-v8a --install
-bash gradlew :app:assembleMobileArm64_v8aRelease -PfastRelease=true
+bash gradlew :app:assembleArm64_v8aRelease -PfastRelease=true
 ```
 
 需要更新仓库 assets 时，同步安装两套 ARM ABI；只有 JNI 源码、MPV client API 或 `stream_cb.h` 变化时才重建 JNI 桥：
@@ -241,7 +262,7 @@ bash scripts/verify_mpv_native_assets.sh --require-elf
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
 scripts/build_mpv_player_jni.sh --abi all --install
-bash gradlew :app:assembleMobileArm64_v8aDebug
+bash gradlew :app:assembleArm64_v8aDebug
 ```
 
 脚本会替换：
@@ -284,7 +305,7 @@ sudo apt-get install -y openjdk-21-jdk git python3.10 python3.10-venv build-esse
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
 bash scripts/build_ijk_native.sh --abi arm64-v8a --install
-bash gradlew :app:assembleMobileArm64_v8aRelease -PfastRelease=true
+bash gradlew :app:assembleArm64_v8aRelease -PfastRelease=true
 ```
 
 Ubuntu 下重建 32 位 IJK：
@@ -293,7 +314,7 @@ Ubuntu 下重建 32 位 IJK：
 export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
 bash scripts/build_ijk_native.sh --abi armeabi-v7a --install
-bash gradlew :app:assembleLeanbackArmeabi_v7aRelease -PfastRelease=true
+bash gradlew :app:assembleArmeabi_v7aRelease -PfastRelease=true
 ```
 
 脚本会拉取锁定的 IJK/FFmpeg 4.0 与 OpenSSL `openssl-3.2` 源码、应用补丁、检查三项输出并按 `--install` 写入对应 ABI 目录。arm64 与 armeabi-v7a 均已在 macOS 使用 NDK 28.2.13676358 重建成功，并与 DVD 继续使用 r28c；MPV/JNI 已独立升级到 r29。32 位不再需要 NDK 21。只需打包 App 时不必运行该脚本，两套 ARM ABI 也不需要 `yasm`。完整命令和 API 21、`pkg-config` 隔离说明见 `webhome-devkit/docs/应用完整开发文档.md`。
@@ -377,8 +398,8 @@ keyPassword=your_key_password
 
 ```bash
 scripts/build_media_deps.sh
-bash gradlew :app:testMobileArm64_v8aDebugUnitTest --tests 'com.fongmi.android.tv.player.danmaku.*'
-bash gradlew :app:assembleMobileArm64_v8aDebug :app:assembleLeanbackArm64_v8aDebug
+bash gradlew :app:testArm64_v8aDebugUnitTest --tests 'com.fongmi.android.tv.player.danmaku.*'
+bash gradlew :app:assembleArm64_v8aDebug
 ```
 
 脚本会按 `third_party/media-lock.json` 检出锁定提交、应用全部 Media3 补丁并发布到 `third_party/maven`。上游播放器修复及其精确移植方式记录在 lock 和[相关仓库提交审计](docs/fongmi-related-repos-audit-2026-08-09.md)中；`media3-danmaku-live.patch` 还包含 Media3 渲染侧 Robolectric 压力测试。App 测试使用 MockWebServer 模拟 WebSocket，MockWebServer 仅属于 `testImplementation`，不会进入正式 APK。发布 GitHub Action 会先运行完整 WebSocket 弹幕单测，再构建四个 release APK。

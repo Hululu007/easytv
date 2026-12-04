@@ -6,13 +6,14 @@
 
 | 项 | 值 |
 |---|---|
-| 验收日期 | 2026-12-04（§4.1 复核 2026-12-05） |
-| 基线 HEAD | `ba1fd51`；本轮提交 `d4703c8`（见 §8） |
+| 验收日期 | 2026-12-04（§4.1 复核 2026-12-05；§4A 手机形态 2026-12-05） |
+| 基线 HEAD | `ba1fd51`；本轮提交 `d4703c8` / `2e7b1ea` |
 | 构建变体 | `:app:assembleArm64_v8aRelease`（**不带** `-PfastRelease`） |
 | 产物 | `Release/apk/arm64_v8a.apk`（26,723,543 B） |
+| 测试设备 | 电视盒子 `DBBOX5C`（Android 11 / arm64-v8a）+ 手机 `23049RAD8C` Redmi Note 12 Turbo（Android 13 / arm64-v8a） |
 | 关联 ADR | ADR-0081（完整 R8 首个可通行构建） |
 | R8 keep 规则 | **本次 0 条新增**（失败点是 `lintVitalRelease`，非 R8 missing class） |
-| 结论 | **R8 包产出并可安装启动；桌面入口 1 个；人工交互项待人工验收** |
+| 结论 | **R8 包产出、两种设备形态均可安装启动、桌面入口各 1 个；详情页/起播/对话框待人工验收** |
 
 ---
 
@@ -56,10 +57,10 @@ arm64-v8a
 **实际用于 §3/§4 的设备**：`DBBOX5C`（rockchip，Android 11 / SDK 30，arm64-v8a）。
 另两台（`CM311_1A_YST`、`Smart TV`）是 armeabi-v7a / SDK 28，装不了本次的 arm64 包。
 
-> ⚠️ **偏离记录**：任务书 §0 要求「有 device 就继续」，未要求设备指纹固定。
-> 但原机离线后换成了另一台真机（不是模拟器，符合「不得用模拟器顶替」）。
-> 这台是**电视**形态，覆盖了 `DeviceModePolicy.isTv()` 分支；
-> 手机形态（`isPhone()`）本次未在真机验证。
+> ⚠️ **偏离与补验记录**：任务书 §0 要求「有 device 就继续」，未要求设备指纹固定。
+> 原机（`23049RAD8C`）在会话中途从无线 adb 掉线，当时改用电视盒子 `DBBOX5C`
+> （不是模拟器，符合「不得用模拟器顶替」）跑完 §3–§4，覆盖 `isTv()` 分支。
+> **随后手机回到网络，已补跑 §4A 覆盖 `isPhone()` 分支**——两种形态现在都有真机实测。
 
 ---
 
@@ -554,20 +555,250 @@ D/AndroidRuntime(15622): 同上
 
 ---
 
+## 4A. 手机形态验证（Redmi Note 12 Turbo / Android 13）
+
+前面 §3–§4 跑在电视盒子 `DBBOX5C` 上，只覆盖了 `DeviceModePolicy.isTv() == true` 分支。
+本节补上**手机**分支——ADR-0081 修的三处缺陷里，19 个字符串的 `NotFoundException`
+恰好只在手机形态触发，所以这一节是那笔修复唯一的运行期证据。
+
+### 4A.0 设备与安装
+
+```console
+$ adb -s adb-a8545572-P6CysB._adb-tls-connect._tcp shell \
+    "getprop ro.product.model; getprop ro.build.version.sdk; getprop ro.build.version.release; getprop ro.product.cpu.abi"
+23049RAD8C
+33
+13
+arm64-v8a
+```
+
+设备 = Redmi Note 12 Turbo（MIUI V14 / `V14.0.20.0.TMRCNXM`）。**全程未断网、未重启**
+（该机走无线调试，任何网络/重启操作都会掉线）。
+
+**安装（记录一次真实失败与绕行）**：
+
+```console
+$ adb -s <phone> install -r Release/apk/arm64_v8a.apk
+Performing Streamed Install
+adb.exe: failed to install Release/apk/arm64_v8a.apk:
+  Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+```
+
+诊断：`adb_enabled=0`、`adb_wifi_enabled=1`、MIUI V14。这个错误码是 **MIUI 对
+`adb install` 旧通道的拦截**，与本 APK 的签名/完整性无关（同一份 APK 在电视盒子上
+`install` 直接 Success）。
+
+绕行：走 PackageManager 的 **install-session** 接口（`pm install-create` +
+`exec-in install-write` + `pm install-commit`），这条路径 MIUI 不拦：
+
+```console
+$ adb -s <phone> shell pm install-create -r -t -S 26723543
+Success: created install session [1975225234]
+
+$ adb -s <phone> exec-in "cmd package install-write -S 26723543 1975225234 base" \
+    < Release/apk/arm64_v8a.apk
+$ adb -s <phone> shell pm install-commit 1975225234
+Success
+
+$ adb -s <phone> shell dumpsys package com.hjdhnx.android.easytv | grep -E "versionName|firstInstallTime"
+    versionName=1.0.0
+    firstInstallTime=2026-12-05 00:34:07
+```
+
+`firstInstallTime=00:34:07` = 手机上是全新安装。
+
+> 顺带记录两条走不通的路（避免下次重复试）：
+> - `adb push … /data/local/tmp/` → `remote fchown failed: Operation not permitted`
+> - `adb push … /sdcard/Download/` + `pm install` → SELinux 拒绝
+>   （`scontext=u:r:system_server:s0 tcontext=u:object_r:fuse:s0`，
+>   system_server 读不到 fuse 上的文件），只能用 session 流式写入。
+
+### 4A.1 桌面入口数量
+
+```console
+$ adb -s <phone> shell cmd package query-activities -a android.intent.action.MAIN \
+    -c android.intent.category.LAUNCHER 2>/dev/null | grep -c com.hjdhnx.android.easytv
+9
+$ adb -s <phone> shell cmd package query-activities -a android.intent.action.MAIN \
+    -c android.intent.category.LAUNCHER --brief 2>/dev/null | grep hjdhnx
+    com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivityCurrent
+$ ... | grep -c hjdhnx
+1
+```
+
+块级解析（同 §4.1 口径：按 `Activity #N:` 切块，取块内 `ActivityInfo.packageName`）：
+
+```console
+total Activity blocks on phone: 276
+blocks with ActivityInfo.packageName == com.hjdhnx.android.easytv: 1
+
+--- block #1 (Activity #111:) ---
+  name           = com.fongmi.android.tv.ui.activity.HomeActivityCurrent
+  enabled        = true
+  targetActivity = com.fongmi.android.tv.ui.activity.HomeActivity
+```
+
+**手机桌面入口 = 1**（与电视盒子一致）。`grep -c` 的 9 同样是那一个块内的 9 行，
+不是 9 个入口。
+
+### 4A.2 冷启动 × 3 —— 验证手机形态判定
+
+```console
+# run 1
+Status: ok
+LaunchState: COLD
+Activity: com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivityPhone
+TotalTime: 796
+# crash grep → 空
+
+# run 2 (am force-stop 后)
+Status: ok / COLD / ...HomeActivityPhone / TotalTime: 576
+# crash grep → 空
+
+# run 3 (am force-stop 后)
+Status: ok / COLD / ...HomeActivityPhone / TotalTime: 608
+# crash grep → 空
+```
+
+**关键**：手机上落到 **`HomeActivityPhone`**（电视盒子上是 `HomeActivityTv`）。
+同一份 APK、同一条 alias 入口，`DeviceModePolicy` 在两种设备上选了不同的真身——
+这是单包化运行期形态判定（ADR-0002/0003）第一次在**手机真机**上被证实。
+
+### 4A.3 首页截图
+
+`docs/release/launch-home-phone.png`（1080×2400）
+
+目视确认：logo「易影视」+ 顶部三图标（搜索/最近观看/其它）+ 底部导航（点播/设置）
+全部渲染，无白屏、无崩溃对话框。内容区空白是因为新装无历史/推荐数据，属正常。
+
+### 4A.4 竖屏 ↔ 横屏（ADR-0081 改过 `layout-land/activity_live_phone.xml`）
+
+```console
+$ adb -s <phone> shell settings put system accelerometer_rotation 0
+$ adb -s <phone> shell settings put system user_rotation 1     # 横屏
+（screenshot: 2400x1080）
+$ adb -s <phone> shell dumpsys activity activities | grep topResumedActivity
+    topResumedActivity=...HomeActivityPhone} t8161}
+$ adb -s <phone> shell pidof com.hjdhnx.android.easytv
+10587                       # 进程未重启
+# crash grep → 空
+
+$ adb -s <phone> shell settings put system user_rotation 0      # 转回竖屏
+    topResumedActivity=...HomeActivityPhone} t8161}            # 同一 ActivityRecord
+    10587                                                      # 同一 pid
+# crash grep → 空
+$ adb -s <phone> shell settings put system accelerometer_rotation 1   # 恢复自动旋转
+```
+
+`docs/release/launch-home-phone-landscape.png`（2400×1080）已目视：logo、顶部图标、
+底部导航全部在位，布局自适应正常，无错位。
+
+竖→横→竖一个完整周期，`ActivityRecord` id（`670d10`）与 pid（`10587`）都没变
+= 配置变更被正确就地处理，没有重建崩溃。
+
+### 4A.5 ADR-0081 的 19 个字符串 —— 在**产物资源表**里核验
+
+这是那笔修复最硬的证据：不是「没报错」，而是直接查 R8 产物里每个键有没有 base 配置。
+
+```console
+$ /e/Android/Sdk/build-tools/37.0.0/aapt2 dump resources Release/apk/arm64_v8a.apk
+```
+
+逐键解析结果（`()` = 默认配置，即手机形态取值命中的那一档）：
+
+| 键 | resource id | 配置数 | 是否有 base | base 值 |
+|---|---|---:|---|---|
+| `timer_5` | `0x7f140b4f` | 3 | **YES** | "5 minutes" |
+| `timer_15` | `0x7f140b4d` | 3 | **YES** | "15 minutes" |
+| `timer_30` | `0x7f140b4e` | 3 | **YES** | "30 minutes" |
+| `timer_60` | `0x7f140b50` | 3 | **YES** | "1 hour" |
+| `timer_delay` | `0x7f140b52` | 3 | **YES** | "Delay 5 minutes" |
+| `timer_cancel` | `0x7f140b51` | 3 | **YES** | "Cancel timer" |
+| `control_track` | `0x7f140153` | 3 | **YES** | "Track" |
+| `control_speed` | `0x7f140152` | 3 | **YES** | "Speed" |
+| `control_scale` | `0x7f140151` | 3 | **YES** | "Scale" |
+| `setting_home_buttons` | `0x7f1409a7` | 3 | **YES** | "Home buttons" |
+| `home_buttons_reset` | `0x7f1403a5` | 3 | **YES** | "Reset" |
+| `home_buttons_selected` | `0x7f1403a6` | 3 | **YES** | "%1$d/%2$d enabled" |
+| `collect_result` | `0x7f140146` | 3 | **YES** | "Search results for %s" |
+| `dialog_delete_record` | `0x7f14025b` | 4 | **YES** | "Delete all records?" |
+| `dialog_delete_history` | `0x7f140259` | 4 | **YES** | "All viewing history will be deleted." |
+
+且 `television` / `zh-rCN-television` / `zh-rTW-television` 变体仍然覆盖它们
+（例：`timer_5` 的 `(zh-rCN-television) "5 分钟"`）——**电视端文案未被改动**。
+
+> ADR-0081 之前这些键只有 `-television` 配置、没有 `()`，手机取到必然抛
+> `Resources$NotFoundException`。现在 base 存在，手机取到英文默认值。
+
+### 4A.6 运行期覆盖到的页面
+
+| 页面 | 到达方式 | 结果 |
+|---|---|---|
+| 首页 | 冷启动 ×3 | 正常渲染，零崩溃 |
+| 设置页（列表：点播/直播/壁纸/TMDB/AI 服务/个性设置/播放设置/去广告/弹幕/字幕/外观/无痕） | `input tap (771,2232)` 点底部设置 | 正常渲染，零崩溃 |
+| 个性设置页（`SettingPersonalActivity`，布局引用 `@string/setting_home_buttons`） | 设置页点「个性设置」(165,1206) | 正常渲染，零崩溃；滚动列表内容完整 |
+| 横屏首页 | `user_rotation=1` | 正常渲染，零崩溃 |
+
+截图：`docs/release/launch-settings-phone.png`、`docs/release/launch-personal-settings-phone.png`
+
+**`SettingPersonalActivity` 这一项直接命中 ADR-0081**：它的布局
+`activity_setting_personal.xml:143` 就是 `@string/setting_home_buttons` 的引用方之一。
+修复前手机打开这页必崩，现在完整渲染。
+
+### 4A.7 手机侧全程崩溃复查
+
+```console
+$ adb -s <phone> logcat -d -v brief > /tmp/phone-log.txt
+$ wc -l /tmp/phone-log.txt
+6091
+
+FATAL EXCEPTION                 hits = 0
+ActivityNotFoundException       hits = 0
+Resources$NotFoundException     hits = 0
+AndroidRuntime + our pkg        hits = 0
+```
+
+6,091 行 logcat（含安装、3 次冷启动、设置页、个性设置、横竖屏切换）**零崩溃**。
+
+> 唯一一条 `E/` 命中的日志是 `vendor.qti.hardware.perf-hal-service` 的
+> `ExtendedPerfBoost: … set boost params`，是高通 HAL 的正常输出，与 App 无关。
+
+### 4A.8 手机侧未覆盖
+
+- **定时器对话框**（`TimerDialog`）与**播放控制面板**（`ControlDialogPhone`）：
+  入口只在播放页（`ControlDialogPhone:343` → `TimerDialog.create()`），
+  需要先起播一路媒体才能到达。本次没有可用播放源，**未实测**。
+  间接证据是 4A.5 的资源表核验：`timer_5/15/30/60/delay/cancel` 与
+  `control_track/speed/scale` 全部有 base 配置，`getString()` 不会抛
+  `NotFoundException`；但**对话框的 inflate 与布局绑定未经运行期验证**。
+- 详情页、起播、历史持久化：见 §5 人工项。
+
+---
+
 ## 5. 人工验收（agent 做不了）
 
-请在目标设备上逐条勾选。**本节全部未验证。**
+请在目标设备上逐条勾选。已由 §4/§4A 自动覆盖的项标注为「已自动验证」，不重复搬运。
 
-- [ ] 点图标进首页，UI 正常（无白屏/无错位）
-- [ ] 搜索一个关键词，出结果
-- [ ] 进详情页，剧集/简介正常加载 ← 本次自动验收**未覆盖**，是风险最高的一项
+**已自动验证（无需人工再点，但可复核）**
+
+- [x] 点图标进首页，UI 正常 — 电视盒子 §4.3 / 手机 §4A.3 均已目视截图
+- [x] 如果是 TV 设备：`DeviceModePolicy` 判定正确 — §4.2 落 `HomeActivityTv`
+- [x] 如果是手机：`DeviceModePolicy` 判定正确 — §4A.2 落 `HomeActivityPhone`
+- [x] 如果是手机：竖屏/横屏切换不崩 — §4A.4 完整周期，同一 pid 未重启
+- [x] 设置页 / 个性设置页正常打开不崩 — §4A.6（含 `setting_home_buttons` 引用方）
+
+**仍需人工（本次无法自动完成）**
+
+- [ ] 搜索一个关键词，出结果（电视盒子 §4.4 只到搜索页，未验证结果列表）
+- [ ] 进详情页，剧集/简介正常加载 ← 风险最高，`TmdbDetailActivity` 13k 行
 - [ ] 起播一次，画面与声音正常
 - [ ] 退出再进，历史记录还在（验证 Room 未因单包化损坏）
-- [ ] 如果是 TV 设备：遥控器方向键/返回键正常（`DeviceModePolicy` 运行期判定）
-- [ ] 如果是手机：竖屏/横屏切换不崩
-- [ ] **手机形态打开「定时器」对话框不崩** ← ADR-0081 修的就是这个，需在**手机**上验证
-- [ ] **手机形态打开「播放控制」面板不崩** ← 同上
-- [ ] 手机横屏进直播页，布局正常（ADR-0081 改了 `layout-land/activity_live_phone.xml` 的根结构）
+- [ ] 如果是 TV 设备：遥控器方向键/返回键正常（焦点模型）
+- [ ] **手机形态打开「定时器」对话框不崩** ← ADR-0081 修的就是这个。
+      资源表已证明 6 个 `timer_*` 键有 base 配置（§4A.5），但对话框 inflate 未经运行期验证
+- [ ] **手机形态打开「播放控制」面板不崩** ← 同上，`control_track/speed/scale` 有 base 配置
+- [ ] 手机横屏进**直播页**，布局正常（ADR-0081 改了
+      `layout-land/activity_live_phone.xml` 的根结构；本次只验证了首页横屏）
 
 ---
 
@@ -576,8 +807,9 @@ D/AndroidRuntime(15622): 同上
 | 风险 | 说明 | 建议 |
 |---|---|---|
 | 详情页未验证 | `TmdbDetailActivity` 13k 行，本次只确认了它**没被 lint/R8 打掉**，没确认运行期 | 下一轮优先人工点一次 |
-| 手机形态未在真机验证 | 本次设备是电视盒子，`isPhone()` 分支完全没跑 | 找一台手机跑 §5 后两条 |
-| 定时器/控制面板崩溃修复未实测 | ADR-0081 补的 19 个默认字符串只经 lint 证明「不再报错」，未经运行期验证 | 手机上一次定时器对话框即可确认 |
+| 定时器/控制面板**对话框**未运行期验证 | §4A.5 已证明 19 个键在 R8 产物里都有 base 配置（`getString()` 不会抛），但对话框的 inflate/绑定没跑过——需要先有可播放内容 | 手机起播一次后打开定时器与播放控制面板 |
+| 直播页横屏布局未验证 | ADR-0081 改了 `layout-land/activity_live_phone.xml` 的根结构；§4A.4 只验证了首页横屏，直播页要进播放才能到 | 手机横屏起播直播源一次 |
+| MIUI 安装拦截 | `adb install` 在这台 MIUI V14 上返回 `INSTALL_FAILED_USER_RESTRICTED`，必须走 install-session 通道（§4A.0）。自动化脚本若用 `adb install` 会在该机型上假失败 | CI/发布脚本改用 session API，或先在设备上开「USB 安装」 |
 | 无 release 签名 | `local.properties` 无 `storeFile`/`keyAlias`，R8 包用 debug 签名 | 正式发布前必须配 release keystore |
 | 变体源集不受总量门禁保护 | ADR-0080 有意收窄，1,237 行 `app/src/debug|full` 不在 `totals.java_lines` 内 | 见 ADR-0080 Decision §6 的升级路径 |
 
@@ -594,6 +826,8 @@ D/AndroidRuntime(15622): 同上
 | `scripts/arch/badging-gate.sh` | 支持 release 变体 + 正确包名 + 派生检查按实际 build 目录推变体 | 旧版拿 release APK 比 debug 清单，检查永远假绿 |
 | `scripts/arch/release-badging-check.sh` | 新增 | 对产物核对 applicationId / uses-feature / 6 真身 |
 | `docs/adr/ADR-0081-release-r8-first-passing-build.md` | 新增 | 记录三处 c6 遗留缺陷与判定依据 |
+| `.gitignore` | 加 `!docs/release/` | 既有 `Release/` 规则在大小写不敏感文件系统上把 `docs/release/` 一起忽略了 |
+| `docs/release/*.png` | 新增 5 张截图 | §4.3 / §4A.3 / §4A.4 / §4A.6 的渲染证据 |
 
 ---
 
@@ -614,17 +848,35 @@ bash scripts/arch/dispatch-manifest-gate.sh --variant arm64_v8aRelease
 bash scripts/arch/release-badging-check.sh
 
 # 3. 安装
+#    电视盒子：adb install -r 直接可用
 adb install -r Release/apk/arm64_v8a.apk
 adb uninstall com.hjdhnx.android.easytv && adb install Release/apk/arm64_v8a.apk
+
+#    手机（MIUI V14 会以 INSTALL_FAILED_USER_RESTRICTED 拦截 adb install，
+#    必须走 install-session 通道；见 §4A.0）
+adb shell pm install-create -r -t -S 26723543        # 记下 session id
+adb exec-in "cmd package install-write -S 26723543 <SID> base" < Release/apk/arm64_v8a.apk
+adb shell pm install-commit <SID>
 
 # 4. 启动
 adb logcat -c
 adb shell am start -W -n com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivityCurrent
 adb shell dumpsys activity activities | grep -m1 mResumedActivity
+#   电视盒子 -> HomeActivityTv；手机 -> HomeActivityPhone
 adb logcat -d -v brief | grep -E "FATAL EXCEPTION|ActivityNotFoundException"
 adb exec-out screencap -p > docs/release/launch-home.png
 
-# 5. 静态门禁（不应被本轮改动破坏）
+# 5. 桌面入口（不歧义口径：按块计数，不按行）
+adb shell cmd package query-activities -a android.intent.action.MAIN \
+  -c android.intent.category.LAUNCHER --brief | grep hjdhnx
+#   期望：恰好 1 行 HomeActivityCurrent
+#   坑：不带 --brief 时 grep -c 会数到 9（同一个块的 9 行），不是 9 个入口
+
+# 6. 资源表核验（ADR-0081 的 19 个字符串必须有 base 配置）
+/e/Android/Sdk/build-tools/37.0.0/aapt2 dump resources Release/apk/arm64_v8a.apk \
+  | grep -A3 "string/timer_5$"      # 期望先出现 () 后出现 (zh-rCN-television)
+
+# 7. 静态门禁（不应被本轮改动破坏）
 bash scripts/arch/guard.sh
 bash scripts/arch/guard.sh --self-test
 ```

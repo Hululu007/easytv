@@ -2,15 +2,17 @@
 
 > 本文件只记录**实测输出**。所有数字来自本次会话的命令、raw 输出贴在对应小节里。
 > 未跑到的项目**明确标注为未验证**，不写「通过」。
+> **证据原则**：命令原样保留返回（包括看起来不对的数字），不裁切、不挑行。
 
 | 项 | 值 |
 |---|---|
-| 验收日期 | 2026-12-04 |
-| 基线 HEAD | `ba1fd51`（本轮改动提交后见 §8） |
+| 验收日期 | 2026-12-04（§4.1 复核 2026-12-05） |
+| 基线 HEAD | `ba1fd51`；本轮提交 `d4703c8`（见 §8） |
 | 构建变体 | `:app:assembleArm64_v8aRelease`（**不带** `-PfastRelease`） |
-| 产物 | `Release/apk/arm64_v8a.apk` |
+| 产物 | `Release/apk/arm64_v8a.apk`（26,723,543 B） |
 | 关联 ADR | ADR-0081（完整 R8 首个可通行构建） |
-| 结论 | **R8 包产出并可安装启动；人工交互项待人工验收** |
+| R8 keep 规则 | **本次 0 条新增**（失败点是 `lintVitalRelease`，非 R8 missing class） |
+| 结论 | **R8 包产出并可安装启动；桌面入口 1 个；人工交互项待人工验收** |
 
 ---
 
@@ -134,6 +136,46 @@ BUILD SUCCESSFUL in 5m 23s
 | 差值 | −11,562,374 | −11.0 | **−30.2%** |
 
 **判据通过**：任务书要求「差异 <5% 说明 R8 没生效」，实测 −30.2%，R8 确实生效。
+
+### 1.5 R8 keep 规则
+
+**本次未新增任何 keep 规则。**
+
+- 构建失败发生在 `lintVitalRelease`，**不是 R8 missing class**。失败点在
+  `compileArm64_v8aReleaseJavaWithJavac` 之前的 lint 阶段，`minifyArm64_v8aReleaseWithR8`
+  那时还没开始跑，所以不存在「R8 报某个类 missing」需要补 keep 的情形。
+- 三处修复（19 个字符串默认值、删重复 `CastActivity`、`layout-land` 布局改名）
+  全部是资源/清单/布局层面的改动，没有触及 `proguard-rules.pro`、
+  `proguard-rules-media.pro`，也没有加任何 `-dontwarn`。
+- R8 阶段一次通过：最终构建日志里 `> Task :app:minifyArm64_v8aReleaseWithR8`
+  正常完成，`BUILD SUCCESSFUL in 5m 23s`（487 tasks: 33 executed）。
+- 反过来说明 keep 规则**足够**的证据是 §2.2：R8 改类名之后，
+  6 个转发壳真身与 14 个派发目标（含 4 个 `Class.forName` 字符串派发）
+  全部仍在清单里——字符串派发是最容易被 R8 打掉的场景，它没掉。
+- 资源压缩同样没有触发「运行期才用的资源被删」：未出现 `Resources$NotFoundException`
+  （§4.6 全程 logcat 为零），首页/搜索页/收藏页三处截图均正常渲染。
+
+**可复核的 R8 执行证据**（产物，不依赖已滚动的终端输出）：
+
+```console
+$ ls -la app/build/outputs/mapping/arm64_v8aRelease/
+-rw-r--r--  96682        configuration.txt
+-rw-r--r--  16419959     mapping.prt
+-rw-r--r--  105744629    mapping.txt      # 混淆映射，只有真跑 R8 才会生成
+-rw-r--r--  1470561      resources.txt    # 资源压缩记录
+-rw-r--r--  15859379     seeds.txt        # keep 种子
+-rw-r--r--  5461845      usage.txt        # 被 R8 移除的类/成员
+
+$ git diff HEAD~1 HEAD -- app/proguard-rules.pro app/proguard-rules-media.pro | wc -l
+0                                          # 本轮未改任何 keep 规则
+
+$ grep -c "dontwarn" app/proguard-rules.pro
+10                                         # 均为仓库既有条目，本轮未新增
+```
+
+> 如果后续某次 R8 构建真的报 missing class，处理规则见任务书：只补报错涉及的类，
+> 不要 `-dontwarn` 一把梭，且每条补的规则要在提交信息里写「为什么这个类不能被删/被混淆」。
+> 本次不适用。
 
 ---
 
@@ -275,30 +317,152 @@ $ adb shell dumpsys package com.hjdhnx.android.easytv | grep -E "firstInstallTim
 
 ### 4.1 桌面入口数量
 
-任务书给的 `grep -c com.hjdhnx.android.easytv` 在这台设备上返回 **9**，因为
-`cmd package query-activities` 的输出里每个结果占多行，`grep -c` 数的是**行**不是条目。
-按 `ActivityInfo:` 块精确统计：
+任务书给的原命令（**保留原始返回，不美化**）：
 
 ```console
-$ adb shell cmd package query-activities -a android.intent.action.MAIN \
-    -c android.intent.category.LAUNCHER > /tmp/launcher.txt
-$ grep -c "ActivityInfo:" /tmp/launcher.txt
-49                                    # 设备上全部应用的 LAUNCHER activity 总数
-$ grep -E "name=com\.fongmi" /tmp/launcher.txt
-      name=com.fongmi.android.tv.ui.activity.HomeActivity
-        name=com.fongmi.android.tv.App
-      name=com.fongmi.android.tv.ui.activity.HomeActivityCurrent
-        name=com.fongmi.android.tv.App
-
-$ grep "targetActivity=com.fongmi" /tmp/launcher.txt
-      taskAffinity=com.hjdhnx.android.easytv targetActivity=
-        com.fongmi.android.tv.ui.activity.HomeActivity ...
+$ adb -s 192.168.31.227:5555 shell cmd package query-activities \
+    -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>/dev/null \
+    | grep -c com.hjdhnx.android.easytv
+9
 ```
 
-**本包只有 1 个 enabled 的 LAUNCHER 入口**：`HomeActivityCurrent`（alias，指向
-`HomeActivity`）。`HomeActivityHistory` 未出现 = disabled，符合预期。
+**这个 9 不能直接读成「9 个入口」**：`query-activities` 的默认输出是每个结果一整块
+多行文本（ActivityInfo + ApplicationInfo），`grep -c` 数的是**含包名的行数**。
+实测这 9 行**全部来自同一个入口块**（`HomeActivityCurrent`）：
 
-> 任务书期望值 1 → **实测 1**。设备上的 49 个是其他应用，与本包无关。
+| 行 | 内容 |
+|---|---|
+| `packageName=com.hjdhnx.android.easytv` | ActivityInfo 段 |
+| `taskAffinity=com.hjdhnx.android.easytv targetActivity=...` | ActivityInfo 段 |
+| `packageName=` / `processName=` / `taskAffinity=` | ApplicationInfo 段（3 行） |
+| `sourceDir=/data/app/...` | ApplicationInfo 段 |
+| `dataDir=` / `deviceProtectedDataDir=` / `credentialProtectedDataDir=` | ApplicationInfo 段（3 行） |
+
+**9 行 = 1 个入口**。所以必须按「块」计数，不能按行计数。
+（校验：`sed -n '1192,1225p' /tmp/launcher-raw.txt | grep -c com.hjdhnx.android.easytv`
+→ `9`，与全文件同命令的 9 相同。）
+
+#### 全量原始输出（1712 行，去重后的本包匹配块，不做任何 head 截断）
+
+判定方法：按 `Activity #N:` 切块，取块内 **`ActivityInfo.packageName`** 字段
+（不是 ApplicationInfo 的，也不是 `name=` 里的包名），与本包 applicationId 精确比较。
+
+```console
+$ adb -s 192.168.31.227:5555 shell cmd package query-activities \
+    -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>/dev/null \
+    > /tmp/launcher-raw.txt
+$ wc -l /tmp/launcher-raw.txt
+1712
+```
+
+块统计（解析脚本输出，原样）：
+
+```console
+total Activity blocks on device: 49
+blocks whose ActivityInfo.packageName == com.hjdhnx.android.easytv: 1
+
+--- block #1 (Activity #34:) ---
+  name           = com.fongmi.android.tv.ui.activity.HomeActivityCurrent
+  enabled        = true
+  targetActivity = com.fongmi.android.tv.ui.activity.HomeActivity
+```
+
+该块**完整原文**（逐行，未截断）：
+
+```console
+########## RAW BLOCK 1 (Activity #34:) ##########
+  Activity #34:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    ActivityInfo:
+      name=com.fongmi.android.tv.ui.activity.HomeActivityCurrent
+      packageName=com.hjdhnx.android.easytv
+      labelRes=0x7f1400ce nonLocalizedLabel=null icon=0x7f110001 banner=0x7f110000
+      enabled=true exported=true directBootAware=false
+      taskAffinity=com.hjdhnx.android.easytv targetActivity=com.fongmi.android.tv.ui.activity.HomeActivity persistableMode=PERSIST_ROOT_ONLY
+      launchMode=1 flags=0x300200 privateFlags=0x0 theme=0x7f1503ee
+      screenOrientation=13 configChanges=0xd83 softInputMode=0x20
+      lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+      resizeMode=RESIZE_MODE_RESIZEABLE
+      ApplicationInfo:
+        name=com.fongmi.android.tv.App
+        packageName=com.hjdhnx.android.easytv
+        labelRes=0x7f1400ce nonLocalizedLabel=null icon=0x7f110001 banner=0x7f110000
+        className=com.fongmi.android.tv.App
+        processName=com.hjdhnx.android.easytv
+        taskAffinity=com.hjdhnx.android.easytv
+        uid=10078 flags=0x38d83e44 privateFlags=0xa4000510 theme=0x7f150313
+        requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+        sourceDir=/data/app/~~7PW_F58i9eVHN1sq0k8tHA==/com.hjdhnx.android.easytv-yKpwZmdku_C8Mfpm-bo5zQ==/base.apk
+        seinfo=default:targetSdkVersion=28
+        seinfoUser=:complete
+        dataDir=/data/user/0/com.hjdhnx.android.easytv
+        deviceProtectedDataDir=/data/user_de/0/com.hjdhnx.android.easytv
+        credentialProtectedDataDir=/data/user/0/com.hjdhnx.android.easytv
+        sharedLibraryFiles=[/system/framework/android.test.base.jar]
+        enabled=true minSdkVersion=24 targetSdkVersion=28 versionCode=1 targetSandboxVersion=1
+        supportsRtl=true
+        fullBackupContent=true
+        crossProfile=false
+        category=2
+        HiddenApiEnforcementPolicy=2
+        usesNonSdkApi=false
+        allowsPlaybackCapture=false
+```
+
+#### 必须交代的一件事：`name=com.fongmi...HomeActivity` 在本设备出现了 3 次
+
+`grep -E "name=com\.fongmi"` 全量命中 **3 条**，逐条列出（位置 + 归属包），
+**不是本包的 3 个入口**：
+
+| # | 行号 | name | 该块的 `packageName` | 归属 |
+|---:|---:|---|---|---|
+| 1 | 954 | `com.fongmi.android.tv.ui.activity.HomeActivity` | **`com.clys.bgcp.tv`** | 第三方包（同为 FongMi 衍生的另一个应用） |
+| 2 | 1196 | `com.fongmi.android.tv.ui.activity.HomeActivityCurrent` | `com.hjdhnx.android.easytv` | **本包，唯一入口** |
+| 3 | 1407 | `com.fongmi.android.tv.ui.activity.HomeActivity` | **`com.silent.android.webhtv`** | 第三方包（本项目的旧 applicationId，另一份旧安装） |
+
+另各有一条 `name=com.fongmi.android.tv.App` 落在每个块的 `ApplicationInfo` 段里，
+那是 Application 类名，不是 activity 入口。
+
+**结论：本包的 LAUNCHER 入口 = 1。** 另外两条 `HomeActivity` 来自设备上另外两个
+FongMi 衍生应用，与本 APK 无关——这也是原命令 `grep -c` 会数到 9 的原因
+（多个包的输出混在同一份 dump 里）。
+
+#### 交叉验证 1：`--brief` 模式（每个入口只输出一行）
+
+```console
+$ adb -s 192.168.31.227:5555 shell cmd package query-activities \
+    -a android.intent.action.MAIN -c android.intent.category.LAUNCHER --brief 2>&1 | grep hjdhnx
+    com.hjdhnx.android.easytv/com.fongmi.android.tv.ui.activity.HomeActivityCurrent
+
+$ ... | grep -c hjdhnx
+1
+```
+
+#### 交叉验证 2：`dumpsys package` 的组件启用状态
+
+本包在清单里声明了**两个** alias（`HomeActivityHistory` 与 `HomeActivityCurrent`），
+但系统层只有一个 enabled：
+
+```console
+$ adb -s 192.168.31.227:5555 shell dumpsys package com.hjdhnx.android.easytv \
+    | grep -A6 "disabledComponents"
+      disabledComponents:
+        com.fongmi.android.tv.ui.activity.HomeActivityHistory
+      enabledComponents:
+        com.fongmi.android.tv.ui.activity.HomeActivityCurrent
+        androidx.work.impl.background.systemjob.SystemJobService
+```
+
+`HomeActivityHistory` 被 `disabledComponents` 显式禁用（运行期由 branding 切换），
+所以 `query-activities` 不会返回它 → 桌面上只有 1 个图标。
+
+> 任务书期望值 1 → **实测 1**（三条独立证据：块级解析 = 1、`--brief` = 1、
+> `disabledComponents` 含 History）。未出现任务书规定的「返回 2 → 两个图标」分支，
+> 因此不需要报告双图标，也没有改动清单。
+>
+> **口径更正**：本节初版曾把 `grep -c` 的 9 直接当作条目数、并把匹配块裁成两行，
+> 得出「1 个入口」的结论。结论本身正确，但**证据是选择性摘录的**，已按上面的
+> 全量原文与逐条归属表重写。
 
 ### 4.2 冷启动 × 3
 

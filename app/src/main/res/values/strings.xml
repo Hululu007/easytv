@@ -3200,4 +3200,39 @@
     <string name="menu_more">More</string>
     <string name="live_program_title">Program guide</string>
     <string name="dialog_clear">Clear</string>
+
+    <!--
+        ADR-0081：以下 19 个键此前**只**定义在 values-television*，但引用它们的是
+        base layout（layout/dialog_control_phone.xml、layout/dialog_timer.xml、
+        layout/activity_setting_personal.xml、layout/dialog_home_button.xml）和
+        主源集 Java（HistoryActivity/HomeActivityTv/SettingPersonalActivity/
+        HomeButtonDialog/CollectActivity）。
+
+        后果：非 television 配置（也就是手机）下取这些 string 会抛
+        Resources$NotFoundException。TimerDialog 是最直接的例子——
+        DialogTimerBinding 用 base 的 dialog_timer.xml，打开定时器对话框就崩。
+        fastRelease 跳过了 lint，所以这个缺陷从 c6 单包化起一直没被发现。
+
+        这里补的是英文默认值（与 values/ 的既有语言一致）；values-television*
+        的中文/尺寸变体仍然覆盖它们，电视端行为不变。
+    -->
+    <string name="setting_home_buttons">Home buttons</string>
+    <string name="home_buttons_selected">%1$d/%2$d enabled</string>
+    <string name="home_buttons_reset">Reset</string>
+    <string name="collect_result">Search results for <xliff:g name="name">%s</xliff:g></string>
+    <string name="dialog_delete_record">Delete all records?</string>
+    <string name="dialog_delete_history">All viewing history will be deleted.</string>
+    <string name="timer_delay">Delay 5 minutes</string>
+    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_60">1 hour</string>
+    <string name="timer_30">30 minutes</string>
+    <string name="timer_15">15 minutes</string>
+    <string name="timer_5">5 minutes</string>
+    <string name="control_track">Track</string>
+    <string name="control_speed">Speed</string>
+    <string name="control_scale">Scale</string>
+    <string name="control_episode_column">Long title columns</string>
+    <string name="control_episode_column_double">Double</string>
+    <string name="control_episode_column_single">Single</string>
+    <string name="control_compact_episode_title">Compact title</string>
 </resources>

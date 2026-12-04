@@ -519,29 +519,12 @@
             </intent-filter>
         </activity-alias>
 
-        <activity
-            android:name=".ui.activity.CastActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-            android:exported="true"
-            android:launchMode="singleTop"
-            android:screenOrientation="sensorLandscape">
-            <intent-filter>
-                <action android:name="${applicationId}.cast" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.activity.CastActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-            android:exported="true"
-            android:launchMode="singleTop"
-            android:screenOrientation="sensorLandscape">
-            <intent-filter>
-                <action android:name="${applicationId}.cast" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+        <!--
+            ADR-0081：CastActivity 曾在这里**重复注册两次**（本块与下方两块完全相同）。
+            清单合并本身不报错，但 lintVitalRelease 以 DuplicateActivity 判红，
+            完整 R8 发布构建因此从来没走通过。保留文件上方 322 行那一份（唯一的
+            权威注册），删掉这两个副本。
+        -->
         <activity
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:name=".ui.activity.KeepActivity"

@@ -561,7 +561,10 @@ public class LiveActivityLayoutTest {
         assertTrue(layoutPath + " is missing the @+id/statusBar spacer", spacer >= 0);
         assertTrue("the status bar spacer must sit above the embedded live player", video > spacer);
 
-        Path landPath = resPath.resolve(Path.of("layout-land", "activity_live.xml"));
+        // ADR-0081：池化后横屏手机布局与 base 一致地叫 activity_live_phone.xml。
+        // 旧名 activity_live.xml 没有 base 对应，lintVitalRelease 以
+        // MissingDefaultResource 判红（完整 R8 构建因此从来没通过）。
+        Path landPath = resPath.resolve(Path.of("layout-land", "activity_live_phone.xml"));
         String land = new String(Files.readAllBytes(landPath), StandardCharsets.UTF_8);
         assertFalse("fullscreen landscape live must not reserve a status bar band",
                 land.contains("android:id=\"@+id/statusBar\""));

@@ -10,6 +10,9 @@ out/
 !third_party/mpv-native-overrides/aimagereader-stable/video/out/hwdec/
 !third_party/mpv-native-overrides/aimagereader-stable/video/out/hwdec/hwdec_aimagereader_vk_stable.c
 Release/
+# `Release/` 在 Windows/macOS 的默认大小写不敏感匹配下会连 docs/release/ 一起忽略，
+# 而发版验收记录（RELEASE_CHECKLIST.md、截图）必须进仓库供人工验收。
+!docs/release/
 *.apk
 *.aab
 *.jks

@@ -11,6 +11,7 @@
 # 用法：
 #   bash scripts/arch/badging-gate.sh                       # 检查 debug 双变体
 #   bash scripts/arch/badging-gate.sh --variant mobile
+#   bash scripts/arch/badging-gate.sh --variant arm64_v8aRelease   # 对 R8 产物
 #   bash scripts/arch/badging-gate.sh --apk path/to/x.apk   # 检查指定 APK
 #
 # Exit: 0 通过, 1 断言失败, 2 用法/环境错误
@@ -25,7 +26,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --variant) VARIANT="${2:-}"; shift 2 ;;
     --apk)     APK="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -46,10 +47,22 @@ fi
 [[ -n "$AAPT" ]] || { echo "ERROR: no aapt found under $SDK/build-tools" >&2; exit 2; }
 
 apks=()
+# Release 包的 outputFileName 被 app/build.gradle 的 androidComponents 钩子改成
+# `<abi>.apk`（debug 仍是 AGP 默认的 app-<abi>-debug.apk），所以两种命名都要认。
+# 根 build.gradle 还会把 release 包复制到 Release/apk/<abi>.apk，那里才是发出去的
+# 那一份；优先用构建目录、没有再看复制目录。
+apk_path() {
+  local abi="$1" build="$2"
+  if [[ "$build" == "release" ]]; then
+    printf '%s\n' "app/build/outputs/apk/$abi/release/$abi.apk"
+  else
+    printf '%s\n' "app/build/outputs/apk/$abi/debug/app-$abi-debug.apk"
+  fi
+}
+
 if [[ -n "$APK" ]]; then
   apks=("$APK")
-else
-  # 4.6-c6 之后 mode 维度已删除，只剩 abi 维度，因此有**两个**包。mobile /
+else  # 4.6-c6 之后 mode 维度已删除，只剩 abi 维度，因此有**两个**包。mobile /
   # leanback / both / single 四个旧名字现在都表示「所有 ABI」，保留它们是为了让
   # 既有的调用脚本与 CI 配置不用改。
   #
@@ -59,15 +72,33 @@ else
   # 或 manifestPlaceholders 引入差异）就完全没有断言覆盖。
   case "$VARIANT" in
     mobile|leanback|both|single)
-      apks=(
+      # 同时查 debug 与 release：R8 会把类名改掉，`--variant both` 不该在装上真包
+      # 之后仍然只对 debug 放行。缺哪个包就查哪个存在的那一份。
+      apks=()
+      for abi in arm64_v8a armeabi_v7a; do
+        for build in debug release; do
+          for candidate in "$(apk_path "$abi" "$build")" "Release/apk/$abi.apk"; do
+            [[ -f "$candidate" ]] && apks+=("$candidate") && break
+          done
+        done
+      done
+      [[ ${#apks[@]} -gt 0 ]] || apks=(
         "app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk"
         "app/build/outputs/apk/armeabi_v7a/debug/app-armeabi_v7a-debug.apk"
       ) ;;
-    arm64|arm64_v8a)
-      apks=("app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk") ;;
-    armeabi|armeabi_v7a)
-      apks=("app/build/outputs/apk/armeabi_v7a/debug/app-armeabi_v7a-debug.apk") ;;
-    *) echo "ERROR: --variant must be mobile|leanback|both|single|arm64|armeabi" >&2; exit 2 ;;
+    # abi 名（大小写不敏感）或完整的 AGP 变体名（arm64_v8aRelease）。
+    # release 包才是真正发出去的包，必须能直接 --variant 指定。
+    arm64|arm64_v8a|arm64_v8aDebug|arm64_v8aRelease)
+      abi=arm64_v8a
+      build=debug
+      [[ "$VARIANT" == *Release ]] && build=release
+      apks=("$(apk_path "$abi" "$build")") ;;
+    armeabi|armeabi_v7a|armeabi_v7aDebug|armeabi_v7aRelease)
+      abi=armeabi_v7a
+      build=debug
+      [[ "$VARIANT" == *Release ]] && build=release
+      apks=("$(apk_path "$abi" "$build")") ;;
+    *) echo "ERROR: --variant must be mobile|leanback|both|single|arm64[_v8a][Debug|Release]|armeabi[_v7a][Debug|Release]" >&2; exit 2 ;;
   esac
 fi
 
@@ -170,11 +201,15 @@ echo "BADGING GATE OK: 所有目标 feature 均为 not-required，无残留 requ
 if [[ -z "$APK" ]]; then
   echo ""
   echo "  -- 派生式清单检查（dispatch-manifest-gate）"
-  # 从 APK 路径推变体名：.../outputs/apk/<abi>/debug/app-<abi>-debug.apk -> <abi>Debug
+  # 从 APK 路径推变体名：.../outputs/apk/<abi>/<build>/app-<abi>-<build>.apk
+  # -> <abi><Debug|Release>。旧版硬编码 Debug，于是 --variant arm64_v8aRelease
+  # 会拿 release APK 去比对 debug 的合并清单——那个检查永远是绿的，等于没测。
   for apk in "${apks[@]}"; do
     abi="$(basename "$(dirname "$(dirname "$apk")")")"
+    build="$(basename "$(dirname "$apk")")"
     [[ -n "$abi" ]] || continue
-    variant="${abi}Debug"
+    [[ "$build" == "release" ]] || build="debug"
+    variant="${abi}$(tr '[:lower:]' '[:upper:]' <<<"${build:0:1}")${build:1}"
     if ! bash scripts/arch/dispatch-manifest-gate.sh --variant "$variant"; then
       echo "" >&2
       echo "BADGING GATE FAILED: 派生式清单检查未通过（$variant）" >&2

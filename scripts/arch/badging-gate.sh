@@ -221,5 +221,26 @@ else
   echo "  -- 派生式清单检查已跳过（--apk 模式没有可用的合并清单产物）"
 fi
 
+# ---------------------------------------------------------------------------
+# 资源 parity 检查（ADR-0083）
+#
+# 单包化之后 res/layout* 同时被电视和手机消费。布局若引用只存在于
+# values-television / layout-television 这类 qualifier 目录的资源，手机（默认配置）
+# 就解析不到 —— ADR-0082 的真机崩溃就是这么来的：
+#     InflateException: activity_video_phone line #410
+#       Caused by: UnsupportedOperationException: You must supply a layout_width attribute
+# lint 的 MissingDefaultResource 只认同名 layout/values 文件，查不到这类缺口。
+#
+# 这一项与 ABI 无关（读的是源码资源树，不是 APK），所以**只跑一次**，
+# 不放进上面的 per-APK 循环里重复执行。
+# ---------------------------------------------------------------------------
 echo ""
-echo "BADGING GATE OK: 手写清单 + 派生式清单双重通过"
+echo "  -- 资源 parity 检查（resource-parity-gate）"
+if ! bash scripts/arch/resource-parity-gate.sh; then
+  echo "" >&2
+  echo "BADGING GATE FAILED: 资源 parity 检查未通过" >&2
+  exit 1
+fi
+
+echo ""
+echo "BADGING GATE OK: 手写清单 + 派生式清单 + 资源 parity 三重通过"

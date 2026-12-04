@@ -925,6 +925,140 @@ X 在 `values/` 下有完整定义。见 ADR-0082 Consequences。
 
 ---
 
+## 4C. 补验：TMDB 路径 / 音频输出 / 定时器
+
+这三条是 §4B 之后剩下的「需人工」项。设备在线，逐条实测；每条附原始证据。
+
+### 4C.1 TMDB 详情页 —— **未能进入（缺 API key）**
+
+`TmdbDetailActivity` 不是独立入口，由「详情页模式」决定。设置路径：
+首页 → 设置 → TMDB → 详情页模式。
+
+```console
+# 切换前
+$ adb shell uiautomator dump …   # 读到的文本：
+  TMDB 数据配置     未配置
+  详情页模式        影视原生
+  TMDB 匹配模式     智能
+```
+
+选「原生增强」（`DETAIL_OPEN_ORIGINAL_ENHANCED`，走 `TmdbDetailActivity`）后：
+
+```console
+$ adb shell input tap 578 912     # 设置页的 TMDB 行
+$ adb shell input tap 246 960     # 弹窗里的「原生增强」
+# 重新进入 TMDB 设置页核对：
+  TMDB 数据配置     未配置
+  详情页模式        原生增强      ← 切换成功
+  详情页主题        原生暗色      ← 该行只在 isTmdbMode() 为真时显示，证明模式生效
+```
+
+但点首页卡片后仍然落在 `VideoActivityPhone`：
+
+```console
+$ adb shell dumpsys activity activities | grep -m1 topResumedActivity
+    topResumedActivity=...com.fongmi.android.tv.ui.activity.VideoActivityPhone
+FATAL EXCEPTION   0
+TmdbDetailActivity 0
+VideoActivityPhone 72
+```
+
+**原因**（读代码确认，不是猜测）：
+
+```java
+// Setting.java:1114
+public static boolean isTmdbDetailPage() {
+    return isTmdbMode(getDetailOpenMode())
+        && getTmdbModel() == TMDB_MODEL_NATIVE
+        && TmdbConfig.objectFrom(getTmdbConfig()).isReady();   // ← 这里为 false
+}
+```
+
+`TMDB 数据配置 = 未配置` → `TmdbConfig.isReady()` 为 false → 不启用 TMDB 详情页，
+回落到原生播放页。**没有 API key 就无法进 `TmdbDetailActivity`**，这是产品逻辑，
+不是缺陷，也无法用 adb 绕过（需要真实的 TMDB 凭证）。
+
+> 结论：这条**未验证**。配好 TMDB API key 后从 TMDB 入口点一部影片即可。
+
+### 4C.2 音频输出 —— 用 `dumpsys audio` 取证，确认真的在响
+
+adb 无法「听」，但可以读音频栈的真实状态。起播后：
+
+```console
+$ adb shell dumpsys audio | grep "u/pid:10555"
+  AudioPlaybackConfiguration piid:10935 deviceId:3
+    type:android.media.AudioTrack
+    u/pid:10555/10601          ← uid 10555 = 我们的包，pid 10601 = 我们的进程
+    state:started              ← 正在播放（不是 paused/idle）
+    attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0xA00
+    sessionId:11665
+```
+
+输出线程（`dumpsys media.audio_flinger`）：
+
+```console
+Output thread ..., name AudioOut_1D, ...
+  Standby: no                            ← 未进入待机，正在持续写
+  Output devices: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Master volume: 1.000000
+  Master mute: off
+  Blocked in write: yes                  ← 写入被节流，即真实在消费数据
+  Total writes: 896280 / Frames written: 1720857600
+  Signal power history:
+   12-05 04:45:05.496: -48.8 -47.7 -49.8 -48.3 -49.6 -51.9 -51.7 -52.4 -50.1 -49.2
+   12-05 04:45:06.015: -48.2 -48.1 -48.3 -48.4 -50.6 -52.1 -51.7 -49.2 -45.7 -45.7
+                                          ↑ 左右声道 −45~−52 dBFS 的真实音频功率，非静音
+```
+
+**判定**：我们进程有一条 `state:started` 的 `USAGE_MEDIA` AudioTrack，
+且输出线程有非静音的信号功率、路由到扬声器、未静音未待机 → **音频确实在输出**。
+
+> 局限：这证明「有音频数据在流向扬声器」；**内容是否正确、有无爆音**仍需人耳确认，
+> 所以 §5 保留了一条主观听感项。
+
+### 4C.3 定时器到点停播 —— 实测通过
+
+播放页 → 调出设置面板 → 「定时」→ 选 `5 minutes`。
+
+面板本身也是 ADR-0082 那批 style 的消费方，顺带验证：`LUT / 刷新 / 循环 / 定时`、
+`EXO / 硬解 / 片头 / 片尾 / 硬解能力 / 链路诊断`、`超级解析 / J1 / J2`、
+`时间 / 网速 / 分辨率 / 进度`、`Speed` 10 档、`Scale`、`Long title columns`
+全部正常渲染，零崩溃 —— 截图 `docs/release/playback-detail-panel-phone.jpg`。
+
+定时器对话框（ADR-0081 修的那 6 个 `timer_*` 字符串 + `ControlSheetTitle/Button`）：
+
+```console
+$ adb shell uiautomator dump …   # 对话框里读到的文本：
+  定时          center=(110,1700)
+  5 minutes    center=(540,1822)
+  15 minutes   center=(540,1962)
+  30 minutes   center=(540,2102)
+  1 hour       center=(540,2228)
+```
+
+点 `5 minutes`（用 uiautomator 拿到的精确坐标，不猜）后对话框关闭。
+完整时序：
+
+```console
+T0  04:54:34   设定 5 分钟定时器
+                AudioPlaybackConfiguration piid:10935 … state:started
+T1  05:00:26   （到期 04:59:34 之后）
+                AudioPlaybackConfiguration piid:10935 … state:paused   ← 停了
+                pidof com.hjdhnx.android.easytv → 10601                ← 进程存活，未崩溃
+                画面停在 15:37，不再前进
+```
+
+**判定**：同一条 AudioTrack（`piid:10935`）由 `started` 变 `paused`，
+时间点与设定的 5 分钟吻合，应用未崩溃。**定时停播功能正常。**
+
+> 第一次尝试（04:47:41）失败：`input tap` 只打开了对话框、没选中档位，
+> 5 分钟后仍在播放。用 `uiautomator dump` 取到真实坐标后重试才成功 ——
+> 这也是「坐标不确定就不要瞎点」的又一个实例。
+
+截图：`docs/release/timer-fired-phone.jpg`（定时触发后的播放页，停在 15:37）
+
+---
+
 ## 5. 人工验收（agent 做不了）
 
 请在目标设备上逐条勾选。已由 §4/§4A 自动覆盖的项标注为「已自动验证」，不重复搬运。
@@ -941,18 +1075,26 @@ X 在 `values/` 下有完整定义。见 ADR-0082 Consequences。
 - [x] **手机形态打开「播放控制」面板不崩** — §4B.5：点屏幕中央调出，
       返回/标题/上一集/暂停/下一集/右侧 6 键/进度条全部在位，零崩溃
 - [x] 电视形态回归（television style 覆盖仍生效） — §4B.6：`HomeActivityTv`，零崩溃
+- [x] **音频实际在输出** — §4C.2：我们包的 `AudioPlaybackConfiguration`
+      为 `state:started`、`usage=USAGE_MEDIA`，输出线程
+      `AUDIO_DEVICE_OUT_SPEAKER` + `Standby: no` + `Master mute: off`，
+      且 `Signal power history` 左右声道约 **−48 dBFS 真实信号**（非静音）
+- [x] **定时器到点停播** — §4C.3：04:54:34 设 5 分钟，05:00:26 同一条
+      `AudioTrack (piid:10935)` 由 `state:started` 变 `state:paused`，
+      画面停在 15:37 不再前进，进程存活（未崩溃）
 
 **仍需人工（本次无法自动完成）**
 
 - [ ] 搜索一个关键词，出结果（电视盒子 §4.4 只到搜索页，未验证结果列表）
 - [ ] **TMDB 详情页**（`TmdbDetailActivity`，13k 行）剧集/简介正常加载。
-      注意：§4B 验证的是点卡片直接起播的 `VideoActivityPhone`，
-      不是 TMDB 详情页那条路径 —— 后者仍未运行期验证
-- [ ] 声音实际可听（§4B.5 只证明了画面与字幕，未验证音频输出）
+      §4C.1 把「详情页模式」切到了「原生增强」并确认设置生效（多出「详情页主题」行），
+      但 **TMDB 数据配置 = 未配置**，`Setting.isTmdbDetailPage()` 要求
+      `TmdbConfig.isReady()`，因此仍回落 `VideoActivityPhone`。
+      **没有 TMDB API key，这条路径物理上跑不起来** —— 配好 key 后再点一次即可
+- [ ] 声音**主观**可听（§4C.2 证明了有 started 的媒体音轨与非静音信号功率，
+      但机器无法替代人耳确认内容正确/无爆音）
 - [ ] 退出再进，历史记录还在（验证 Room 未因单包化损坏）
 - [ ] 如果是 TV 设备：遥控器方向键/返回键正常（焦点模型）
-- [ ] **手机形态打开「定时器」对话框不崩** ← §4A.5 已证明 6 个 `timer_*` 键有
-      base 配置，但 `TimerDialog` 的 inflate 仍未运行期验证
 - [ ] 手机横屏进**直播页**，布局正常（ADR-0081 改了
       `layout-land/activity_live_phone.xml` 的根结构；本次只验证了首页横屏）
 
@@ -962,7 +1104,7 @@ X 在 `values/` 下有完整定义。见 ADR-0082 Consequences。
 
 | 风险 | 说明 | 建议 |
 |---|---|---|
-| **style 配置完整性无编译期门禁** | ADR-0082 修了 5 处「style 只在 `values-television` 定义」的缺陷，但这类问题 lint 抓不到。本次用一次性脚本扫描清零，脚本不是门禁 | 加自定义 lint 规则；在那之前新增 `style="@style/X"` 必须确认 X 在 `values/` 有完整定义 |
+| style 配置完整性 | **已有门禁**：`scripts/arch/resource-parity-gate.sh`（ADR-0083）静态校验布局引用的 style/string/color/dimen 是否都有无 qualifier 的 base 定义，并接进了 `badging-gate.sh`。typo（如 `@style/VideoActionButon`）与「只在 `values-television` 定义」两类都会被判红 | 见 ADR-0083；新增依赖的布局资源时需登记到 `scripts/arch/resource-parity-external.json` |
 | TMDB 详情页未验证 | `TmdbDetailActivity` 13k 行。§4B 验证的是点卡片直接起播的 `VideoActivityPhone`，不是 TMDB 详情页那条路径 | 人工从 TMDB 入口点一次 |
 | 音频输出未验证 | §4B.5 截图证明了画面与字幕，未验证声音 | 人工听一次 |
 | 定时器对话框未运行期验证 | §4A.5 已证明 `timer_*` 6 个键在 R8 产物里都有 base 配置，但 `TimerDialog` 的 inflate 没跑过 | 起播后打开定时器 |

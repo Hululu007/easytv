@@ -23,4 +23,19 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
+    <!--
+        ADR-0083：原先只定义在 values-television/styles.xml，而引用它的是
+        activity_video_phone.xml / activity_video_tv.xml 以及 3 个限定符变体
+        （layout-land / layout-sw600dp / layout-sw600dp-land 的 activity_video_phone）。
+        手机走默认配置时取不到这个 style，shapeAppearanceOverlay 退化成无遮罩——
+        与 ADR-0082 同源的「只在 qualifier 目录定义」缺陷，由 resource-parity-gate
+        第一次跑就扫出来了。
+
+        内容与 values-television 那份逐项一致（这里是圆角封面遮罩）；
+        television 那份保留并继续覆盖。
+    -->
+    <style name="ShapeAppearance.WebHTV.AudioCover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

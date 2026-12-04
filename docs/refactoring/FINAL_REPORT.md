@@ -250,6 +250,54 @@ P0 回归的根因不是「忘了加 6 个 `<activity>`」，而是 `badging-gat
 | `source-text-tests.sh` | 源码锁清单 | 不变 |
 | **`dispatch-manifest-gate.sh`** | 字符串派发目标是否都在清单里 | **本轮新增** |
 | **`androidtest-compile-gate.sh`** | instrumented 源集能否编译 | **本轮新增** |
+| **`resource-parity-gate.sh`** | 布局引用的 style/string/color/dimen 是否都有**无 qualifier 的 base 定义**（防「只在 values-television 定义」的运行期崩溃） | **发版后补（ADR-0083）** |
+
+---
+
+## 5.4 发版验证（2026-12-05，真机实测）
+
+封版之后又跑了一轮完整发版验收：真实 R8 构建 + 两台真机安装启动 + 人工交互。
+这一节只记结论与指针，全部原始输出在 `docs/release/RELEASE_CHECKLIST.md`。
+
+**已验证（机器 + 真机，有截图/命令输出为证）**
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| 完整 R8 构建 | `BUILD SUCCESSFUL`，**26 MB**（fastRelease 基线 36.5 MB，**−30.2%**） | checklist §1 |
+| R8 keep 规则 | **0 条新增**（失败点是 `lintVitalRelease`，不是 R8 missing class） | checklist §1.5 |
+| 产物静态门禁 | `applicationId` 正确、`leanback/touchscreen/microphone` 全 `not-required`、6 个转发壳真身在场、14 个派发组件在场 | checklist §2 |
+| 安装 | 电视盒子与手机均：**升级安装 Success**（`firstInstallTime` 保留）+ **全新安装 Success**（`firstInstallTime` 重置） | checklist §3 / §4A.0 |
+| 桌面入口 | **1 个**（块级解析；`HomeActivityHistory` 在 `disabledComponents`） | checklist §4.1 / §4A.1 |
+| 冷启动 ×3 | 3/3 `Status: ok` / `LAUNCH_STATE: COLD`，零 `FATAL`、零 `ActivityNotFoundException` | checklist §4.2 / §4A.2 |
+| 形态判定 | 电视落 `HomeActivityTv`、手机落 `HomeActivityPhone`（同一 APK） | checklist §4.2 / §4A.2 |
+| 手机横竖屏 | 完整周期不崩，同一 `ActivityRecord` + 同一 pid | checklist §4A.4 |
+| **手机起播** | 点卡片进 `VideoActivityPhone`，**视频实际播放**（字幕 + 进度条） | checklist §4B.5 |
+| **音频输出** | 我们进程 `state:started` 的 `USAGE_MEDIA` AudioTrack，SPEAKER 路由、未静音、信号功率约 −48 dBFS | checklist §4C.2 |
+| **定时器停播** | 设 5 分钟后同一条 AudioTrack 由 `started` → `paused`，画面停住，未崩溃 | checklist §4C.3 |
+
+**未验证 —— 需人工（不要当成已覆盖）**
+
+| 项 | 为什么没做 | 怎么验 |
+|---|---|---|
+| **TMDB 详情页**（`TmdbDetailActivity`，13k 行） | 「详情页模式」已切到「原生增强」并确认生效，但 **TMDB 数据配置 = 未配置**；`Setting.isTmdbDetailPage()` 要求 `TmdbConfig.isReady()`，故回落 `VideoActivityPhone`。**没有 TMDB API key 跑不起来**，adb 无法绕过 | 配好 TMDB key 后从 TMDB 入口点一部影片 |
+| 声音**主观**可听 | 已用 `dumpsys audio` 证明我们进程有 `state:started` 的 `USAGE_MEDIA` AudioTrack、输出到 SPEAKER、未静音、信号功率约 −48 dBFS；但**内容是否正确/有无爆音**只有人耳能判 | 起播后听一段 |
+| 历史记录持久化（Room） | 未做「退出再进」的对比 | 起播 → 杀进程 → 重进看进度 |
+| 电视遥控器焦点 | 未用遥控器实测方向键/返回 | 电视上用遥控器走一遍 |
+
+> 原本列在这里的「定时器到点停播」已补验通过：04:54:34 设 5 分钟，
+> 05:00:26 同一条 `AudioTrack (piid:10935)` 由 `state:started` 变 `state:paused`，
+> 画面停在 15:37，进程存活。详见 `docs/release/RELEASE_CHECKLIST.md` §4C.3。
+
+**这一轮修掉的两个真机崩溃**（都是 c6 单包化的资源遗留，编译/单测/guard 全绿时不可见）：
+
+| ADR | 症状 | 根因 |
+|---|---|---|
+| ADR-0081 | 完整 R8 构建从未通过（60 个 lint error） | 19 个 string 只在 `values-television`；`CastActivity` 重复注册；`layout-land/activity_live` 无 base |
+| ADR-0082 | 手机进详情页 `InflateException: You must supply a layout_width attribute` | 5 个 style 只在 `values-television`（179 个节点受影响） |
+
+**由此新增的门禁**：`resource-parity-gate.sh`（ADR-0083）。它把「只在 qualifier 目录
+定义的资源」变成编译前就能红的机器检查 —— 上面两起事故都是这一类，此前只能靠
+真机装上手机才发现。
 
 ---
 

@@ -17,32 +17,31 @@ WebHomeTV（WebHTV）是基于 [FongMi/TV](https://github.com/FongMi/TV) 和 Cat
 不依赖任何 IDE，全部通过 Gradle Wrapper 命令行完成。需要 JDK 21、Python 3.10（Chaquopy 固定版本）、Android SDK Platform 37 / Build-Tools 37.0.0，以及根目录下写有 `sdk.dir=...` 的 `local.properties`。NDK 只有在重建 MPV/IJK/JNI 原生库时才需要（见下文）；普通打包直接复用仓库内已提交的预编译 `.so`。
 
 ```bash
-# debug（本地最快的验证方式）
-bash gradlew :app:assembleMobileArm64_v8aDebug
-bash gradlew :app:assembleLeanbackArm64_v8aDebug
+# debug（本地最快的验证方式）。只有一个 flavor 维度：abi
+bash gradlew :app:assembleArm64_v8aDebug          # 主力，arm64
+bash gradlew :app:assembleArmeabi_v7aDebug        # 老设备
 
 # release（完整 R8/资源压缩）；追加 -PfastRelease=true 可得到接近 debug 速度的临时 release 包
-bash gradlew :app:assembleMobileArm64_v8aRelease
-bash gradlew :app:assembleMobileArm64_v8aRelease -PfastRelease=true
+bash gradlew :app:assembleArm64_v8aRelease
+bash gradlew :app:assembleArm64_v8aRelease -PfastRelease=true
 ```
 
-两个 productFlavor 维度组合成具体的任务名：`mode`（`leanback` = 电视端 UI，`mobile` = 手机/平板 UI）× `abi`（`arm64_v8a`、`armeabi_v7a`）。必须指定具体的 flavor+ABI 组合（`:app:assemble<Mode><Abi><Debug|Release>`），没有裸的 `assembleDebug` 任务。
+**电视端与手机端不再是两个 flavor。** 2026-11 的单包化删除了 `mode` 维度，只剩 `abi`（`arm64_v8a`、`armeabi_v7a`），任务名形如 `:app:assemble<Abi><Debug|Release>`。设备形态改由运行期 `DeviceModePolicy` 判定（见下文「设备形态」）。
 
-debug 包输出在 `app/build/outputs/apk/<flavor>/debug/`；release 包额外会被复制到 `Release/apk/`。
+debug 包输出在 `app/build/outputs/apk/<abi>/debug/`；release 包会由根 `build.gradle` 的 `assemble*Release` 钩子额外复制到 `Release/apk/`。
 
 ## 测试
 
-单元测试分别放在 `app/src/test`（公共）、`app/src/testLeanback`、`app/src/testMobile`（按 flavor 区分），包结构与 `com.fongmi.android.tv.*` 一一对应。必须指定具体 flavor+ABI 变体运行：
+单元测试全部在 `app/src/test`（原 `testLeanback` / `testMobile` 已随单包化并入）；instrumented 测试在 `app/src/androidTest`。必须指定 ABI 变体运行：
 
 ```bash
-bash gradlew :app:testMobileArm64_v8aDebugUnitTest
-bash gradlew :app:testLeanbackArm64_v8aDebugUnitTest
+bash gradlew :app:testArm64_v8aDebugUnitTest
 
 # 只跑单个测试类或某个包下的用例
-bash gradlew :app:testMobileArm64_v8aDebugUnitTest --tests 'com.fongmi.android.tv.player.danmaku.*'
+bash gradlew :app:testArm64_v8aDebugUnitTest --tests 'com.fongmi.android.tv.player.danmaku.*'
 ```
 
-Robolectric（`testLeanbackImplementation 'org.robolectric:robolectric:4.16'`）支撑依赖 Android 框架的测试；MockWebServer 只在 `testImplementation` 范围（不会打进正式 APK），用于 WebSocket/弹幕和网络层测试。
+Robolectric（`testImplementation 'org.robolectric:robolectric:4.16'`）支撑依赖 Android 框架的测试；MockWebServer 同样在 `testImplementation` 范围（不会打进正式 APK），用于 WebSocket/弹幕和网络层测试。
 
 其他验证入口（详见 `README.md` “常见构建失败” 及原生相关章节、`scripts/` 目录）：
 - `bash scripts/verify_mpv_native_assets.sh [--require-elf]` —— 只校验仓库内已提交的 MPV/FFmpeg/libplacebo assets 是否与 lock 文件一致，不会重新编译。
@@ -52,11 +51,17 @@ Robolectric（`testLeanbackImplementation 'org.robolectric:robolectric:4.16'`）
 
 ### Gradle 模块（见 `settings.gradle`）
 
-- `app` —— Android 主应用（两个 flavor，见上文）。
+- `app` —— Android 主应用（单包，只剩 `abi` 维度，见上文）。
 - `catvod`（`com.github.catvod.crawler`）—— CatVod 抽象层：`Spider` 接口、`Site`/`Result` 数据类、OkHttp/网络/代理工具。所有播放源运行时最终都实现或桥接到 `Spider`。
 - `quickjs` —— 基于 QuickJS 的 JavaScript Spider 运行时（依赖 `catvod`）。
 - `chaquo` —— 基于 Chaquopy 的 Python Spider 运行时（固定 Python 3.10；构建期 Python 可通过 `chaquopyBuildPython` 单独配置）。
 - `nodejs` —— 为插件提供 Node.js 运行时支持；`libnode.so` 是运行时下载后用 `dlopen`/`dlsym` 载入的，编译期不链接。其极小的原生 shim 静态链接所需的 C++ 运行时符号，目的是避免抢占 `libc++_shared.so` 的 soname（会导致 NDK 29 版本被挤掉，进而让 `libmpv.so` 因缺符号而加载失败）——修改该模块的 `ANDROID_STL` 前必须先重读 `nodejs/build.gradle` 里的注释。
+- 重构拆出的模块（2026-11/12，从 `app` 里逐包切出，`settings.gradle` 里有完整清单）：
+  - `core` —— `AppContext`/`AppHooks`/`ThreadingHooks`/`ConfigHooks`/`CacheHooks`/`SettingSource` 等**反向依赖契约**。`app` 不再被下层包 import，下层通过这里的 hook 回调。
+  - `device` —— `DeviceModePolicy` / `DeviceModeResolver`：全仓**唯一**判定 TV/手机/平板的地方。
+  - `exception`、`impl`、`update`、`gitcloud`、`tts`、`cache` —— 各自原本的包整体切出，对 `app` 的 import 数为 0。
+
+> **新增跨层能力时先看这里的 hook**，不要再让下层包直接 import `app` 的类——那是重构前的主要病灶。
 
 ### Spider 插件体系
 
@@ -72,11 +77,23 @@ Robolectric（`testLeanbackImplementation 'org.robolectric:robolectric:4.16'`）
 - `plugin/` —— WebHome “App Native SDK” 插件宿主：manifest/bundle 加载、能力注册表、运行时工厂（`QuickJsPluginRuntime`）、审计日志，以及暴露给被注入网页的悬浮窗/UI 呈现层。
 - `server/` —— 内置的 NanoHTTPD 服务（`Server`、`Nano`、`process/*`），提供局域网管理页、VOD/Spider HTTP API、播放历史/进度 API，以及 `proxy/*`（用于播放流和资源代理的多线程分段代理）。
 - `web/` —— WebView 侧桥接与 WebHome/WebTheme 体系：`HomeWebBridge`/`HomeWebController` 负责自定义首页，`WebTheme*` 负责 WebHome V2 manifest/能力/会话契约（对照 `webhome-devkit/schemas/webtheme-v2.schema.json` 校验）。
-- `ui/`、`setting/` —— Activity/Fragment/Presenter，进一步按下文的 `leanback`/`mobile` flavor 源集拆分。
+- `ui/`、`setting/` —— Activity/Fragment/Presenter；设备差异按下文「设备形态」的两种方式表达。
 
-### flavor 拆分（`leanback` = 电视端，`mobile` = 手机/平板端）
+### 设备形态（运行期，不是 flavor）
 
-`app/src/main/` 是公共代码；`app/src/leanback/` 与 mobile 专属等价物（以及 `app/src/debug`、`app/src/arm64_v8a`、`app/src/armeabi_v7a` 存放 ABI 专属 MPV assets）按 Android 源集合并规则叠加。`leanback` 携带电视专属资源（遥控器友好的布局/drawable/动画/焦点态、Leanback 库、autosize）及独立的 `res/values-zh-rCN`/`values-zh-rTW`；`mobile` 额外引入 `biometric` 和自己的 zxing 扫码 flavor。各自的单元测试放在 `app/src/testLeanback` 和 `app/src/testMobile`——改动电视端或手机端专属行为时，要在对应源集补充/运行测试。
+单包化之后**没有 `leanback` / `mobile` 源集**，`app/src/` 下只有 `main`、`test`、`androidTest`、`debug`、`full`、`arm64_v8a`、`armeabi_v7a`（后两个放 ABI 专属 MPV assets）。
+
+设备差异用两种方式表达：
+
+1. **运行期判定**：`device` 模块的 `DeviceModePolicy`（`isTv()` / `mode()`）是唯一入口。
+   不要在业务代码里另写 `FEATURE_LEANBACK` 判断或读 `BuildConfig`。
+2. **成对实现 + 转发壳**：`ui/activity/` 下有 `HomeActivityTv` / `HomeActivityPhone` 这类成对实现，
+   同名类（`HomeActivity`）退化为壳，只做 `startActivity(setClassName(this, 实现类))`。
+
+> ⚠️ **新增成对实现时必须同时改两处**：①在 `AndroidManifest.xml` 注册真身（`exported="false"`）；
+> ②把 FQN 加进 `scripts/arch/badging-gate.sh` 的 `REQUIRED_ACTIVITIES`。
+> 漏掉的后果是**装上 APK 点图标即崩**（`ActivityNotFoundException`），且编译、单测、`guard.sh` 全绿——
+> 这个事故真实发生过（ADR-0073）。
 
 ### `webhome-devkit/`
 
@@ -208,3 +225,4 @@ Robolectric（`testLeanbackImplementation 'org.robolectric:robolectric:4.16'`）
 ### 9. 执行边界
 
 本文件是一层指令约定,不是安全边界。任务护栏机制被调用时,只强制检查声明的路径、受保护的既有未提交文件、分支/HEAD 稳定性、任务提交的原子性,以及恢复标签。它不会强制检查耗时、循环次数、改动文件数量上限、检查点或状态归档。Git 钩子不是主要的强制机制,因为普通 clone 不会可靠地启用被跟踪的钩子,客户端钩子也可以被绕过。组织级别的强制检查应该放在 CI 里。
+

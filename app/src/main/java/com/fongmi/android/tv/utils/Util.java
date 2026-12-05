@@ -62,6 +62,16 @@ public class Util {
         }
     }
 
+    /**
+     * 转发壳备好 Intent 后必须调它：清掉 RESET_TASK_IF_NEEDED，否则桌面图标的冷启动会被
+     * 系统当成「重置任务栈」而丢弃真身的启动请求，表现是点图标闪回桌面。
+     * 完整原因与取舍见 utils/StripResetTaskFlagTest 的说明。
+     */
+    public static Intent stripResetTaskFlag(Intent intent) {
+        if (intent != null) intent.setFlags(intent.getFlags() & ~Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        return intent;
+    }
+
     public static boolean resetApp() {
         try {
             ActivityManager manager = AppContext.current().context().getSystemService(ActivityManager.class);

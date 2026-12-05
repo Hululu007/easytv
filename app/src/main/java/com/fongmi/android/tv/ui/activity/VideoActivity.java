@@ -15,6 +15,7 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.utils.Util;
 
 import java.util.ArrayList;
 
@@ -55,15 +56,10 @@ public class VideoActivity extends AppCompatActivity {
         dispatchToImpl();
     }
 
-    /**
-     * 剥掉 {@code FLAG_ACTIVITY_RESET_TASK_IF_NEEDED}，理由同 {@code HomeActivity}：
-     * 外部 Intent 带来的该 flag 会让真身的启动请求在冷启动时被丢弃。
-     */
+    /** 经 {@code Util.stripResetTaskFlag} 剥掉 RESET_TASK_IF_NEEDED（外部入口会带）。 */
     private void dispatchToImpl() {
         String impl = DeviceModePolicy.current().isTv() ? TV_IMPL : PHONE_IMPL;
-        Intent intent = new Intent(getIntent()).setClassName(this, impl);
-        intent.setFlags(getIntent().getFlags() & ~Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        startActivity(intent);
+        startActivity(Util.stripResetTaskFlag(new Intent(getIntent()).setClassName(this, impl)));
         finish();
     }
 

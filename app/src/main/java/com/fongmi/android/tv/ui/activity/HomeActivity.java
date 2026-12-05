@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.fongmi.android.tv.device.DeviceModePolicy;
+import com.fongmi.android.tv.utils.Util;
 
 /**
  * 首页。设备形态在运行期决定，编译期不再分 flavour。
@@ -55,23 +56,17 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     /**
-     * 把当前 Intent（含 extras、action、data、flags）转交给真实实现后结束自己。
+     * 把当前 Intent 转交给真实实现后结束自己。
      *
      * <p>转发后立即 {@code finish()}，原实例不复用，因此不会出现「壳类与实现类同时存活」的
      * 双实例；两套实现各自拿到完整 Intent，行为与原先「直接启动那一侧的 HomeActivity」等价。
      *
-     * <p><b>必须剥掉 {@code FLAG_ACTIVITY_RESET_TASK_IF_NEEDED}。</b>桌面图标发出的 Intent 带
-     * {@code 0x10200000}（{@code NEW_TASK | RESET_TASK_IF_NEEDED}），壳原样复制后，系统在冷启动
-     * 时会把这次转发当成「重置任务栈」处理：真身的启动请求被丢弃，壳自己 {@code finish()} 后
-     * task 变空被移除，表现为点图标闪一下就回桌面（进程还活着，所以没有 FATAL）。
-     * task 仍在后台（暖启动）时不触发，因此这个 bug 只在划掉后台之后出现。
-     * 其余 flags（{@code NEW_TASK} / {@code CLEAR_TOP} / {@code SINGLE_TOP} 等）语义有效，保留。
+     * <p>必须剥掉 {@code FLAG_ACTIVITY_RESET_TASK_IF_NEEDED}，否则桌面图标冷启动会闪回桌面
+     * ——原因与取舍见 {@link Util#stripResetTaskFlag}。
      */
     private void dispatchToImpl() {
         String impl = DeviceModePolicy.current().isTv() ? TV_IMPL : PHONE_IMPL;
-        Intent intent = new Intent(getIntent()).setClassName(this, impl);
-        intent.setFlags(getIntent().getFlags() & ~Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        startActivity(intent);
+        startActivity(Util.stripResetTaskFlag(new Intent(getIntent()).setClassName(this, impl)));
         finish();
     }
 }

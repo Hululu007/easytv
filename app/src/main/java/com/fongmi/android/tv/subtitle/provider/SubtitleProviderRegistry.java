@@ -30,7 +30,9 @@ public final class SubtitleProviderRegistry {
 
     private static final String TAG = "SubtitleMatch";
     private static final int MAX_SEARCH_THREADS = 8;
-    private static final SubtitleProviderRegistry INSTANCE = new SubtitleProviderRegistry();
+
+    /** Holder：构造器会启动 CPython，字段单例等于类加载即启动。 */
+    private static final class Holder { static final SubtitleProviderRegistry INSTANCE = new SubtitleProviderRegistry(); }
 
     private final Map<String, SubtitleProvider> providers;
     private SubtitleSourceManager builtinSourceManager;
@@ -41,7 +43,7 @@ public final class SubtitleProviderRegistry {
     }
 
     public static SubtitleProviderRegistry get() {
-        return INSTANCE;
+        return Holder.INSTANCE;
     }
 
     SubtitleProviderRegistry(SubtitleProvider... providers) {

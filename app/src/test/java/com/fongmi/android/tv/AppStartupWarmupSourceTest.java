@@ -13,34 +13,36 @@ import java.nio.file.Path;
  * 冷启动播放页时，主线程曾花约 0.9s 同步启动 CPython
  * （SubtitleProviderRegistry -> SubtitleSourceManager -> PythonSubtitleScriptRuntime -> Loader），
  * 因为这条链挂在 VideoActivity / TmdbDetailActivity 的构造期。
- * 现在注册表改在 App 启动时由后台线程预热，用户点进播放页时成本已经付完。
- * 这个测试锁住预热的存在、它的后台线程下放、以及 App.onCreate 的主线程顺序没有被破坏。
+ * 中间曾改为「App 启动时后台线程预热」，但预热本身仍等于冷启动就拉起 CPython 与三个内置
+ * py 字幕源，用户要求任何未被使用的 py 源都不应被初始化。
+ *
+ * <p><b>契约已按方案 B（完全按需）反转</b>：本测试过去断言预热存在，现在断言它不再存在。
+ * 这不是「测试被削弱」——它仍然锁定同一条性能契约，只是目标从「预热过」变成「启动不做」。
+ * 真正的按需触发由 {@code SubtitleMatchService} 的懒访问器承担，那部分由
+ * {@code SubtitleProviderRegistryLazyInitTest} 锁定。
  */
 public class AppStartupWarmupSourceTest {
 
     @Test
-    public void theApplicationWarmsUpSubtitleProvidersInTheBackground() throws Exception {
+    public void theApplicationNoLongerWarmsSubtitleProvidersUp() throws Exception {
         String source = readSource();
-        String warmup = methodBody(source, "private void warmSubtitleProviders()");
-        assertTrue("the registry must still be resolved by the warmup",
-                warmup.contains("SubtitleProviderRegistry::get"));
-        assertFalse("the warmup must not run the registry bootstrap on the caller thread",
-                warmup.contains("SubtitleProviderRegistry.get();"));
-        assertTrue("the warmup must be handed to the shared background executor",
-                warmup.contains("Task.execute("));
+        assertFalse("App 不得再预热字幕注册表：预热会无条件启动 CPython 并初始化三个内置 py 源",
+                source.contains("warmSubtitleProviders"));
+        assertFalse("App 不得直接解析字幕注册表",
+                source.contains("SubtitleProviderRegistry"));
     }
 
     @Test
-    public void onCreateStillCallsTheWarmupBeforeTheDeferredStarters() throws Exception {
+    public void onCreateKeepsTheRemainingStartupOrder() throws Exception {
         String body = methodBody(readSource(), "public void onCreate()");
-        int warmup = body.indexOf("warmSubtitleProviders();");
         int deferred = body.indexOf("post(() -> CacheScheduler.get().start()");
-        assertTrue("onCreate must warm the subtitle providers up", warmup >= 0);
-        assertTrue("the warmup must not displace the existing deferred cache starter", deferred > warmup);
+        assertTrue("the deferred cache starter must stay", deferred >= 0);
         assertTrue("the existing startup contract must stay intact",
                 body.contains("ThemeController.applyNightModeToApp();"));
         assertTrue("the existing startup contract must stay intact",
                 body.contains("resumeBackgroundServices();"));
+        assertTrue("the badge warmup must stay (it is not a script runtime)",
+                body.contains("warmMediaBadgePatterns();"));
     }
 
     private static String readSource() throws Exception {

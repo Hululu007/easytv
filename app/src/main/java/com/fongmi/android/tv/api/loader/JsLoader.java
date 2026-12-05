@@ -12,12 +12,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public class JsLoader {
 
     private final ConcurrentHashMap<String, Spider> spiders;
-    private final Loader loader;
+    private volatile Loader loader;  // new Loader() 初始化 QuickJS VM，推迟到首次取 js 站源
     private volatile String recent;
 
-    public JsLoader() {
-        spiders = new ConcurrentHashMap<>();
-        loader = new Loader();
+    public JsLoader() { spiders = new ConcurrentHashMap<>(); }
+
+    private synchronized Loader loader() {
+        if (loader == null) loader = new Loader();
+        return loader;
     }
 
     public void clear() {
@@ -59,7 +61,7 @@ public class JsLoader {
      */
     public Spider getSpider(String namespace, String key, String api, String ext, String jar) {
         return SpiderInit.load(spiders, BaseLoader.slot(namespace, key),
-                () -> loader.spider(api, BaseLoader.get().dex(jar)), spider -> {
+                () -> loader().spider(api, BaseLoader.get().dex(jar)), spider -> {
                 spider.siteKey = key;
                 spider.init(AppContext.current().context(), ext);
                 }, e -> {

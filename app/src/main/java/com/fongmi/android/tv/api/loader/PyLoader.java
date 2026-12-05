@@ -15,12 +15,14 @@ public class PyLoader {
     private static final String PY_TAG = "python-spider";
 
     private final ConcurrentHashMap<String, Spider> spiders;
-    private final Loader loader;
+    private volatile Loader loader;  // new Loader() 启动 CPython（约 0.9s），推迟到首次取 py 站源
     private volatile String recent;
 
-    public PyLoader() {
-        spiders = new ConcurrentHashMap<>();
-        loader = new Loader();
+    public PyLoader() { spiders = new ConcurrentHashMap<>(); }
+
+    private synchronized Loader loader() {
+        if (loader == null) loader = new Loader();
+        return loader;
     }
 
     public void clear() {
@@ -60,7 +62,7 @@ public class PyLoader {
      */
     public Spider getSpider(String namespace, String key, String api, String ext) {
         return SpiderInit.load(spiders, BaseLoader.slot(namespace, key),
-                () -> loader.spider(api), spider -> {
+                () -> loader().spider(api), spider -> {
                 spider.siteKey = key;
                 spider.init(AppContext.current().context(), normalizeExt(ext));
                 }, e -> {

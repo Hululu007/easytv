@@ -34,7 +34,6 @@ import com.fongmi.android.tv.setting.AppBranding;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.ProxySetting;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.subtitle.provider.SubtitleProviderRegistry;
 import com.fongmi.android.tv.theme.ThemeController;
 import com.fongmi.android.tv.utils.CrashReport;
 import com.fongmi.android.tv.utils.DanmakuSearchListFocusFixer;
@@ -325,23 +324,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
         registerContentHandlers();
         resumeBackgroundServices();
         warmDeviceIdentity();
-        warmSubtitleProviders();
+        // 字幕提供方注册表改为按需：过去这里预热一次会无条件启动 CPython 并 import 三个内置 py
+        // 字幕源（约 0.9s），现在推迟到用户真正查字幕时（SubtitleMatchService 的懒访问器）。
         warmMediaBadgePatterns();
         // 插件装载会读盘并初始化脚本引擎（阻塞），必须离开主线程；失败也已在本层吞掉。
         Task.execute(PluginBootstrap::installAndReloadQuietly);
         post(() -> CacheScheduler.get().start(), 30_000L);
-    }
-
-    /**
-     * 字幕提供方注册表的首次初始化会同步启动 CPython 并导入 webhtv_logging / app 模块
-     * （设备实测约 0.9s，debuggerd 抓栈显示主线程停在 libpython3.10.so）。
-     * 它过去发生在播放页 Activity 的构造期
-     * （VideoActivity / TmdbDetailActivity -> SubtitlePlaybackSession -> DefaultController
-     * -> SubtitleMatchService -> SubtitleProviderRegistry.get()），正好压在首帧窗口里。
-     * 现在提前到 App 启动的后台线程，用户从首页点进播放页时这份成本已经付完。
-     */
-    private void warmSubtitleProviders() {
-        Task.execute(SubtitleProviderRegistry::get);
     }
 
     /**

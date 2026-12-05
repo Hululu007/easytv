@@ -8126,13 +8126,28 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
         battery.setImageResource(BatteryUtil.getIcon(level));
     }
 
+    /**
+     * 内嵌播放控制条上的「设置」按钮。控制条本身只在手机形态存在
+     * （{@link #inflateMobileInlineControl()} 有 {@code Util.isMobile()} 守卫），
+     * 因此目标是 {@code ControlDialogPhone}。
+     *
+     * <p>4.6-c6 把 {@code ControlDialog} 拆成 {@code dialog/tv|phone} 下的
+     * {@code ControlDialogTv}/{@code ControlDialogPhone} 后，这里的类名没跟着改，
+     * {@code Class.forName} 抛 {@code ClassNotFoundException} 被吞掉、静默回退到
+     * {@code showInlineDisplay()}——设置面板点不开且没有任何报错。只有手机侧的
+     * {@code ControlDialogPhone} 保留 {@code inline(TmdbDetailActivity)}，
+     * TV 侧 {@code ControlDialogTv} 没有该重载，也不存在这条入口。
+     */
     private void showInlineControlDialog() {
         try {
-            Class<?> dialogClass = Class.forName("com.fongmi.android.tv.ui.dialog.ControlDialog");
+            Class<?> dialogClass = Class.forName("com.fongmi.android.tv.ui.dialog.phone.ControlDialogPhone");
             Object dialog = dialogClass.getMethod("create").invoke(null);
             dialog = dialogClass.getMethod("inline", TmdbDetailActivity.class).invoke(dialog, this);
             dialogClass.getMethod("show", androidx.fragment.app.FragmentActivity.class).invoke(dialog, this);
-        } catch (Throwable ignored) {
+        } catch (Throwable e) {
+            // 静默回退是给「弹窗确实不可用」准备的，但类名写错也会落进来。
+            // 留痕，否则这类拼写错误永远表现为「点设置没反应」。
+            SpiderDebug.log("tmdb-inline", "show control dialog failed errorType=%s", e.getClass().getSimpleName());
             showInlineDisplay();
         }
     }
@@ -10525,12 +10540,12 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /**
      * 内嵌设置弹窗只在 initView 时从宿主抄一次标签，回退期间开着弹窗就会一直显示旧的内核/解码。
-     * 弹窗是 {@code dialog/tv|phone} 下的成对实现，这里按设备形态反射调用，与
-     * {@code showInlineControlDialog} 保持一致。
+     * 弹窗是 {@code ControlDialogPhone}（见 {@code showInlineControlDialog}），这里按同一个类
+     * 找到已打开的那个 fragment 并刷新。
      */
     private void refreshInlineControlDialog() {
         try {
-            Class<?> dialogClass = Class.forName("com.fongmi.android.tv.ui.dialog.ControlDialog");
+            Class<?> dialogClass = Class.forName("com.fongmi.android.tv.ui.dialog.phone.ControlDialogPhone");
             for (androidx.fragment.app.Fragment fragment : getSupportFragmentManager().getFragments()) {
                 if (dialogClass.isInstance(fragment)) dialogClass.getMethod("setPlayer").invoke(fragment);
             }

@@ -9,7 +9,7 @@
 | 应用名 | 易影视 |
 | applicationId | `com.hjdhnx.android.easytv` |
 | 仓库 | [hjdhnx/easytv](https://github.com/hjdhnx/easytv) |
-| 当前基线 | `1.0.2`（versionCode `3`）；`1.0.1` 的冻结节线见 [base2 分支](https://github.com/hjdhnx/easytv/tree/base2) |
+| 当前基线 | `1.0.2`（versionCode `3`），见 [base3 分支](https://github.com/hjdhnx/easytv/tree/base3)；`1.0.1` 存档见 [base2](https://github.com/hjdhnx/easytv/tree/base2) |
 | 安装形态 | **单包**：一个 APK 同时服务电视与手机，设备形态运行期判定 |
 
 
@@ -214,7 +214,15 @@ printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 bash gradlew :app:assembleArm64_v8aDebug :app:assembleArmeabi_v7aDebug
 ```
 
-`master` 是开发主线；`base2` 是 1.0.1 的冻结节线（重构完成后的第一个干净基线），只作存档参照，不要在其上提交。`1.0.2` 起版本号直接在本仓库 `app/build.gradle` 递增。从基线开新分支：
+`master` 是开发主线。基线分支只作**存档参照，不要在其上提交**：
+
+| 分支 | 对应版本 | 定位 |
+|---|---|---|
+| [`base3`](https://github.com/hjdhnx/easytv/tree/base3) | `1.0.2`（versionCode 3） | **当前稳定基线**：含机顶盒形态修复 + CPython/QuickJS 按需启动 |
+| [`base2`](https://github.com/hjdhnx/easytv/tree/base2) | `1.0.1`（versionCode 2） | 重构完成后的第一个干净基线，1.0.1 存档 |
+| [`base`](https://github.com/hjdhnx/easytv/tree/base) | `1.0.0` | 历史存档 |
+
+`1.0.2` 起版本号直接在本仓库 `app/build.gradle` 递增。从基线开新分支：
 
 ```bash
 git fetch origin

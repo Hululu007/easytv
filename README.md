@@ -1,8 +1,17 @@
-# WebHomeTV
+# 易影视 (EasyTV)
 
-WebHomeTV 是基于 [FongMi](https://github.com/FongMi/TV) / CatVod 生态二次开发的 Android 影音应用,保留原有点播、直播、Spider、解析、投屏、本地 HTTP 服务等能力,并重点增强了 **WebHome 自定义首页**、**App Native SDK**、**管理页面**、**远程托管**、**WebHome 扩展**、**登录态学习/同步**、**网盘链接检测**、**站点健康排序**、**观影记录同步** 和 **Nostr/TMDB 推荐首页**。
+易影视是基于 [FongMi](https://github.com/FongMi/TV) / CatVod 生态二次开发的 Android 影音应用，保留原有点播、直播、Spider、解析、投屏、本地 HTTP 服务等能力，并重点增强了 **WebHome 自定义首页**、**App Native SDK**、**管理页面**、**远程托管**、**WebHome 扩展**、**登录态学习/同步**、**网盘链接检测**、**站点健康排序**、**观影记录同步** 和 **Nostr/TMDB 推荐首页**。
 
-项目的核心目标不是替换 CSP/Spider 体系,而是让 CSP 站点首页变成一个真正可开发的网页应用:开发者用 HTML/CSS/JavaScript 定制首页,再通过 App 暴露的 Native 能力完成搜索、播放、跨域请求、资源代理、最近观看、网盘检测和状态同步。
+项目的核心目标不是替换 CSP/Spider 体系，而是让 CSP 站点首页变成一个真正可开发的网页应用：开发者用 HTML/CSS/JavaScript 定制首页，再通过 App 暴露的 Native 能力完成搜索、播放、跨域请求、资源代理、最近观看、网盘检测和状态同步。
+
+| 项 | 值 |
+|---|---|
+| 应用名 | 易影视 |
+| applicationId | `com.hjdhnx.android.easytv` |
+| 仓库 | [hjdhnx/easytv](https://github.com/hjdhnx/easytv) |
+| 当前基线 | `1.0.1`（versionCode `2`），见 [base2 分支](https://github.com/hjdhnx/easytv/tree/base2) |
+| 安装形态 | **单包**：一个 APK 同时服务电视与手机，设备形态运行期判定 |
+
 
 ### 增强功能
 
@@ -18,7 +27,82 @@ WebHomeTV 是基于 [FongMi](https://github.com/FongMi/TV) / CatVod 生态二次
 - **APP 代理**:配置代理地址和域名匹配规则,可按当前站点自动建议代理域名,用于改善特定站点、接口或播放链路的网络访问。
 - **调试日志**:本机和局域网日志查看入口,便于排查播放、代理、站源和 WebHome 相关问题;崩溃界面会显示可复制的局域网日志地址,未开启调试日志时也会自动开启临时崩溃会话供下载。
 
-以上能力集中在设置页的"增强功能"入口,手机端和电视端均为独立设置页。
+以上能力集中在设置页的"增强功能"入口，手机端和电视端均为独立设置页。
+
+## 架构
+
+### 单包 + 运行期设备形态
+
+2026-12 的架构重构删除了 `leanback` / `mobile` 两个 flavor，**现在只有 `abi` 一个维度**：
+
+```
+assembleArm64_v8aRelease     # 64 位
+assembleArmeabi_v7aRelease   # 32 位
+```
+
+电视/手机/平板由 `:device` 模块的 `DeviceModePolicy` 在运行期判定（判据是 `FEATURE_LEANBACK` 或 `UI_MODE_TYPE_TELEVISION`，朝向只决定布局方向）。业务代码里不要再写 `FEATURE_LEANBACK` 判断或读 `BuildConfig` 判断形态。
+
+界面差异有两种表达方式：
+
+1. **成对实现 + 转发壳**：`ui/activity/` 下有 `HomeActivityTv` / `HomeActivityPhone` 这类成对实现，同名类 `HomeActivity` 退化为壳，只做 `startActivity(setClassName(this, 实现类))`。
+2. **资源限定符**：`values-television/`、`layout-sw600dp/` 等。注意 `res` 里的资源**必须有无 qualifier 的 base 定义**，否则另一种形态会 inflate 崩溃（ADR-0082/0083，已有 `resource-parity-gate.sh` 守卫）。
+
+> ⚠️ 新增成对实现时必须同时改两处：①在 `AndroidManifest.xml` 注册真身（`exported="false"`）；②把 FQN 加进 `scripts/arch/badging-gate.sh` 的 `REQUIRED_ACTIVITIES`。漏掉的后果是**装上 APK 点图标即崩**，而编译、单测、`guard.sh` 全绿——这个事故真实发生过（ADR-0073）。
+
+### Gradle 模块（13 个）
+
+| 模块 | 职责 |
+|---|---|
+| `app` | Android 主应用（Activity/Fragment、播放引擎、WebHome、server） |
+| `catvod` | CatVod 抽象层：`Spider` 接口、`Site`/`Result` 数据类、网络与代理工具 |
+| `quickjs` | 基于 QuickJS 的 JavaScript Spider 运行时 |
+| `chaquo` | 基于 Chaquopy 的 Python Spider 运行时（固定 Python 3.10） |
+| `nodejs` | 插件用 Node.js 运行时（`libnode.so` 运行期 `dlopen`，编译期不链接） |
+| `core` | 反向依赖契约：`AppContext`/`AppHooks`/`ConfigHooks`/`CacheHooks`/`SettingSource` 等，外加 `mpvconf` |
+| `device` | `DeviceModePolicy` / `DeviceModeResolver`：全仓唯一判定 TV/手机/平板的地方 |
+| `impl` | 系统能力实现（监听器等） |
+| `update` | 更新检查与下载（GitHub Release / OCI 双通道） |
+| `gitcloud` | Git/网盘类存储与同步（含 secure 凭据） |
+| `tts` | 语音合成 |
+| `cache` | 缓存与清理 |
+| `exception` | 异常类型 |
+
+**新增跨层能力时先看 `:core` 里的 hook**，不要再让下层包直接 `import app` 的类——那是重构前的主要病灶。
+
+### Spider 插件体系
+
+站点 Spider 可以是 Java/JAR、QuickJS JavaScript、Python，或 CatSpider HTTP 协议，最终都归一到 `com.github.catvod.crawler.Spider` 这个 Java 接口（`init`、`homeContent`、`categoryContent`、`detailContent`、`searchContent`、`playerContent`、`liveContent`、`proxy`、`action`、`destroy`）。完整映射见 [docs/integration/spider.md](docs/integration/spider.md)。
+
+该接口签名属于**插件 ABI 契约**，存量 Spider 依赖它，不得随意改动。
+
+### 播放引擎
+
+`app/src/main/java/com/fongmi/android/tv/player/` 下共存三套按站点/设备选择的播放后端：
+
+- **Media3/Exo**（`PlayerManager`）—— 依赖 `third_party/maven` 内本地构建的 FongMi fork 版 Media3
+- **MPV**（`is.xyz.mpv.MPVLib` JNI）
+- **IJKPlayer**（`player/engine/Ijk*`、`player/ijk/`）
+
+> ⚠️ **MPV/FFmpeg/IJK 的原生库不再打进 APK**。它们作为**外置内核包**由 `ExternalCoreLoader` 从 `/sdcard/easytv/cores/*.zip` 加载（见 `MPVLib.ensureLoaded`）。首次使用 MPV 需先放内核包并获得 `.sha256` 校验通过。原生库只能通过锁定脚本重建，绝不能手改。
+
+另一个名字相近的 `playback/` 包是播放记录/进度/Webhook/远程同步的领域模型，**不是播放引擎**。
+
+### 架构门禁
+
+重构建立了 6 个可执行门禁，让「变差」在合并前就红：
+
+```bash
+bash scripts/arch/guard.sh              # 全部指标 vs 基线（含 --self-test 注入回归）
+bash scripts/arch/test-gate.sh          # JVM 单测通过数下限
+bash scripts/arch/badging-gate.sh       # APK uses-feature + 组件清单（含派生式检查）
+bash scripts/arch/dup-scan.sh           # flavor 双份文件（现为 0）
+bash scripts/arch/source-text-tests.sh  # 源码文本断言清单
+bash scripts/arch/dispatch-manifest-gate.sh   # 字符串派发目标是否都在清单里
+bash scripts/arch/androidtest-compile-gate.sh # instrumented 源集能否编译
+```
+
+重构的完整账本见 [docs/refactoring/FINAL_REPORT.md](docs/refactoring/FINAL_REPORT.md)，每个指标下限都有对应的 ADR（`docs/adr/`）。
+
 
 ## 效果演示
 
@@ -124,19 +208,17 @@ yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
 clone 仓库后直接打 debug 包：
 
 ```bash
-git clone https://github.com/fish2018/webhtv.git
-cd webhtv
+git clone https://github.com/hjdhnx/easytv.git
+cd easytv
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 bash gradlew :app:assembleArm64_v8aDebug :app:assembleArmeabi_v7aDebug
 ```
 
-如果构建指定开发分支，在 clone 后切换到对应分支再打包：
+`master` 是开发主线；`base2` 是 1.0.1 的冻结节线（重构完成后的第一个干净基线），只作存档参照，不要在其上提交。从基线开新分支：
 
 ```bash
 git fetch origin
-git switch beta
-bash gradlew clean
-bash gradlew :app:assembleArm64_v8aDebug
+git switch -c feature/your-topic master
 ```
 
 已 clone 仓库更新当前分支：
@@ -321,50 +403,87 @@ bash gradlew :app:assembleArmeabi_v7aRelease -PfastRelease=true
 
 ### APK 输出路径
 
-debug 原始输出：
+debug 原始输出（AGP 默认命名）：
 
 ```text
-app/build/outputs/apk/mobileArm64_v8a/debug/app-mobile-arm64_v8a-debug.apk
-app/build/outputs/apk/mobileArmeabi_v7a/debug/app-mobile-armeabi_v7a-debug.apk
-app/build/outputs/apk/leanbackArm64_v8a/debug/app-leanback-arm64_v8a-debug.apk
-app/build/outputs/apk/leanbackArmeabi_v7a/debug/app-leanback-armeabi_v7a-debug.apk
+app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk
+app/build/outputs/apk/armeabi_v7a/debug/app-armeabi-v7a-debug.apk
 ```
 
-release 构建完成后会自动复制到 `Release/apk/`，Gradle 原始输出仍在 `app/build/outputs/apk/<flavor>/release/`：
+release 的 Gradle 原始输出固定为 `<abi>.apk`（架构门禁按这个路径取包）：
 
 ```text
-Release/apk/mobile-arm64_v8a.apk
-Release/apk/mobile-armeabi_v7a.apk
-Release/apk/leanback-arm64_v8a.apk
-Release/apk/leanback-armeabi_v7a.apk
+app/build/outputs/apk/arm64_v8a/release/arm64_v8a.apk
+app/build/outputs/apk/armeabi_v7a/release/armeabi_v7a.apk
 ```
+
+构建完成后会自动复制到 `Release/apk/` 并**改名为发版名**：
+
+```text
+Release/apk/easytv-1.0.1-b2-arm64.apk        # 精简版 / 64 位
+Release/apk/easytv-1.0.1-b2-arm32.apk        # 精简版 / 32 位
+Release/apk/easytv-1.0.1-b2-arm64-full.apk   # 全功能版 / 64 位
+Release/apk/easytv-1.0.1-b2-arm32-full.apk   # 全功能版 / 32 位
+```
+
+命名规则 `easytv-<versionName>-b<versionCode>-<arm64|arm32>[-full].apk`，实现在根 `build.gradle` 的复制钩子里。`-full` 后缀不可省：lite 与 full 是两次独立的 Gradle 调用，输出同名 `<abi>.apk`，不加后缀会互相覆盖。
 
 安装到已连接设备：
 
 ```bash
 adb devices
-adb install -r app/build/outputs/apk/mobileArm64_v8a/debug/app-mobile-arm64_v8a-debug.apk
+adb install -r app/build/outputs/apk/arm64_v8a/debug/app-arm64_v8a-debug.apk
 ```
 
-### GitHub 手动发布
+### GitHub 发布
 
-仓库内置 `.github/workflows/android-release.yml`,只支持在 GitHub Actions 页面手动触发,不会在每次 push 代码时自动打包。默认 tag 会从 `app/build.gradle` 读取当前 `versionName`:稳定版生成 `v<versionName>-yyyyMMddHHmm`;在 `fongmi-sync` 分支选择 `auto` 通道时生成测试版 `v<versionName>-beta-yyyyMMddHHmm`,APK/JSON 文件名同步追加 `-beta`。
+仓库内置 `.github/workflows/android-release.yml`，**只在 GitHub Actions 页面手动触发**（`workflow_dispatch`），push 代码或打 tag 都不会自动打包。
 
-工作流会构建 4 个 release APK,生成同名更新清单 JSON 并发布到 GitHub Release。JSON 默认使用 GitHub Release 固定版本直链，不依赖 CNB 可用性。CNB 同步默认关闭，仅在确认内容权利、平台政策和流量用途后作为可选镜像手动开启。正式发布前建议在 GitHub Secrets 配置:
+工作流按 `abi × edition` 矩阵构建 **4 个 release 包**：
+
+| 矩阵项 | Gradle 任务 | 附加参数 |
+|---|---|---|
+| `Arm64_v8a` / lite | `:app:assembleArm64_v8aRelease` | — |
+| `Armeabi_v7a` / lite | `:app:assembleArmeabi_v7aRelease` | — |
+| `Arm64_v8a` / full | `:app:assembleArm64_v8aRelease` | `-PfullEdition=true` |
+| `Armeabi_v7a` / full | `:app:assembleArmeabi_v7aRelease` | `-PfullEdition=true` |
+
+lite 与 full **不是 flavor 而是构建属性开关**（Chaquopy 在构建期把解释器硬注入 package task，`packagingOptions`/`resources`/`mergeAssets` 排除全部无效，见 `chaquo/build.gradle` 注释），所以两个版本必须各跑一次 Gradle。
+
+**tag 格式必须匹配 workflow 的校验正则**：
+
+```text
+稳定版  v<versionName>-yyyyMMddHHmm           例如 v1.0.1-202612042356
+测试版  v<versionName>-beta-yyyyMMddHHmm      例如 v1.0.1-beta-202612042356
+```
+
+裸 tag（如 `v1.0.1`）会被拒绝。稳定版在 `master` 上生成，beta 版在 `dev`/`fongmi-sync` 分支且 `release_channel=auto` 时生成。
+
+#### 更新清单是运行时契约
+
+CI 生成 **8 个清单**（4 个包 × 电视/手机两种 mode），文件名**不能跟着 APK 的友好名走**：
+
+```text
+<leanback|mobile>-<abi>[-full][-beta].json
+```
+
+因为 App 内 `Updater.getName()` 按这个键查找，且单包化后**同一个 APK 在电视和手机上都会跑**，所以每个包必须有 `leanback-` 和 `mobile-` 两份清单指向它。清单发布到固定的 `update-channel` pre-release，每轮 `--clobber` 覆盖。
+
+#### 必需的 GitHub Secrets
 
 ```text
 RELEASE_KEYSTORE_BASE64  # release keystore 的 base64 内容
 RELEASE_KEY_ALIAS        # key alias
-RELEASE_STORE_PASSWORD   # store password,key password 复用该值
-RELEASE_KEY_PASSWORD     # 可选,key password 与 store password 不同时配置
-CNB_TOKEN                # 可选，CNB 镜像令牌；仅存 GitHub Secret，需仓库读写权限
+RELEASE_STORE_PASSWORD   # store password（key password 默认复用它）
+RELEASE_KEY_PASSWORD     # 可选，与 store password 不同时配置
+CNB_TOKEN                # 可选，CNB 镜像令牌
 ```
 
-CNB 可选镜像默认目标为 `https://cnb.cool/fish2035/webhtv-release.git`,仓库标识为 `fish2035/webhtv-release`。`CNB Release Sync` 手动补同步时可通过输入参数临时指定其他仓库。同步脚本只会在 CNB 镜像仓库内将 JSON 改写为 `https://cnb.cool/<slug>/-/releases/download/<tag>/<apk>`；GitHub Release 中的 JSON 仍指向 GitHub。
+**缺签名 secrets 会直接 exit 1**，不会用 runner 临时 debug key 兜底——那会签出无法覆盖安装的包。当前仓库配置的是与 1.0.0 相同的 debug keystore，老用户可无缝升级。
 
-GitHub Actions 正式发布必须配置签名 secrets,否则会直接失败,避免使用 runner 临时 debug key 生成无法覆盖安装的 APK。
+CNB 同步默认关闭。同步脚本只会把 **CNB 镜像仓库内**的 JSON 改写为 `https://cnb.cool/<slug>/-/releases/download/<tag>/<apk>`；GitHub Release 里的 JSON 仍指向 GitHub。同步失败不需要重新打包，用 `CNB Release Sync` 手动补跑即可。
 
-如果 CNB 同步失败,不需要重新打包，GitHub Release 和应用更新清单仍可独立使用。修正 `CNB_TOKEN` 或网络问题后,在 GitHub Actions 手动运行 `CNB Release Sync`,填写已有 `release_tag` 即可补同步；`release_tag` 留空时同步最新 release。令牌不得写入仓库、日志或 workflow 参数；曾在聊天、issue 或日志中暴露的令牌必须立即吊销。
+> ⚠️ 不要手工上传 APK 到 Release：手工上传不会更新 `update-channel` 清单，老用户的检查更新看不到新版本。必须走 CI。
 
 ### 签名
 
@@ -402,7 +521,7 @@ bash gradlew :app:testArm64_v8aDebugUnitTest --tests 'com.fongmi.android.tv.play
 bash gradlew :app:assembleArm64_v8aDebug
 ```
 
-脚本会按 `third_party/media-lock.json` 检出锁定提交、应用全部 Media3 补丁并发布到 `third_party/maven`。上游播放器修复及其精确移植方式记录在 lock 和[相关仓库提交审计](docs/fongmi-related-repos-audit-2026-08-09.md)中；`media3-danmaku-live.patch` 还包含 Media3 渲染侧 Robolectric 压力测试。App 测试使用 MockWebServer 模拟 WebSocket，MockWebServer 仅属于 `testImplementation`，不会进入正式 APK。发布 GitHub Action 会先运行完整 WebSocket 弹幕单测，再构建四个 release APK。
+脚本会按 `third_party/media-lock.json` 检出锁定提交、应用全部 Media3 补丁并发布到 `third_party/maven`。上游播放器修复及其精确移植方式记录在 lock 和[相关仓库提交审计](docs/archive/2026/fongmi-related-repos-audit-2026-08-10.md)中；`media3-danmaku-live.patch` 还包含 Media3 渲染侧 Robolectric 压力测试。App 测试使用 MockWebServer 模拟 WebSocket，MockWebServer 仅属于 `testImplementation`，不会进入正式 APK。发布 GitHub Action 会先运行完整 WebSocket 弹幕单测，再构建四个 release APK。
 
 只重建 nextlib/FFmpeg AV3A 扩展时使用：
 
@@ -411,7 +530,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 scripts/build_media_deps.sh --nextlib-only
 ```
 
-该命令使用 NDK `28.2.13676358`、CMake `3.22.1` 为 `arm64-v8a` 和 `armeabi-v7a` 重编 FFmpeg/libarcdav3a，校验两端 `libavcodec.so` 的 AV3A 标记后发布到 `third_party/maven`。真实样片来源、SHA-256、实机步骤和验收结果见 [Exo AV3A 验收记录](docs/exo-av3a-acceptance-2026-08-11.md)。
+该命令使用 NDK `28.2.13676358`、CMake `3.22.1` 为 `arm64-v8a` 和 `armeabi-v7a` 重编 FFmpeg/libarcdav3a，校验两端 `libavcodec.so` 的 AV3A 标记后发布到 `third_party/maven`。真实样片来源、SHA-256、实机步骤和验收结果见 [Exo AV3A 原生构建与发布记录](docs/archive/2026/E-SP13-exo-av3a-native-build-release.md) 与 [MPV 直播 AV3A](docs/archive/2026/P11-mpv-live-av3a.md)。
 
 ### 常见构建失败
 
@@ -429,15 +548,25 @@ scripts/build_media_deps.sh --nextlib-only
 ## 目录结构
 
 ```text
-app/          Android 主应用(mobile/leanback 双 flavor)
-catvod/       CatVod 抽象层、Spider 接口、网络和代理工具
-quickjs/      JavaScript Spider 运行时
-chaquo/       Python Spider 运行时
-webhome-devkit/ WebHome 开发套件(文档、主页/扩展示例、模板、AI skills)
-scripts/      Media3 和 MPV JNI 本地依赖构建脚本
-third_party/  Media3 本地 Maven、nextlib 源码、MPV JNI 源码和版本锁定文件
-Release/      release 构建的 APK 输出
-other/        Logo 图片和辅助工具
+app/             Android 主应用（单包，只剩 abi 维度；TV/手机运行期判定）
+catvod/          CatVod 抽象层、Spider 接口、网络和代理工具
+quickjs/         JavaScript Spider 运行时
+chaquo/          Python Spider 运行时（lite 为空壳，-PfullEdition=true 启用）
+nodejs/          插件用 Node.js 运行时
+core/            反向依赖契约（AppContext/各类 Hook/SettingSource）+ mpvconf
+device/          DeviceModePolicy：全仓唯一的设备形态判定
+impl/            系统能力实现
+update/          更新检查与下载
+gitcloud/        Git/网盘同步与凭据
+tts/             语音合成
+cache/           缓存与清理
+exception/       异常类型
+webhome-devkit/  WebHome 开发套件（文档、示例、模板、AI skills）
+scripts/         构建与架构门禁脚本
+  arch/          6 个架构 CI 门禁 + 度量脚本
+third_party/     Media3 本地 Maven、MPV JNI 源码、补丁和版本锁定文件
+docs/            接入文档（integration/）、ADR（adr/）、重构账本（refactoring/）
+Release/         release 构建的 APK 输出（已 gitignore）
 ```
 
 ## 上游基线
@@ -456,7 +585,7 @@ other/        Logo 图片和辅助工具
 
 ## 免费声明与社区分享
 
-WebHomeTV 是基于开源生态二次开发的技术学习与研究项目,软件本体完全免费,不提供任何付费服务、影视内容、直播源、接口源、资源存储或内容分发能力。
+易影视 (EasyTV) 是基于开源生态二次开发的技术学习与研究项目，软件本体完全免费，不提供任何付费服务、影视内容、直播源、接口源、资源存储或内容分发能力。
 
 本软件仅供技术学习、研究和个人测试使用,请在下载、安装或试用后 24 小时内自行卸载。继续使用本软件所产生的一切行为及后果,由使用者自行承担。
 

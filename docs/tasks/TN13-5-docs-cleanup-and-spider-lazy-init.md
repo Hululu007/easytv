@@ -1,0 +1,499 @@
+# TN13-5：历史文档对账清理 + Spider 运行时懒初始化
+
+> **这是一份执行任务书，不是调研记录。** 调研已完成，结论和证据都在下面。
+> 执行者按 §1–§2 逐项落地即可，**不要重新做调研、不要扩大范围**。
+>
+> - 基线：`master` @ `1863e61`（1.0.1 已发布，`base2` 是冻结基线）
+> - 产出基线：Gradle 13 模块 / 单包化（只有 `abi` 维度）/ 门禁 6 个
+> - 执行前先读：`CLAUDE.md`、`docs/README.md`（文档放置规则）、`docs/refactoring/FINAL_REPORT.md`
+
+---
+
+## 0. 两条铁律（违反会破坏项目自身治理）
+
+1. **`docs/README.md` 定义的放置规则必须遵守**：`docs/` 根目录只允许 `README.md` + 3 个被程序按字面路径读取的文件。新文档进子目录。
+2. **`docs/archive/**` 是只读的**。可以修改指向它的路径引用，但**不得编辑 archive 内的任何文件内容**。
+
+---
+
+# 任务一：历史文档对账清理
+
+## 1.1 背景
+
+重构（476 个提交）结束后，`docs/` 累积了 697 个 md 文件。已实测的失配点如下，**每一条都已核实**。
+
+## 1.2 P0：修复 16 条失效的文档路径引用
+
+代码/脚本注释里引用 `docs/X.md`，但文件已被归档到 `docs/archive/2026/`，路径没同步。
+**这是纯机械修复：把路径改成归档后的真实位置。**
+
+| # | 引用的路径 | 真实位置 | 出现位置 |
+|---|---|---|---|
+| 1 | `docs/upstream-player-dependency-merge-assessment-2026-08-20.md` | `docs/archive/2026/...` | `.codex/skills/upstream-integration-governor/scripts/verify_upstream_checkpoint.sh` |
+| 2 | `docs/unified-media-identity-cross-site-resume.md` | 同上 | `app/src/main/java/com/fongmi/android/tv/playback/SubtitleSource.java` |
+| 3 | `docs/universal-webhome-theme-design.md` | 同上 | `app/src/main/java/com/fongmi/android/tv/plugin/PluginCapabilityRegistry.java` |
+| 4 | `docs/CRASH-FRAGMENT-STATE-20261022.md` | 同上 | `app/src/main/java/com/fongmi/android/tv/ui/activity/HomeActivityTv.java` |
+| 5 | `docs/CACHE-MGMT-01-cache-management-design.md` | 同上 | `ui/activity/SettingActivity.java`、`ui/fragment/SettingFragment.java` |
+| 6 | `docs/TV-ERROR-STATE-20261012.md` | 同上 | `ui/activity/SettingAdActivity.java`、`SettingEnhanceActivity.java`、`theme/ThemeContractTest.java` |
+| 7 | `docs/FOLLOW-1-following-updates-design.md` | 同上 | `ui/activity/TmdbDetailActivity.java` |
+| 8 | `docs/TV-CARD-BADGE-CONTRAST-20261012.md` | 同上 | `theme/ThemeContractTest.java` |
+| 9 | `docs/TV-ERROR-STATE-CLOSEOUT-20261013.md` | 同上 | `theme/ThemeContractTest.java` |
+| 10 | `docs/C16-tmdb-source-detail-contract.md` | 同上 | `ui/activity/TmdbDetailPrefetchWiringSourceTest.java` |
+| 11 | `docs/TV-FOCUS-RING-MAIN-SOURCE-20261013.md` | 同上 | `ui/activity/TvFocusRingContractTest.java` |
+| 12 | `docs/PLUGIN-05-minimal-apk.md` | 同上 | `chaquo/src/main/java/com/fongmi/chaquo/Loader.java` |
+| 13 | `docs/C111-leanback-playback-loading-jank.md` | 同上 | `scripts/perf/leanback_enter_playback_probe.sh` |
+
+**验收**：重跑下面的脚本，输出为 `0 条`。
+
+```bash
+python - <<'EOF'
+import re, subprocess, os
+out = subprocess.run(['git','ls-files','*.java','*.gradle','*.py','*.sh'],
+                     capture_output=True, text=True).stdout.splitlines()
+pat = re.compile(r'docs/[A-Za-z0-9_./-]+\.md')
+bad = 0
+for f in out:
+    if not os.path.exists(f): continue
+    for m in set(pat.findall(open(f, encoding='utf-8', errors='replace').read())):
+        if not os.path.exists(m):
+            print(f"{f}: {m}"); bad += 1
+print("broken:", bad)
+EOF
+```
+
+> ⚠️ 注意：其中 3 条出现在**测试类**里（`ThemeContractTest` 等）。这些是「源码文本断言测试」，改注释路径不会影响断言逻辑，但**必须跑一次对应测试**确认没红。
+
+## 1.3 P0：修正 `CLAUDE.md` 的过期描述
+
+`CLAUDE.md` 是 `AGENTS.md` 的唯一来源（由 `.githooks/pre-commit` 镜像）。以下两处已核实错误：
+
+**A. 品牌名**
+- 第 11 行：`WebHomeTV（WebHTV）是基于...` → 改为 `易影视 (EasyTV) 是基于...`
+- 标题 `# WebHTV 项目协作指南` → `# 易影视 (EasyTV) 项目协作指南`
+- 理由：`README.md` 已统一为「易影视 (EasyTV)」，`app_name` 字符串就是「易影视」，`applicationId` 是 `com.hjdhnx.android.easytv`
+
+**B. 第 82 行声称的 ABI 源集不存在**
+
+原文：
+```
+单包化之后没有 leanback / mobile 源集，app/src/ 下只有 main、test、androidTest、
+debug、full、arm64_v8a、armeabi_v7a（后两个放 ABI 专属 MPV assets）。
+```
+
+实测 `ls app/src/` 只有：`androidTest`、`debug`、`full`、`main`、`test`、`testLeanback`。
+
+- `arm64_v8a` / `armeabi_v7a` **不存在**（MPV 原生库已改为外置内核包，由 `ExternalCoreLoader` 从 `/sdcard/easytv/cores/*.zip` 加载，见 `is/xyz/mpv/MPVLib.java` 的 `ensureLoaded`）
+- `testLeanback` 是**空目录残留**（0 文件、无 Gradle 引用）
+
+改法：删掉对 `arm64_v8a`/`armeabi_v7a` 的描述，改为说明"MPV 原生库不在 APK 内"。
+
+**C. 同步镜像**
+改完 `CLAUDE.md` 后必须同步 `AGENTS.md`。因为 `core.hooksPath` **未配置**（实测为空），hook 不会自动跑，需手动执行：
+
+```bash
+git config core.hooksPath .githooks   # 顺便修好这个缺陷
+```
+
+或直接手工把 `AGENTS.md` = `<!-- AUTO-GENERATED ... -->` 头 + `CLAUDE.md` 内容。
+
+## 1.4 P2：清理空目录残留（注意：git 不跟踪）
+
+`app/src/testLeanback/` —— 实测 **0 个被 git 跟踪的文件**，只是本地磁盘上残留的空壳目录（里面只有一个空的 `java/`），且无任何 Gradle 引用。
+
+因为它**不在版本控制里**，所以：
+
+- **没有任何提交需要做**，`git rm --cached` 会报错
+- 只需本地清理：`rm -rf app/src/testLeanback`
+- **不要**在 `CLAUDE.md` 里继续把它列为源集（见 1.3-B）
+
+**验收**：`ls app/src/` 不再出现 `testLeanback`，且 `bash gradlew :app:assembleArm64_v8aDebug` 仍通过。
+
+> 注：这一条实际价值很低（不影响仓库内容），执行者可跳过；重点在 1.3-B 不把不存在的目录写进文档。
+
+## 1.5 P1：统一 ADR 状态字段
+
+74 个 ADR 的状态字段有 6 种写法，机器不可解析：
+
+```
+49 个  - **状态**：已定稿
+ 7 个  - **状态**：已决定
+ 2 个  已接受（2026-11-27）
+ 2 个  - **状态**：已定稿（部分达成）
+ 1 个  已定稿                      ← 连加粗都没有
+ 1 个  - **状态**：已接受（2026-11-28）
+ ...
+```
+
+**要求**：统一为 `- **状态**：<枚举值>` 单一格式，枚举值只允许：
+
+| 值 | 含义 |
+|---|---|
+| `已定稿` | 决策生效 |
+| `已取代` | 被后续 ADR 取代，**必须带 `Supersedes: ADR-NNNN` 反向标注** |
+| `已放弃` | 决策被推翻/不可行 |
+
+括号里的补充说明（如「部分达成」「裁决：放弃」）**移到正文**，不要留在状态行。
+
+> ⚠️ 这是**只增不改**的目录（`docs/README.md` 规定）。本任务允许**改状态字段与增加 `Supersedes` 标注**，但**不得改写 ADR 的决策正文**。
+
+## 1.6 P2：`docs/tasks/` 归档（**有实测风险，必须先降风险**）
+
+`docs/tasks/` 有 98 个文件 / 17,178 行，最后修改时间全部在 `2026-11-27` ~ `2026-12-04`，即**重构期间的过程文档，任务已全部完成**。
+
+### ⚠️ 实测风险：直接移动会制造 32 个坏链接
+
+```
+被其它文件引用的 tasks 文档：32 / 98
+全仓 docs/tasks/ 路径引用总数：44 处
+```
+
+所以**不能直接 mv**。必须按下面的顺序做：
+
+### 步骤
+
+1. **先建引用清单**（这是唯一安全的判定依据）：
+
+```bash
+for f in docs/tasks/*.md; do
+  b=$(basename "$f" .md)
+  n=$(grep -rl "$b" --include='*.java' --include='*.md' --include='*.py' \
+        --include='*.sh' --include='*.json' . 2>/dev/null \
+      | grep -v "^./$f$" | grep -v '/build/' | wc -l)
+  [ "$n" -gt 0 ] && echo "KEEP $b ($n 处引用)"
+done
+```
+
+2. **只移动「零引用」且属已完成批次的文件**到 `docs/archive/2026/tasks/`：
+   - 零引用 = 上一步没有输出 `KEEP`
+   - 已完成批次 = `T4-*` / `T5-*` / `T6-*`
+   - 两个条件**同时满足**才移
+
+3. **移动后必须修引用**：对被移动的文件，把全仓 `docs/tasks/<name>` 改成 `docs/archive/2026/tasks/<name>`。
+
+4. **不动的**：
+   - `docs/tasks/README.md`
+   - 任何有引用的文件（32 个）
+   - `T7`–`T12`（模块化/耦合收敛记录，与当前 13 模块架构直接相关）
+
+5. **同步更新 `docs/README.md`**：它第 13 行把 `docs/tasks/` 定为「持续追加」，若新增了 `docs/archive/2026/tasks/`，需在该表格补一行说明归档去向，否则规则与实际不符。
+
+### 验收
+
+```bash
+# 应该输出 0
+grep -rn 'docs/tasks/' --include='*.java' --include='*.md' --include='*.sh' --include='*.py' . \
+  | grep -v '/build/' | sed -E 's/.*(docs\/tasks\/[A-Za-z0-9._-]+).*/\1/' | sort -u \
+  | while read p; do [ -f "$p.md" ] || [ -f "$p" ] || echo "BROKEN: $p"; done
+```
+
+> **如果这个任务把握不足，允许整体跳过 1.6。** 它的收益（减少 17k 行文档）远低于制造 32 个坏链接的代价。1.2 的 16 条修复才是真正的价值所在。
+
+## 1.7 P2：口径歧义澄清
+
+`source_text_locks` 有**两个数字并存**，容易误导：
+
+| 脚本 | 值 | 口径 |
+|---|---|---|
+| `scripts/arch/metrics.sh` | **245** | guard 门禁用的严格口径 |
+| `scripts/arch/source-text-tests.sh` | **275** 类 / 2013 用例 | 更宽（含 A/B/C 分类） |
+
+`FINAL_REPORT.md:34` 引用的是 245（正确，对应 metrics.sh）。但两份脚本的差异**没有任何文档说明**。
+
+**要求**：在 `docs/refactoring/FINAL_REPORT.md` §1 或 §4.2 补一段说明这两个口径的差异与各自适用场景。**不要改数字**。
+
+---
+
+# 任务二：CPython / QuickJS 完全按需启动（方案 B）
+
+## 2.1 背景：用户报告的现象
+
+> "加载完点播接口后，里面但凡有 py 源，好像每个 py 源即使还没被使用，它们都被加载初始化了一遍。"
+
+**用户已明确选择方案 B：CPython 必须完全按需启动，不接受"启动时就预热"这个取舍。**
+
+## 2.2 调研结论（已核实，含子代理独立复核）
+
+### 结论分成三层
+
+**第一层：站点级本来就是懒的（不是问题所在）**
+
+`PyLoader.getSpider()` → `SpiderInit.load()` → `spiders.computeIfAbsent(key, ...)`，`factory` 与 `init` 都在映射函数内，**首次取用才执行**。全仓没有任何 `for (Site ...) site.spider()` 的循环。
+
+**第二层：站源侧运行时是无条件启动的（要修）**
+
+```
+BaseConfig.loadConfig        → BaseConfig.java:124   BaseLoader.get().awaitClear()
+VodConfig.initSite           → VodConfig.java:603    BaseLoader.get().parseJar(...)
+VodConfig.clear              → VodConfig.java:170    BaseLoader.get().clear(reason)
+        ↓ 任意一条都会触发 BaseLoader 类初始化
+        Loader.INSTANCE = new BaseLoader()          → BaseLoader.java:231
+          new JarLoader()                           → BaseLoader.java:35
+          new PyLoader()                            → BaseLoader.java:36
+            new Loader()                            → PyLoader.java:23
+              startPythonOnce()                     → chaquo/full/Loader.java:23  ★ CPython
+              getModule("webhtv_logging").install()  → chaquo/full/Loader.java:25  ★
+              getModule("app")                       → chaquo/full/Loader.java:29  ★
+          new JsLoader()                            → BaseLoader.java:37
+            new Loader()                            → JsLoader.java:20
+              QuickJSLoader.init()                  → quickjs/Loader.java:10      ★ QuickJS VM
+```
+
+> 注：配置加载的**主**入口是 `BaseConfig.loadConfig:124` 的 `awaitClear()`，不是 `VodConfig:170`；后者只在 `startNewLoad` / UI 显式重载路径上。但两条都会构造 `BaseLoader`，结论不变。
+
+**第三层：字幕预热会在 App 启动时拉起 CPython（方案 B 的核心目标）**
+
+```java
+// app/src/main/java/com/fongmi/android/tv/App.java:344
+private void warmSubtitleProviders() { Task.execute(SubtitleProviderRegistry::get); }
+```
+
+```
+App.warmSubtitleProviders()                    → App.java:344（onCreate 里，后台线程）
+  SubtitleProviderRegistry.INSTANCE            → 静态单例，:33
+    installBuiltinSources()                    → :52-59
+      new SubtitleScriptRuntimeFactory()       → :58   ★ 无条件构造
+        new PythonSubtitleScriptRuntime()      → SubtitleScriptRuntimeFactory.java:8
+          this(new Loader())                   → PythonSubtitleScriptRuntime.java:14  ★ 起 CPython
+      builtinSourceManager.install(...)        → SubtitleSourceManager.java:28-47
+        runtimeFactory.create("py")  ×3        → :36
+        provider.initialize(...)  ×3           → :38   ★ 真的执行 3 个 py 脚本的 init
+```
+
+**这 3 个不是"空跑"**：内置字幕源 `app/src/main/assets/subtitle_sources/builtin/manifest.json` 里
+`assrt` / `xunlei` / `shooter` 三个源的 `"api": "py"` 且 `"enabled": 1`，所以
+`installBuiltinSources()` 一开始就必然 import 并 init 三个 Python 字幕脚本。
+
+### 这就是用户感知的全部来源
+
+用户看到"一堆 py 源被加载"，实际是：
+1. `warmSubtitleProviders()` 启动 CPython + **真实 init 3 个内置 py 字幕源**（这一步最重，设备实测约 0.9s）
+2. 配置加载时 `BaseLoader` 构造又空拉一次 `PyLoader` / `JsLoader`
+
+## 2.3 目标（方案 B：完全按需）
+
+| 项 | 要求 |
+|---|---|
+| App 冷启动 | **不启动 CPython**、**不启动 QuickJS** |
+| 配置加载（任何类型） | **不启动**两个运行时 |
+| 配置只有 java/jar 站 | 全程不启动任何脚本运行时 |
+| 首次真正使用 py **站源** | 启动 CPython，只启动一次 |
+| 首次真正使用 py **字幕源** | 启动 CPython（若此前未启动） |
+| 首次真正使用 js 站 | 启动 QuickJS，只启动一次 |
+| 运行时可用性 | 字幕与站源功能**全部照旧可用**，只是时机推迟 |
+| 并发安全 | 保留 `startPythonOnce()` 的锁语义，不得引入 check-then-act |
+| 首帧 | **不得让任何 CPython/QuickJS 工作回到主线程** |
+
+## 2.4 实现方案（三条改动，缺一不可）
+
+### 改动 1：`BaseLoader` 的 `pyLoader` / `jsLoader` 改为延迟构造
+
+```java
+// BaseLoader.java
+private volatile PyLoader pyLoader;   // 构造函数里不再 new
+private volatile JsLoader jsLoader;
+
+private PyLoader py() {
+    PyLoader local = pyLoader;
+    if (local == null) {
+        synchronized (this) {
+            if ((local = pyLoader) == null) pyLoader = local = new PyLoader();
+        }
+    }
+    return local;
+}
+// js() 同理
+```
+
+所有 `pyLoader.xxx()` / `jsLoader.xxx()` 调用点改成 `py().xxx()` / `js().xxx()`。
+
+**必须处理的四个细节**：
+
+| 位置 | 处理 |
+|---|---|
+| `clear()` / `clear(String)` | 未创建时**跳过**，不要为了 clear 而创建 |
+| `setRecent(...)` | 未创建时**只记下来**，不要创建实例；下次创建时把 recent 传进去 |
+| `proxy(...)` 的 `?do=py` / `?do=js` 分支 | 这是"真正使用"，可以创建 |
+| `activePluginKeys()` 等只读方法 | 确认未创建时返回空集合是正确语义 |
+
+> ⚠️ **`recent` 是硬契约**：`BaseLoader.setRecent()` 的注释说明 js/py 的 `?do=js` / `?do=py` 子路由靠 `recent` 与槽位键同形来定位，若丢 recent 会**串源**。延迟创建时必须保证 recent 不丢。
+
+### 改动 2：字幕侧确保注册表只在首次查询时构建
+
+**好消息：`SubtitleMatchService` 侧已经是懒的**，实测（`SubtitleMatchService.java:33,56-63`）：
+
+```java
+private volatile SubtitleProviderRegistry registry;
+
+private SubtitleProviderRegistry registry() {
+    SubtitleProviderRegistry current = registry;
+    if (current != null) return current;
+    synchronized (this) {
+        if (registry == null) registry = SubtitleProviderRegistry.get();
+        return registry;
+    }
+}
+```
+
+也就是说，**只要删掉 `App.warmSubtitleProviders()`（改动 3），首次查询就已自动按需触发**，这一层不需要改。
+
+但还有两处仍然"构造即启动"，建议一并处理（否则改动 3 删掉预热后，它们会在第一次字幕查询时一次性 pay 掉，虽然不再是启动时，但仍可更细）：
+
+**2a. `SubtitleProviderRegistry` 的静态单例**
+
+```java
+// 现状 SubtitleProviderRegistry.java:33 —— 类加载即构造，构造即 installBuiltinSources()
+private static final SubtitleProviderRegistry INSTANCE = new SubtitleProviderRegistry();
+```
+
+改成 Holder 模式，让 `get()` 被调用时才构造：
+
+```java
+private static final class Holder {
+    static final SubtitleProviderRegistry INSTANCE = new SubtitleProviderRegistry();
+}
+public static SubtitleProviderRegistry get() { return Holder.INSTANCE; }
+```
+
+**2b. `SubtitleScriptRuntimeFactory` 的 pythonRuntime**
+
+```java
+// 现状 SubtitleScriptRuntimeFactory.java:7-9 —— 构造工厂就 new PythonSubtitleScriptRuntime()
+public SubtitleScriptRuntimeFactory() { this(new PythonSubtitleScriptRuntime()); }
+```
+
+改成在 `create()` 里首次需要 py 时才构造：
+
+```java
+private SubtitleScriptRuntime pythonRuntime;   // 不在构造里 new
+public SubtitleScriptRuntime create(String api) {
+    if ("py".equals(value) || "python".equals(value)) {
+        if (pythonRuntime == null) synchronized (this) {
+            if (pythonRuntime == null) pythonRuntime = new PythonSubtitleScriptRuntime();
+        }
+        return pythonRuntime;
+    }
+    ...
+}
+```
+
+> 必须保留包级可见的测试构造器 `SubtitleScriptRuntimeFactory(SubtitleScriptRuntime runtime)`（单测靠它注入替身）。
+>
+> **注意**：`installBuiltinSources()` 一旦执行，就会对 3 个 `api: "py"` 的内置源调 `create("py")` 并 `initialize(...)`，所以这三处走了以后 CPython 必然启动。这是**正确的按需行为**——它发生在用户真的查字幕时，而不是 App 启动时。
+
+### 改动 3：删掉 `App.warmSubtitleProviders()` 及其调用
+
+```java
+// App.java:344 删除该方法
+// App.java onCreate 里删除 warmSubtitleProviders(); 这行
+```
+
+并把 `App.java:337-343` 那段解释预热理由的长注释一并删除或改写为「已改为按需」。
+
+### 改动 4（连带）：同步两个锁定它的测试
+
+**这两处不改会直接红，属于必须的一部分**：
+
+| 测试 | 现状 | 改法 |
+|---|---|---|
+| `app/src/test/.../AppStartupWarmupSourceTest.java` | **断言 `warmSubtitleProviders()` 存在**（`warmup.contains("SubtitleProviderRegistry::get")`）、断言 `App.onCreate` 里调它、断言它在 `CacheScheduler` 之前 | 整体反转：断言 `App.java` **不再包含** `warmSubtitleProviders`，断言 `onCreate` 不解析字幕注册表。类注释里的「锁住预热存在」也要改写 |
+| `app/src/test/.../SubtitleProviderRegistryLazyInitTest.java` | 锁的是 **`SubtitleMatchService` 侧**的懒访问器（`registry()` 内才调 `SubtitleProviderRegistry.get()`、双检锁、`volatile`），**不是注册表自身** | **基本不用改**。但其中「the registry must start unresolved」这类注释与新方案一致，保留即可。若 Holder 化后仍能通过，就不要动它 |
+
+> ⚠️ `AppStartupWarmupSourceTest` 的类注释写着「这个测试锁住预热的存在、它的后台线程下放、以及 App.onCreate 的主线程顺序没有被破坏」——这是**有意的契约**。反转它是方案 B 的必然代价，**必须在提交信息里写明这个契约被有意推翻**，不能让后人误以为是测试被削弱了。
+
+## 2.5 验收标准
+
+1. **静态**
+   ```bash
+   # 都应无输出
+   grep -n 'warmSubtitleProviders' app/src/main/java/com/fongmi/android/tv/App.java
+   grep -n 'new PyLoader()' app/src/main/java/com/fongmi/android/tv/api/loader/BaseLoader.java
+   grep -n 'new JsLoader()' app/src/main/java/com/fongmi/android/tv/api/loader/BaseLoader.java
+   grep -n 'private static final SubtitleProviderRegistry INSTANCE' \
+     app/src/main/java/com/fongmi/android/tv/subtitle/provider/SubtitleProviderRegistry.java
+   ```
+
+2. **运行时（核心）**
+   - 冷启动到首页，`logcat | grep -iE 'chaquopy|libpython|QuickJS'` **无输出**
+   - 点开一个 py 站源 → CPython 正常启动、站源可用
+   - 打开一个字幕查询 → py 字幕源（assrt/xunlei/shooter）正常返回
+
+3. **测试**
+   ```bash
+   bash gradlew :app:testArm64_v8aDebugUnitTest \
+     --tests 'com.fongmi.android.tv.AppStartupWarmup*' \
+     --tests 'com.fongmi.android.tv.subtitle.*' \
+     --tests 'com.fongmi.android.tv.api.loader.*' \
+     --tests 'com.fongmi.android.tv.chaquo.*'
+   ```
+
+4. **门禁**：`bash scripts/arch/guard.sh` 通过
+
+5. **首帧不回归**：用 `adb logcat -v time | grep Displayed` 对比改动前后的 `Displayed ... +Xms`。**这是方案 B 唯一的风险点，必须给数据。**
+
+## 2.6 风险与必须记录的取舍
+
+| 风险 | 说明 | 缓解 |
+|---|---|---|
+| **首帧回归（最高）** | 预热是为了避免 0.9s 压在播放页首帧。删掉后这 0.9s 会出现在**首次**打开字幕/播放页时 | 必须实测 `Displayed` 时间并贴出数据；若回归明显，向用户报告再定 |
+| **串源** | recent 在延迟创建时丢失 | `LoaderRecentNamespaceTest` 必须全绿 |
+| 备份恢复崩溃 | `BaseLoader` 静态初始化异常是历史事故（`NoClassDefFoundError`） | 保留 `startPythonOnce()` 双检锁 |
+| 首次使用变慢 | 用户首次进播放页会多等约 0.9s | 这是方案 B 的已知代价，**用户已明确接受** |
+| lite 版 | `chaquo/src/main/Loader` 是空壳无构造函数，本就无 CPython 开销 | lite 只需保证 `spider()` 抛异常的降级路径不变 |
+
+### 必须在提交信息里写明的三件事
+
+1. **`AppStartupWarmupSourceTest` 锁定的「启动预热」契约被有意推翻**，测试已同步反转
+2. **首次使用 py 站源/字幕源会多约 0.9s**（原预热的代价转移给了首次使用）
+3. **首帧实测数据**（改动前后 `Displayed` 对比）
+
+如果第 3 条测出明显回归（例如 `Displayed` 增加 >300ms），**停下来报告用户**，不要自行决定回退或保留。
+
+## 3. 执行顺序与验证
+
+```
+任务一（文档，低风险）
+  1.2 修 16 条路径引用      → 跑 §1.2 验收脚本，输出 broken: 0
+  1.3 改 CLAUDE.md/AGENTS.md → 确认两者一致
+  1.4 清理 testLeanback      → 仅本地，无提交
+  1.5 统一 ADR 状态          → 74 个文件都能 grep 出统一格式
+  1.6 归档 tasks             → 无引用丢失（把握不足可跳过）
+  1.7 澄清口径               → 文档可读
+
+任务二（代码，高风险，建议单独分支）
+  2.4 改动 1  BaseLoader 延迟构造   ┐
+  2.4 改动 2  字幕注册表 Holder 化  ├─ 三个提交或一个原子提交
+  2.4 改动 3  删 warmSubtitleProviders ┘
+  2.4 改动 4  反转 AppStartupWarmupSourceTest
+  → §2.5 五项验收，其中「首帧 Displayed 对比」必须给数据
+```
+
+**建议分两个提交**：文档清理一个，运行时按需启动一个（后者风险高，独立可回滚）。
+
+**任务二的内部顺序**：先做改动 1（站源侧，风险低）并验证，再做改动 2+3+4（字幕侧，改的是性能契约）。这样万一字幕侧出问题，站源侧那部分收益还在。
+
+## 4. 完成后必须做
+
+1. 每个提交跑一次 `bash scripts/arch/guard.sh`
+   > **文档改动不会影响它**：`guard.sh` 只读 `docs/refactoring/baseline/*.json`，不统计 md 行数。但任务二改了代码，必须跑。
+2. 任务二跑：
+   ```bash
+   bash gradlew :app:testArm64_v8aDebugUnitTest \
+     --tests 'com.fongmi.android.tv.AppStartupWarmup*' \
+     --tests 'com.fongmi.android.tv.subtitle.*' \
+     --tests 'com.fongmi.android.tv.api.loader.*' \
+     --tests 'com.fongmi.android.tv.chaquo.*'
+   ```
+3. 任务二必须做**真机验证**（不能只靠单测）：
+   - 冷启动 → `logcat | grep -iE 'chaquopy|libpython|QuickJS'` 应为空
+   - 进播放页 → 字幕源可用、py 站源可用
+   - `adb logcat | grep Displayed` 记录首帧，与改动前对比
+4. 更新 `docs/refactoring/FINAL_REPORT.md` 的对应条目（如果本任务改变了任何指标）
+
+## 5. 明确不做
+
+- 不改 `docs/archive/**` 内容
+- 不改 ADR 正文（只统一状态字段）
+- 不动 `third_party/**`、原生 `.so`、`Spider` 接口签名
+- 不改 `startPythonOnce()` 的双检锁语义（历史 crash 事故）
+- 不做与本任务无关的重构或格式化扫荡
+- 不在没有首帧实测数据的情况下宣称「无性能回归」

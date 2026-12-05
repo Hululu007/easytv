@@ -39,10 +39,18 @@ public interface DeviceModePolicy {
         UiModeManager uiMode = context.getSystemService(UiModeManager.class);
         boolean tvUiMode = uiMode != null
                 && uiMode.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
-        boolean leanback = context.getPackageManager()
-                .hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+        PackageManager pm = context.getPackageManager();
+        boolean leanback = pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+        // 无触摸能力是 Android 官方推荐的「非触屏设备」识别方式（电视/盒子普遍不声明
+        // touchscreen；只有真正带触摸的形态才会声明 touchscreen 或 faketouch）。
+        // 国内定制机顶盒常见缺陷：既没声明 FEATURE_LEANBACK、uiMode 也停在 TYPE_NORMAL
+        // （CM311-1A YST 实测 characteristics=mbx,nosdcard、uiMode=0x11），只靠前两个信号
+        // 会被误判成 PHONE。可穿戴单独排除，避免手表被算作 TV。
+        boolean noTouch = !pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+                && !pm.hasSystemFeature(PackageManager.FEATURE_FAKETOUCH)
+                && !pm.hasSystemFeature(PackageManager.FEATURE_WATCH);
         int swdp = context.getResources().getConfiguration().smallestScreenWidthDp;
-        return resolve(tvUiMode, leanback, swdp);
+        return resolve(tvUiMode, leanback, noTouch, swdp);
     }
 
     /**
@@ -54,9 +62,21 @@ public interface DeviceModePolicy {
      * 的那一半只能靠 {@code UiModeManager} 覆盖。
      *
      * <p>{@code orientation} 刻意不在参数里：朝向不参与形态判定。
+     *
+     * <p>保留三参重载（等价于 {@code noTouch = false}）是为了让既有边界测试不因新增信号而重写；
+     * 真实判定一律走 {@link #resolve(Context)} 的四参路径。
      */
     static DeviceMode resolve(boolean tvUiMode, boolean leanback, int smallestScreenWidthDp) {
-        if (tvUiMode || leanback) return DeviceMode.TV;
+        return resolve(tvUiMode, leanback, false, smallestScreenWidthDp);
+    }
+
+    /**
+     * 四参判定本体。任一「电视信号」成立即 {@link DeviceMode#TV}：
+     * {@code tvUiMode}（系统声明 TELEVISION）、{@code leanback}（声明 LEANBACK 特性）、
+     * {@code noTouch}（无触摸能力，排除可穿戴——该排除已在 {@link #resolve(Context)} 完成）。
+     */
+    static DeviceMode resolve(boolean tvUiMode, boolean leanback, boolean noTouch, int smallestScreenWidthDp) {
+        if (tvUiMode || leanback || noTouch) return DeviceMode.TV;
         return smallestScreenWidthDp >= WIDE_SCREEN_DP ? DeviceMode.TABLET : DeviceMode.PHONE;
     }
 

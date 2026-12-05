@@ -9,7 +9,7 @@
 | 应用名 | 易影视 |
 | applicationId | `com.hjdhnx.android.easytv` |
 | 仓库 | [hjdhnx/easytv](https://github.com/hjdhnx/easytv) |
-| 当前基线 | `1.0.1`（versionCode `2`），见 [base2 分支](https://github.com/hjdhnx/easytv/tree/base2) |
+| 当前基线 | `1.0.2`（versionCode `3`）；`1.0.1` 的冻结节线见 [base2 分支](https://github.com/hjdhnx/easytv/tree/base2) |
 | 安装形态 | **单包**：一个 APK 同时服务电视与手机，设备形态运行期判定 |
 
 
@@ -214,7 +214,7 @@ printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 bash gradlew :app:assembleArm64_v8aDebug :app:assembleArmeabi_v7aDebug
 ```
 
-`master` 是开发主线；`base2` 是 1.0.1 的冻结节线（重构完成后的第一个干净基线），只作存档参照，不要在其上提交。从基线开新分支：
+`master` 是开发主线；`base2` 是 1.0.1 的冻结节线（重构完成后的第一个干净基线），只作存档参照，不要在其上提交。`1.0.2` 起版本号直接在本仓库 `app/build.gradle` 递增。从基线开新分支：
 
 ```bash
 git fetch origin
@@ -420,10 +420,10 @@ app/build/outputs/apk/armeabi_v7a/release/armeabi_v7a.apk
 构建完成后会自动复制到 `Release/apk/` 并**改名为发版名**：
 
 ```text
-Release/apk/easytv-1.0.1-b2-arm64.apk        # 精简版 / 64 位
-Release/apk/easytv-1.0.1-b2-arm32.apk        # 精简版 / 32 位
-Release/apk/easytv-1.0.1-b2-arm64-full.apk   # 全功能版 / 64 位
-Release/apk/easytv-1.0.1-b2-arm32-full.apk   # 全功能版 / 32 位
+Release/apk/easytv-1.0.2-b3-arm64.apk        # 精简版 / 64 位
+Release/apk/easytv-1.0.2-b3-arm32.apk        # 精简版 / 32 位
+Release/apk/easytv-1.0.2-b3-arm64-full.apk   # 全功能版 / 64 位
+Release/apk/easytv-1.0.2-b3-arm32-full.apk   # 全功能版 / 32 位
 ```
 
 命名规则 `easytv-<versionName>-b<versionCode>-<arm64|arm32>[-full].apk`，实现在根 `build.gradle` 的复制钩子里。`-full` 后缀不可省：lite 与 full 是两次独立的 Gradle 调用，输出同名 `<abi>.apk`，不加后缀会互相覆盖。

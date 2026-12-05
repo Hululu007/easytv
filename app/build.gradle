@@ -41,11 +41,12 @@ android {
         applicationId "com.hjdhnx.android.easytv"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        // 1.0.1 = 架构重构完成后的第一个基线版本。versionCode 必须严格递增：
-        // v1.0.0 用的是 1，保持 1 会让系统把新包视作同一版本，部分 ROM 直接拒绝
-        // 覆盖安装（INSTALL_FAILED_VERSION_DOWNGRADE 的同类表现）。
-        versionCode 2
-        versionName "1.0.1"
+        // 1.0.2 = TN13-5（CPython/QuickJS 完全按需启动）+ 文档/门禁治理批次。
+        // versionCode 必须严格递增：v1.0.0 用的是 1、v1.0.1 用的是 2，保持旧值会让系统把
+        // 新包视作同一版本，部分 ROM 直接拒绝覆盖安装（INSTALL_FAILED_VERSION_DOWNGRADE
+        // 的同类表现）。
+        versionCode 3
+        versionName "1.0.2"
         // PLUGIN-06/FIX: locale filtering removed. AGP 9's resourceConfigurations
         // with "zh" did not match values-zh-rCN/values-zh-rTW and stripped all
         // localized strings, leaving the UI English. See LANG-02.

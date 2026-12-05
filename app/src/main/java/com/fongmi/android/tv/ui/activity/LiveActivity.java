@@ -57,10 +57,15 @@ public class LiveActivity extends AppCompatActivity {
      *
      * <p>两侧实现的 {@code start(Context)} 都会写 {@code putExtra("empty", ...)}，这里由
      * {@link #start(android.app.Activity)} 负责，转发时沿用同一份 Intent，因此该 extra 不会丢。
+     *
+     * <p>剥掉 {@code FLAG_ACTIVITY_RESET_TASK_IF_NEEDED}，理由同 {@code HomeActivity}：
+     * 外部（桌面 shortcut / 通知重开）带来的该 flag 会让真身的启动请求在冷启动时被丢弃。
      */
     private void dispatchToImpl() {
         String impl = DeviceModePolicy.current().isTv() ? TV_IMPL : PHONE_IMPL;
-        startActivity(new Intent(getIntent()).setClassName(this, impl));
+        Intent intent = new Intent(getIntent()).setClassName(this, impl);
+        intent.setFlags(getIntent().getFlags() & ~Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        startActivity(intent);
         finish();
     }
 }

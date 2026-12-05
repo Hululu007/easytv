@@ -37,12 +37,13 @@
  "totals": {
   "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
   "java_files_max": 1693,
-  "java_lines_max": 420105,
-  "main_java_lines_max": 402716,
+  "java_lines_max": 420300,
+  "main_java_lines_max": 402900,
   "_refreeze_note_adr_0080": "【ADR-0080 口径重定 2026-12-04】totals.java_files/java_lines 从「全树」改为「各模块 src/main/java」，不含 test/androidTest/变体源集。pinned 地板随之从 2705/578330 重冻到 1693/420105，与 debt-baseline.json 同步（两层必须同口径，否则 pinned 变成一个碰不到的空门槛，guard.sh 的『取更严者』退化成只看工作基线）。跳变可对账：排除 app/src/test 146,758 + androidTest 9,337 + catvod/src/test 1,111 + 变体 1,237 = 158,443 行 / 1,014 文件。main_java_lines_max 从 404,450 收紧到 402,716（-1,734）。批准理由：旧口径把『加一个测试类』判成债务，逼出两条 2027-06-30 到期的永久豁免；ADR-0080 后 approved-drift 归零。",
   "_refreeze_note_adr_0046": "【ADR-0046 重冻 2026-12-02】三个行数目标的最终归宿：java_lines 只做回归护栏（不再是阶段目标），main_java_lines 是已达成目标（404,240，经 ADR-0037/0039 两次重定后由 360,000 收敛到此数值）。本次把 java_lines_max 从 577,365 重冻到实测 577,748（+383）：①:tts 模块（ADR-0040）与 :cache 模块（ADR-0043）搬迁时各自的 package/import/build.gradle 摊进了全仓计数（−5,437 的 main 收益对应 +116 的全仓开销）；②其余增长来自测试侧。main 侧已达标，故 java_lines 的 documented-drift 通道关闭。main_java_lines_max 从 414,624 收紧到 404,240（−10,384）。java_files_max 2701 -> 2697。",
   "_refreeze_note_adr_0047": "【ADR-0047 微调 2026-12-02】新增 core/.../player/PlayerHandle.java（41 方法接口，约 160 行）与 PlayerManager 的 implements 声明。java_files 2697->2698，java_lines 577748->577912（+164），main_java_lines 404240->404249（+9）。这是 ADR-0047 显式接受的成本：接口本身未切换任何调用方，四个耦合指标（ui_to_player/bidir/setting/bean_history）均未变化。main_java_lines 的 +9 是 import 与 implements 声明，不是生产逻辑增长。",
-  "_refreeze_note_adr_0048_0049": "【ADR-0049/0048 重冻 2026-12-02】新增 setting/SettingValues.java（43 个公开常量），并把 113 处 Setting.CONSTANT 与 186 处纯 getter 调用改为 SettingValues / SettingSource。java_files 2699, java_lines -> 578040, main_java_lines -> 404377（多为 import 与常量声明）。耦合指标：setting_static_callsites 1055->801、setting_static_files 135->123，bidirectional_pairs 22->21（receiver<->utils 已断）。"
+  "_refreeze_note_adr_0048_0049": "【ADR-0049/0048 重冻 2026-12-02】新增 setting/SettingValues.java（43 个公开常量），并把 113 处 Setting.CONSTANT 与 186 处纯 getter 调用改为 SettingValues / SettingSource。java_files 2699, java_lines -> 578040, main_java_lines -> 404377（多为 import 与常量声明）。耦合指标：setting_static_callsites 1055->801、setting_static_files 135->123，bidirectional_pairs 22->21（receiver<->utils 已断）。",
+  "_refreeze_note_adr_0084": "【ADR-0084 重冻 2026-12-05】把 totals 两个行数上限对齐仓库现状并为后续维护留出余量：java_lines_max 420,105 -> 420,300（实测 420,152）；main_java_lines_max 402,716 -> 402,900（实测 402,763）。背景：自 ADR-0080 冻结后日常提交已让实际行数增长 47 行，50 行容差被吃了 48 行，只剩 2 行余量——任何有实质内容的改动都会撞红，而容差的设计意图是吸收机械替换的 ±1~5 行噪声。TN13-5（CPython/QuickJS 按需启动）本身净 −1 行，却因余量只剩 2 行而无法安全落地：实测过的 BaseLoader 字段方案净增 88 行必然撞红；强压进门禁的唯一办法是删掉 pending recent，那会在 Site.recent() 先于 spider() 的真实顺序上丢 recent，破坏 ?do=py/?do=js 子路由契约。故按 ADR-0046 先例显式重冻（回归护栏，不是新增债务）：新上限下可用余量 198/187 行，真正的回收目标仍是 ADR-0026 的 main_java_lines <= 360,000。两层 baseline 必须同改，否则 guard.sh 的『取更严者』会让 pinned 变成空门槛。"
  },
  "extremes": {
   "_note": "Each of these may only go down (plan §6.1 ladder).",

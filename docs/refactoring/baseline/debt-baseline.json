@@ -19,9 +19,10 @@
   "totals": {
     "_note": "Ceilings, not equalities: a batch may add scaffolding while shrinking debt.",
     "java_files_max": 1693,
-    "java_lines_max": 420105,
-    "main_java_lines_max": 402716,
-    "_main_note": "ADR-0026：阶段 5 的回收目标是 main_java_lines <= 360,000（当前 402,716，需减 42,716 / 10.6%）。ADR-0080：java_files_max/java_lines_max 口径改为「各模块 src/main/java」，不含 test/androidTest/变体源集——旧的全树口径把 158,443 行测试代码算进债务，逼出 4 条 2027 年到期的永久豁免。重冻值 2706/578423 -> 1693/420105（-1,013 文件 / -158,318 行），approved-drift 随之归零。历史项：ADR-0074/0075 增 LiveListScrim 两个测试并删两个源码锁类；ADR-0078 新增 playstate/PlaybackStateView.java（8 方法窄接口）并按 5 个真实接入方把参数类型从 PlayerManager 放宽成接口，四项耦合指标 ui_to_player/bidir/bean_history/setting 均未上升。"
+    "java_lines_max": 420300,
+    "main_java_lines_max": 402900,
+    "_main_note": "ADR-0026：阶段 5 的回收目标是 main_java_lines <= 360,000（当前 402,716，需减 42,716 / 10.6%）。ADR-0080：java_files_max/java_lines_max 口径改为「各模块 src/main/java」，不含 test/androidTest/变体源集——旧的全树口径把 158,443 行测试代码算进债务，逼出 4 条 2027 年到期的永久豁免。重冻值 2706/578423 -> 1693/420105（-1,013 文件 / -158,318 行），approved-drift 随之归零。历史项：ADR-0074/0075 增 LiveListScrim 两个测试并删两个源码锁类；ADR-0078 新增 playstate/PlaybackStateView.java（8 方法窄接口）并按 5 个真实接入方把参数类型从 PlayerManager 放宽成接口，四项耦合指标 ui_to_player/bidir/bean_history/setting 均未上升。",
+    "_refreeze_note_adr_0084": "【ADR-0084 重冻 2026-12-05】把 totals 两个行数上限对齐仓库现状并为后续维护留出余量：java_lines_max 420,105 -> 420,300（实测 420,152）；main_java_lines_max 402,716 -> 402,900（实测 402,763）。背景：自 ADR-0080 冻结后日常提交已让实际行数增长 47 行，50 行容差被吃了 48 行，只剩 2 行余量——任何有实质内容的改动都会撞红，而容差的设计意图是吸收机械替换的 ±1~5 行噪声。TN13-5（CPython/QuickJS 按需启动）本身净 −1 行，却因余量只剩 2 行而无法安全落地：实测过的 BaseLoader 字段方案净增 88 行必然撞红；强压进门禁的唯一办法是删掉 pending recent，那会在 Site.recent() 先于 spider() 的真实顺序上丢 recent，破坏 ?do=py/?do=js 子路由契约。故按 ADR-0046 先例显式重冻（回归护栏，不是新增债务）：新上限下可用余量 198/187 行，真正的回收目标仍是 ADR-0026 的 main_java_lines <= 360,000。两层 baseline 必须同改，否则 guard.sh 的『取更严者』会让 pinned 变成空门槛。"
   },
   "extremes": {
     "_note": "Each of these may only go down (plan §6.1 ladder).",

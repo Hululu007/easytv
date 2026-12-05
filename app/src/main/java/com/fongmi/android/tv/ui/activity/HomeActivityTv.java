@@ -517,7 +517,7 @@ public class HomeActivityTv extends BaseActivity implements ExitConfirmDialog.Li
      * {@code recreate()}，而配置加载可能在这个重建窗口里才返回。此前
      * {@link #clearCategoryContent()} 无条件 {@code commit()}，于是这条延迟回调在
      * 已保存状态上抛 {@code IllegalStateException: Can not perform this action after
-     * onSaveInstanceState} 并崩溃（见 docs/CRASH-FRAGMENT-STATE-20261022.md）。
+     * onSaveInstanceState} 并崩溃（见 docs/archive/2026/CRASH-FRAGMENT-STATE-20261022.md）。
      *
      * <p>判定条件与文件内既有的 4 处守卫（{@code switchType}、
      * {@code focusCategoryButton}、{@code showCategoryContent}、

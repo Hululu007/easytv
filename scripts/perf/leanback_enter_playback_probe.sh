@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # C111 电视版(leanback)「首页卡片 -> 播放页」进场窗口帧级探针。
-# 与 docs/C111-leanback-playback-loading-jank.md 的基线口径一致：
+# 与 docs/archive/2026/C111-leanback-playback-loading-jank.md 的基线口径一致：
 #   窗口 = tap_wall -> playback_ready(logcat onTimeChanged ... canSave=true)
 #   帧源 = dumpsys gfxinfo framestats 逐帧（starve = vsync-intendedVsync, trav = drawStart-performTraversalsStart）
 # 与 scripts/perf/loading_jank_probe.sh 的区别：那个只解析 gfxinfo 汇总段，

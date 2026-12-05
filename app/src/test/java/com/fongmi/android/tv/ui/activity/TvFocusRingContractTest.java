@@ -389,7 +389,7 @@ public class TvFocusRingContractTest {
         java.util.Set<String> exempt = java.util.Set.of(
                 "shape_audio_action_icon_focused.xml");
         // 已知未收敛的 main 源集文件（2026-10-13 审计发现，见
-        // docs/TV-FOCUS-RING-MAIN-SOURCE-20261013.md）。它们仍是 3dp 字面量 + 与注释公式
+        // docs/archive/2026/TV-FOCUS-RING-MAIN-SOURCE-20261013.md）。它们仍是 3dp 字面量 + 与注释公式
         // 不符的圆角，但**改宽度必须重做像素级月牙复核**（TvAppSurfaceFocusRingDeviceTest 的
         // Robolectric 栅格化扫描），属独立批次。这里显式列出而不是静默跳过：
         // 一旦有人修好其中任一文件，下面的断言会失败并提醒把它从名单里删掉。

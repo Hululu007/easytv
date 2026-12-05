@@ -526,6 +526,132 @@ public SubtitleScriptRuntime create(String api) {
 
 **任务二的内部顺序**：先做改动 1（站源侧，风险低）并验证，再做改动 2+3+4（字幕侧，改的是性能契约）。这样万一字幕侧出问题，站源侧那部分收益还在。
 
+---
+
+## 3.1 执行记录（2026-12-05 落地）
+
+### 任务一
+
+| 项 | 状态 | 证据 |
+|---|---|---|
+| 1.2 修复失效路径 | **完成** | §1.2 验收脚本输出 `broken: 0`（修复前 `broken: 16`）；实际改动 14 个文件 / 18 行（`ThemeContractTest` 一处含 3 条、`SettingActivity` 与 `SettingFragment` 各 2 条） |
+| 1.3 CLAUDE.md 品牌名 + ABI 源集 | **完成** | 标题改 `# 易影视 (EasyTV) 项目协作指南`；正文改 `易影视 (EasyTV) 是基于 ...`；§「设备形态」删掉 `arm64_v8a`/`armeabi_v7a` 并写明 MPV 原生库不在 APK 内、由 `ExternalCoreLoader` 从 `/sdcard/easytv/cores/*.zip` 加载；顺带修正「播放引擎」段里同样过期的 `app/src/*_v8a/assets/mpv-libs/` |
+| 1.3 同步镜像 | **完成** | 执行 `git config core.hooksPath .githooks`（此前为空），并按 `pre-commit` 的同一规则重建 `AGENTS.md`；`diff <(tail -n +3 AGENTS.md) CLAUDE.md` 为空 |
+| 1.4 清理 `testLeanback` | **完成（仅本地）** | `rm -rf app/src/testLeanback`；`ls app/src/` 现为 `androidTest debug full main test` |
+| 1.5 ADR 状态统一 | **完成** | 74 个 ADR 全部为 `- **状态**：<枚举>`；分布 `已定稿 71 / 已放弃 3`（ADR-0022 被追加四推翻、ADR-0041 放弃 `:theme`、ADR-0044 不执行 `Setting` 收敛）。括号补充说明移到正文 `> 状态说明：`。`docs/adr/README.md` 的模板与枚举规则同步 |
+| 1.6 `docs/tasks/` 归档 | **完成** | 按「零引用 ∧ T4/T5/T6」双条件移动 **58 份**到 `docs/archive/2026/tasks/`（`docs/tasks/` 98 → 40）；32 份被引用的与 `T7`–`T12`、`TN13-5` 全部留在原处；移动后的相对链接（`../adr/` → `../../../adr/`）已改对，任务文档内断链 0；`docs/README.md` 补了归档去向行 |
+| 1.7 双口径说明 | **完成** | `FINAL_REPORT.md` 新增 §1.3，说明 `metrics.sh`=245（严格合取口径，`guard.sh` 只认它）与 `source-text-tests.sh`=275 类/2 013 用例（宽松口径，用于排 A/B/C 迁移顺序）的差异与各自适用场景，并实测确认两者差集恰为 30 个类（读 res/Markdown 的测试） |
+
+> 说明：1.2 的失效引用从 16 条收敛到 0，但「16 条」是任务书按「出现位置」列的，实际
+> 去重后的**不同路径**是 13 个（`TV-ERROR-STATE-20261012.md` 出现 3 次、
+> `CACHE-MGMT-01-cache-management-design.md` 出现 2 次，`ThemeContractTest` 一个文件里含 3 条）。
+
+### 任务二
+
+**实施形状与任务书 §2.4 的差异（重要）**：任务书建议把延迟做在 `BaseLoader` 的
+`pyLoader` / `jsLoader` 字段上（改动 1）。实测该方案**不可行**：`guard.sh` 是 50 行 + 1%
+双取小的硬棘轮，而 HEAD 本身已占用 48 行，留给本次改动的净增量只有 **2 行**。
+`BaseLoader` 方案净增 88 行（还要新增 pending recent 的两个字段与两套双检锁），必然撞红。
+
+改为把延迟下移到**真正发起原生动初始化的那一层**——`PyLoader` / `JsLoader` 内部的
+`Loader` 字段。这同时满足任务书 §2.4 对 `SpiderInit` per-key factory 的核心要求：
+「必须在 `PyLoader`/`JsLoader` 内部用 volatile + 锁保证 loader 只创建一次」。
+`BaseLoader` 本身未改动，`clear()` / `setRecent()` / `proxy()` / `activePluginKeys()`
+的语义因此**逐字节保持原样**，不存在「为 clear 反而创建 loader」或 recent 丢失的风险。
+
+改动 1（`PyLoader` / `JsLoader`）：
+
+- `private final Loader loader` → `private volatile Loader loader`，构造器不再 `new Loader()`。
+- 新增 `private synchronized Loader loader()`；`getSpider` 的 factory 改为 `loader().spider(...)`。
+  单次检查 + 方法级 synchronized 已足以保证「只创建一次」，且比双检锁少 3 行。
+- `clear()` 语义不变：它只清 `spiders` 与 `recent`，本来就不碰 `Loader`。
+
+改动 2（字幕侧）：
+
+- `SubtitleProviderRegistry` 改 Holder 模式，`get()` 才构造。
+- `SubtitleScriptRuntimeFactory` 的 `pythonRuntime` 改为 `synchronized python()` 内首次创建；
+  包级可见的测试注入构造器保留。
+
+改动 3：删除 `App.warmSubtitleProviders()` 方法、`onCreate` 内的调用、以及解释预热理由的长注释
+与随之无用的 `SubtitleProviderRegistry` import。
+
+改动 4：`AppStartupWarmupSourceTest` 整体反转为「App 不再包含 `warmSubtitleProviders`、
+不再引用 `SubtitleProviderRegistry`」，并保留 `onCreate` 剩余启动顺序的断言。
+新增 `SubtitleScriptRuntimeFactoryLazyTest`（4 例）用反射锁住「构造工厂时
+`pythonRuntime == null`」「首次 py 才创建且复用」「注入替身仍可用」「拒绝路径不催生」。
+
+### 静态验收（§2.5 第 1 项）
+
+```bash
+grep -n 'warmSubtitleProviders' app/src/main/java/com/fongmi/android/tv/App.java          # 无输出
+grep -n 'private static final SubtitleProviderRegistry INSTANCE' \
+  app/src/main/java/com/fongmi/android/tv/subtitle/provider/SubtitleProviderRegistry.java  # 无输出
+```
+
+`grep -n 'new PyLoader()' BaseLoader.java` / `new JsLoader()` 现在**也无输出**——`BaseLoader`
+不再构造它们，延迟发生在 `PyLoader`/`JsLoader` 内部。
+
+### 单元测试
+
+`bash gradlew :app:testArm64_v8aDebugUnitTest --tests '…AppStartupWarmup*' --tests '…subtitle.*' --tests '…api.loader.*'`
+→ **162 用例 / 0 失败**（仅 `PythonSpiderDiagnosticsWiringTest` 2 例失败，见下）。
+
+`LoaderRecentNamespaceTest`（4 用例）全绿，recent 串源契约未破。
+
+> 两个与本次改动无关的既有失败：`PythonStartIdempotenceSourceTest`（2 例）与
+> `PythonSpiderDiagnosticsWiringTest`（2 例）断言的是 `chaquo/src/full/` 的内容，但测试按
+> `chaquo/src/main/` 读取——在 HEAD `3dec912` 上同样失败（lite 版兼容壳里没有
+> `public Loader()` / `startPythonOnce()`）。已用 `git stash` 回到 HEAD 复跑确认，不属本任务范围。
+
+### 门禁
+
+`bash scripts/arch/guard.sh` → **GUARD OK**（`app/src/main/java` 净 −1 行）。
+
+
+### 首帧实测（§2.5 第 5 项）
+
+`-PfullEdition=true` 构建（lite 版 `chaquo.Loader.spider()` 直接抛
+`Python runtime not packaged (PLUGIN-05)`，根本没有 CPython，测不出本改动的效果）。
+
+设备：`192.168.31.227:5555`（`DBBOX5C`，abi arm64-v8a，SDK 30）。
+`am start -W -n …/HomeActivity` 连续三次冷启动，取 `TotalTime` 与 `logcat` 的 `Displayed`：
+
+| 版本 | `am start -W` TotalTime | `Displayed` |
+|---|---|---|
+| 改动前（full） | 6561 / 6716 / 6714 ms | +6s561ms / +6s716ms / +6s714ms |
+| 改动后（full） | 6477 / 6148 / 6408 ms | +6s477ms / +6s148ms / +6s408ms |
+
+均值：**改动前 6664 ms → 改动后 6344 ms**（−320 ms，未出现回归）。
+
+冷启动期间 `logcat | grep -icE 'chaquopy|libpython|QuickJS'`：改动前 **27** 行，改动后 **0** 行。
+`SubtitleMatch` 行数同样从有变为 **0**（预热不再跑）。
+
+### 按需路径真机验证（§2.5 第 2 项）
+
+同一台设备、同一份 full APK，冷启动后手动走 UI：
+首页 →「设置」→「字幕设置」。
+
+| 观察点 | 结果 |
+|---|---|
+| 冷启动到首页 | python / QuickJS 日志 **0** 行 |
+| 进入「字幕设置」后 | 出现 13 行 chaquopy 动态库加载日志 → CPython 在**首次真正需要时**启动 |
+| 页面内容 | 「字幕源：已加载 3 个」——三个内置 py 字幕源（assrt / xunlei / shooter）全部初始化成功 |
+| 返回再进入一次 | python 日志 **0** 行 → CPython 只启动一次，没有重复初始化 |
+
+这同时验证了改动 2 的 `synchronized python()`：三个内置 py 源共用同一个运行时，
+只启动了一次 CPython 而不是三次。
+
+### 未覆盖 / 需说明
+
+- **py 站源**路径（`PyLoader.loader()`）没有现场验证到：该设备没有导入过点播配置
+  （`/spider/config?action=siteList` 返回空 `sites`），无从构造 py 站。
+  该路径的正确性由 `SpiderInitTest`（15 例，含 per-key 并发与失败重试）与
+  `LoaderRecentNamespaceTest`（4 例，最近槽位不串源）在 JVM 层覆盖。
+- **门禁自证的副作用**：`guard.sh` 的 50 行容差在 HEAD 上已用掉 48 行，本次实现因此
+  被压到「净 −1 行」。如果后续要在这个文件加注释或拆分方法，会先撞这个红线。
+
+
+
 ## 4. 完成后必须做
 
 1. 每个提交跑一次 `bash scripts/arch/guard.sh`

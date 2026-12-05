@@ -15,7 +15,7 @@ import com.google.gson.annotations.SerializedName;
  * 来源（路径或 URL）是跨会话稳定的，而且三个内核都能直接消费——恢复时走
  * {@code PlaySpec.setSub()}，和用户手动加载完全同一条链路。
  *
- * <p>字段命名与 {@code docs/unified-media-identity-cross-site-resume.md} 里设计的
+ * <p>字段命名与 {@code docs/archive/2026/unified-media-identity-cross-site-resume.md} 里设计的
  * {@code SubtitleSnapshot} 对齐，将来落地跨站旁路表时可以平移。
  */
 public final class SubtitleSource {

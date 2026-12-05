@@ -15,7 +15,7 @@ import java.util.Set;
  * <p>形状照 {@code web/WebThemeCapabilityRegistry}：那个类已证明「集中白名单 + 生成式兼容矩阵」
  * 在本项目可维护，且有漂移测试兜底。插件侧沿用同一形状，避免出现第三套权限模型。
  *
- * <p><b>为什么权限是硬门禁而不是软检查。</b>{@code docs/universal-webhome-theme-design.md:142}
+ * <p><b>为什么权限是硬门禁而不是软检查。</b>{@code docs/archive/2026/universal-webhome-theme-design.md:142}
  * 已明文约束「不在第一阶段开放任意插件代码或无边界的 net.request」。D2 又裁定
  * `net.request` 不做域名白名单——于是权限声明与审计日志一起构成唯一的准入边界，
  * 两者都不可裁剪。任何未在清单 {@code permissions[]} 登记的能力调用一律拒绝，

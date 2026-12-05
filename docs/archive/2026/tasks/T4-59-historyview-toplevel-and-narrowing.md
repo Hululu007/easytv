@@ -165,6 +165,6 @@ getSourceBindingKey / getTmdbSeasonNumber / getTmdbEpisodeNumber / getUpdateTime
 按用户给定的连跑队列，**下一批是 T5-A-2 债清**：先修机制——
 `SourceTextAssertionGroup` 增加「预期失败清单」断言（条数一变就红），
 再把 `episode`/`focus` 从 `known_failures` 移除，让它们变成真红，
-然后按 `docs/tasks/T5-A-2-stale-assertions.md` 的规程逐条重定向。
+然后按 `docs/tasks/T5-A2-stale-assertions.md` 的规程逐条重定向。
 
 `bean_history_files` 的 42 已在 ADR-0015 记录为本路线的事实终点，不再追 25。

@@ -11395,7 +11395,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
      * <p>
      * 无论是否处于内联播放，本页都必须就地生效而不是跳转追更页：跳页既会打断播放，
      * 也会把「取消」这种一步操作变成两步，与播放页（mobile/leanback `VideoActivity`）的
-     * 就地开关语义保持一致（见 `docs/FOLLOW-1-following-updates-design.md` 8.3.1）。
+     * 就地开关语义保持一致（见 `docs/archive/2026/FOLLOW-1-following-updates-design.md` 8.3.1）。
      */
     private void cancelFollowing(String identityKey) {
         FollowingScheduler.cancelNext(this, identityKey);

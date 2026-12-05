@@ -11,6 +11,7 @@
 | `docs/refactoring/archive/` | 已被取代的治理计划 | **只读**，禁止追加 |
 | `docs/adr/` | 架构决策记录，`ADR-NNNN-<slug>.md` | **只增不改**，被取代时新 ADR 标注 `Supersedes:` |
 | `docs/tasks/` | 任务过程文档，`<TASK-ID>-<slug>.md`。**一个任务只允许一份** | 持续追加 |
+| `docs/archive/2026/tasks/` | 已完成批次（`T4-*` / `T5-*` / `T6-*`）且**零外部引用**的任务文档（2026-12-05 归入 58 份） | **只读**，禁止追加；仍有引用的任务文档留在 `docs/tasks/` |
 | `docs/archive/2026/` | 2026 年的过程流水账（原根目录散落文档 + 历史设计/评审记录） | **只读** |
 | `docs/superpowers/` | 历史 plan/spec 归档（在本仓约定之前产生） | 只读 |
 

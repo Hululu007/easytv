@@ -1,6 +1,6 @@
 # ADR-0016：`flavor.dup_files` 不能靠「删双份」归零，只能靠删 `mode` 维度
 
-- **状态**：已决定
+- **状态**：已定稿
 - **日期**：2026-11-28
 - **批次**：T6-4.6-b（资源入 main + 双份 Java 收敛）
 - **相关**：`T6-4.5-test-sourceset-merge-findings`、`T6-4.6-b2-java-convergence`

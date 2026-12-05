@@ -78,6 +78,35 @@
 `ForwardingShellManifestSmokeTest`（3 个转发壳冒烟用例，删清单条目即变红）
 现在都是**正常计入生产/测试统计**的代码，不再需要任何豁免。
 
+### 1.3 `source_text_locks` 有两个并存的口径数字
+
+同一个指标在仓库里有两个数字，**两个都是对的，只是口径不同**。读表时不要把它们当成矛盾：
+
+| 脚本 | 值（2026-12-04 封版） | 口径 |
+|---|---:|---|
+| `scripts/arch/metrics.sh`（`source_text_locks`） | **245** | **guard 门禁用的严格口径**：「只是读了个文件」`AND`「读的目标确实是 Java 源码」的合取判定（ADR-0038 / ADR-0075），按**类**计数。`guard.sh` 只消费这个值 |
+| `scripts/arch/source-text-tests.sh`（`classes`） | **275 类 / 2,013 用例** | **更宽的迁移面口径**：只要类里出现读源码文本的信号就纳入，并按 A/B/C 三档分类（A 可迁行为 / B 应变契约 / C 无法迁移），用于规划「哪些锁该先迁」 |
+
+差异来源有两处，都是刻意的：
+
+1. **判定式不同**。`metrics.sh` 用的是合取判定「**有读文件调用 ∧ 读的目标是 Java 源码**」
+   （ADR-0038 引入、ADR-0075 收紧），两个条件同时成立才算一个锁类；`source-text-tests.sh`
+   只看第一个条件——**类里只要出现一次读文件内容的调用就纳入**（`SOURCE_TEXT_RX` 在
+   `_archlib.py` 里就是 `SOURCE_TEXT_READ_CALL_RX` 的别名）。后者宽了 `275 − 245 = 30` 个类，
+   这 30 个多数读的是 res/Markdown/输出文件，不是 Java 源码。
+2. **计数单位不同**。`metrics.sh` 只报**类**数（`245`）；`source-text-tests.sh` 报的是
+   **类 + 用例 + 行**三元组（`275 / 2,013 / 57,352`），且每条带 A/B/C 分级。
+
+**各自适用场景**：门禁判红/判绿、债务上限、ADR 里的「下限」一律只认 `metrics.sh` 的 `245`
+（`debt-baseline.json` 的 `source_text_locks_max` 就是这个值）；讨论「下一批先迁哪些类」
+时才用 `source-text-tests.sh` 的 `275` 与 A/B/C 分级。两个脚本都读 `scripts/arch/_archlib.py`
+的正则，但**不要**用 `source-text-tests.sh` 的 `classes` 去对比 `metrics.sh` 的历史值——
+那是跨口径比较。
+
+> 记录背景：`FINAL_REPORT.md:34` 与「指标下限表」（`docs/adr/README.md`）引用的 `245`
+> 是 `metrics.sh` 口径，正确。此前两份脚本的差异没有任何文档说明，容易被误读成
+> 「指标不一致」或「其中一个脚本坏了」。
+
 ---
 
 ## 2. 被证伪的假设清单

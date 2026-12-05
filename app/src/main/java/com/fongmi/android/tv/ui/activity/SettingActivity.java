@@ -126,7 +126,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener<Conf
         mBinding.cache.setOnClickListener(this::onCacheClear);
         // The plain click restores the pre-split one-key clear; the panel moved to the long press.
         // The row stays single-line by user request, so §15.2's "not long-press only" intent is a
-        // recorded deviation rather than a printed hint (docs/CACHE-MGMT-01-cache-management-design.md).
+        // recorded deviation rather than a printed hint (docs/archive/2026/CACHE-MGMT-01-cache-management-design.md).
         mBinding.cache.setOnLongClickListener(this::onCacheManage);
         mBinding.backup.setOnClickListener(this::onBackup);
         mBinding.enhance.setOnClickListener(this::onEnhance);
@@ -342,7 +342,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener<Conf
      * <p>With the plain click now clearing everything this is the panel's only entry. The row stays
      * single-line by user request, so the gesture is not printed under the title and the panel is
      * reached by the long press alone (deviation recorded in
-     * docs/CACHE-MGMT-01-cache-management-design.md). With cache management switched off there is
+     * docs/archive/2026/CACHE-MGMT-01-cache-management-design.md). With cache management switched off there is
      * no panel to open, so the long press keeps the legacy behaviour and repeats the plain clear.</p>
      */
     private boolean onCacheManage(View view) {

@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * 锁定 TMDB 详情页的 W1 契约（`docs/C16-tmdb-source-detail-contract.md` §6.3）：
+ * 锁定 TMDB 详情页的 W1 契约（`docs/archive/2026/C16-tmdb-source-detail-contract.md` §6.3）：
  * identity 已知时 TMDB 详情在站点详情之前并行预热；预热结果只在需要 TMDB 详情的路径被消费，
  * 源 payload 路径丢弃；页面销毁/重载/换源时取消单槽。
  */

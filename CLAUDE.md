@@ -1,4 +1,4 @@
-# WebHTV 项目协作指南
+# 易影视 (EasyTV) 项目协作指南
 
 > 本文件对 Claude Code 等 AI 编程助手和人类贡献者同时生效，也是其他 Agent（如 Codex）读取的 `AGENTS.md` 的唯一来源：**只编辑本文件**。`AGENTS.md` 由 Git `pre-commit` 钩子在每次提交时自动从本文件镜像生成，直接改 `AGENTS.md` 的内容会在下一次提交时被覆盖。镜像脚本是 `.githooks/pre-commit`；因为 Git 不会把 `.git/hooks` 目录提交进仓库，新 clone 后需要手动执行一次：
 >
@@ -8,7 +8,7 @@
 
 ## 项目简介
 
-WebHomeTV（WebHTV）是基于 [FongMi/TV](https://github.com/FongMi/TV) 和 CatVod 爬虫生态二次开发的 Android 影音应用（**applicationId `com.hjdhnx.android.easytv`**，见 `app/build.gradle`；Java 包 `com.fongmi.android.tv`）。保留了原有点播、直播、Spider 爬虫、解析、投屏、本地 HTTP 服务等能力，重点增强了 WebHome 自定义首页、App Native SDK、局域网管理页、远程托管、观影记录同步和 TMDB/Nostr 推荐首页。完整的中文功能说明见 `README.md`。
+易影视 (EasyTV) 是基于 [FongMi/TV](https://github.com/FongMi/TV) 和 CatVod 爬虫生态二次开发的 Android 影音应用（**applicationId `com.hjdhnx.android.easytv`**，见 `app/build.gradle`；Java 包 `com.fongmi.android.tv`）。保留了原有点播、直播、Spider 爬虫、解析、投屏、本地 HTTP 服务等能力，重点增强了 WebHome 自定义首页、App Native SDK、局域网管理页、远程托管、观影记录同步和 TMDB/Nostr 推荐首页。完整的中文功能说明见 `README.md`。
 
 ## 构建
 
@@ -67,7 +67,7 @@ Robolectric（`testImplementation 'org.robolectric:robolectric:4.16'`）支撑�
 
 ### 播放引擎
 
-`app/src/main/java/com/fongmi/android/tv/player/` 下共存三套按站点/设备选择的播放后端：Media3/Exo（`PlayerManager`，依赖 `third_party/maven` 内本地构建的 FongMi fork 版 Media3）、MPV（`is.xyz.mpv.MPVLib` JNI，原生库在 `app/src/*_v8a/assets/mpv-libs/`）、IJKPlayer（`player/engine/Ijk*`、`player/ijk/`，预编译 `.so` 在 `app/src/main/jniLibs/`）。另一个同名相近的 `playback/` 包是播放记录/进度/Webhook/远程同步的领域模型（`PlaybackRecord`、`PlaybackRemoteSyncer`、`PlaybackWebhookSender` 等），不是播放引擎本身。原生播放库只能通过上述锁定脚本重建，绝不能手改已提交的 `.so`/assets。
+`app/src/main/java/com/fongmi/android/tv/player/` 下共存三套按站点/设备选择的播放后端：Media3/Exo（`PlayerManager`，依赖 `third_party/maven` 内本地构建的 FongMi fork 版 Media3）、MPV（`is.xyz.mpv.MPVLib` JNI，原生库是外置内核包，不在 APK 内）、IJKPlayer（`player/engine/Ijk*`、`player/ijk/`，预编译 `.so` 在 `app/src/main/jniLibs/`）。另一个同名相近的 `playback/` 包是播放记录/进度/Webhook/远程同步的领域模型（`PlaybackRecord`、`PlaybackRemoteSyncer`、`PlaybackWebhookSender` 等），不是播放引擎本身。原生播放库只能通过上述锁定脚本重建，绝不能手改已提交的 `.so`/assets。
 
 ### `app/src/main/java/com/fongmi/android/tv/` 下其他关键包
 
@@ -79,7 +79,7 @@ Robolectric（`testImplementation 'org.robolectric:robolectric:4.16'`）支撑�
 
 ### 设备形态（运行期，不是 flavor）
 
-单包化之后**没有 `leanback` / `mobile` 源集**，`app/src/` 下只有 `main`、`test`、`androidTest`、`debug`、`full`、`arm64_v8a`、`armeabi_v7a`（后两个放 ABI 专属 MPV assets）。
+单包化之后**没有 `leanback` / `mobile` 源集**，`app/src/` 下只有 `main`、`test`、`androidTest`、`debug`、`full`。MPV 原生库**不在 APK 内**，改为外置内核包，由 `ExternalCoreLoader` 从 `/sdcard/easytv/cores/*.zip` 加载（见 `is/xyz/mpv/MPVLib.java` 的 `ensureLoaded`）。
 
 设备差异用两种方式表达：
 

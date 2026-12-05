@@ -8,7 +8,7 @@ usage() {
 }
 
 strict=0
-assessment="docs/upstream-player-dependency-merge-assessment-2026-08-20.md"
+assessment="docs/archive/2026/upstream-player-dependency-merge-assessment-2026-08-20.md"
 required_commits=""
 
 while (($# > 0)); do

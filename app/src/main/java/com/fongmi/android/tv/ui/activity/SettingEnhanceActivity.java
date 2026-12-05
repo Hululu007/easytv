@@ -232,7 +232,7 @@ public class SettingEnhanceActivity extends BaseActivity {
      *
      * <p>如实记录：该取值在行色带最亮处是 4.05:1，**略低于正文门槛 4.5:1**。这是底材
      * （中亮度壁纸）决定的取舍，理由与替代方案见 {@code values/webhtv_tokens.xml} 的同名条目
-     * 与 docs/TV-ERROR-STATE-20261012.md §7。
+     * 与 docs/archive/2026/TV-ERROR-STATE-20261012.md §7。
      */
     private void setError(TextView view) {
         if (view == null) return;

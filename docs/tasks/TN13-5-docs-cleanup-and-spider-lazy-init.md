@@ -266,8 +266,15 @@ App.warmSubtitleProviders()                    → App.java:344（onCreate 里�
 ### 这就是用户感知的全部来源
 
 用户看到"一堆 py 源被加载"，实际是：
-1. `warmSubtitleProviders()` 启动 CPython + **真实 init 3 个内置 py 字幕源**（这一步最重，设备实测约 0.9s）
+
+1. **`warmSubtitleProviders()` 启动 CPython + 真实 init 3 个内置 py 字幕源**（这一步最重，设备实测约 0.9s，且发生在 App 启动）
 2. 配置加载时 `BaseLoader` 构造又空拉一次 `PyLoader` / `JsLoader`
+3. **（很可能是用户真正看到的场景）全站搜索的并发放大**：
+   `SiteViewModel.searchContent()`（`:281-284`）会 `for (Site site : tasks) executor.submit(SearchTask.create(...))`，
+   在 `Setting.getSearchThread()` 个线程上**并发**跑所有可搜索站点，每个 py 站首次命中就同步 import 脚本 + 下载依赖 + `init(ext)`。
+   于是用户第一次全站搜索时，会看到 N 个 py 站在短时间内接连"被加载"——**这是首次使用的并发放大，不是预热**。
+
+> 第 3 点如果才是用户真正抱怨的，那么本任务（1+2）能改善**启动开销**，但**不会消除全站搜索时的并发初始化**——那是"首次使用"的固有成本。执行者应在完成后向用户说明这个区分，避免用户以为搜索时的现象也会消失。
 
 ## 2.3 目标（方案 B：完全按需）
 
@@ -306,16 +313,57 @@ private PyLoader py() {
 
 所有 `pyLoader.xxx()` / `jsLoader.xxx()` 调用点改成 `py().xxx()` / `js().xxx()`。
 
-**必须处理的四个细节**：
+**必须处理的细节（每一项都经实测核对，漏一个就会引入 bug）**：
 
-| 位置 | 处理 |
-|---|---|
-| `clear()` / `clear(String)` | 未创建时**跳过**，不要为了 clear 而创建 |
-| `setRecent(...)` | 未创建时**只记下来**，不要创建实例；下次创建时把 recent 传进去 |
-| `proxy(...)` 的 `?do=py` / `?do=js` 分支 | 这是"真正使用"，可以创建 |
-| `activePluginKeys()` 等只读方法 | 确认未创建时返回空集合是正确语义 |
+| 位置 | 现状 | 处理 |
+|---|---|---|
+| `clear()` / `clear(String)` | `BaseLoader.java:85-92` 直接引用 `pyLoader::clear` / `jsLoader::clear` | 未创建时**跳过**，绝不能为了 clear 而创建 |
+| `setRecent(...)` | `BaseLoader.java:169-175` | 未创建时**只把 recent 存到字段**，不要创建；创建时传入 |
+| `proxy(...)` 的 `?do=py`/`?do=js` | `BaseLoader.java:176-186` | 只查已缓存实例、**不触发创建**；改后语义必须保持 |
+| `activePluginKeys()` | `BaseLoader.java:213-219` 调 `pyLoader.activeKeys()` | 未创建时返回**空集合** |
+| `SpiderInit` 的 factory | `SpiderInit.java:18-44`，factory **每 key 调一次** | 运行时必须额外做 once-per-loader 的双检锁，否则**每个站点都会 `new Loader()`** |
+
+> ⚠️ **`SpiderInit` 那条是隐蔽坑**：`computeIfAbsent` 的映射函数按 `key` 调用，所以如果只在 `PyLoader.loader` 字段上做 delay，`new Loader()` 会在**每个站点首次使用时各执行一次**。Python 侧 `startPythonOnce()` 是幂等的，但每次都会重跑 `getModule("webhtv_logging").callAttr("install")` 和 `getModule("app")`；QuickJS 侧 `QuickJSLoader.init()` 是否幂等**尚未验证**。必须在 `PyLoader`/`JsLoader` 内部用 `volatile` + 双检锁保证 **loader 只创建一次**，而不是每个 key 一次。
 
 > ⚠️ **`recent` 是硬契约**：`BaseLoader.setRecent()` 的注释说明 js/py 的 `?do=js` / `?do=py` 子路由靠 `recent` 与槽位键同形来定位，若丢 recent 会**串源**。延迟创建时必须保证 recent 不丢。
+
+### 现成可抄的参照实现
+
+项目里已经有"懒加载 + 幂等 native 引擎"的成熟写法，直接对齐即可：
+
+`app/src/main/java/com/fongmi/android/tv/plugin/QuickJsPluginRuntime.java:99-118` 的 `ensureNativeLoaded()` —— 它的注释还专门点名了「`quickjs.crawler.Loader` 把 `QuickJSLoader.init()` 放在构造函数里」这个问题。
+
+### 附带收益：修掉一处**主线程启动 CPython** 的隐患
+
+`VodConfig.startNewLoad()`（`VodConfig.java:122-126`）的实现是：
+
+```java
+private void startNewLoad(Config config, Callback callback, String reason) {
+    abandonFailover();
+    clear(reason).config(config);   // ★ clear() 同步执行，在这里构造 BaseLoader
+    super.load(callback);
+}
+```
+
+`clear(reason)` 在**调用方线程**同步跑，而 `VodConfig.load(...)` / `selectConfig(...)` 有不少调用方直接在 UI 线程（`RemoteConfigOps.java:61,223`、切源/设置页/站点弹窗、`HomeActivityTv` 的 `onDestroy` 等）。
+
+后果：**full 版在切源/重载/退出时，可能在主线程上同步执行 `Python.start()` + `import app`（约 0.9s）**。这是当前就已存在的隐患，不是本任务引入的。
+
+改动 1 落地后，`clear()` 不再构造 `PyLoader`，这条主线程阻塞路径会**顺带消失**。执行者应在提交信息里记录这个附带收益。
+
+### 另一条 eager 路径（**本任务不改，但必须知道**）
+
+```java
+// VodConfig.java:600-611  initSite()
+String spider = Json.safeString(object, "spider");
+BaseLoader.get().parseJar(spider, true);   // ★ 配置解析时同步下载 JAR + DexClassLoader
+```
+
+这是配置顶层 `spider` 字段的 JAR，**不是**每站点的 jar。它会在配置解析阶段同步下载并加载 Dex，属于「配置加载就产生引擎工作」的另一处。
+
+- **本任务不改它**：它只影响顶层 jar，不是每站，且改动会牵动 CSP 加载时序
+- 但如果用户后续还想进一步压缩"配置加载的开销"，这是下一个目标
+- 记在这里是为了避免执行者误以为改完 1+2+3 就完全没有 eager 工作了
 
 ### 改动 2：字幕侧确保注册表只在首次查询时构建
 
@@ -416,6 +464,8 @@ public SubtitleScriptRuntime create(String api) {
    - 冷启动到首页，`logcat | grep -iE 'chaquopy|libpython|QuickJS'` **无输出**
    - 点开一个 py 站源 → CPython 正常启动、站源可用
    - 打开一个字幕查询 → py 字幕源（assrt/xunlei/shooter）正常返回
+   - **`new Loader()` 只执行一次**：连续打开 3 个不同的 py 站，日志里 `webhtv_logging.install` 只出现一次（验证 `SpiderInit` 的 per-key factory 没有导致重复创建）
+   - **主线程不被阻塞**：切源/重载配置时主线程无 `libpython` 栈；`adb shell dumpsys gfxinfo` 的掉帧数不劣于改动前
 
 3. **测试**
    ```bash
@@ -430,14 +480,19 @@ public SubtitleScriptRuntime create(String api) {
 
 5. **首帧不回归**：用 `adb logcat -v time | grep Displayed` 对比改动前后的 `Displayed ... +Xms`。**这是方案 B 唯一的风险点，必须给数据。**
 
+6. **全站搜索仍可用**：改动后跑一次全站搜索，确认 py 站仍能返回结果（这是并发懒初始化最容易被改坏的场景）
+
 ## 2.6 风险与必须记录的取舍
 
 | 风险 | 说明 | 缓解 |
 |---|---|---|
 | **首帧回归（最高）** | 预热是为了避免 0.9s 压在播放页首帧。删掉后这 0.9s 会出现在**首次**打开字幕/播放页时 | 必须实测 `Displayed` 时间并贴出数据；若回归明显，向用户报告再定 |
+| **loader 重复创建** | `SpiderInit` 的 factory 每 key 调一次，若只在 `BaseLoader` 字段上做 delay，每个站点都会 `new Loader()` | `PyLoader`/`JsLoader` 内部必须 once-per-loader 双检锁；用「3 个 py 站只 install 一次」验证 |
+| **主线程阻塞** | 现状 `VodConfig.clear()` 在调用方线程构造 `BaseLoader`，切源可能主线程起 CPython | 改动 1 顺带修掉；验收第 2 项要验证 |
 | **串源** | recent 在延迟创建时丢失 | `LoaderRecentNamespaceTest` 必须全绿 |
 | 备份恢复崩溃 | `BaseLoader` 静态初始化异常是历史事故（`NoClassDefFoundError`） | 保留 `startPythonOnce()` 双检锁 |
 | 首次使用变慢 | 用户首次进播放页会多等约 0.9s | 这是方案 B 的已知代价，**用户已明确接受** |
+| **全站搜索的并发初始化仍在** | 首次全站搜索会在 N 线程上并发 import 所有 py 站，这是"首次使用"成本，本任务不消除 | 完成后**必须向用户说明**这个区分，避免误以为搜索时的现象也会消失 |
 | lite 版 | `chaquo/src/main/Loader` 是空壳无构造函数，本就无 CPython 开销 | lite 只需保证 `spider()` 抛异常的降级路径不变 |
 
 ### 必须在提交信息里写明的三件事

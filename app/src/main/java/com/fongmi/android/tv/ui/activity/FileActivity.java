@@ -35,7 +35,7 @@ import java.util.List;
  * （TV 是 {@link VerticalGridView}、触屏是 {@code RecyclerView}）、适配器
  * （{@link FileAdapterPhone} 额外做分页窗口更新与「阅读模式」）与返回语义。
  *
- * <p>Activity 是 Manifest 组件，两侧清单都声明同一个 {@code .ui.activity.FileActivity}，
+ * <p>Activity 是 Manifest 组件，单份 main 清单只声明一次 {@code .ui.activity.FileActivity}，
  * 所以形态差异只能落在运行期的 {@link #isTv()} 分支里。
  */
 public class FileActivity extends BaseActivity implements FileAdapterTv.OnClickListener, FileAdapterPhone.OnClickListener {

@@ -96,7 +96,7 @@ public final class ThemeDialogLayout {
         }
     }
 
-    /** Screen edge gutter in dp for the running flavour. */
+    /** 当前设备形态下的屏幕边缘留白（dp）。 */
     public static int marginDp(boolean leanback) {
         return leanback ? LEANBACK_MARGIN_DP : MOBILE_MARGIN_DP;
     }

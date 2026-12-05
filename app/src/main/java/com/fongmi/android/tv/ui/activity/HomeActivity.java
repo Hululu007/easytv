@@ -18,8 +18,8 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
  * <p>所以两套实现原样保留、各自改名迁入 {@code main}（{@link HomeActivityTv} /
  * {@link HomeActivityPhone}），本类只做一件事：把启动 Intent 转发给当前设备形态对应的实现。
  *
- * <p><b>为什么不能直接继承其中一侧。</b>{@code HomeActivity} 是 Manifest 组件（两个清单都声明
- * {@code .ui.activity.HomeActivity}，也被 {@code activity-alias} 的 {@code targetActivity} 指向），
+ * <p><b>为什么不能直接继承其中一侧。</b>{@code HomeActivity} 是 Manifest 组件（main 清单
+ * 声明 {@code .ui.activity.HomeActivity}，也被 {@code activity-alias} 的 {@code targetActivity} 指向），
  * 类名和 FQN 都不能变，所以它必须存在于 {@code main} 且是具体类。
  *
  * <p><b>为什么继承 {@code AppCompatActivity} 而不是 {@code BaseActivity}。</b>本类不渲染任何界面：

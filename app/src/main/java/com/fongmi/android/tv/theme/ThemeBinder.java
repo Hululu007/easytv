@@ -732,11 +732,13 @@ public final class ThemeBinder {
      * <p>这条判据单独使用会**恒真**（所有相关主题都把 {@code tvFocusRing} 绑到该资源），
      * 所以只能作为白名单的必要条件（AND），用来把玻璃子树挡在外面。
      *
-     * <p>白名单本身为什么是**资源名字**而不是 {@code R.drawable.*}：这些 selector 只存在于
-     * {@code app/src/leanback/res}，而本类位于 {@code app/src/main}（两个 flavor 共享），
-     * 直接引用 {@code R.drawable.selector_item} 会让 mobile 变体的 javac 直接失败
-     * （与 {@code DanmakuDialog} 的 {@code @id/loadHost} 泄漏同属一类）。因此按名字解析：
-     * mobile 上解析为 0 → 白名单为空 → 一律不改写，行为与该 flavor 现状一致。
+     * <p>白名单本身为什么是**资源名字**而不是 {@code R.drawable.*}：这些 selector 只定义在
+     * TV 侧资源里（{@code app/src/main/res} 下带 {@code -television} 等 TV 限定符），
+     * 触屏侧资源表里没有同名项。单包化后两侧资源都编进同一个 APK，但按名字解析仍是对的
+     * ——名字在不对应的配置下解析为 0，白名单为空，一律不改写。
+     * （同 {@code DanmakuDialog} 的 {@code @id/loadHost}：id 声明在 {@code values/ids.xml}，
+     * 视图只在 {@code layout-television} 里存在，触屏查不到就跳过。）
+     * 按名字而不是 {@code R.drawable.*} 也避免了让本类依赖某一侧的 drawable 符号。
      *
      * <p>白名单之外必须排除的族，以及它们为什么不能跟随主题：
      * <ul>

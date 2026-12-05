@@ -15,8 +15,8 @@ import com.fongmi.android.tv.device.DeviceModePolicy;
  * （2,468 行 / 1,479 行）方法共享率 48.9%、接口集合有 18 项差异，合并类体等于重写。两套实现
  * 原样保留并改名为 {@link LiveActivityTv} / {@link LiveActivityPhone} 迁入 main，本类只做转发。
  *
- * <p><b>为什么必须是具体类。</b>{@code LiveActivity} 是 Manifest 组件——两个清单都声明
- * {@code .ui.activity.LiveActivity}，{@code badging-gate.sh} 也对两个 APK 断言它在场。
+ * <p><b>为什么必须是具体类。</b>{@code LiveActivity} 是 Manifest 组件——main 清单声明
+ * {@code .ui.activity.LiveActivity}，{@code badging-gate.sh} 对每个 ABI 包断言它在场。
  *
  * <p><b>为什么继承 {@code AppCompatActivity}。</b>本类不渲染任何界面，{@code BaseActivity} 的
  * 语言包装、主题绑定与事件订阅作用在一个马上 {@code finish()} 的实例上没有意义。

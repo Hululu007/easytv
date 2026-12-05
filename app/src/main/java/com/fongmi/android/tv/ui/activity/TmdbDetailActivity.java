@@ -6772,7 +6772,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
         // 电影场景：直接展示影片详情
         if (matchedTmdbItem != null && matchedTmdbItem.isMovie()) {
-            // 电影场景复用 EpisodeDetailDialog（leanback/mobile 都有实现）
+            // 电影场景复用 EpisodeDetailDialog（dialog/tv 与 dialog/phone 各有一套）
             showEpisodeDetail(this, episode, null, null, null, null, dismissListener);
             return;
         }
@@ -10525,7 +10525,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
 
     /**
      * 内嵌设置弹窗只在 initView 时从宿主抄一次标签，回退期间开着弹窗就会一直显示旧的内核/解码。
-     * 弹窗在 mobile flavor 里，main 源集只能反射调用，与 showInlineControlDialog 保持一致。
+     * 弹窗是 {@code dialog/tv|phone} 下的成对实现，这里按设备形态反射调用，与
+     * {@code showInlineControlDialog} 保持一致。
      */
     private void refreshInlineControlDialog() {
         try {
@@ -11689,8 +11690,8 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     /**
-     * QuickSearchDialog 在两个 flavor 里各有一套（TV 是卡片弹窗、手机是底部弹层），
-     * main 源集只能反射调用，与 showInlineControlDialog 保持一致。
+     * QuickSearchDialog 有一对实现（TV 是卡片弹窗、手机是底部弹层），分别在
+     * {@code dialog/tv} 与 {@code dialog/phone} 子包里，这里按设备形态反射调用。
      */
     private void showInlineQuickSearchDialog(List<Vod> items) {
         if (inlineState.searchClosed) return;
@@ -11793,7 +11794,7 @@ public class TmdbDetailActivity extends PlaybackActivity implements TrackDialog.
     }
 
     /**
-     * 两个 flavor 的弹窗 API 不完全重叠（如 setProgress 只有 TV 版、clear 只有手机版），
+     * TV 与触屏两套弹窗实现的 API 不完全重叠（如 setProgress 只有 TV 版、clear 只有手机版），
      * 缺方法属于预期差异，返回 false 让调用方走降级路径。
      */
     private void loadPersonDetail(TmdbPerson person) {

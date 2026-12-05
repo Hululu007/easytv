@@ -97,8 +97,9 @@ public final class DanmakuDialog extends BaseBottomSheetDialog implements Danmak
         binding.load.setOnCheckedChangeListener((button, checked) -> onLoadChanged(checked));
         // 焦点由 loadHost 承载（开关自身不聚焦，否则宿主的焦点环不会出现），
         // 所以点击/遥控确定的切换必须由宿主转给开关。
-        // loadHost 只在 leanback 布局中存在：main 里声明 @id/loadHost 后按 id 查找，
-        // mobile 布局查不到会返回 null，整段跳过，mobile 行为与改动前完全一致。
+        // loadHost 只在 TV 布局里存在（layout-television/dialog_danmaku.xml）：id 在
+        // values/ids.xml 里声明，单包化后两侧资源同在 main，但触屏配置下该视图不存在，
+        // 按 id 查会返回 null，整段跳过，触屏行为不受影响。
         View loadHost = binding.getRoot().findViewById(R.id.loadHost);
         if (loadHost != null && loadHost != binding.load) loadHost.setOnClickListener(view -> binding.load.toggle());
         binding.choose.setOnClickListener(this::onChoose);

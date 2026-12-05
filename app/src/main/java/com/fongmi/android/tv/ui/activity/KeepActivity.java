@@ -42,13 +42,13 @@ import org.greenrobot.eventbus.ThreadMode;
  * （{@link KeepAdapterTv} 固定列宽 + 长按进入删除模式；{@link KeepAdapterPhone}
  * 用 {@code Product.getSpec} 尺寸 + 跑马灯）与删除入口（TV 靠长按、触屏靠菜单）。
  *
- * <p>三种差异都以运行期 {@link #isTv()} 表达——Activity 是 Manifest 组件，两侧清单都声明
- * 同一个 {@code .ui.activity.KeepActivity}，类名必须唯一。列表公共部分
+ * <p>三种差异都以运行期 {@link #isTv()} 表达——Activity 是 Manifest 组件，单份 main 清单
+ * 只声明一次 {@code .ui.activity.KeepActivity}，类名必须唯一。列表公共部分
  * （{@code setOnCountChanged} 驱动状态机）两侧逐字相同，只写一次。
  *
  * <p>列表项点击后若没有配置，两侧跳的目标页不同（TV 是 {@code CollectActivity}、
- * 触屏是 {@code SearchActivity}），而这两个类还各自留在 flavour 源集里，所以走
- * {@link ActivityLauncher#startWithKeyword} 按类名反射，避免 main 绑死一侧。
+ * 触屏是 {@code SearchActivity}），所以走 {@link ActivityLauncher#startWithKeyword}
+ * 按类名启动，避免这里绑死一侧。
  */
 public class KeepActivity extends BaseActivity implements KeepAdapterTv.OnClickListener, KeepAdapterPhone.OnClickListener {
 

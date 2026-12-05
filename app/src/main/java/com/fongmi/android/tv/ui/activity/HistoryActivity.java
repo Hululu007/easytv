@@ -48,7 +48,7 @@ import org.greenrobot.eventbus.ThreadMode;
  * </ul>
  *
  * <p>两者共用列表装载、空态、删除确认与事件订阅，这些逐字相同，只写一次。
- * Activity 是 Manifest 组件，两侧清单声明同一个 {@code .ui.activity.HistoryActivity}。
+ * Activity 是 Manifest 组件，单份 main 清单只声明一次 {@code .ui.activity.HistoryActivity}。
  */
 public class HistoryActivity extends BaseActivity implements HistoryAdapterTv.OnClickListener, HistoryAdapterPhone.OnClickListener {
 

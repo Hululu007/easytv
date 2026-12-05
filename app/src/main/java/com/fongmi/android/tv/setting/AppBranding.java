@@ -30,9 +30,9 @@ public final class AppBranding {
 
     private static final String ICON_KEY = "app_branding_icon";
     /**
-     * HomeActivity is flavour-scoped (leanback/ and mobile/ each ship one), but the class
-     * name is identical and the manifest already hard-codes it. Using the name as data keeps
-     * setting/ from importing the ui layer - see bean.Style/ViewType for the same pattern.
+     * HomeActivity 是单包化后的转发壳，类名与 FQN 由 main 清单硬编码，且两个
+     * activity-alias 的 targetActivity 都指向它。用字符串持有是为了让 setting/
+     * 不 import ui 层 —— 同 bean.Style/ViewType 的做法。
      */
     private static final String HOME_ACTIVITY = "com.fongmi.android.tv.ui.activity.HomeActivity";
     private static final String ALIAS_SUFFIX_CURRENT = "Current";

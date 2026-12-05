@@ -620,7 +620,7 @@ public final class NovelRouter {
         fallbackLauncher.launch(activity, key, id, name, pic, mark);
     }
 
-    /** 由各 flavor 的 VideoActivity 注入（避免 main 源集直接依赖 flavor 类）。 */
+    /** 由 TV / 触屏各自的 VideoActivity 注入，避免本类直接依赖具体播放页实现。 */
     public interface FallbackLauncher {
         void launch(Activity activity, String key, String id, String name, String pic, String mark);
     }

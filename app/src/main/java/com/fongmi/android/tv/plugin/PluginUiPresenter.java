@@ -32,14 +32,14 @@ import java.util.Set;
  * 而是一个不存在的入口。所以 panel 在电视端必须先争取进控制条；控制条缺失时才退到一颗
  * 带焦点环切换的浮标，且这是唯一一处我们主动往焦点链里加停靠点的地方。
  *
- * <p><b>为什么 toolbar 靠 findViewById + defStyleRes 而不是改两份布局。</b>
- * {@code R.id.control} 与 {@code R.id.container} 在 mobile 与 leanback 的
- * activity_video.xml 里都存在；{@code @style/Control} 也在 main(:117)/leanback(:80)/
- * mobile(:32) 三处有定义，且三份内容不同（leanback 带 {@code selector_chip} 与
- * {@code nextFocusDown=@id/timeBar}，mobile 用
+ * <p><b>为什么 toolbar 靠 findViewById + defStyleRes 而不是改布局。</b>
+ * {@code R.id.control} 与 {@code R.id.container} 在 TV 与触屏的
+ * activity_video 布局里都存在；{@code @style/Control} 也按配置各有一份定义
+ * （values 基线 / values-television 带 {@code selector_chip} 与
+ * {@code nextFocusDown=@id/timeBar}，触屏用
  * {@code ?attr/selectableItemBackgroundBorderless}）。因此 chip 用四参构造
  * {@code new TextView(context, null, 0, R.style.Control)} 把该样式当 defStyleRes 套上去，
- * 让各 flavor 取自己那份，而不是在代码里点名某个 drawable——后者在另一侧根本不存在。
+ * 由资源系统按当前配置取到对应的那份，而不是在代码里点名某个 drawable——那样做会绑死一侧。
  *
  * <p><b>电视端方案的选择依据。</b>屏幕悬浮球不在任何焦点链里，遥控够不到；强行 focusable
  * 又会在原有导航路径上凭空多一个停靠点，破坏 {@code PlayerControlFocusHelper} 的方向推断。

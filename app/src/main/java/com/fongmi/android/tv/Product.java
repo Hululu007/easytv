@@ -22,17 +22,18 @@ import com.fongmi.android.tv.utils.ResUtil;
  *   <li>差异不再靠「哪份文件被编进 APK」决定，而是靠 {@link DeviceModePolicy} 在运行期判定。</li>
  * </ul>
  *
- * <p><b>4.2b 阶段的行为等价承诺</b>：当前 {@code DeviceModePolicy} 的实现是
- * {@code FlavorDeviceModePolicy}（按 {@code com.fongmi.android.tv.device.DeviceModePolicy.current().flavorName()} 判定），与旧的
- * "两份文件各编各的" 逐字节等价。因此本批次只改代码归属，不改任何数值输出。
+ * <p><b>单包化后的现状</b>：{@code DeviceModePolicy} 的实现是
+ * {@code RuntimeDeviceModePolicy}，按 {@code FEATURE_LEANBACK} / {@code UI_MODE_TYPE_TELEVISION}
+ * 在运行期判定（ADR-0003）。早先 4.2b 阶段曾有过的 {@code FlavorDeviceModePolicy}
+ * （按编译期 flavor 判定）已随 {@code mode} 维度删除而移除。
  *
- * <p><b>重载的取舍规则</b>（后续 4.3/4.6 单包化时按此收缩）：
+ * <p><b>重载的取舍规则</b>（4.3/4.6 单包化时按此收缩完成）：
  * <ul>
  *   <li>无 {@code Context} 的重载 = TV 路径，宽度取全屏 {@link ResUtil#getScreenWidth()}；</li>
  *   <li>带 {@code Context} 的重载 = 触屏路径，宽度取窗口 {@link MobileWindow#getWidth(Context)}
  *       并叠加刘海 {@code getCutout}，因为它可能在分屏/小窗里运行。</li>
  * </ul>
- * 同一设备形态下两条路径不会混用：调用方本来就是按源集分文件存在的。
+ * 同一设备形态下两条路径不会混用：调用方按运行期的 {@code isTv()} 选择对应重载。
  */
 public class Product {
 

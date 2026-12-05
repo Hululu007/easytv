@@ -192,7 +192,7 @@ public final class ThemeController {
     private static ThemeTokens resolveWith(ThemeProfile profile, Context context) {
         // Both the base palette and the profile's light/dark slot selection follow the
         // table that context resolves, so the active tokens stay comparable with inflated
-        // colours on every flavour (see resolvedDark(Context)).
+        // colours in every configuration (see resolvedDark(Context)).
         boolean systemDark = resolvedDark(context);
         ThemeMode themeMode = currentThemeMode();
         int themeColor = com.fongmi.android.tv.core.setting.SettingSource.current().getInt(SettingKeys.THEME_COLOR, -1);
@@ -230,7 +230,7 @@ public final class ThemeController {
      *
      * <p>{@link #frozenPalette(Context)} must describe the colours inflation produced,
      * and those come from the compiled {@code webhtv_color_*} resources. Resource
-     * selection is not purely a function of uiMode: a flavour may override
+     * selection is not purely a function of uiMode: a configuration may override
      * {@code values/} with a fixed table and ship no table of its own for the other
      * mode. When that happens a uiMode-derived baseline describes colours no inflated
      * view ever held. Every binder rewrite compares against that baseline exactly, so
@@ -243,9 +243,9 @@ public final class ThemeController {
      *
      * <p>WebHTV no longer ships such an override: the TV flavour used to carry a
      * permanent dark {@code values/webhtv_tokens.xml} and that file is gone, so both
-     * flavours now resolve the same day/night tables and this method normally agrees
+     * configurations now resolve the same day/night tables and this method normally agrees
      * with the uiMode rule. The resource probe is kept because it is what keeps the
-     * baseline honest if a flavour ever pins a palette again.
+     * baseline honest if a configuration ever pins a palette again.
      *
      * <p><b>The probe must run against the context that inflates the UI, never against
      * the application context.</b> A forced appearance mode is applied by

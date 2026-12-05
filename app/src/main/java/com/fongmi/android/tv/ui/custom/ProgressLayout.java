@@ -89,9 +89,9 @@ public class ProgressLayout extends RelativeLayout {
 
     private void applyEmptyContent() {
         if (mEmptyView == null) return;
-        // 用 findViewById 而不是 ViewEmptyBinding 的字段：view_empty.xml 是**分 flavor** 的，
-        // mobile 版没有 description/action 两个控件，而本类在 main 源集。直接引用 binding
-        // 字段会让 mobile 编译失败；这里按 id 查找并对缺失做空值守卫，于是 TV 端拿到完整空态、
+        // 用 findViewById 而不是 ViewEmptyBinding 的字段：view_empty.xml 有基础（layout/）
+        // 与 layout-television/ 两份，触屏版没有 description/action 两个控件。直接引用
+        // binding 字段会绑死 TV 版；这里按 id 查找并对缺失做空值守卫，于是 TV 端拿到完整空态、
         // 手机端保持原样（传进来的内容会被静默忽略）。
         View illustration = mEmptyView.findViewById(R.id.illustration);
         TextView title = mEmptyView.findViewById(R.id.text);

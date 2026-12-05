@@ -879,7 +879,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         start(activity, key, id, name, pic, mark, false, tmdbItem);
     }
 
-    /** 追更页通过 flavor 专用入口调用；普通历史记录仍使用原有模式路由。 */
+    /** 追更页经 {@link VideoActivity} 按设备形态分派到本方法；普通历史记录仍使用原有模式路由。 */
     public static void startFromFollowingHistory(Activity activity, History item) {
         startFromHistory(activity, item);
     }
@@ -6939,8 +6939,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
 
-    // C101: see the leanback flavor note; deferring keeps the loading spinner animating
-    // while PlaybackService builds PlayerManager and the ExoPlayer instance.
+    // C101: 与 TV 侧同样的处理（见 VideoActivityTv 对应方法）；延后绑定让加载圈继续转，
+    // 同时 PlaybackService 完成 PlayerManager 与 ExoPlayer 实例的构建。
     @Override
     protected boolean deferPlaybackServiceBinding() {
         return true;

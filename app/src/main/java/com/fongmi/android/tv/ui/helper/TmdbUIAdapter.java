@@ -71,7 +71,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 2. 加载详情、演员、简介等元数据
  * 3. 把元数据写回 {@link Vod} 并通过 {@link RefreshEvent#vod(Vod)} 推送到 UI
  *
- * 该类位于 src/main，被 mobile / leanback 两个 flavor 共享，因此只依赖
+ * 该类被 TV 与触屏两侧共用，因此只依赖
  * 两端都存在的事件机制，不直接操作各自布局生成的 binding 字段。
  */
 public class TmdbUIAdapter {

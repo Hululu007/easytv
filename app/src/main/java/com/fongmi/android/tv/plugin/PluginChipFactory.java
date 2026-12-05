@@ -28,7 +28,7 @@ final class PluginChipFactory {
      * 创建控件。
      *
      * <p>toolbar 与 floating 的背景来源刻意不同：toolbar 用静态资源
-     * {@code R.drawable.selector_chip} 以继承既有焦点环（两个 flavor 都有）；floating 走代码
+     * {@code R.drawable.selector_chip} 以继承既有焦点环（TV 与触屏共用同一份）；floating 走代码
      * {@link #ringBackground}，因为它的描边色来自运行时主题，静态资源拿不到——
      * 这与 {@code docs/THEME-CUSTOMIZATION-LAYERS} 的结论一致。
      */
@@ -57,9 +57,9 @@ final class PluginChipFactory {
     static TextView create(PluginUiPresenter owner, Context context, PluginHost.PluginSlot entry, Surface surface) {
         String label = entry.slot().label();
         if (label == null || label.isEmpty()) label = "插件";
-        // toolbar 用四参构造把 @style/Control 当作 defStyleRes 套上去：三种 flavor 各自持有该
-        // 样式（main:117 基线、leanback:80 带 selector_chip + focusable + nextFocusDown=@id/timeBar、
-        // mobile:32 用 ?attr/selectableItemBackgroundBorderless），因此一次构造就取到正确的那份。
+        // toolbar 用四参构造把 @style/Control 当作 defStyleRes 套上去：该样式按配置各有一份
+        // （values 基线、values-television 带 selector_chip + focusable + nextFocusDown=@id/timeBar，
+        // 触屏用 ?attr/selectableItemBackgroundBorderless），因此一次构造就取到正确的那份。
         //
         // 早先这里写的是 new TextView(new ContextThemeWrapper(context, R.style.Control))，那是错的：
         // ContextThemeWrapper 只换 theme，不会把 style 里的 android:* 视图属性套到程序化创建的 View
@@ -78,7 +78,7 @@ final class PluginChipFactory {
             // Control 已声明 focusable/textColor/background，此处只补间距。
             chip.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
         } else if (surface == Surface.ROW) {
-            // 与线路芯片同族：应用表面底色 + 焦点环 + 可聚焦，但背景代码化以跨 flavor 可用。
+            // 与线路芯片同族：应用表面底色 + 焦点环 + 可聚焦，但背景代码化以便两种形态通用。
             chip.setBackground(rowBackground(context, false));
             chip.setFocusable(true);
             chip.setFocusableInTouchMode(true);
@@ -118,7 +118,7 @@ final class PluginChipFactory {
      * <p><b>为什么用代码画而不是引 {@code selector_video_item}。</b>那个 drawable 只存在于
      * leanback source set，而本类在 {@code main}——插件行同样会出现在手机端
      * {@code activity_tmdb_detail.xml}，引用它会让 mobile 变体直接编译不过（实际发生过）。
-     * 代码绘制跨 flavor 可用，描边色仍取主题的 {@link ThemeController#focusRingColor}，
+     * 代码绘制在两种形态下都可用，描边色仍取主题的 {@link ThemeController#focusRingColor}，
      * 因此深浅色都能跟随。
      *
      * <p>未聚焦时与旧实现逐像素相同（{@code 0xB3101820} 底 + 1dp 描边），详情页常态观感不变；

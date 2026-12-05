@@ -3,14 +3,19 @@ package com.fongmi.android.tv.ui.helper;
 import android.app.Activity;
 
 /**
- * 反射调用 flavour 源集里同名 Activity 的静态入口。
+ * 按类名反射调用 Activity 的静态入口。
  *
- * <p><b>为什么需要它。</b>单包化（4.6-c6）进行到中段时，`app/src/main` 里的类需要跳转到
- * 仍然留在 flavour 源集里的 Activity（例如 `CollectActivity` 只在 leanback、`SearchActivity`
- * 还在两侧各有一份）。如果直接 import，`main` 就绑死了某一侧，另一侧的变体编译不过。
+ * <p><b>为什么用类名而不是编译期符号。</b>单包化（4.6-c6）进行到中段时，`app/src/main` 里的
+ * 类需要跳转到仍留在 flavour 源集里的 Activity（例如 `CollectActivity` 只在 leanback）。
+ * 如果直接 import，`main` 就绑死了某一侧，另一侧的变体编译不过。
  *
- * <p>这与 `TmdbDetailActivity` 里 `Class.forName("...ControlDialog")` 的做法一致：
- * 用类名而不是编译期符号表达跳转目标，把「哪一侧」留到运行期。
+ * <p><b>单包化完成后</b>这些类都已迁入 `main`，编译期依赖不再有障碍；但调用点仍以类名
+ * 字符串表达目标，这套入口继续承接「运行期才决定跳哪个页面」的语义（如 TV 跳
+ * {@code CollectActivity}、触屏跳 {@code SearchActivity}）。按名查找还带来一个好处：
+ * 目标页面缺失时静默降级，而不是整包编译失败。
+ *
+ * <p>与 `TmdbDetailActivity` 里按设备形态 {@code Class.forName} 选 dialog 实现的做法同类：
+ * 用类名表达跳转目标，把「哪一侧」留到运行期。
  *
  * <p>失败时静默返回 {@code false}，调用方自行决定降级——本仓库的遥控/触屏两种入口
  * 都允许「这一侧没有这个页面」。
